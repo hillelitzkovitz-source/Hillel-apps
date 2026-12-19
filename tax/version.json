@@ -1,0 +1,8 @@
+{
+  "versionCode": 1,
+  "versionName": "1.0.0",
+  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tax/tax-refund.apk.b64",
+  "sha256": "a962ed67f26076c732649ebcab17d8dfe793555e3fec06d065dab3664526a5c8",
+  "changelog": "החזר־מס פרו 1.0: בדיקת זכאות להחזר מס ללקוחות — מחשבון רב־שנתי 2020–2026, ניהול לקוחות, מרכז מסמכים חובה/לפי צורך/רשות, דוחות, וחיבור לרשות המסים.",
+  "mandatory": false
+}
