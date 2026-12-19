@@ -1,0 +1,8 @@
+{
+  "versionCode": 1,
+  "versionName": "1.0.0",
+  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/avira/avira-pizza.apk.b64",
+  "sha256": "6cf46a864326e76b28e6e92e5a234576950ecc1bed116f9c56872d40f6ab5a0c",
+  "changelog": "אווירא צפת 1.0: תפריט עם תמונות מהפלייר, בניית פיצה חצי־חצי ותוספות, הזמנות משלוח/איסוף/ישיבה בוואטסאפ, הזמנת שולחן, כרטיסיית נאמנות ועדכונים אוטומטיים.",
+  "mandatory": false
+}
