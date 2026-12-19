@@ -1,6 +1,6 @@
 {
-  "versionCode": 7,
-  "versionName": "5.1.1",
+  "versionCode": 8,
+  "versionName": "5.1.2",
   "apkBase64Parts": [
     "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part01",
     "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part02",
@@ -12,7 +12,7 @@
     "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part08",
     "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part09"
   ],
-  "sha256": "7ab4a36fbe0cf53f01921e55ffff35bdeac2f678860bea876f8c36f528790b99",
-  "changelog": "ניאון דריפט 5.1.1: עדכונים אוטומטיים מ־GitHub בלחיצה אחת — הורדה בחלקים עם פס התקדמות, אימות SHA-256 והתקנה מעל הקיים בלי למחוק את ההתקדמות.",
+  "sha256": "5defdf41151f743af2dc2f6c491d390a37910f2535e66d2dd6718d9724b62808",
+  "changelog": "ניאון דריפט 5.1.2: כפתור החזרה עובד כמו שצריך — במרוץ הוא פותח השהיה ואישור יציאה מהמרוץ, במוסך, בהגדרות ובשאר המסכים הוא חוזר אחורה, ויציאה מהמשחק רק מהתפריט הראשי. בנוסף, בפתיחת המשחק נבדקת גרסה חדשה בשקט, ואם יש עדכון קופצת חלונית ״יש עדכון זמין״ בתפריט הראשי עם ״עדכן עכשיו״ או ״אחר כך״. ההתקדמות נשמרת.",
   "mandatory": false
 }
