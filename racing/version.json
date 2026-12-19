@@ -1,8 +1,18 @@
 {
-  "versionCode": 6,
-  "versionName": "5.1.0",
-  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64",
-  "sha256": "1e05794eb37bb0bdffcfee406bf429fb7433350af5c4ebe8e4323eff642ede1e",
-  "changelog": "ניאון דריפט 5.1: עדכונים אוטומטיים מ־GitHub בלחיצה אחת — בדיקת גרסה, הורדה עם פס התקדמות, אימות SHA-256 והתקנה מעל הקיים בלי למחוק את ההתקדמות.",
+  "versionCode": 7,
+  "versionName": "5.1.1",
+  "apkBase64Parts": [
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part01",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part02",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part03",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part04",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part05",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part06",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part07",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part08",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part09"
+  ],
+  "sha256": "7ab4a36fbe0cf53f01921e55ffff35bdeac2f678860bea876f8c36f528790b99",
+  "changelog": "ניאון דריפט 5.1.1: עדכונים אוטומטיים מ־GitHub בלחיצה אחת — הורדה בחלקים עם פס התקדמות, אימות SHA-256 והתקנה מעל הקיים בלי למחוק את ההתקדמות.",
   "mandatory": false
 }
