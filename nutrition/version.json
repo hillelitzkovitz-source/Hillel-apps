@@ -1,8 +1,8 @@
 {
-  "versionCode": 3,
-  "versionName": "1.2.0",
+  "versionCode": 4,
+  "versionName": "1.3.0",
   "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64",
-  "sha256": "0552d33ab3a58c7220e9ea10df0c00ef02d977fa76529248a5aa97fc8bd6b49d",
-  "changelog": "פולס תזונה 1.2: מיזוג קליני־פיט — עיצוב חדש, אימונים, צום לסירוגין, היקף מותן, השוואת מוצרים, מאגר צמרת, סריקת ברקוד מתמונה וייבוא גיבוי מקליני־פיט.",
+  "sha256": "9bdb5afb252b1044ab48316468269420430a56f8c437a0de80f6b3eb017a3bdb",
+  "changelog": "פולס תזונה 1.3: מרכז סנכרון כושר ושעונים — Health Connect (גלקסי, שיאומי, Garmin, Fitbit, Withings) לצעדים, משקל, אימונים, דופק ושינה, חיישן צעדים מהטלפון, דופק Bluetooth חי וייבוא קבצי Samsung Health ו־Mi Fitness.",
   "mandatory": false
 }
