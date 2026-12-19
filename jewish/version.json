@@ -1,8 +1,8 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1.0",
+  "versionCode": 3,
+  "versionName": "1.1.1",
   "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
-  "sha256": "f5bb33dcf0cb7d3a93af161053843d31da0c1691b44c3282a30edc08f698fab9",
-  "changelog": "אוצרות הקודש 1.1: עדכונים אוטומטיים מ־GitHub בלחיצה אחת — בדיקת גרסה, הורדה, אימות SHA-256 והתקנה מעל הקיים בלי למחוק נתונים.",
+  "sha256": "00bb19e198e1203e2512ad61892df4397cc4389b2a5e0afa8a89066366fe7b5c",
+  "changelog": "אוצרות הקודש 1.1.1: כפתור החזרה חוזר למסך הקודם — בקריאה, בספרים ובטאבים — ויוצא רק ממסך הבית. בנוסף, חלון ״יש עדכון זמין״ מופיע אוטומטית בהפעלה כשיש גרסה חדשה.",
   "mandatory": false
 }
