@@ -1,0 +1,8 @@
+{
+  "versionCode": 1,
+  "versionName": "1.0.0",
+  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/kashrut/kashrut-app.apk.b64",
+  "sha256": "02fbe649b9b7d87f91687e1d61a4e9095c904df3d0b8633961f444caad15d715",
+  "changelog": "כשרות־בית 1.0: סריקת ברקוד ומאגר מוצרים אישי, סטנדרטים אישיים, מדריכי כשרות ומחשבון הפרשת חלה, טיימר בשר־חלב ועדכונים מ־GitHub בלחיצה אחת.",
+  "mandatory": false
+}
