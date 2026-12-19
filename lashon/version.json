@@ -1,0 +1,8 @@
+{
+  "versionCode": 1,
+  "versionName": "1.0.0",
+  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/lashon/lashon-app.apk.b64",
+  "sha256": "ea0fe1d8f48ae36ed3c240941a003eef9c16f1282e842a516bc048732e4afcff",
+  "changelog": "לשון־בית למורה 1.0: מאגר טקסטים רשמי מראמ״ה לכיתות א׳–ו׳ לפי רמה, מקבצים להדפסה ולוואטסאפ, מחוונים, מאגר תלמידים עם הורים ולו״ז ותשלומים, שיעורי בית, שטף קריאה, הכתבה ובנק מילים.",
+  "mandatory": false
+}
