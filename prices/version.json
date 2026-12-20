@@ -1,8 +1,8 @@
 {
- "versionCode": 5,
- "versionName": "2.3.0",
- "changelog": "שווה 2.3.0: שופרסל מסונכרן לפי סניף, זיהוי כשל DNS/חיבור עם ניסיון חוזר, סנכרון מהיר במקביל עם תקרה לכל רשת",
+ "versionCode": 6,
+ "versionName": "2.4.0",
+ "changelog": "שווה 2.4.0: תיקון חיבור לרמי לוי/יוחננוף/אושר עד (FTPS), מצב כל הארץ מול הרדיוס שלי עם כיסוי ארצי ברקע, נתיב החסד נוספה, שופרסל כולל יש/דיל",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/prices/prices-app.apk.b64",
- "sha256": "d535bef3e3169c8069e47fceebb18204a9891f51a7de9644577f179eccfd1af4",
+ "sha256": "fdaa239847581fa96745b230eb9b9ac6fe1afea684aef1c3ad4e60e08fc96952",
  "mandatory": false
 }
