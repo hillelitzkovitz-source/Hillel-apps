@@ -1,8 +1,8 @@
 {
- "versionCode": 3,
- "versionName": "2.1.0",
- "changelog": "שווה 2.1.0: חיפוש מוצר בראש מסך הבית עם תוצאות חיות, תיקון סנכרון רמי לוי/יוחננוף/אושר עד ועוד רשתות, ניסיון חוזר לכל רשת",
+ "versionCode": 4,
+ "versionName": "2.2.0",
+ "changelog": "שווה 2.2.0: תיקון סנכרון עמוק לרשתות הגדולות, הסרת טיב טעם וקשת טעמים, כפתור אבחון סנכרון",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/prices/prices-app.apk.b64",
- "sha256": "b43791a9c44da1da1ffd99070ca2696aac4036c8122a433783f6ca9c6a01272c",
+ "sha256": "bc57e4a8b7158ab26e6643efde6dd03f75f62bac5243463b8312252b352991a5",
  "mandatory": false
 }
