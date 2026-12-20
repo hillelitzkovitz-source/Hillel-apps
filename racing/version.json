@@ -1,6 +1,6 @@
 {
-  "versionCode": 9,
-  "versionName": "5.1.3",
+  "versionCode": 10,
+  "versionName": "5.2.0",
   "apkBase64Parts": [
     "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part01",
     "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part02",
@@ -12,7 +12,7 @@
     "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part08",
     "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part09"
   ],
-  "sha256": "8802838dd7002967c6f2b8fa4d2e6071e1eb725c2a07ba94283f6a4bb14fc80e",
-  "changelog": "ניאון דריפט 5.1.3: תיקון מכונית כפולה בקו הזינוק, סירנת משטרה ומוזיקה נעצרות בהשהיה וברקע, חיסכון סוללה בתפריט (30fps), שחרור זיכרון גרפי בין מרוצים ובמוסך, קוד רוח תקין גם במרוץ ארוך, הגה חוזר למרכז אם החיישן נעלם, ושמירת התקדמות מוגנת מפני קובץ פגום.",
+  "sha256": "a1e61b2e1d9ef11f94357a8aa8580d8f5b460bf63e5f51505176a270c5bed655",
+  "changelog": "דריפט 5.2.0: מיתוג מחדש! השם קוצר ל״דריפט״ עם לוגו חדש — מכונית ספורט במג׳נטה וציאן עם שובלי אור על שחור. כל הגרפיקה במשחק הותאמה ללוגו: תפריטים, מסך טעינה, מוסך עם תאורת מג׳נטה־ציאן, HUD, להבות ניטרו ושובלי דריפט, שלטי עיר והשתקפויות כביש באותם צבעים. ההתקדמות, ההיגוי בהטיה וכל המכוניות נשמרים כרגיל.",
   "mandatory": false
 }
