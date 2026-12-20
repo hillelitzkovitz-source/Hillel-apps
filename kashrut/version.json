@@ -1,8 +1,8 @@
 {
-  "versionCode": 5,
-  "versionName": "1.0.4",
+  "versionCode": 6,
+  "versionName": "1.0.5",
   "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/kashrut/kashrut-app.apk.b64",
-  "sha256": "a095757bc0162dfa47a825c7982cba48cf894e19b50a91f3886bd98a7fa681c8",
-  "changelog": "חותם 1.0.4: האפליקציה (לשעבר כשרות־בית) מקבלת שם ולוגו חדשים — מגן במסגרת זהב, סימן אישור לבן ומגן־דוד עדין על רקע ירוק עמוק. תוכן הכשרות, המדריכים, המוצרים וההגדרות נשמרים בעדכון מעל הקיים.",
+  "sha256": "aaffdee8b4a883899c65cd5d7aacfaf2409c58120fe21cccfd605f5d1f912cc9",
+  "changelog": "חותם 1.0.5: חלונית העדכון האוטומטית אמינה יותר — בדיקה בכל פתיחה ובחזרה לאפליקציה, ניסיון חוזר אם הבדיקה נכשלה, ורישום של בדיקת העדכון האחרונה במסך האודות. ההתקנה מעל הקיים, בלי למחוק נתונים.",
   "mandatory": false
 }
