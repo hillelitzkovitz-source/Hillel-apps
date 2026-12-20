@@ -1,8 +1,8 @@
 {
-  "versionCode": 4,
-  "versionName": "1.2.1",
+  "versionCode": 5,
+  "versionName": "1.2.2",
   "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/lashon/lashon-app.apk.b64",
-  "sha256": "4ccd13240488e3b3dcf170d425f76c72373eaccc172d93557c70aa8134deae61",
-  "changelog": "לשון־בית למורה 1.2.1: תיקוני אמינות — הדפסה נקייה בלי המסך מאחור, צילום מבחן במצלמה אמיתית, בדיקת גרסה ב׳ מול המפתח הנכון, שמירת נתונים בטוחה יותר, תשלומים לפי מחיר השיעור, הקראה עם עצירה, ונגישות משופרת.",
+  "sha256": "d30a34a0f238ec606ea2a7024de1578170feac823a61bd4387879f5ff84df4bf",
+  "changelog": "לשון־פרו 1.2.2: שם ולוגו חדשים — האפליקציה נקראת עכשיו לשון־פרו, עם אייקון חדש של אות א׳ מעל ספר פתוח. כל הנתונים וההגדרות נשמרים.",
   "mandatory": false
 }

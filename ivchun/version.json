@@ -1,8 +1,8 @@
 {
-  "versionCode": 3,
-  "versionName": "1.0.2",
+  "versionCode": 4,
+  "versionName": "1.0.3",
   "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/ivchun/ivchun-app.apk.b64",
-  "sha256": "46aa9be0ce9ed26a7d1d1a4c6bb42b9ff751746e791630a724b5e11a0dae26e2",
-  "changelog": "אבחון־בית 1.0.2: תיקון לוח ה־PIN — הספרות עכשיו משמאל לימין (1-2-3 בשורה העליונה) כמו בלוח מקשים רגיל.",
+  "sha256": "eb2e1d868ba8b1e48c0542ad9535e974fec399adf4ad0b015ded0066ee51fedc",
+  "changelog": "אבחון־פרו 1.0.3: שם ולוגו חדשים — האפליקציה נקראת עכשיו אבחון־פרו, עם אייקון חדש. כל הנתונים וההגדרות נשמרים.",
   "mandatory": false
 }
