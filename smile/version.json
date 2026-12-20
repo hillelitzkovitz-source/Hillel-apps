@@ -1,0 +1,8 @@
+{
+ "versionCode": 1,
+ "versionName": "1.0.0",
+ "changelog": "חיוך 1.0.0: טיימר צחצוח 2 דקות בארבעה אזורים עם קול עברי, הדגמות מונפשות וסרטונים רשמיים, כללי הזהב, רצף ותגים, תזכורות",
+ "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/smile/smile-app.apk.b64",
+ "sha256": "c8f6b3825a4f705024a04f5122cac6ad3fddf12f45ad255f34b25db58fdbf996",
+ "mandatory": false
+}
