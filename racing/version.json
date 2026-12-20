@@ -1,6 +1,6 @@
 {
-  "versionCode": 10,
-  "versionName": "5.2.0",
+  "versionCode": 11,
+  "versionName": "5.2.1",
   "apkBase64Parts": [
     "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part01",
     "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part02",
@@ -12,7 +12,7 @@
     "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part08",
     "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part09"
   ],
-  "sha256": "a1e61b2e1d9ef11f94357a8aa8580d8f5b460bf63e5f51505176a270c5bed655",
-  "changelog": "דריפט 5.2.0: מיתוג מחדש! השם קוצר ל״דריפט״ עם לוגו חדש — מכונית ספורט במג׳נטה וציאן עם שובלי אור על שחור. כל הגרפיקה במשחק הותאמה ללוגו: תפריטים, מסך טעינה, מוסך עם תאורת מג׳נטה־ציאן, HUD, להבות ניטרו ושובלי דריפט, שלטי עיר והשתקפויות כביש באותם צבעים. ההתקדמות, ההיגוי בהטיה וכל המכוניות נשמרים כרגיל.",
+  "sha256": "4b69efc55adcf6f935c3b1714bd6898143f062968399018f8fa8e24b288ceb8a",
+  "changelog": "דריפט 5.2.1: חלון ״יש עדכון זמין״ אמין יותר — בדיקת עדכון בכל הפעלה וגם בחזרה למשחק אחרי שעה (החלונית קופצת בתפריט הראשי), ניסיון חוזר אוטומטי אם הרשת נכשלה, ובהגדרות אפשר לראות מתי הייתה בדיקת העדכון האחרונה ומה הייתה התוצאה. ההתקדמות וההגדרות נשמרות כרגיל.",
   "mandatory": false
 }
