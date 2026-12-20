@@ -1,0 +1,8 @@
+{
+ "versionCode": 1,
+ "versionName": "1.0.0",
+ "changelog": "שווה 1.0.0: השוואת מחירים ומבצעים עם התראות על מועדפים וסל",
+ "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/prices/prices-app.apk.b64",
+ "sha256": "87f65af4299e5c2d5c587c1421b9024101d3f2b488fb8fed2b7f7222e356a715",
+ "mandatory": false
+}
