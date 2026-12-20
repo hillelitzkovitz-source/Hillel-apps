@@ -1,8 +1,8 @@
 {
-  "versionCode": 5,
-  "versionName": "1.2.2",
+  "versionCode": 6,
+  "versionName": "1.2.3",
   "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/lashon/lashon-app.apk.b64",
-  "sha256": "d30a34a0f238ec606ea2a7024de1578170feac823a61bd4387879f5ff84df4bf",
-  "changelog": "לשון־פרו 1.2.2: שם ולוגו חדשים — האפליקציה נקראת עכשיו לשון־פרו, עם אייקון חדש של אות א׳ מעל ספר פתוח. כל הנתונים וההגדרות נשמרים.",
+  "sha256": "8895cd3527d156824a015c1a2417b9c331548b1a8c79d380a961a1358fac7d50",
+  "changelog": "לשון־פרו 1.2.3: חיזוק חלון העדכון האוטומטי — בדיקה בהפעלה ובחזרה לאפליקציה, ניסיון חוזר אם אין חיבור, ושורת אבחון בהגדרות. כל הנתונים וההגדרות נשמרים.",
   "mandatory": false
 }
