@@ -1,8 +1,8 @@
 {
-  "versionCode": 6,
-  "versionName": "1.0.5",
+  "versionCode": 7,
+  "versionName": "1.0.6",
   "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tax/tax-refund.apk.b64",
-  "sha256": "d57eaa77b0a2a6df30bc5e1f9b1904dcc7ad80ba82f9ca140d8f455c02e22d52",
-  "changelog": "מס־חכם 1.0.5: חיזוק חלון העדכון האוטומטי — בדיקה בהפעלה ובחזרה לאפליקציה, ניסיון חוזר אם אין חיבור, ושורת אבחון בהגדרות. כל הנתונים וההגדרות נשמרים.",
+  "sha256": "6ccffa0afc13e93d6a70ac1e2ea981f05069fb703d95ba6f632471abc6656238",
+  "changelog": "מס־חכם 1.0.6: עדכון בדיקה: בדיקת חלון עדכון אוטומטי בפתיחה. כל הנתונים וההגדרות נשמרים.",
   "mandatory": false
 }
