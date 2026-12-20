@@ -1,8 +1,8 @@
 {
- "versionCode": 4,
- "versionName": "2.2.0",
- "changelog": "שווה 2.2.0: תיקון סנכרון עמוק לרשתות הגדולות, הסרת טיב טעם וקשת טעמים, כפתור אבחון סנכרון",
+ "versionCode": 5,
+ "versionName": "2.3.0",
+ "changelog": "שווה 2.3.0: שופרסל מסונכרן לפי סניף, זיהוי כשל DNS/חיבור עם ניסיון חוזר, סנכרון מהיר במקביל עם תקרה לכל רשת",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/prices/prices-app.apk.b64",
- "sha256": "bc57e4a8b7158ab26e6643efde6dd03f75f62bac5243463b8312252b352991a5",
+ "sha256": "d535bef3e3169c8069e47fceebb18204a9891f51a7de9644577f179eccfd1af4",
  "mandatory": false
 }
