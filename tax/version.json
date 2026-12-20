@@ -1,8 +1,8 @@
 {
-  "versionCode": 3,
-  "versionName": "1.0.2",
+  "versionCode": 4,
+  "versionName": "1.0.3",
   "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tax/tax-refund.apk.b64",
-  "sha256": "7f7a8c99dbc3f066f0c542d5fbf63eced518ae80249f8efd1d265a064b688327",
-  "changelog": "החזר־מס פרו 1.0.2: תיקוני ביקורת — מינימום תרומות לפי שנה, חסימת ערכים שליליים, מס בן/בת זוג רק כשמסומן, טבלאות ערוכות לא נשברות אחרי הפעלה מחדש, שנים פתוחות דינמיות והשנה הנוכחית לא נספרת כהחזר, מחיקת לקוח מוחקת גם קבצים, ייבוא גיבוי לא יכול לשתול PIN/מפתח, הדפסה/פתיחת מסמך/גיבוי נייטיביים, נעילת PIN עם הגבלת ניסיונות ונעילה מחדש ברקע.",
+  "sha256": "22708afa0987047baf9ea6289c5da0a37577d13b434b9d84c691dac58a552daf",
+  "changelog": "החזר־מס פרו 1.0.3: שדה ה־PIN מוצג משמאל לימין.",
   "mandatory": false
 }
