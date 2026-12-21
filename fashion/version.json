@@ -1,7 +1,7 @@
 {
- "versionCode": 4,
- "versionName": "1.2.1",
+ "versionCode": 5,
+ "versionName": "1.3.0",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/fashion/adina-app.apk.b64",
- "sha256": "c9b246a3068ae030d7885cc9f08b90e8a2e4fe2014226f27bb68918f20f1359e",
- "changelog": "וֵלָה VELE 1.2.1: תיקון קיפאון דחוף, האפליקציה חזרה לעבוד"
+ "sha256": "c3ab950bd6bb0352fd8f6822dff3e93dd1025fb678cfb50c3b9763975e78fe6e",
+ "changelog": "וֵלָה VELE 1.3.0: תיקון קישורי ילדות וג׳קאדי, קטגוריות ישירות בפקטורי ובסטורי, אתרים טופ חדשים ליעל ולילדות"
 }
