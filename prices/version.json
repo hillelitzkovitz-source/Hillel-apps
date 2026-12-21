@@ -1,8 +1,8 @@
 {
- "versionCode": 11,
- "versionName": "2.7.2",
- "changelog": "שווה 2.7.2: תיקון קפיצות וקיפאון בזמן סנכרון כל הסניפים, ושדה חיפוש מוצר ברור בלשונית החיפוש ובבית עם תוצאות תוך כדי הקלדה",
+ "versionCode": 12,
+ "versionName": "2.8.0",
+ "changelog": "שווה 2.8.0: פתיחה וחיפוש מהירים מהנתונים השמורים, חנויות קרובות עם מרחק והרחבת רדיוס אוטומטית, מיקום עם זמן קצוב וברירת מחדל פתח תקווה–גבעת שמואל, סנכרון רקע עדין עם כפתור עצירה",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/prices/prices-app.apk.b64",
- "sha256": "b7cd36c44b9fba794dbfd86a3661cb15fdfa3c36bb35090b6bb34ef8c2794e01",
+ "sha256": "4575ce0c325939b5da16cf6ce8fe17e2aeb1408fb85f5810b4d750fc954ed2f0",
  "mandatory": false
 }
