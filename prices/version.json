@@ -1,8 +1,8 @@
 {
- "versionCode": 13,
- "versionName": "2.8.1",
- "changelog": "שווה 2.8.1: התראת עדכון בשורת המשימות גם בלי לפתוח את האפליקציה — בדיקה חסכונית בסוללה פעם בכמה שעות, פעם אחת לכל גרסה.",
+ "versionCode": 14,
+ "versionName": "2.8.2",
+ "changelog": "שווה 2.8.2: כל סניף מוצג בשם אמיתי, עיר, כתובת ומרחק — בלי מספרי סניף פנימיים כמו ״סניף 2״. גם נתונים שנשמרו מגרסאות קודמות מתויגים מחדש, ותאריכי מבצעים ושגיאות בעברית ברורה.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/prices/prices-app.apk.b64",
- "sha256": "6cd81fac4c17903113a296e918ab6572f6500ed3acd2341e956c41c49e38cce6",
+ "sha256": "a1660d31d2512fa37f9ed2260d06da6fe6082ef4802c3cf68f9e2ba5730a091e",
  "mandatory": false
 }
