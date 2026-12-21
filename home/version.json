@@ -1,11 +1,11 @@
 {
- "versionCode": 2,
- "versionName": "2.0.0",
- "changelog": "בית 2.0.0: מרכז סריקה אחד — סרוק מוצר וקבל כרטיס אחד עם כשרות לפי הסטנדרטים שלך, ערכים תזונתיים ורכיבים, איפה הכי זול קרוב עם מבצעים, רעיונות בישול והוספה לרשימת הקניות. היסטוריה, מועדפים והוספת מוצר חסר עם תמונה",
+ "versionCode": 3,
+ "versionName": "2.1.0",
+ "changelog": "בית 2.1.0: אותו תיקון מחירים — שרת רמי לוי/יוחננוף/אושר עד סוגר חיבורים כרגע, מפסיקים להציף ומנסים שוב מאוחר יותר, תיקון נתיב החסד",
  "apkBase64Parts": [
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/home/bayit-app.apk.b64.part1",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/home/bayit-app.apk.b64.part2"
  ],
- "sha256": "95f5b30c6c89cff49c72242948c7f3d9ae7b75e2e82d4dffc8f51990e3834617",
+ "sha256": "6ae4db02ec1a0fe17d5ef1a5f79f05c4aacabd0d01c7ed793daf176784ec67aa",
  "mandatory": false
 }
