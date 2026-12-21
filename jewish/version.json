@@ -1,8 +1,8 @@
 {
- "versionCode": 17,
- "versionName": "1.9.1",
- "changelog": "אוצרות 1.9.1: התראת עדכון בשורת המשימות גם בלי לפתוח את האפליקציה — בדיקה חסכונית בסוללה פעם בכמה שעות, פעם אחת לכל גרסה.",
+ "versionCode": 18,
+ "versionName": "1.10.0",
+ "changelog": "אוצרות 1.10.0: הערות הלכתיות תמיד בכתום קטן ורק כששייכות ליום, עם מתג הסתרה; תפילה אישית ושמות חולים בהגדרות, פסוקי שם בסוף שמונה עשרה; ספרי הלכה ומוסר נוספים ופורטלים פתוחים.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
- "sha256": "ca2484b495dbab2774efc6de0f025d7991c1876e98acdac349d876b47aaf2e6e",
+ "sha256": "c53ee83c9375a50caa15d9ebef790a201cbb194b1bc9bcff7f2d532037816fbf",
  "mandatory": false
 }
