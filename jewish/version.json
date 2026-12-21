@@ -1,8 +1,8 @@
 {
- "versionCode": 19,
- "versionName": "1.10.1",
- "changelog": "אוצרות 1.10.1: פסוקי שם לא רק תהלים קי״ט — בחירת מקור בהגדרות: פסוק תנ״ך שמתחיל ומסתיים באותיות השם, קי״ט לפי אותיות, או פסוקים אישיים.",
+ "versionCode": 20,
+ "versionName": "1.10.2",
+ "changelog": "אוצרות 1.10.2: ברכת כהנים רק בשחרית/מוסף/מנחת תענית/נעילה, לא במנחה רגילה ובערבית; שים שלום/שלום רב לפי תפילה ונוסח; תחנון רק כשאומרים; כותרות ברכה קטנות מובחנות והערות הלכה כתומות רק שייכות.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
- "sha256": "c55610a04d00a78a0dc00b247044edbe1bcf5caedc24b9898813ae1bbfbd7eb3",
+ "sha256": "f81bd4b47abc0377e8ce6cb99586d872fb5468c95cd759be22fa304e3511a1d2",
  "mandatory": false
 }
