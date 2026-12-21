@@ -1,7 +1,7 @@
 {
- "versionCode": 3,
- "versionName": "1.2.0",
+ "versionCode": 4,
+ "versionName": "1.3.0",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64",
- "sha256": "f9d00598ed639b5c5b2efa1d765c21da40757fb15d349ce91678cc290ff5f3b6",
- "changelog": "תרשומת 1.2.0: הקלטות גדולות מעל 20MB מועלות בחלקים עם התקדמות ומתומללות במפתח Gemini, בלי מגבלת 19MB. כולל דוגמת תרשומת, תצוגה מקדימה וייבוא סגנון"
+ "sha256": "6204762202a0bdf48803882ed545b44e7a1043572bd8818431f175573ab6eb69",
+ "changelog": "תרשומת 1.3.0: יש תמלול מוכן ממקום אחר? הדבק, הדבק מהלוח או ייבא TXT/DOCX, מלא פרטי פגישה, והאפליקציה תעשה רק תרשומת בפורמט שלך, בלי מפתח, עם DOCX ושיתוף"
 }
