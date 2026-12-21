@@ -1,9 +1,9 @@
 {
- "versionCode": 23,
- "versionName": "2.0.1",
+ "versionCode": 24,
+ "versionName": "2.0.2",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
  "apkBase64": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
- "sha256": "3a8cd2c4db0a2aee4795b529ffa48b19d4a6efb54c7298dd159bcfb1aeb8fe6b",
+ "sha256": "309573572bc9bd86aaae13d3ef70dfb3d4b7bd5f41fdd7ba2f6800bd6d9eea27",
  "mandatory": false,
- "changelog": "אוצרות פלוס 2.0.1: תיקון פתיחה. מתקינה לצד הישנה; גבה מהישנה, שחזר בחדשה, ואז אפשר להסיר את הישנה."
+ "changelog": "אוצרות פלוס 2.0.2: תיקון פתיחה (בנייה על שלד האפליקציה המקורית). מתקינה לצד הישנה; גבה מהישנה, שחזר בחדשה, ואז אפשר להסיר את הישנה."
 }
