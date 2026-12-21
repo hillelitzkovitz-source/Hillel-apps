@@ -1,8 +1,8 @@
 {
- "versionCode": 7,
- "versionName": "1.1.0",
- "changelog": "אווירא צפת 1.1.0: תפריט ותמונות מעודכנים מהתפריט העדכני של המסעדה — כל המנות, המחירים, התוספות והשתייה.",
+ "versionCode": 8,
+ "versionName": "1.1.1",
+ "changelog": "אווירא צפת 1.1.1: שליחת הזמנה בוואטסאפ ל־050-267-9718, עם בון מעוצב כמו בון מסעדה אמיתי, לוגו אווירא, תצוגה מקדימה ושיתוף כתמונה.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/avira/avira-pizza.apk.b64",
- "sha256": "121bf6f6a85bd342407e4fb210d7c8040f2c2d2086343b238aeb3c64a6389606",
+ "sha256": "12c00b06a7049143a4133afc087b11449245fea0e3bbd3c6c0ea8be9410fafa5",
  "mandatory": false
 }
