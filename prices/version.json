@@ -1,8 +1,8 @@
 {
- "versionCode": 7,
- "versionName": "2.5.0",
- "changelog": "שווה 2.5.0: תיקון עמוק לרמי לוי/יוחננוף/אושר עד — FTPS בדיוק כמו הסקרייפר הרשמי (PASV, בלי PROT/OPTS, TYPE A, אחת־אחת לא במקביל) + גיבוי אתר מתוקן (טוקן מתחלף, cd=/), ותיקון התראות כפולות ברקע",
+ "versionCode": 8,
+ "versionName": "2.6.0",
+ "changelog": "שווה 2.6.0: שרת רמי לוי/יוחננוף/אושר עד סוגר חיבורים כרגע (גם אצל אחרים) — מפסיקים להציף אותו, מצב ״ינוסה שוב מאוחר יותר״ עם ניסיון חוזר מתוזמן, מחיר רמי לוי ארצי מגיבוי מי זול בכרטיס מוצר, ותיקון נתיב החסד",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/prices/prices-app.apk.b64",
- "sha256": "dd0980302640fedb39544555f0975c86aff3e9ab7da579a4b0263bd1d49bb206",
+ "sha256": "0ccf86343db427713954689d7ff07cec9b2572387c35d6d58960939373ce149e",
  "mandatory": false
 }
