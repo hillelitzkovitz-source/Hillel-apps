@@ -1,8 +1,8 @@
 {
- "versionCode": 1,
- "versionName": "1.0.0",
- "changelog": "טבע־שווה 1.0.0: שווה לחנויות טבע ומוצרים אורגניים — סינון אורגני/טבעוני/ללא גלוטן/ללא סוכר, כרטיסי חנויות טבע עם סטטוס כן, קישורי חיפוש לאתרים הרשמיים והזנת מחיר ידנית שנכנסת להשוואה.",
+ "versionCode": 2,
+ "versionName": "1.1.0",
+ "changelog": "טבע־שווה 1.1.0: חיפוש מוכן בחנויות הטבע עצמן לפי שם/ברקוד — ניצת הדובדבן, טבע קסטל ב־Wolt, אניס, בנימינה, ערן אורגני, זסט ומחסני הטבעונות, עם כפתור הזנת מחיר מהירה ליד כל חיפוש.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64",
- "sha256": "80b7b948567d96ff291a661bbfd977ace4a58937c430e91c1efb3487c77a899d",
+ "sha256": "bce1875fe80236772e353712f722ccfb4d9cbcd0934c451a548b02d7ed9583d9",
  "mandatory": false
 }
