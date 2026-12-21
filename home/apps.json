@@ -4,6 +4,17 @@
  "note": "מרשם האפליקציות של הבית. אפליקציה חדשה: הוסף כאן רשומה והיא תופיע בבית אוטומטית.",
  "apps": [
   {
+   "id": "shamayim",
+   "name": "שָׁמַיִם",
+   "pkg": "il.shamayim.app",
+   "folder": "weather",
+   "repo": "Hillel-Apps",
+   "icon": "🌦️",
+   "color": "#1b5b96",
+   "moment": "boker",
+   "desc": "מזג אוויר חכם, השוואת מודלים ומה יקרה שעה־שעה"
+  },
+  {
    "id": "otzrot",
    "name": "אוצרות",
    "pkg": "il.otzrot.app",
