@@ -1,7 +1,7 @@
 {
- "versionCode": 9,
- "versionName": "1.8.0",
+ "versionCode": 10,
+ "versionName": "1.8.1",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64",
- "sha256": "059f638b43e32073afd924ff128b9581c7f53fd5a458be8a49faf4a519ac48a7",
- "changelog": "תרשומת 1.8.0: בלי שורת מקרא, שם קובץ DOCX במבנה תאריך - כותרת -, ומרווח נעים אחרי כל בולט"
+ "sha256": "6357536e6c8c2b2c77af5afff10ffc43afdb27acfd65409851e1c5364830bb34",
+ "changelog": "תרשומת 1.8.1: שם קובץ DOCX בדיוק במבנה הדוגמאות — תאריך רווח מקףכותרתמקף, בלי רווחים סביב הכותרת"
 }
