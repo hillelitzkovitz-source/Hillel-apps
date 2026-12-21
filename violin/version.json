@@ -1,7 +1,7 @@
 {
- "versionCode": 2,
- "versionName": "1.1.0",
+ "versionCode": 3,
+ "versionName": "1.1.1",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/kinor-app.apk.b64",
- "sha256": "feb401098a4b0d8d82ff4272eed2309b28406b51cc0daee1645da87d6d70a50e",
- "changelog": "מינואטה 1.1.0: שם ולוגו חדשים, עיצוב ארמון, חיפוש מנגינה ותווים, ניתוח הקלטה עדין"
+ "sha256": "80094508630634d5c255a172119671fba6ecebd11b84f49cb12fc5b8bc819071",
+ "changelog": "לירה של חנה 1.1.1: שם חדש לכל המנגינות, לוגו לירה בארמון, חנה בברכות, בדיקת עדכון מחוזקת"
 }
