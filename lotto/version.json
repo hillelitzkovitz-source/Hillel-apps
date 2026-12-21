@@ -1,7 +1,7 @@
 {
- "versionCode": 2,
- "versionName": "1.1.0",
+ "versionCode": 3,
+ "versionName": "1.2.0",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/lotto/lotto-app.apk.b64",
- "sha256": "44b10ab271842ffae3d1509b4b89f57325a9e6ce7384b596c8d9d882a4588820",
- "changelog": "מזל־חכם 1.1.0: סטטיסטיקה על 1,390 הגרלות מוטמעות, חלונות ניתוח, זוגות ושלשות, גרף סכומים, אסטרטגיות חדשות ומחולל דאבל לוטו שתי שורות בולט עם שמירה ובדיקת זכייה"
+ "sha256": "8953d18f0d82ccdb36638ac27ff337061ea56e463a2861b354aa14071ea8ea88",
+ "changelog": "מזל־חכם 1.2.0: הסבר ברור לכל אסטרטגיה (כולל מה זה אקראי), תוצאת סטטיסטיקה גלויה ליד כל שורה — שכיחות, חם/קר, פער וסכום — וכרטיס סטטיסטיקה בולט במסך הבית"
 }
