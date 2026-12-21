@@ -1,11 +1,11 @@
 {
- "versionCode": 3,
- "versionName": "2.1.0",
- "changelog": "בית 2.1.0: אותו תיקון מחירים — שרת רמי לוי/יוחננוף/אושר עד סוגר חיבורים כרגע, מפסיקים להציף ומנסים שוב מאוחר יותר, תיקון נתיב החסד",
+ "versionCode": 4,
+ "versionName": "2.2.0",
+ "changelog": "בית 2.2.0: מנוע מחירים מעודכן — סנכרון כל הסניפים בארץ ברקע, סניף קרוב נכון, מחיר עם תאריך עדכון ומחיר רמי לוי מגיבוי מי זול",
  "apkBase64Parts": [
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/home/bayit-app.apk.b64.part1",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/home/bayit-app.apk.b64.part2"
  ],
- "sha256": "6ae4db02ec1a0fe17d5ef1a5f79f05c4aacabd0d01c7ed793daf176784ec67aa",
+ "sha256": "314814daf66c2b980f3450a48e3b63a76591f26fb013e457f42ebf032cb84041",
  "mandatory": false
 }

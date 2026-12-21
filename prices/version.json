@@ -1,8 +1,8 @@
 {
- "versionCode": 8,
- "versionName": "2.6.0",
- "changelog": "שווה 2.6.0: שרת רמי לוי/יוחננוף/אושר עד סוגר חיבורים כרגע (גם אצל אחרים) — מפסיקים להציף אותו, מצב ״ינוסה שוב מאוחר יותר״ עם ניסיון חוזר מתוזמן, מחיר רמי לוי ארצי מגיבוי מי זול בכרטיס מוצר, ותיקון נתיב החסד",
+ "versionCode": 9,
+ "versionName": "2.7.0",
+ "changelog": "שווה 2.7.0: סנכרון כל הסניפים בארץ ברקע מהקרוב לרחוק עם התקדמות ועצירה/המשך, תיקון בחירת סניף קרוב (סופר פארם מרום נווה), וכל מחיר מציג מעודכן לתאריך",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/prices/prices-app.apk.b64",
- "sha256": "0ccf86343db427713954689d7ff07cec9b2572387c35d6d58960939373ce149e",
+ "sha256": "45df20f7f49993de5f2d287c013f219ace2c16a98c6d91e4edf1e1a491c6f86e",
  "mandatory": false
 }
