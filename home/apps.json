@@ -134,6 +134,17 @@
    "color": "#4a2a72",
    "moment": "erev",
    "desc": "ארמון הצלילים של חנה: כל מנגינה, תווים, הופעה וניתוח עדין"
+  },
+  {
+   "id": "adina",
+   "name": "עדינה",
+   "pkg": "il.adina.app",
+   "folder": "fashion",
+   "repo": "Hillel-Apps",
+   "icon": "👗",
+   "color": "#b08a4f",
+   "moment": "ishto",
+   "desc": "מותגים צנועים, חיפוש וסייל ליעל"
   }
  ]
 }
