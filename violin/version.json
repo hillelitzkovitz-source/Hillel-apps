@@ -1,7 +1,7 @@
 {
- "versionCode": 3,
- "versionName": "1.1.1",
+ "versionCode": 4,
+ "versionName": "1.2.0",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/kinor-app.apk.b64",
- "sha256": "80094508630634d5c255a172119671fba6ecebd11b84f49cb12fc5b8bc819071",
- "changelog": "לירה של חנה 1.1.1: שם חדש לכל המנגינות, לוגו לירה בארמון, חנה בברכות, בדיקת עדכון מחוזקת"
+ "sha256": "d900ff360516fda1a5eb78cd1a39b953605d66dbc4a2e9d7ded4ab7f58380f4d",
+ "changelog": "לירה של חנה 1.2.0: כינור מצויר בלוגו ובבית, מסך תווים גדול עם רמות וסולמות לבחירה, דוגמה מנוגנת והדגשת תו"
 }
