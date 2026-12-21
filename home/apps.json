@@ -126,14 +126,14 @@
   },
   {
    "id": "kinor",
-   "name": "קשת",
+   "name": "מינואטה",
    "pkg": "il.kinor.app",
    "folder": "violin",
    "repo": "Hillel-Apps",
    "icon": "🎻",
-   "color": "#6b4e9b",
+   "color": "#4a2a72",
    "moment": "erev",
-   "desc": "כינור לבת: מינואט, אימון והופעה לסבתא"
+   "desc": "כינור בארמון: מינואט, תווים, הופעה וניתוח עדין"
   }
  ]
 }
