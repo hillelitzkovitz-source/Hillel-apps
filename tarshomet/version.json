@@ -1,7 +1,7 @@
 {
- "versionCode": 7,
- "versionName": "1.6.0",
+ "versionCode": 8,
+ "versionName": "1.7.0",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64",
- "sha256": "241344c25bc44c392afd25d43d142f4fb0725ba2c5dab47ac3efbad6852626f8",
- "changelog": "תרשומת 1.6.0: ניסוח מלוטש כבדוגמאות, דרישת חומרים בסוף במקום סיכום, ממצאים מודגשים בירוק בהיר ושמות קבצים ומסמכים בצהוב, עם מקרא"
+ "sha256": "972f659f9468135dae0bc78cfa955289896e0fa0976933a82397b3b2f715fe0c",
+ "changelog": "תרשומת 1.7.0: פיסוק ובולטים ב־RTL נכון, מספרים ושעות ואנגלית לא מתהפכים, מרקור צהוב של קובץ או מסמך רק בפעם הראשונה"
 }
