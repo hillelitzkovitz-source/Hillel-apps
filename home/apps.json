@@ -48,6 +48,17 @@
    "desc": "מה הכי זול, ליד הבית ובכל הארץ"
   },
   {
+   "id": "teva",
+   "name": "טבע־שווה",
+   "pkg": "il.tevashaveh.app",
+   "folder": "teva",
+   "repo": "Hillel-Apps",
+   "icon": "🌿",
+   "color": "#15803d",
+   "moment": "super",
+   "desc": "אורגני בלי לשלם ביוקר: חנויות טבע ומחירים"
+  },
+  {
    "id": "hotam",
    "name": "חותם",
    "pkg": "il.kashrutbayit.app",
