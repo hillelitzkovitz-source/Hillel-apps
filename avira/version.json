@@ -1,8 +1,8 @@
 {
- "versionCode": 10,
- "versionName": "1.2.1",
- "changelog": "אווירא 1.2.1: עמדת הזמנות והדפסת בונים למטבח ולפיצה, וסגירת הזמנות על ידי מנהל כשנגמר המלאי עם הודעה ללקוחות.",
+ "versionCode": 11,
+ "versionName": "1.2.2",
+ "changelog": "אווירא 1.2.2: הוסרה שליחה ישירה לוואטסאפ, שיתוף בון בלבד.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/avira/avira-pizza.apk.b64",
- "sha256": "b684c8fe5f7088e9be1cf0050fac53be91ed0d4300e3339b5fa6642bc6b7de45",
- "mandatory": false
+ "sha256": "b0f2069d17c06c587ada5798e7f7c1670da797a671bd3a5fd07fb23c71437535",
+ "mandatory": true
 }
