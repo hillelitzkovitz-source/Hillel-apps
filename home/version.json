@@ -1,11 +1,11 @@
 {
- "versionCode": 5,
- "versionName": "2.2.1",
- "changelog": "בית 2.2.1: כל הסניפים בארץ ברקע, סניף קרוב נכון, מחיר עם תאריך עדכון ורמי לוי מגיבוי מי זול",
+ "versionCode": 6,
+ "versionName": "2.2.2",
+ "changelog": "בית 2.2.2: סנכרון כל הסניפים ברקע בלי לקפיא את המסך, עדכוני סטטוס מרוסנים",
  "apkBase64Parts": [
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/home/bayit-app.apk.b64.part1",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/home/bayit-app.apk.b64.part2"
  ],
- "sha256": "3d54b68c293cfaedc4ca9ffcf261aba0b35f147d63d6aaa5251f113bd02d8b00",
+ "sha256": "300f653ee888a9643643a3bb22441539d33d4f4386ea3b1b685e566b0c14cc2d",
  "mandatory": false
 }
