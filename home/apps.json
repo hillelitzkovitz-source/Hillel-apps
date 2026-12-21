@@ -159,14 +159,14 @@
   },
   {
    "id": "tarshomet",
-   "name": "תרשומת",
+   "name": "מבקר",
    "pkg": "il.tarshomet.app",
    "folder": "tarshomet",
    "repo": "Hillel-Apps",
-   "icon": "🎙️",
+   "icon": "🛡️",
    "color": "#102034",
    "moment": "avoda",
-   "desc": "תמלול שיחות בעברית ותרשומת DOCX"
+   "desc": "ביקורת פנימית: תמלול, תרשומת ודוח ביקורת מהתרשומות"
   },
   {
    "id": "lotto",

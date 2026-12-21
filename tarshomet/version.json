@@ -1,7 +1,7 @@
 {
- "versionCode": 17,
- "versionName": "1.12.2",
+ "versionCode": 18,
+ "versionName": "2.0.0",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64",
- "sha256": "bbc86da08fd6eae807fa3c05e7038064796b651f2ed771f7f3a6c7a4d133b64e",
- "changelog": "תרשומת 1.12.2: תיקון העלאת הקלטה שנתקעה — העלאה ותמלול ישירים מהמכשיר עם פס התקדמות אמיתי, ביטול וניסיון חוזר, ובדיקת מפתח Gemini בלחיצה"
+ "sha256": "48da1922ef204befa67e5329751246ce31241a3d30e13bc55250a6ec4e592634",
+ "changelog": "שם חדש: מבקר — ביקורת פנימית. דוח ביקורת מהתרשומות: בחירת תרשומות קיימות או ייבוא כמה DOCX, ממצאים, המלצות ודרישת חומרים, ייבוא פורמט דוח בהגדרות, יצוא DOCX."
 }
