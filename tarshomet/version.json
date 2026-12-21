@@ -1,7 +1,7 @@
 {
- "versionCode": 11,
- "versionName": "1.9.0",
+ "versionCode": 12,
+ "versionName": "1.9.1",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64",
- "sha256": "cfaa48c0479aa45e10c986e1d140d8dc199b95d35b6c063ba58aebc65205f0d7",
- "changelog": "תרשומת 1.9.0: כותרת ושם קובץ במבנה תרשומת פגישה בנושא … מיום … -איש קשר- חברה, עם שדות נושא, תאריך, איש קשר וחברה"
+ "sha256": "f0878efa8b57008c231d457b044ac94ce3281fd0268ac98caf84efa2cffa5a44",
+ "changelog": "תרשומת 1.9.1: כותרת ושם קובץ תרשומת פגישה בנושא … מיום … -איש קשר- חברה, שדות נושא/תאריך/איש קשר/חברה, וביטול קו אדום של בדיקת איות ב־DOCX"
 }
