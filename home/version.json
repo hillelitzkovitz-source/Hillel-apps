@@ -1,11 +1,11 @@
 {
- "versionCode": 9,
- "versionName": "2.3.2",
- "changelog": "בית 2.3.2: במחירים, כל סניף מוצג בשם אמיתי, עיר, כתובת ומרחק — בלי מספרי סניף פנימיים.",
+ "versionCode": 10,
+ "versionName": "2.3.3",
+ "changelog": "בית 2.3.3: במחירים תוקן ״סניף 1״ — מספרי סניף נמחקים מהשם ונתונים ישנים נבנים מחדש.",
  "apkBase64Parts": [
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/home/bayit-app.apk.b64.part1",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/home/bayit-app.apk.b64.part2"
  ],
- "sha256": "34e94abfc6c435ae2ef51d039f2b2306f5d8cf3f557859956a45c416a82b2073",
+ "sha256": "895de0334d71c26b5e369ca77857f8bc3bdf738b71d42cb209adafe40b988d61",
  "mandatory": false
 }

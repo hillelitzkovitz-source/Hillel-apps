@@ -1,8 +1,8 @@
 {
- "versionCode": 14,
- "versionName": "2.8.2",
- "changelog": "שווה 2.8.2: כל סניף מוצג בשם אמיתי, עיר, כתובת ומרחק — בלי מספרי סניף פנימיים כמו ״סניף 2״. גם נתונים שנשמרו מגרסאות קודמות מתויגים מחדש, ותאריכי מבצעים ושגיאות בעברית ברורה.",
+ "versionCode": 15,
+ "versionName": "2.8.3",
+ "changelog": "שווה 2.8.3: תוקן ״רמי לוי סניף 1״ — כל אזכור מספר סניף נמחק מהשם, ונתוני סניפים ישנים נמחקים בעדכון ונבנים מחדש בסנכרון. רק שם, עיר, כתובת ומרחק.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/prices/prices-app.apk.b64",
- "sha256": "a1660d31d2512fa37f9ed2260d06da6fe6082ef4802c3cf68f9e2ba5730a091e",
+ "sha256": "934757b48e4c023ef9c0d7a88fecd5d812883dec3fbf119d586d72fb3ed7da9b",
  "mandatory": false
 }
