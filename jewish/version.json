@@ -1,6 +1,7 @@
 {
  "versionCode": 21,
  "versionName": "1.10.3",
+ "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
  "apkBase64": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
  "apkUrl": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
  "sha256": "4156d40281cba768c23c8f7fc699cf67240f71aa9b71aa93c0a32afca8beda55",
