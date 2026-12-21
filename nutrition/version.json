@@ -1,8 +1,8 @@
 {
-  "versionCode": 10,
-  "versionName": "1.4.0",
-  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64",
-  "sha256": "a0e0c4870d367b5c31a04d07bdff1c3c2d3010e27ac8791cb0dd5d5500e7165d",
-  "changelog": "פולס 1.4.0: סריקת ברקוד שמזהה כמעט הכול — מאגר מוצרים ישראלי מובנה עם 37,752 ברקודים מקבצי שקיפות המחירים הרשמיים (עובד גם בלי אינטרנט), ערכים ותמונה מ־Open Food Facts כשקיימים, תמונה לכל מוצר (או צילום שלכם שנשמר), והערכת צמרת מסומנת כשאין ערכי תווית. מוצרי חנויות טבע וניצת הדובדבן מזוהים עכשיו בשם. כל הנתונים נשמרים.",
-  "mandatory": false
+ "versionCode": 11,
+ "versionName": "1.4.1",
+ "changelog": "פולס 1.4.1: התראת עדכון בשורת המשימות גם בלי לפתוח את האפליקציה — בדיקה חסכונית בסוללה פעם בכמה שעות, פעם אחת לכל גרסה.",
+ "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64",
+ "sha256": "b001f23c3ab44ea8cf4219f507f21ecd694ad91367d8e3775eefd9d61e9cd8fa",
+ "mandatory": false
 }

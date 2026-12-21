@@ -1,7 +1,8 @@
 {
- "versionCode": 4,
- "versionName": "1.2.0",
+ "versionCode": 5,
+ "versionName": "1.2.1",
+ "changelog": "לירה של חנה 1.2.1: התראת עדכון בשורת המשימות גם בלי לפתוח את האפליקציה — בדיקה חסכונית בסוללה פעם בכמה שעות, פעם אחת לכל גרסה.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/kinor-app.apk.b64",
- "sha256": "d900ff360516fda1a5eb78cd1a39b953605d66dbc4a2e9d7ded4ab7f58380f4d",
- "changelog": "לירה של חנה 1.2.0: כינור מצויר בלוגו ובבית, מסך תווים גדול עם רמות וסולמות לבחירה, דוגמה מנוגנת והדגשת תו"
+ "sha256": "50493784c9b99264c8cfa8d2162e7d2abe21e8e195dff1af1fe16c0b4b5cda0d",
+ "mandatory": false
 }

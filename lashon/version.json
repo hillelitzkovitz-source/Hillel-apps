@@ -1,8 +1,8 @@
 {
-  "versionCode": 7,
-  "versionName": "1.3.0",
-  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/lashon/lashon-app.apk.b64",
-  "sha256": "2f6a2f9b97fa2f1673abca7bb347c20873eb1ca46686768e8253a1245bb4db4d",
-  "changelog": "לשון־פרו 1.3.0: מאגרים כפולים ויותר — 157 פריטי ראמ״ה רשמיים, 144 טקסטים מקוריים לקריאה (24 לכל כיתה), 74 רעיונות כתיבה, 19 מחוונים, 36 רשימות הכתבה, 300 מילות אוצר מילים, 24 קטעי שטף ו־72 תרגילי ידע לשוני עם תשובות.",
-  "mandatory": false
+ "versionCode": 8,
+ "versionName": "1.3.1",
+ "changelog": "לשון־פרו 1.3.1: התראת עדכון בשורת המשימות גם בלי לפתוח את האפליקציה — בדיקה חסכונית בסוללה פעם בכמה שעות, פעם אחת לכל גרסה.",
+ "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/lashon/lashon-app.apk.b64",
+ "sha256": "3f944aea47374f510d719cb1cde5d16be9b2d578727b58322505a3d8c30bf91e",
+ "mandatory": false
 }

@@ -1,8 +1,8 @@
 {
-  "versionCode": 5,
-  "versionName": "1.0.4",
-  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/ivchun/ivchun-app.apk.b64",
-  "sha256": "eb5b382736bbbda21aadab9bcceea737f453f31aa65e1aba3b00395ab2cfe4e9",
-  "changelog": "אבחון־פרו 1.0.4: חיזוק חלון העדכון האוטומטי — בדיקה אחרי פתיחת PIN ובחזרה לאפליקציה, ניסיון חוזר אם אין חיבור, ושורת אבחון בהגדרות. כל הנתונים וההגדרות נשמרים.",
-  "mandatory": false
+ "versionCode": 6,
+ "versionName": "1.0.5",
+ "changelog": "אבחון־פרו 1.0.5: התראת עדכון בשורת המשימות גם בלי לפתוח את האפליקציה — בדיקה חסכונית בסוללה פעם בכמה שעות, פעם אחת לכל גרסה.",
+ "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/ivchun/ivchun-app.apk.b64",
+ "sha256": "19fa93791eb56033f3db41dd3c000086fe8c815e3b496defeb3625ff6c077b64",
+ "mandatory": false
 }

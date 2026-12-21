@@ -1,11 +1,11 @@
 {
- "versionCode": 7,
- "versionName": "2.3.0",
- "changelog": "בית 2.3.0: מנוע מחירים מהיר — חיפוש מיידי מהנתונים השמורים, חנויות קרובות גם כשהרדיוס ריק, מיקום עם זמן קצוב, סנכרון רקע עדין שלא חונק את המסך",
+ "versionCode": 8,
+ "versionName": "2.3.1",
+ "changelog": "בית 2.3.1: התראת עדכון בשורת המשימות גם בלי לפתוח את האפליקציה — בדיקה חסכונית בסוללה פעם בכמה שעות, פעם אחת לכל גרסה.",
  "apkBase64Parts": [
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/home/bayit-app.apk.b64.part1",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/home/bayit-app.apk.b64.part2"
  ],
- "sha256": "4ef6af43b10dd62e194760b62f05e708d0bbff47501e95cd50e2205d9e3269ea",
+ "sha256": "c3d012e0cd56fa7c0f378ce6b5015b95645aa8a5a20f57ac4041058d10f4f18c",
  "mandatory": false
 }

@@ -1,8 +1,8 @@
 {
- "versionCode": 12,
- "versionName": "2.8.0",
- "changelog": "שווה 2.8.0: פתיחה וחיפוש מהירים מהנתונים השמורים, חנויות קרובות עם מרחק והרחבת רדיוס אוטומטית, מיקום עם זמן קצוב וברירת מחדל פתח תקווה–גבעת שמואל, סנכרון רקע עדין עם כפתור עצירה",
+ "versionCode": 13,
+ "versionName": "2.8.1",
+ "changelog": "שווה 2.8.1: התראת עדכון בשורת המשימות גם בלי לפתוח את האפליקציה — בדיקה חסכונית בסוללה פעם בכמה שעות, פעם אחת לכל גרסה.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/prices/prices-app.apk.b64",
- "sha256": "4575ce0c325939b5da16cf6ce8fe17e2aeb1408fb85f5810b4d750fc954ed2f0",
+ "sha256": "6cd81fac4c17903113a296e918ab6572f6500ed3acd2341e956c41c49e38cce6",
  "mandatory": false
 }

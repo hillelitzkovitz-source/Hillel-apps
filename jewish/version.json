@@ -1,8 +1,8 @@
 {
-  "versionCode": 16,
-  "versionName": "1.9.0",
-  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
-  "sha256": "d87b89c8c3f69a0df3a158845c86b552ccce1a42a00770b05afa3d72acc17189",
-  "changelog": "אוצרות 1.9.0: תיקון תענית (בי״א בטבת אין קריאה לתענית ציבור ואבינו מלכנו כפול), ספרי מוסר והלכה מורחבים, משניות בצורת דף עם ברטנורא ורמב״ם, צורת דף גמרא מדויקת יותר, וכרטיסי מקור רשמיים לשוטנשטיין/מתיבתא/עוז והדר/קהתי/דרשו.",
-  "mandatory": false
+ "versionCode": 17,
+ "versionName": "1.9.1",
+ "changelog": "אוצרות 1.9.1: התראת עדכון בשורת המשימות גם בלי לפתוח את האפליקציה — בדיקה חסכונית בסוללה פעם בכמה שעות, פעם אחת לכל גרסה.",
+ "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
+ "sha256": "ca2484b495dbab2774efc6de0f025d7991c1876e98acdac349d876b47aaf2e6e",
+ "mandatory": false
 }

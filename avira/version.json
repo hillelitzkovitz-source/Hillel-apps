@@ -1,8 +1,8 @@
 {
-  "versionCode": 5,
-  "versionName": "1.0.4",
-  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/avira/avira-pizza.apk.b64",
-  "sha256": "fd1199555013ecd94bb23e891d7c75267a53d9ac214af2e5b4a9075f1185d198",
-  "changelog": "אווירא צפת 1.0.4: חלונית העדכון האוטומטית אמינה יותר — בדיקה בכל פתיחה ובחזרה לאפליקציה, ניסיון חוזר אם הבדיקה נכשלה, ורישום של בדיקת העדכון האחרונה במסך האודות. ההתקנה מעל הקיים, בלי למחוק נתונים.",
-  "mandatory": false
+ "versionCode": 6,
+ "versionName": "1.0.5",
+ "changelog": "אווירא צפת 1.0.5: התראת עדכון בשורת המשימות גם בלי לפתוח את האפליקציה — בדיקה חסכונית בסוללה פעם בכמה שעות, פעם אחת לכל גרסה.",
+ "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/avira/avira-pizza.apk.b64",
+ "sha256": "aba21bf67b7690201b30cddde0aa2b1636f25fd5cb8f322c692fbcbb49b73810",
+ "mandatory": false
 }

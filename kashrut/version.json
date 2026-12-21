@@ -1,8 +1,8 @@
 {
-  "versionCode": 6,
-  "versionName": "1.0.5",
-  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/kashrut/kashrut-app.apk.b64",
-  "sha256": "aaffdee8b4a883899c65cd5d7aacfaf2409c58120fe21cccfd605f5d1f912cc9",
-  "changelog": "חותם 1.0.5: חלונית העדכון האוטומטית אמינה יותר — בדיקה בכל פתיחה ובחזרה לאפליקציה, ניסיון חוזר אם הבדיקה נכשלה, ורישום של בדיקת העדכון האחרונה במסך האודות. ההתקנה מעל הקיים, בלי למחוק נתונים.",
-  "mandatory": false
+ "versionCode": 7,
+ "versionName": "1.0.6",
+ "changelog": "חותם 1.0.6: התראת עדכון בשורת המשימות גם בלי לפתוח את האפליקציה — בדיקה חסכונית בסוללה פעם בכמה שעות, פעם אחת לכל גרסה.",
+ "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/kashrut/kashrut-app.apk.b64",
+ "sha256": "13848bc8cf9aa2cd65fbc4a133967894027d343506bf0a8bce3706efb310f5e1",
+ "mandatory": false
 }
