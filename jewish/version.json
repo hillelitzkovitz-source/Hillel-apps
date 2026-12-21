@@ -1,8 +1,8 @@
 {
-  "versionCode": 14,
-  "versionName": "1.7.1",
+  "versionCode": 15,
+  "versionName": "1.8.0",
   "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
-  "sha256": "8826a2234113d542143bdc397d08ff87a4cf4199320fbff79b6bb1328386e1ce",
-  "changelog": "אוצרות 1.7.1: תוקן נוסח תפילת הסגולה לפני כל תפילה לפי עריכת המשתמש.",
+  "sha256": "ab3c4b2b4a8220d5c7a6b1382889ad46174a2c4b657564eb5f57993f1a7afb23",
+  "changelog": "אוצרות 1.8.0: תוספות לפי זמן (רצה, יעלה ויבוא, על הניסים ועוד) מוצגות רק כשרלוונטי היום, לוח ניווט בתוך תפילה וספר, ועיצוב ספר מודפס גם לתנ״ך, ש״ס, משניות, הלכה ותהילים.",
   "mandatory": false
 }
