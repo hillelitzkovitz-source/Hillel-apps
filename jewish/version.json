@@ -1,9 +1,9 @@
 {
- "versionCode": 22,
- "versionName": "2.0.0",
+ "versionCode": 23,
+ "versionName": "2.0.1",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
  "apkBase64": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
- "sha256": "f0bc422779c92eb99a68eae690cf83964979576e45eaabe24a588ee3fb942984",
+ "sha256": "3a8cd2c4db0a2aee4795b529ffa48b19d4a6efb54c7298dd159bcfb1aeb8fe6b",
  "mandatory": false,
- "changelog": "אוצרות פלוס 2.0.0: ש\"ס מלא בצורת הדף עם רש\"י/תוספות ופירוש נוסף, כל ספרי ההלכה והמוסר, הלכות בגופן אחיד, תפילות רק בתפילה וביום הנכונים. אוצרות פלוס מתקינה לצד הישנה. גבה מהישנה, שחזר בחדשה, ואז אפשר להסיר את הישנה."
+ "changelog": "אוצרות פלוס 2.0.1: תיקון פתיחה. מתקינה לצד הישנה; גבה מהישנה, שחזר בחדשה, ואז אפשר להסיר את הישנה."
 }
