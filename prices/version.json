@@ -1,8 +1,8 @@
 {
- "versionCode": 10,
- "versionName": "2.7.1",
- "changelog": "שווה 2.7.1: כל הסניפים בארץ ברקע עם התקדמות ועצירה/המשך, סניף קרוב נכון (גבעת-שמואל/פ״ת מזוהים, לא מרום נווה), וכל מחיר מעודכן לתאריך",
+ "versionCode": 11,
+ "versionName": "2.7.2",
+ "changelog": "שווה 2.7.2: תיקון קפיצות וקיפאון בזמן סנכרון כל הסניפים, ושדה חיפוש מוצר ברור בלשונית החיפוש ובבית עם תוצאות תוך כדי הקלדה",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/prices/prices-app.apk.b64",
- "sha256": "6858cea65c4e09c2527ecbc7098f5c9a4581f89397b95f95e5841d9349519d32",
+ "sha256": "b7cd36c44b9fba794dbfd86a3661cb15fdfa3c36bb35090b6bb34ef8c2794e01",
  "mandatory": false
 }
