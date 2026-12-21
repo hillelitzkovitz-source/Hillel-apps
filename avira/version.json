@@ -1,8 +1,8 @@
 {
- "versionCode": 8,
- "versionName": "1.1.1",
- "changelog": "אווירא צפת 1.1.1: שליחת הזמנה בוואטסאפ ל־050-267-9718, עם בון מעוצב כמו בון מסעדה אמיתי, לוגו אווירא, תצוגה מקדימה ושיתוף כתמונה.",
+ "versionCode": 9,
+ "versionName": "1.2.0",
+ "changelog": "אווירא 1.2.0: עמדת הזמנות לטלפון ייעודי, הדפסת בון טרמית למטבח ולעמדת פיצה, קליטת בון מוואטסאפ באישור התראות, והגדרת WhatsApp Business API.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/avira/avira-pizza.apk.b64",
- "sha256": "12c00b06a7049143a4133afc087b11449245fea0e3bbd3c6c0ea8be9410fafa5",
+ "sha256": "ee14ae1fdb0d6986196c9ba041ab3f86562a31e08334b66655720f075f35f321",
  "mandatory": false
 }
