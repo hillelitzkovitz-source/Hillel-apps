@@ -1,7 +1,7 @@
 {
- "versionCode": 16,
- "versionName": "1.12.1",
+ "versionCode": 17,
+ "versionName": "1.12.2",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64",
- "sha256": "3b21efae66db2af2cd88aa5eb61404f9c310d8010949763e3223bb5eb4a59a80",
- "changelog": "תרשומת 1.12.1: תיקון העלאת הקלטה שנתקעה — העלאה ותמלול ישירים מהמכשיר עם פס התקדמות אמיתי, ביטול, ניסיון חוזר אוטומטי ושגיאות ברורות בעברית"
+ "sha256": "bbc86da08fd6eae807fa3c05e7038064796b651f2ed771f7f3a6c7a4d133b64e",
+ "changelog": "תרשומת 1.12.2: תיקון העלאת הקלטה שנתקעה — העלאה ותמלול ישירים מהמכשיר עם פס התקדמות אמיתי, ביטול וניסיון חוזר, ובדיקת מפתח Gemini בלחיצה"
 }
