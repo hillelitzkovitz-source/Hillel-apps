@@ -1,8 +1,8 @@
 {
- "versionCode": 6,
- "versionName": "1.0.5",
- "changelog": "אווירא צפת 1.0.5: התראת עדכון בשורת המשימות גם בלי לפתוח את האפליקציה — בדיקה חסכונית בסוללה פעם בכמה שעות, פעם אחת לכל גרסה.",
+ "versionCode": 7,
+ "versionName": "1.1.0",
+ "changelog": "אווירא צפת 1.1.0: תפריט ותמונות מעודכנים מהתפריט העדכני של המסעדה — כל המנות, המחירים, התוספות והשתייה.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/avira/avira-pizza.apk.b64",
- "sha256": "aba21bf67b7690201b30cddde0aa2b1636f25fd5cb8f322c692fbcbb49b73810",
+ "sha256": "121bf6f6a85bd342407e4fb210d7c8040f2c2d2086343b238aeb3c64a6389606",
  "mandatory": false
 }
