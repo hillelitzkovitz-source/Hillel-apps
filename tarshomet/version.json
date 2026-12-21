@@ -1,7 +1,7 @@
 {
- "versionCode": 12,
- "versionName": "1.9.1",
+ "versionCode": 13,
+ "versionName": "1.10.0",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64",
- "sha256": "f0878efa8b57008c231d457b044ac94ce3281fd0268ac98caf84efa2cffa5a44",
- "changelog": "תרשומת 1.9.1: כותרת ושם קובץ תרשומת פגישה בנושא … מיום … -איש קשר- חברה, שדות נושא/תאריך/איש קשר/חברה, וביטול קו אדום של בדיקת איות ב־DOCX"
+ "sha256": "7c3cb6aed8927e4c7fc584eb6ceceb900f768ca1da18e5e528bab40d133af807",
+ "changelog": "תרשומת 1.10.0: שיתוף תמלול ישיר מ־Summary AI ומאפליקציות אחרות לתרשומת, הדבקה מהירה מהלוח, ייבוא מהורדות והסבר מדויק"
 }
