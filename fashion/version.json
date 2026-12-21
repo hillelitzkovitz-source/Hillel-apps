@@ -1,7 +1,7 @@
 {
- "versionCode": 2,
- "versionName": "1.1.0",
+ "versionCode": 3,
+ "versionName": "1.2.0",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/fashion/adina-app.apk.b64",
- "sha256": "764ec0bef389ad7fac5390a02fc27b68b31bdcb93e29a0de8bc656a6e471b59f",
- "changelog": "עדינה 1.1.0: מותגים בישראל (פקטורי 54, סטורי) ומדור ילדות (ג׳קאדי, טרטין דה שוקולה, פטי באטו)"
+ "sha256": "6affbf1985fe4fac638baff589d804befc21d3311d4749c81482d1af25022e7d",
+ "changelog": "וֵלָה VELE 1.2.0: שם ולוגו חדשים, סינון חכם לפי קטגוריה, קישורים מתוקנים, אתרי ילדות בישראל"
 }
