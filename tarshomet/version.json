@@ -1,7 +1,7 @@
 {
- "versionCode": 14,
- "versionName": "1.11.0",
+ "versionCode": 15,
+ "versionName": "1.12.0",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64",
- "sha256": "bfbe3dd8aa4d772cc0f2ca8deadc687de77a5c7a231bed5236c348ba58157055",
- "changelog": "תרשומת 1.11.0: תמלול ישיר מהקלטה לתרשומת בלי אפליקציות נוספות, מדריך מפתח Gemini חינמי, תמלול אוטומטי אחרי בחירת הקלטה"
+ "sha256": "4e57fee3117f8a77b0d98aa1cda9b17f662e8224bbfe3f6fbb062aa6b89b6075",
+ "changelog": "תרשומת 1.12.0: מעלים הקלטה והכול לבד, תמלול ותרשומת אוטומטית, ושיתוף שני קבצי DOCX, תמלול ותרשומת, בשם במבנה שלך"
 }
