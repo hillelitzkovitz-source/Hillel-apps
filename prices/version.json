@@ -1,8 +1,8 @@
 {
- "versionCode": 6,
- "versionName": "2.4.0",
- "changelog": "שווה 2.4.0: תיקון חיבור לרמי לוי/יוחננוף/אושר עד (FTPS), מצב כל הארץ מול הרדיוס שלי עם כיסוי ארצי ברקע, נתיב החסד נוספה, שופרסל כולל יש/דיל",
+ "versionCode": 7,
+ "versionName": "2.5.0",
+ "changelog": "שווה 2.5.0: תיקון עמוק לרמי לוי/יוחננוף/אושר עד — FTPS בדיוק כמו הסקרייפר הרשמי (PASV, בלי PROT/OPTS, TYPE A, אחת־אחת לא במקביל) + גיבוי אתר מתוקן (טוקן מתחלף, cd=/), ותיקון התראות כפולות ברקע",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/prices/prices-app.apk.b64",
- "sha256": "fdaa239847581fa96745b230eb9b9ac6fe1afea684aef1c3ad4e60e08fc96952",
+ "sha256": "dd0980302640fedb39544555f0975c86aff3e9ab7da579a4b0263bd1d49bb206",
  "mandatory": false
 }
