@@ -156,6 +156,17 @@
    "color": "#b08a4f",
    "moment": "ishto",
    "desc": "מותגים צנועים ליעל ולילדות, סייל וחדש"
+  },
+  {
+   "id": "tarshomet",
+   "name": "תרשומת",
+   "pkg": "il.tarshomet.app",
+   "folder": "tarshomet",
+   "repo": "Hillel-Apps",
+   "icon": "🎙️",
+   "color": "#102034",
+   "moment": "avoda",
+   "desc": "תמלול שיחות בעברית ותרשומת DOCX"
   }
  ]
 }
