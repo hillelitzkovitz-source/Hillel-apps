@@ -123,6 +123,17 @@
    "color": "#8a2e6d",
    "moment": "erev",
    "desc": "מרוץ לילה בהטיית הטלפון"
+  },
+  {
+   "id": "kinor",
+   "name": "קשת",
+   "pkg": "il.kinor.app",
+   "folder": "violin",
+   "repo": "Hillel-Apps",
+   "icon": "🎻",
+   "color": "#6b4e9b",
+   "moment": "erev",
+   "desc": "כינור לבת: מינואט, אימון והופעה לסבתא"
   }
  ]
 }
