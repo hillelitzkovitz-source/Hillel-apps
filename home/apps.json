@@ -167,6 +167,17 @@
    "color": "#102034",
    "moment": "avoda",
    "desc": "תמלול שיחות בעברית ותרשומת DOCX"
+  },
+  {
+   "id": "lotto",
+   "name": "מזל־חכם",
+   "pkg": "il.lotto.app",
+   "folder": "lotto",
+   "repo": "Hillel-Apps",
+   "icon": "🎱",
+   "color": "#5b3df0",
+   "moment": "erev",
+   "desc": "מחולל לוטו, סטטיסטיקות ובדיקת טפסים"
   }
  ]
 }
