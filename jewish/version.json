@@ -1,8 +1,8 @@
 {
- "versionCode": 18,
- "versionName": "1.10.0",
- "changelog": "אוצרות 1.10.0: הערות הלכתיות תמיד בכתום קטן ורק כששייכות ליום, עם מתג הסתרה; תפילה אישית ושמות חולים בהגדרות, פסוקי שם בסוף שמונה עשרה; ספרי הלכה ומוסר נוספים ופורטלים פתוחים.",
+ "versionCode": 19,
+ "versionName": "1.10.1",
+ "changelog": "אוצרות 1.10.1: פסוקי שם לא רק תהלים קי״ט — בחירת מקור בהגדרות: פסוק תנ״ך שמתחיל ומסתיים באותיות השם, קי״ט לפי אותיות, או פסוקים אישיים.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
- "sha256": "c53ee83c9375a50caa15d9ebef790a201cbb194b1bc9bcff7f2d532037816fbf",
+ "sha256": "c55610a04d00a78a0dc00b247044edbe1bcf5caedc24b9898813ae1bbfbd7eb3",
  "mandatory": false
 }
