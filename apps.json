@@ -1,0 +1,150 @@
+{
+ "version": 1,
+ "updated": "2026-12-21",
+ "note": "מרשם האפליקציות של הבית. אפליקציה חדשה: הוסף כאן רשומה והיא תופיע בבית אוטומטית.",
+ "apps": [
+  {
+   "id": "otzrot",
+   "name": "אוצרות",
+   "pkg": "il.otzrot.app",
+   "folder": "jewish",
+   "repo": "Hillel-Apps",
+   "icon": "📖",
+   "color": "#8a6d2f",
+   "moment": "boker",
+   "desc": "סידור, זמנים ובתי כנסת בכל הארץ"
+  },
+  {
+   "id": "pulse",
+   "name": "פולס",
+   "pkg": "il.nutripulse.app",
+   "folder": "nutrition",
+   "repo": "Hillel-Apps",
+   "icon": "🥗",
+   "color": "#2e7d5b",
+   "moment": "boker",
+   "desc": "תזונה, ברקודים ושעון"
+  },
+  {
+   "id": "hiyuch",
+   "name": "חיוך",
+   "pkg": "il.hiyuch.app",
+   "folder": "smile",
+   "repo": "Hillel-Apps",
+   "icon": "🦷",
+   "color": "#1f8a94",
+   "moment": "boker",
+   "desc": "צחצוח נכון, טיימר וסרטונים"
+  },
+  {
+   "id": "shaveh",
+   "name": "שווה",
+   "pkg": "il.salchacham.app",
+   "folder": "prices",
+   "repo": "Hillel-Apps",
+   "icon": "🏷️",
+   "color": "#1e7a52",
+   "moment": "super",
+   "desc": "מה הכי זול, ליד הבית ובכל הארץ"
+  },
+  {
+   "id": "hotam",
+   "name": "חותם",
+   "pkg": "il.kashrutbayit.app",
+   "folder": "kashrut",
+   "repo": "Hillel-Apps",
+   "icon": "✡️",
+   "color": "#5b4a8a",
+   "moment": "super",
+   "desc": "כשרות לפי הסטנדרטים שלך"
+  },
+  {
+   "id": "chef",
+   "name": "שף־בית",
+   "pkg": "il.taambait.app",
+   "folder": "",
+   "repo": "Taam-bait",
+   "icon": "👨‍🍳",
+   "color": "#c65b2e",
+   "moment": "super",
+   "desc": "מתכונים מהמוצרים והמכשירים שלך"
+  },
+  {
+   "id": "mas",
+   "name": "מס־חכם",
+   "pkg": "il.mashechzer.app",
+   "folder": "tax",
+   "repo": "Hillel-Apps",
+   "icon": "🧾",
+   "color": "#33415e",
+   "moment": "avoda",
+   "desc": "החזרי מס ולקוחות"
+  },
+  {
+   "id": "lashon",
+   "name": "לשון־פרו",
+   "pkg": "il.lashonbayit.app",
+   "folder": "lashon",
+   "repo": "Hillel-Apps",
+   "icon": "✏️",
+   "color": "#b45a7d",
+   "moment": "ishto",
+   "desc": "טקסטים, מחוונים ותלמידים"
+  },
+  {
+   "id": "ivchun",
+   "name": "אבחון־פרו",
+   "pkg": "il.ivchunbayit.app",
+   "folder": "ivchun",
+   "repo": "Hillel-Apps",
+   "icon": "🧩",
+   "color": "#6d4a7a",
+   "moment": "ishto",
+   "desc": "אבחון דידקטי ודוחות"
+  },
+  {
+   "id": "avira",
+   "name": "אווירא צפת",
+   "pkg": "il.avira.pizza",
+   "folder": "avira",
+   "repo": "Hillel-Apps",
+   "icon": "🍕",
+   "color": "#a03d2c",
+   "moment": "erev",
+   "desc": "הפיצה בצפת, תפריט והזמנה"
+  },
+  {
+   "id": "drift",
+   "name": "דריפט",
+   "pkg": "il.neondrift.app",
+   "folder": "racing",
+   "repo": "Hillel-Apps",
+   "icon": "🏎️",
+   "color": "#8a2e6d",
+   "moment": "erev",
+   "desc": "מרוץ לילה בהטיית הטלפון"
+  },
+  {
+   "id": "kinor",
+   "name": "לירה של חנה",
+   "pkg": "il.kinor.app",
+   "folder": "violin",
+   "repo": "Hillel-Apps",
+   "icon": "🎻",
+   "color": "#4a2a72",
+   "moment": "erev",
+   "desc": "ארמון הצלילים של חנה: כל מנגינה, תווים, הופעה וניתוח עדין"
+  },
+  {
+   "id": "adina",
+   "name": "וֵלָה VELE",
+   "pkg": "il.adina.app",
+   "folder": "fashion",
+   "repo": "Hillel-Apps",
+   "icon": "👗",
+   "color": "#b08a4f",
+   "moment": "ishto",
+   "desc": "מותגים צנועים ליעל ולילדות, סייל וחדש"
+  }
+ ]
+}
