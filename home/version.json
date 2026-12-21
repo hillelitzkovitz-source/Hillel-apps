@@ -1,0 +1,8 @@
+{
+ "versionCode": 1,
+ "versionName": "1.0.0",
+ "changelog": "בית 1.0.0: מסך בית משפחתי אחד — ברכה, תאריך עברי באותיות, פרשה, זמנים אופליין, כרטיסי רגעים שפותחים את כל האפליקציות, קניות, משימות, תזכורות, פתק, מצב שבת, בדיקת עדכונים מרוכזת, ואפליקציות חדשות מתווספות אוטומטית מהמרשם",
+ "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/home/bayit-app.apk.b64",
+ "sha256": "619d1974bba1a0feed96cced75a98b75cd565f63569b10a55594a47dac308514",
+ "mandatory": false
+}
