@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hillelitzkovitz-source.github.io/Hillel-apps/raiseyourbusiness/sitemap.xml
