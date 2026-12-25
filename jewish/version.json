@@ -1,10 +1,9 @@
 {
- "versionCode": 21,
- "versionName": "1.10.3",
- "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
+ "versionCode": 22,
+ "versionName": "1.10.4",
  "apkBase64": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
  "apkUrl": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
- "sha256": "4156d40281cba768c23c8f7fc699cf67240f71aa9b71aa93c0a32afca8beda55",
+ "sha256": "044de463b42b2855ceab5c8204ee3b68ecaba48c2eee468f1794a25e0259fb03",
  "mandatory": false,
- "changelog": "ביקורת רוחבית על כל הסידורים: הערות וכותרות מובחנות מהתפילה בכל נוסח, תוספות רק ביום ובתפילה השייכים"
+ "changelog": "תיקון רוחבי: כותרות קטנות מובחנות, הערות הלכה כתומות קטנות, ברכת כהנים ותחנון רק בתפילה וביום השייכים, הסרת סוגריי וגו׳"
 }
