@@ -1,0 +1,457 @@
+package il.shamayim.app;
+import android.Manifest;
+import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.media.MediaPlayer;
+import android.media.MediaRecorder;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.OpenableColumns;
+import android.provider.Settings;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+import android.util.Base64;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import org.json.JSONObject;
+import java.io.*;
+import java.util.ArrayList;
+import java.util.Locale;
+
+public class MainActivity extends Activity {
+    private WebView web;
+    private static final String ORIGIN = "https://app.shamayim.local";
+    private SpeechRecognizer recognizer;
+    private boolean liveWanted = false;
+    private MediaRecorder recorder;
+    private String recordingName = "";
+    private MediaPlayer player;
+
+    private void js(String code) { runOnUiThread(() -> { if (web != null) web.evaluateJavascript(code, null); }); }
+    private String q(String s) { return JSONObject.quote(s == null ? "" : s); }
+    private File audioDir() { File d = new File(getFilesDir(), "audio"); d.mkdirs(); return d; }
+    private String safe(String n) { return (n == null ? "file" : n).replaceAll("[^A-Za-z0-9._-]", "_"); }
+
+    private void startRecognizer() {
+        if (!liveWanted) return;
+        runOnUiThread(() -> {
+            try {
+                if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+                    js("window.__speech&&__speech('error'," + q("זיהוי דיבור אינו זמין במכשיר זה. נסה ייבוא קובץ עם מפתח אישי.") + ")");
+                    liveWanted = false; return;
+                }
+                if (recognizer != null) { try { recognizer.destroy(); } catch (Exception ignored) {} }
+                recognizer = SpeechRecognizer.createSpeechRecognizer(this);
+                recognizer.setRecognitionListener(new RecognitionListener() {
+                    public void onReadyForSpeech(Bundle p) { js("window.__speech&&__speech('ready','')"); }
+                    public void onBeginningOfSpeech() {}
+                    public void onRmsChanged(float v) { js("window.__speech&&__speech('rms','" + v + "')"); }
+                    public void onBufferReceived(byte[] b) {}
+                    public void onEndOfSpeech() {}
+                    public void onError(int e) {
+                        // 6/7 = no speech / no match: keep listening silently.
+                        if (liveWanted && (e == 6 || e == 7 || e == 8)) {
+                            web.postDelayed(() -> startRecognizer(), 350);
+                        } else if (liveWanted) {
+                            js("window.__speech&&__speech('error'," + q("שגיאת זיהוי דיבור (" + e + "). בדוק הרשאת מיקרופון ואינטרנט.") + ")");
+                            liveWanted = false;
+                        }
+                    }
+                    public void onResults(Bundle r) {
+                        ArrayList<String> list = r.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                        if (list != null && !list.isEmpty())
+                            js("window.__speech&&__speech('final'," + q(list.get(0)) + ")");
+                        if (liveWanted) web.postDelayed(() -> startRecognizer(), 250);
+                    }
+                    public void onPartialResults(Bundle r) {
+                        ArrayList<String> list = r.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                        if (list != null && !list.isEmpty())
+                            js("window.__speech&&__speech('partial'," + q(list.get(0)) + ")");
+                    }
+                    public void onEvent(int t, Bundle p) {}
+                });
+                Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "he-IL");
+                i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "he-IL");
+                i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+                i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+                i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1800);
+                i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1200);
+                recognizer.startListening(i);
+            } catch (Exception e) {
+                js("window.__speech&&__speech('error'," + q("לא ניתן להפעיל זיהוי דיבור: " + e.getMessage()) + ")");
+                liveWanted = false;
+            }
+        });
+    }
+
+    public class Bridge {
+        private File apkFile(String name) {
+            File dir = new File(getCacheDir(), "updates"); dir.mkdirs();
+            return new File(dir, safe(name == null || name.isEmpty() ? "update.apk" : name));
+        }
+        @JavascriptInterface public String beginApk(String name) {
+            try { File f = apkFile(name); if (f.exists()) f.delete(); f.createNewFile(); return "ok"; }
+            catch (Exception e) { return "err:" + e.getMessage(); }
+        }
+        @JavascriptInterface public String appendApkChunk(String name, String b64) {
+            try (FileOutputStream o = new FileOutputStream(apkFile(name), true)) {
+                o.write(Base64.decode(b64, Base64.DEFAULT)); return "ok";
+            } catch (Exception e) { return "err:" + e.getMessage(); }
+        }
+        @JavascriptInterface public String installSavedApk(String name) {
+            try {
+                Uri uri = Uri.parse("content://il.shamayim.app.apkprovider/" + apkFile(name).getName());
+                Intent i = new Intent(Intent.ACTION_VIEW);
+                i.setDataAndType(uri, "application/vnd.android.package-archive");
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i); return "ok";
+            } catch (Exception e) { return "err:" + e.getMessage(); }
+        }
+        @JavascriptInterface public boolean canInstall() {
+            return Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls();
+        }
+        @JavascriptInterface public void openInstallSettings() {
+            try { startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:" + getPackageName()))); } catch (Exception ignored) {}
+        }
+        @JavascriptInterface public void requestNotifyPermission() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33 &&
+                    checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7);
+            });
+        }
+        @JavascriptInterface public boolean notificationsEnabled() {
+            android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            return nm != null && nm.areNotificationsEnabled();
+        }
+        @JavascriptInterface public void openUrl(String url) {
+            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch(Exception ignored){}
+        }
+        
+        @JavascriptInterface public void requestLocation() { runOnUiThread(() -> startLocation()); }
+        @JavascriptInterface public void shareText(String text) {
+            try {
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain"); i.putExtra(Intent.EXTRA_TEXT, text);
+                startActivity(Intent.createChooser(i, "שיתוף"));
+            } catch (Exception ignored) {}
+        }
+        // ---- speech ----
+        @JavascriptInterface public String startLive() {
+            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 11);
+                return "need-permission";
+            }
+            liveWanted = true; startRecognizer(); return "ok";
+        }
+        @JavascriptInterface public void stopLive() {
+            liveWanted = false;
+            runOnUiThread(() -> { if (recognizer != null) { try { recognizer.stopListening(); recognizer.destroy(); } catch (Exception ignored) {} recognizer = null; } });
+        }
+        // ---- recording ----
+        @JavascriptInterface public String startRecording() {
+            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 11);
+                return "need-permission";
+            }
+            try {
+                recordingName = "rec-" + System.currentTimeMillis() + ".m4a";
+                recorder = new MediaRecorder();
+                recorder.setAudioSource(MediaRecorder.AudioSource.MIC);
+                recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
+                recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
+                recorder.setAudioEncodingBitRate(64000);
+                recorder.setAudioSamplingRate(44100);
+                recorder.setOutputFile(new File(audioDir(), recordingName).getAbsolutePath());
+                recorder.prepare(); recorder.start();
+                return recordingName;
+            } catch (Exception e) { return "err:" + e.getMessage(); }
+        }
+        @JavascriptInterface public String stopRecording() {
+            try {
+                if (recorder != null) { recorder.stop(); recorder.release(); recorder = null; }
+                return recordingName;
+            } catch (Exception e) { recorder = null; return "err:" + e.getMessage(); }
+        }
+        @JavascriptInterface public void pickAudio() {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("audio/*");
+                startActivityForResult(i, 21);
+            });
+        }
+        @JavascriptInterface public void pickStyleFile() {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");
+                i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    "text/plain"});
+                startActivityForResult(i, 22);
+            });
+        }
+        @JavascriptInterface public void pickTranscriptFile() {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");
+                i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    "text/plain"});
+                startActivityForResult(i, 23);
+            });
+        }
+        @JavascriptInterface public long fileSize(String name) {
+            File f = new File(audioDir(), safe(name));
+            return f.exists() ? f.length() : -1;
+        }
+        @JavascriptInterface public String readChunk(String name, int offset, int len) {
+            try (RandomAccessFile r = new RandomAccessFile(new File(audioDir(), safe(name)), "r")) {
+                byte[] buf = new byte[len]; r.seek(offset);
+                int n = r.read(buf); if (n <= 0) return "";
+                return Base64.encodeToString(buf, 0, n, Base64.NO_WRAP);
+            } catch (Exception e) { return ""; }
+        }
+        @JavascriptInterface public String playAudio(String name) {
+            try {
+                stopAudio();
+                player = new MediaPlayer();
+                player.setDataSource(new File(audioDir(), safe(name)).getAbsolutePath());
+                player.prepare(); player.start();
+                player.setOnCompletionListener(mp -> js("window.__audioDone&&__audioDone()"));
+                return "ok";
+            } catch (Exception e) { return "err:" + e.getMessage(); }
+        }
+        @JavascriptInterface public void stopAudio() {
+            try { if (player != null) { player.stop(); player.release(); player = null; } } catch (Exception ignored) { player = null; }
+        }
+        // ---- share files (docx / txt / audio) ----
+        @JavascriptInterface public String saveSharedFile(String name, String b64) {
+            try {
+                File dir = new File(getCacheDir(), "shared"); dir.mkdirs();
+                File f = new File(dir, safe(name));
+                try (FileOutputStream o = new FileOutputStream(f)) { o.write(Base64.decode(b64, Base64.DEFAULT)); }
+                return f.getName();
+            } catch (Exception e) { return "err:" + e.getMessage(); }
+        }
+        @JavascriptInterface public String shareFile(String name, String mime, String title) {
+            try {
+                String safeName = safe(name);
+                Uri uri = Uri.parse("content://il.shamayim.app.apkprovider/" + Uri.encode(safeName));
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType(mime); i.putExtra(Intent.EXTRA_STREAM, uri);
+                i.putExtra(Intent.EXTRA_SUBJECT, title);
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(Intent.createChooser(i, "שיתוף קובץ"));
+                return "ok";
+            } catch (Exception e) { return "err:" + e.getMessage(); }
+        }
+    }
+
+    private String extractStyleText(Uri uri, String display) throws Exception {
+        String low = display.toLowerCase(Locale.ROOT);
+        if (low.endsWith(".docx")) {
+            try (InputStream in = getContentResolver().openInputStream(uri);
+                 java.util.zip.ZipInputStream zip = new java.util.zip.ZipInputStream(in)) {
+                java.util.zip.ZipEntry e;
+                while ((e = zip.getNextEntry()) != null) {
+                    if ("word/document.xml".equals(e.getName())) {
+                        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                        byte[] buf = new byte[65536]; int n;
+                        while ((n = zip.read(buf)) > 0) bos.write(buf, 0, n);
+                        String xml = bos.toString("UTF-8");
+                        xml = xml.replaceAll("</w:p>", "\n");
+                        xml = xml.replaceAll("<w:tab[^>]*/>", "\t");
+                        xml = xml.replaceAll("<[^>]+>", "");
+                        xml = xml.replace("&lt;", "<").replace("&gt;", ">")
+                                 .replace("&quot;", "\"").replace("&apos;", "'")
+                                 .replace("&amp;", "&");
+                        return xml.trim();
+                    }
+                }
+            }
+            return "";
+        }
+        try (InputStream in = getContentResolver().openInputStream(uri);
+             ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[65536]; int n;
+            while ((n = in.read(buf)) > 0) bos.write(buf, 0, n);
+            return bos.toString("UTF-8").trim();
+        }
+    }
+
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req == 22 || req == 23) {
+            if (res != RESULT_OK || data == null || data.getData() == null) return;
+            Uri uri = data.getData();
+            new Thread(() -> {
+                try {
+                    String display = "דוגמה";
+                    try (Cursor c = getContentResolver().query(uri, null, null, null, null)) {
+                        if (c != null && c.moveToFirst()) {
+                            int ni = c.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                            if (ni >= 0) display = c.getString(ni);
+                        }
+                    }
+                    String text = extractStyleText(uri, display);
+                    int cap = req == 23 ? 300000 : 60000;
+                    if (text.length() > cap) text = text.substring(0, cap);
+                    js(req == 23 ? "window.__transcriptFile&&__transcriptFile(" + q(text) + "," + q(display) + ")" : "window.__styleFile&&__styleFile(" + q(text) + "," + q(display) + ")");
+                } catch (Exception e) {
+                    js(req == 23 ? "window.__transcriptFile&&__transcriptFile(''," + q("err") + ")" : "window.__styleFile&&__styleFile(''," + q("err") + ")");
+                }
+            }).start();
+            return;
+        }
+        if (req != 21 || res != RESULT_OK || data == null || data.getData() == null) {
+            if (req == 21) js("window.__picked&&__picked('','',0,'')");
+            return;
+        }
+        Uri uri = data.getData();
+        new Thread(() -> {
+            try {
+                String display = "audio"; long size = 0;
+                try (Cursor c = getContentResolver().query(uri, null, null, null, null)) {
+                    if (c != null && c.moveToFirst()) {
+                        int ni = c.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                        int si = c.getColumnIndex(OpenableColumns.SIZE);
+                        if (ni >= 0) display = c.getString(ni);
+                        if (si >= 0 && !c.isNull(si)) size = c.getLong(si);
+                    }
+                }
+                String mime = getContentResolver().getType(uri);
+                String ext = ".m4a";
+                String low = display.toLowerCase(Locale.ROOT);
+                if (low.endsWith(".mp3")) ext = ".mp3";
+                else if (low.endsWith(".wav")) ext = ".wav";
+                else if (low.endsWith(".ogg") || low.endsWith(".opus")) ext = ".ogg";
+                else if (low.endsWith(".aac")) ext = ".aac";
+                else if (low.endsWith(".mp4")) ext = ".mp4";
+                String name = "imp-" + System.currentTimeMillis() + ext;
+                try (InputStream in = getContentResolver().openInputStream(uri);
+                     FileOutputStream out = new FileOutputStream(new File(audioDir(), name))) {
+                    byte[] buf = new byte[65536]; int n;
+                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                }
+                long realSize = new File(audioDir(), name).length();
+                js("window.__picked&&__picked(" + q(name) + "," + q(display) + "," + realSize + "," + q(mime == null ? "" : mime) + ")");
+            } catch (Exception e) {
+                js("window.__picked&&__picked('','',0," + q("err:" + e.getMessage()) + ")");
+            }
+        }).start();
+    }
+
+    @Override protected void onCreate(Bundle saved) {
+        super.onCreate(saved);
+        UpdateCheckJobService.schedule(this);
+        web = new WebView(this);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        web.addJavascriptInterface(new Bridge(), "AndroidBridge");
+        web.setWebViewClient(new WebViewClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest req) {
+                Uri uri = req.getUrl();
+                if (!"app.shamayim.local".equals(uri.getHost())) return null;
+                String path = uri.getPath(); if (path == null || path.equals("/")) path = "/index.html";
+                String asset = path.substring(1);
+                try {
+                    InputStream in = getAssets().open(asset);
+                    String mime = asset.endsWith(".html") ? "text/html"
+                        : asset.endsWith(".js") ? "text/javascript"
+                        : asset.endsWith(".css") ? "text/css"
+                        : asset.endsWith(".png") ? "image/png" : "application/octet-stream";
+                    return new WebResourceResponse(mime, "UTF-8", in);
+                } catch (Exception e) {
+                    return new WebResourceResponse("text/plain", "UTF-8",
+                        new ByteArrayInputStream("not found".getBytes()));
+                }
+            }
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
+                String url = req.getUrl().toString();
+                if (url.startsWith(ORIGIN)) return false;
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
+                return true;
+            }
+        });
+        setContentView(web);
+        web.loadUrl(ORIGIN + "/index.html");
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (web != null) web.evaluateJavascript("window.__onAppResume&&window.__onAppResume()", null);
+    }
+
+
+    private android.location.LocationListener locListener;
+    private void startLocation() {
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
+            && checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 21);
+            return;
+        }
+        try {
+            android.location.LocationManager lm = (android.location.LocationManager) getSystemService(LOCATION_SERVICE);
+            android.location.Location best = null;
+            for (String prov : lm.getProviders(true)) {
+                try { android.location.Location l = lm.getLastKnownLocation(prov);
+                      if (l != null && (best == null || l.getTime() > best.getTime())) best = l; } catch (Exception ignored) {}
+            }
+            final long started = System.currentTimeMillis();
+            if (best != null && started - best.getTime() < 10 * 60 * 1000) { deliverLocation(best); return; }
+            locListener = new android.location.LocationListener() {
+                public void onLocationChanged(android.location.Location l) { stopLocation(); deliverLocation(l); }
+                public void onProviderDisabled(String p) {}
+                public void onProviderEnabled(String p) {}
+                public void onStatusChanged(String p, int st, Bundle b) {}
+            };
+            boolean any = false;
+            for (String prov : new String[]{android.location.LocationManager.GPS_PROVIDER, android.location.LocationManager.NETWORK_PROVIDER}) {
+                try { if (lm.isProviderEnabled(prov)) { lm.requestLocationUpdates(prov, 0, 0, locListener); any = true; } } catch (Exception ignored) {}
+            }
+            if (!any) { if (best != null) deliverLocation(best); else js("window.__locErr&&__locErr('off')"); return; }
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                if (locListener != null) { stopLocation(); js("window.__locErr&&__locErr('timeout')"); }
+            }, 12000);
+        } catch (Exception e) { js("window.__locErr&&__locErr('error')"); }
+    }
+    private void stopLocation() {
+        try { if (locListener != null) ((android.location.LocationManager) getSystemService(LOCATION_SERVICE)).removeUpdates(locListener); } catch (Exception ignored) {}
+        locListener = null;
+    }
+    private void deliverLocation(android.location.Location l) {
+        js("window.__loc&&__loc(" + l.getLatitude() + "," + l.getLongitude() + ")");
+    }
+    @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (code == 21) {
+            boolean ok = false;
+            for (int r : res) if (r == PackageManager.PERMISSION_GRANTED) ok = true;
+            if (ok) startLocation(); else js("window.__locErr&&__locErr('denied')");
+        }
+    }
+
+    @Override public void onBackPressed() {
+        if (web != null) {
+            web.evaluateJavascript("(window.__handleBack?window.__handleBack():false)", value -> {
+                if (!"true".equals(value)) finish();
+            });
+        } else finish();
+    }
+}
