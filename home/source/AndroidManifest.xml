@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="il.bayit.app"
+    android:versionCode="11"
+    android:versionName="2.3.4">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Package visibility: only the family's own apps, to launch them and
+         read their installed version for the update center. -->
+    <queries>
+        <package android:name="il.nutripulse.app" />
+        <package android:name="il.otzrot.app" />
+        <package android:name="il.neondrift.app" />
+        <package android:name="il.taambait.app" />
+        <package android:name="il.kashrutbayit.app" />
+        <package android:name="il.avira.pizza" />
+        <package android:name="il.mashechzer.app" />
+        <package android:name="il.salchacham.app" />
+        <package android:name="il.hiyuch.app" />
+        <package android:name="il.lashonbayit.app" />
+        <package android:name="il.ivchunbayit.app" />
+        <package android:name="il.tevashaveh.app" />
+        <package android:name="il.shamayim.app" />
+        <package android:name="il.adina.app" />
+        <package android:name="il.kinor.app" />
+        <package android:name="il.lotto.app" />
+    </queries>
+    <application
+        android:label="בית"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:theme="@android:style/Theme.Material.NoActionBar"
+        android:usesCleartextTraffic="false"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:allowBackup="false"
+        android:hardwareAccelerated="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".BarcodeScannerActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" />
+        <receiver
+            android:name=".ReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <provider
+            android:name=".ApkProvider"
+            android:authorities="il.bayit.app.apkprovider"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+            <service android:name=".UpdateCheckJobService" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <receiver android:name=".UpdateBootReceiver" android:exported="true">
+            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
+        </receiver>
+    </application>
+</manifest>
