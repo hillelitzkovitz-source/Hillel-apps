@@ -1,6 +1,6 @@
 'use strict';
 /* שווה 2.7.0 — השוואת מחירי סופרמרקט מקבצי שקיפות המחירים הרשמיים */
-const APP_VERSION='2.8.4', APP_VERSION_CODE=16;
+const APP_VERSION='2.8.5', APP_VERSION_CODE=17;
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/prices/version.json';
 const CHAINS=[
 {id:'shufersal',name:'שופרסל (כולל יש/דיל/BE)',adapter:'shufersal',username:'',color:'#e31837'},
@@ -1360,7 +1360,8 @@ function renderSettings(){
   '<div class="row"><button class="btn small" onclick="requestNotify()">הפעל התראות</button>'+
   '<button class="btn small ghost" onclick="exportBackup()">ייצוא גיבוי</button>'+
   '<button class="btn small ghost" onclick="document.getElementById(\'importInput\').click()">ייבוא גיבוי</button>'+
-   '<button class="btn small ghost" onclick="checkUpdate()">בדוק עדכון</button>'+'<button class="btn small" onclick="showDiagnostics()">שלח אבחון למפתח</button></div>'+
+   '<button class="btn small ghost" onclick="checkUpdate()">בדוק עדכון</button>'+
+  '<button class="btn small ghost" onclick="shareApp()">שתף את האפליקציה</button>'+'<button class="btn small" onclick="showDiagnostics()">שלח אבחון למפתח</button></div>'+
   '<p class="note" id="updateStatus">שווה '+APP_VERSION+'</p></div>';
 }
 function diagnosticsText(){
@@ -1451,6 +1452,7 @@ async function fetchVersion(){
  if(!r.ok)throw new Error('HTTP '+r.status);
  return r.json();
 }
+function shareApp(){try{if(window.Android&&Android.shareApk){Android.shareApk();return}}catch(e){}toast('השיתוף לא זמין בגרסה זו');}
 async function checkUpdate(){
  const st=$('#updateStatus');if(st)st.textContent='בודק גרסה חדשה…';
  try{const v=await fetchVersion();

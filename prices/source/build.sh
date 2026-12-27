@@ -43,11 +43,11 @@ echo "== zipalign =="
 
 echo "== debug keystore + sign =="
 if [ ! -f debug.keystore ]; then
-  keytool -genkeypair -v -keystore debug.keystore -storepass "$KEYSTORE_PASS" -keypass "$KEYSTORE_PASS" \
+  keytool -genkeypair -v -keystore debug.keystore -storepass android -keypass android \
     -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
     -dname "CN=SalChacham,O=SalChacham,C=IL" >/dev/null
 fi
-"$BT/apksigner" sign --ks debug.keystore --ks-pass pass:$KEYSTORE_PASS --key-pass pass:$KEYSTORE_PASS \
+"$BT/apksigner" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android \
   --out build/prices-app.apk build/app-aligned.apk
 
 echo "== verify =="
