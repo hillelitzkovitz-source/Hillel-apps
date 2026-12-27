@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>וֵלָה VELE — מותגים צנועים</title>
+<style>
+:root{--bg:#faf6f1;--card:#fffdf9;--ink:#33261f;--muted:#8a7466;--gold:#b08a4f;--gold2:#d9bd8a;--rose:#e8d5c4;--line:#eadfce;--deep:#4a3428}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:linear-gradient(180deg,#f7efe6,var(--bg));color:var(--ink);padding-bottom:86px}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:600;margin:0}
+header{padding:22px 18px 8px;text-align:center}
+.logo{width:74px;height:74px;border-radius:50%;margin:0 auto 8px;background:radial-gradient(circle at 35% 30%,#fff8ec,#e8d5c4 60%,#c9a86f);display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:34px;color:var(--deep);border:1px solid var(--gold2);box-shadow:0 8px 24px rgba(176,138,79,.25)}
+header h1{font-size:34px;letter-spacing:.5px}
+header p{color:var(--muted);margin:4px 0 0;font-size:14px}
+main{padding:12px 14px;max-width:640px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 6px 20px rgba(74,52,40,.06)}
+.card h2{font-size:21px;margin-bottom:8px}
+.note{color:var(--muted);font-size:13px;line-height:1.55}
+input,select,textarea{width:100%;padding:13px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:16px;margin:6px 0;color:var(--ink)}
+label{font-size:13px;color:var(--muted);display:block;margin-top:8px}
+.btn{display:inline-block;border:0;border-radius:999px;padding:13px 20px;font-size:16px;cursor:pointer;background:var(--deep);color:#fff8ec}
+.btn.gold{background:linear-gradient(135deg,var(--gold),#96703c)}
+.btn.ghost{background:#fff;color:var(--deep);border:1px solid var(--gold2)}
+.btn.small{padding:8px 14px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--gold2);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font-size:14px}
+.chip.on{background:var(--deep);color:#fff8ec;border-color:var(--deep)}
+.store{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line)}
+.store:last-child{border-bottom:0}
+.avatar{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#f3e7d7,#e0c9a8);display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:20px;color:var(--deep);flex:none}
+.store b{font-size:16px}
+.badge{display:inline-block;background:#f3e7d7;color:#7c5a2e;border-radius:999px;padding:2px 9px;font-size:12px;margin-inline-start:6px}
+.sale{color:#a33b2e;font-weight:700}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,253,249,.96);border-top:1px solid var(--line);display:flex;z-index:20}
+nav button{flex:1;background:none;border:0;padding:10px 2px 12px;font-size:13px;color:var(--muted);cursor:pointer}
+nav button.on{color:var(--deep);font-weight:700}
+nav .ic{display:block;font-size:21px;margin-bottom:2px}
+.screen{display:none}.screen.on{display:block}
+.modal{position:fixed;inset:0;background:rgba(51,38,31,.5);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal.on{display:flex}
+.modal .box{background:var(--card);border-radius:22px;padding:22px;max-width:420px;width:100%;text-align:center}
+a{color:#96703c}
+.price{direction:ltr;unicode-bidi:embed}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><img src="logo.png" alt="VELE" style="width:74px;height:74px;border-radius:50%;object-fit:cover"></div>
+  <h1>וֵלָה <span style='font-size:18px;letter-spacing:4px'>VELE</span></h1>
+  <p>מותגים יפים, בצניעות מלאה · ליעל, לילדות ולגברים</p>
+</header>
+<main>
+  <section id="scr-home" class="screen on">
+    <div class="card">
+      <h2>מה מחפשים היום?</h2>
+      <div class="chips" id="audChips"></div>
+      <div id="girlRow" style="display:none"><div class="row">
+        <div class="grow"><label>גיל הילדה</label><select id="girlAge"><option value="">כל הגילים</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>10</option><option>12</option></select></div>
+        <div class="grow"><label>מידת ילדות</label><select id="girlSize"><option value="">כל המידות</option><option>92</option><option>98</option><option>104</option><option>110</option><option>116</option><option>122</option><option>128</option><option>140</option><option>152</option></select></div>
+      </div></div>
+      <input id="q" placeholder="פרט נוסף, למשל: פרחים, לחג, פסים…">
+      <label>קטגוריה</label>
+      <div class="chips" id="catChips"></div>
+      <div id="optGroups"></div>
+      <div id="modWrap"><label>צניעות</label><div class="chips" id="modChips"></div></div>
+      <div class="row">
+        <div class="grow"><label>צבע</label><input id="color" placeholder="שחור / בז׳ / כחול"></div>
+        <div class="grow"><label>מותג אהוב</label><input id="brand" placeholder="Sandro, Maje…"></div>
+      </div>
+      <div class="row">
+        <div class="grow"><label>מידה</label><select id="size"></select></div>
+        <div class="grow"><label>עד מחיר (₪)</label><input id="maxPrice" type="number" inputmode="numeric" placeholder="1500"></div>
+      </div>
+      <div class="chips"><button class="chip" id="saleChip" onclick="toggleSale()">רק סייל ומבצעים</button></div>
+      <button class="btn gold" style="width:100%" onclick="doSearch()">חיפוש בכל האתרים</button>
+      <p class="note">כל קטגוריה מציגה רק את האופציות ששייכות לה: לחצאית אין שרוול, למעיל אין אורך מידי, לחולצת גברים אין מחשוף. החיפוש קצר ומדויק בשפת האתר, או נפתח ישירות במחלקת הקטגוריה. רק אתרי מותגים ששולחים ישירות לישראל, בלי חברת שליחויות. התמונות והמחירים באתר עצמו.</p>
+      <div id="results"></div>
+    </div>
+    <div class="card">
+      <h2>הסוכן האישי</h2>
+      <p class="note" id="agentStatus"></p>
+      <div class="row">
+        <button class="btn small" onclick="saveCurrentSearch()">שמירת החיפוש הזה למעקב</button>
+        <button class="btn small ghost" onclick="enableAlerts()">הפעלת התראות</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="scr-stores" class="screen">
+    <div class="card">
+      <h2>אתרי מותגים: ישראל וחו״ל</h2>
+      <p class="note">קישורים נבדקו חיים ב־27.12.2026. רק מותגים טופ, בלי פוקס, רנואר ורשתות מהירות. אתרים שהחיפוש שלהם שבור או לא נמצאה להם מחלקה מתאימה הוסרו במקום להשאיר קישור שגיאה. קרולינה הררה: אין חנות אונליין רשמית בישראל, מופיעה כמותג לחיפוש באתרי המותגים. תמיד לבדוק מסים ומשלוח בקופה, ובאתרים בינלאומיים לוודא שישראל נבחרה כמדינת משלוח.</p>
+      <div id="storeList"></div>
+    </div>
+  </section>
+
+  <section id="scr-saved" class="screen">
+    <div class="card"><h2>חיפושים במעקב</h2><div id="savedList"></div></div>
+    <div class="card">
+      <h2>מועדפים ומעקב מחיר</h2>
+      <p class="note">מצאתם פריט? הדביקו קישור ומחיר, והסוכן יזכיר לבדוק אם ירד.</p>
+      <input id="favUrl" placeholder="קישור לפריט">
+      <div class="row"><input id="favName" class="grow" placeholder="שם הפריט"><input id="favPrice" type="number" placeholder="מחיר ₪" style="width:120px"></div>
+      <button class="btn small gold" onclick="addFav()">הוספה למועדפים</button>
+      <div id="favList"></div>
+    </div>
+  </section>
+
+  <section id="scr-profile" class="screen">
+    <div class="card">
+      <h2>הפרופיל של יעל</h2>
+      <label>מידה רגילה</label><input id="pSize" placeholder="M / 38">
+      <label>מותגים אהובים</label><input id="pBrands" placeholder="Sandro, Maje…">
+      <label>תקציב רגיל לפריט (₪)</label><input id="pBudget" type="number">
+      <label>צניעות קבועה</label>
+      <div class="chips" id="pModChips"></div>
+      <button class="btn gold" style="width:100%" onclick="saveProfile()">שמירת פרופיל יעל</button>
+      <p class="note" id="profileMsg"></p>
+    </div>
+    <div class="card">
+      <h2>הפרופיל של הילדות</h2>
+      <label>גיל / מידה</label><input id="gSize" placeholder="7 שנים / 122">
+      <label>מותגים אהובים לילדות</label><input id="gBrands" placeholder="Jacadi, Tartine et Chocolat…">
+      <label>תקציב רגיל לפריט (₪)</label><input id="gBudget" type="number">
+      <button class="btn gold" style="width:100%" onclick="saveGirlProfile()">שמירת פרופיל ילדות</button>
+      <p class="note" id="girlMsg"></p>
+    </div>
+    <div class="card">
+      <h2>הפרופיל של הגבר</h2>
+      <div class="row">
+        <div class="grow"><label>מידת חולצה</label><input id="mShirt" placeholder="M / 40"></div>
+        <div class="grow"><label>מידת מכנסיים (מותן)</label><input id="mPants" placeholder="32 / 48"></div>
+        <div class="grow"><label>מידת חליפה</label><input id="mSuit" placeholder="50 / L"></div>
+      </div>
+      <label>מותגים אהובים</label><input id="mBrands" placeholder="BOSS, Ralph Lauren, Sandro…">
+      <label>תקציב רגיל לפריט (₪)</label><input id="mBudget" type="number">
+      <p class="note">העדפות קבועות: חולצות לבנות מכופתרות, מכנסי צ׳ינו כותנה בגזרת סקיני (לא ג׳ינס ולא סלים), חליפות מלאות מכנס + ג׳קט.</p>
+      <button class="btn gold" style="width:100%" onclick="saveMenProfile()">שמירת פרופיל גבר</button>
+      <p class="note" id="menMsg"></p>
+    </div>
+    <div class="card">
+      <h2>איך הסוכן עובד</h2>
+      <p class="note">בערך כל 6 שעות, רק עם רשת וסוללה לא חלשה, האפליקציה בודקת אם עמודי הסייל והחיפושים השמורים — של יעל, הילדות והגברים — השתנו, ושולחת התראה אחת עדינה. בלי שבת (משישי 15:00 עד מוצאי שבת), בלי להציף, ובלי לזלול סוללה.</p>
+      <p class="note" id="updateStatus"></p>
+      <button class="btn small ghost" onclick="checkUpdate(true)">בדוק עדכון</button>
+    </div>
+  </section>
+</main>
+<nav>
+  <button class="on" data-scr="home" onclick="go('home')"><span class="ic">⌕</span>חיפוש</button>
+  <button data-scr="stores" onclick="go('stores')"><span class="ic">✦</span>אתרים</button>
+  <button data-scr="saved" onclick="go('saved')"><span class="ic">♡</span>מעקב</button>
+  <button data-scr="profile" onclick="go('profile')"><span class="ic">◍</span>פרופילים</button>
+</nav>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<script>
+const APP_VERSION='1.4.0',APP_VERSION_CODE=6;
+const VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/fashion/version.json';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let state={};
+try{state=JSON.parse(localStorage.getItem('adina')||'{}')||{};}catch(e){try{localStorage.setItem('adina_backup_corrupt',localStorage.getItem('adina')||'');localStorage.removeItem('adina');}catch(_){}state={};}
+if(typeof state!=='object'||Array.isArray(state))state={};
+['profile','girl','men'].forEach(k=>{state[k]=(state[k]&&typeof state[k]==='object')?state[k]:{};});
+state.saved=Array.isArray(state.saved)?state.saved.filter(x=>x&&typeof x==='object'):[];
+state.favs=Array.isArray(state.favs)?state.favs.filter(x=>x&&typeof x==='object'):[];
+function save(){try{localStorage.setItem('adina',JSON.stringify(state));}catch(e){}try{syncWatch();}catch(e){}}
+
+/*PURE-START*/
+/* Category -> options -> query mapping. Each category owns ONLY its options:
+   a skirt has length (no sleeve, no neckline), a coat has coat-length
+   (no midi/maxi), a top/knit has sleeve (no length), men's shirt/chinos/suit
+   have men's options only. Changing category resets options to that
+   category's defaults, so options never leak between categories. */
+const OPT_LENGTH={key:'len',label:'אורך',def:'midi',items:[['midi','מידי','midi','מידי'],['maxi','מקסי','maxi','מקסי'],['belowknee','מתחת לברך','long','ארוכה'],['','לא משנה','','']]};
+const OPT_SLEEVE={key:'sleeve',label:'שרוול',def:'long',items:[['long','שרוול ארוך','long sleeve','שרוול ארוך'],['threequarter','שלושת רבעי','three quarter sleeve',''],['elbow','עד המרפק','elbow sleeve',''],['','לא משנה','','']]};
+const OPT_COATLEN={key:'coatlen',label:'אורך מעיל',def:'long',items:[['long','מעיל ארוך','long','ארוך'],['knee','עד הברך','knee-length',''],['short','קצר','short','קצר'],['','לא משנה','','']]};
+const OPT_SHIRTFIT={key:'fit',label:'גזרה',def:'regular',items:[['regular','רגילה','regular fit',''],['slim','סלים','slim fit','סלים'],['','לא משנה','','']]};
+const OPT_SUITFIT={key:'fit',label:'גזרת חליפה',def:'slim',items:[['slim','סלים','slim','סלים'],['regular','רגילה','regular',''],['','לא משנה','','']]};
+const OPT_PIECES={key:'pieces',label:'חליפה',def:'two',items:[['two','מלאה: מכנס + ג׳קט','two-piece',''],['three','שלושה חלקים','three-piece','']]};
+const CAT_DEF={
+ skirt:{he:'חצאית',en:'skirt',heQ:'חצאית',fr:'jupe',opts:[OPT_LENGTH],mods:['opaque','notight']},
+ dress:{he:'שמלה',en:'dress',heQ:'שמלה',fr:'robe',opts:[OPT_LENGTH,OPT_SLEEVE],mods:['closedneck','opaque','notight']},
+ top:{he:'חולצה',en:'blouse',heQ:'חולצה',fr:'blouse',opts:[OPT_SLEEVE],mods:['closedneck','opaque','notight']},
+ knit:{he:'סריג',en:'sweater',heQ:'סריג',fr:'pull',opts:[OPT_SLEEVE],mods:['closedneck','notight']},
+ coat:{he:'מעיל',en:'coat',heQ:'מעיל',fr:'manteau',opts:[OPT_COATLEN],mods:[]},
+ shirt:{he:'חולצה מכופתרת לבנה',en:'button-down shirt',heQ:'חולצה מכופתרת לבנה לגברים',opts:[OPT_SHIRTFIT],mods:[]},
+ chinos:{he:'מכנסי צ׳ינו כותנה סקיני',en:'skinny cotton chinos',heQ:'מכנסי צינו סקיני לגברים',opts:[],mods:[],note:'סקיני בלבד — לא ג׳ינס ולא סלים'},
+ suit:{he:'חליפה מלאה',en:'suit',heQ:'חליפה לגברים',opts:[OPT_PIECES,OPT_SUITFIT],mods:[]}
+};
+const CATS_BY_AUD={women:['skirt','dress','top','knit','coat'],girls:['skirt','dress','top','knit','coat'],men:['shirt','chinos','suit']};
+const MOD_DEF={closedneck:'מחשוף סגור',opaque:'לא שקוף',notight:'לא צמוד'};
+const HE_EN={'שחור':'black','לבן':'white','לבנה':'white','בז׳':'beige','בז':'beige','כחול':'blue','כחול כהה':'navy','נייבי':'navy','אדום':'red','ורוד':'pink','ירוק':'green','חום':'brown','אפור':'grey','זהב':'gold','קרם':'cream','בורדו':'burgundy','פרחים':'floral','פסים':'striped','משבצות':'checked','חג':'elegant','ערב':'evening','כותנה':'cotton','פשתן':'linen'};
+const CAT_NOUNS=['skirt','dress','blouse','top','sweater','knit','coat','shirt','chinos','suit','חצאית','שמלה','חולצה','סריג','מעיל','מכנסיים','חליפה','מידי','מקסי','midi','maxi','long','sleeve','שרוול','ארוך','ארוכה'];
+function translateWords(s){const t=String(s||'').trim();if(HE_EN[t])return HE_EN[t];return t.split(/\s+/).filter(Boolean).map(w=>HE_EN[w]||w).join(' ');}
+function cleanFree(free){return translateWords(free).split(/\s+/).filter(w=>w&&CAT_NOUNS.indexOf(w.toLowerCase())<0&&!/[\u0590-\u05FF]/.test(w)).slice(0,2).join(' ');}
+function defaultOpts(cat){const o={};(CAT_DEF[cat].opts||[]).forEach(g=>o[g.key]=g.def);return o;}
+function optItem(cat,key,val){const g=(CAT_DEF[cat].opts||[]).find(x=>x.key===key);if(!g)return null;return g.items.find(i=>i[0]===val)||null;}
+/* Short, precise queries in each site's language. Modesty words are NOT put
+   in the query (they returned zero/error results); they are shown as a
+   checklist to verify on the item. Free text can never inject another
+   category noun. Hebrew queries stay at 2-3 terms because Israeli Shopify
+   search ORs terms — a long query is why a skirt search brought blouses. */
+function buildQueries(aud,cat,opts,color,brand,free){
+  const d=CAT_DEF[cat];opts=opts||defaultOpts(cat);
+  const colorEn=translateWords(color),colorHe=String(color||'').trim(),brandS=String(brand||'').trim(),freeS=cleanFree(free);
+  const optEn=(d.opts||[]).map(g=>{const it=optItem(cat,g.key,opts[g.key]);return it?it[2]:'';}).filter(Boolean);
+  let enParts=[];
+  if(cat==='shirt')enParts=[colorEn||'white'].concat(optEn).concat(['button-down shirt']);
+  else if(cat==='chinos')enParts=[colorEn,'skinny cotton chinos'];
+  else if(cat==='suit')enParts=[colorEn].concat(optEn).concat(['suit']);
+  else enParts=[colorEn].concat(optEn).concat([d.en]);
+  if(aud==='girls')enParts=['girls'].concat(enParts);
+  if(brandS)enParts.push(brandS);
+  if(freeS)enParts.push(freeS);
+  const en=enParts.filter(Boolean).join(' ').replace(/\s+/g,' ').trim().split(' ').slice(0,7).join(' ');
+  const firstOptHe=(d.opts&&d.opts[0])?((optItem(cat,d.opts[0].key,opts[d.opts[0].key])||[])[3]||''):'';
+  let heBase=d.heQ;
+  if(cat==='shirt'&&colorHe)heBase='חולצה מכופתרת '+colorHe+' לגברים';
+  let heParts=[heBase];
+  if(aud==='girls')heParts.push('ילדות');
+  else if(firstOptHe&&cat!=='shirt')heParts.push(firstOptHe);
+  if(brandS)heParts.push(brandS);
+  else if(colorHe&&aud==='men'&&cat!=='shirt')heParts=[heBase.replace(' לגברים','')+' '+colorHe+' לגברים'];
+  else if(colorHe&&aud!=='girls'&&cat!=='shirt'&&!firstOptHe)heParts.push(colorHe);
+  else if(colorHe&&aud==='girls')heParts.push(colorHe);
+  const he=heParts.filter(Boolean).join(' ').trim();
+  const fr=d.fr?(d.fr+' fille'):'';
+  const short='girl '+d.en;
+  return {en:en,he:he,fr:fr,short:short,mods:(d.mods||[]).slice()};
+}
+/*PURE-END*/
+
+/* Stores: only top brands, direct shipping to Israel verified earlier;
+   links re-checked live 2026-12-27. mode 'cat' = no working free-text
+   search, open the direct category department instead of an error page.
+   Removed 2026-12-27: Shopbop (search lands on home page / 404),
+   Luisaviaroma+SSENSE kids (no verifiable girls category URL),
+   MR PORTER + Sandro men (no verifiable men's category URL). */
+const STORES=[
+ {id:'sandro',aud:'women',region:'חו״ל',name:'Sandro Paris',ship:'אתר בינלאומי עם עמוד ישראל (en-il), משלוח ישיר',tax:'לבדוק מסים בקופה',search:q=>'https://global.sandro-paris.com/en-il/search?q='+q,sale:'https://global.sandro-paris.com/en-il/woman/sale/'},
+ {id:'maje',aud:'women',region:'חו״ל',name:'Maje Paris',ship:'אתר בינלאומי עם עמוד ישראל (en-il), נשלח מצרפת',tax:'לבדוק מסים בקופה',search:q=>'https://global.maje.com/en-il/search?q='+q,sale:'https://global.maje.com/en-il/woman/sale/'},
+ {id:'farfetch',aud:'women',region:'חו״ל',name:'Farfetch',ship:'שולח לישראל, DDU',tax:'מסים ודמי טיפול עלולים להתווסף במסירה',search:q=>'https://www.farfetch.com/il/shopping/women/search/items.aspx?q='+q,sale:'https://www.farfetch.com/il/shopping/women/sale/items.aspx'},
+ {id:'mytheresa',aud:'women',region:'חו״ל',name:'Mytheresa',ship:'משלוח בינלאומי לישראל, DHL/UPS',tax:'לבדוק מסים בקופה',search:q=>'https://www.mytheresa.com/int/en/women/search?q='+q,sale:'https://www.mytheresa.com/int/en/women/sale',catUrls:{skirt:'https://www.mytheresa.com/int/en/women/clothing/skirts',dress:'https://www.mytheresa.com/int/en/women/clothing/dresses',top:'https://www.mytheresa.com/int/en/women/clothing/tops',knit:'https://www.mytheresa.com/int/en/women/clothing/knitwear',coat:'https://www.mytheresa.com/int/en/women/clothing/coats'}},
+ {id:'netaporter',aud:'women',region:'חו״ל',mode:'cat',name:'Net-a-Porter',ship:'משלוח אקספרס ליותר מ־170 מדינות, עמוד ישראל',tax:'מסים מחושבים בקופה לפי מדינה',sale:'https://www.net-a-porter.com/en-il/shop/sale',catUrls:{skirt:'https://www.net-a-porter.com/en-il/shop/clothing/skirts',dress:'https://www.net-a-porter.com/en-il/shop/clothing/dresses',top:'https://www.net-a-porter.com/en-il/shop/clothing/tops',knit:'https://www.net-a-porter.com/en-il/shop/clothing/knitwear',coat:'https://www.net-a-porter.com/en-il/shop/clothing/coats'}},
+ {id:'luisaviaroma',aud:'women',region:'חו״ל',mode:'cat',name:'Luisaviaroma',ship:'משלוח עולמי DHL/UPS מאיטליה — לבחור ישראל כמדינת משלוח',tax:'לבדוק מסים בקופה',sale:'https://www.luisaviaroma.com/en/women/clothing/',catUrls:{skirt:'https://www.luisaviaroma.com/en/women/clothing/skirts/',dress:'https://www.luisaviaroma.com/en/women/clothing/dresses/',top:'https://www.luisaviaroma.com/en/women/clothing/tops/',knit:'https://www.luisaviaroma.com/en/women/clothing/knitwear/',coat:'https://www.luisaviaroma.com/en/women/clothing/jackets/'}},
+ {id:'ssense',aud:'women',region:'חו״ל',mode:'cat',name:'SSENSE',ship:'ישראל מפורשת: אקספרס 5–7 ימים, משלוח $77, חינם מעל $500',tax:'לבדוק אם מסים כלולים בקופה',sale:'https://www.ssense.com/en-il/women/sale',catUrls:{skirt:'https://www.ssense.com/en-il/women/skirts',dress:'https://www.ssense.com/en-il/women/dresses',top:'https://www.ssense.com/en-il/women/tops',knit:'https://www.ssense.com/en-il/women/knitwear',coat:'https://www.ssense.com/en-il/women/coats'}},
+ {id:'revolve',aud:'women',region:'חו״ל',name:'Revolve',ship:'שולח לישראל, החזרות מקומיות בישראל',tax:'לבדוק מסים בקופה',search:q=>'https://www.revolve.com/r/Search.jsp?search='+q,sale:'https://www.revolve.com/sale/br/da28c7/'},
+ {id:'modaoperandi',aud:'women',region:'חו״ל',name:'Moda Operandi',ship:'ישראל מפורשת ברשימת DDP הרשמית',tax:'מסים מחושבים בקופה לישראל',search:q=>'https://www.modaoperandi.com/search?q='+q,sale:'https://www.modaoperandi.com/women/sale'},
+ {id:'factory54',aud:'women',region:'ישראל',lang:'he',name:'Factory 54 · פקטורי 54',ship:'יבואן רשמי בישראל, משלוח והחזרה בישראל',tax:'מחירים בשקלים, כולל מע״מ',search:q=>'https://factory54.co.il/search?q='+q+'&type=product',sale:'https://factory54.co.il/collections/all-sale-women',catUrls:{skirt:'https://factory54.co.il/collections/skirts',dress:'https://factory54.co.il/collections/dresses'}},
+ {id:'story',aud:'women',region:'ישראל',lang:'he',name:'STORY · סטורי',ship:'מותגי פרימיום בישראל, משלוח עד הבית ואיסוף מסניף',tax:'מחירים בשקלים',search:q=>'https://storyonline.co.il/search?q='+q+'&type=product',sale:'https://storyonline.co.il/collections/sale',catUrls:{skirt:'https://storyonline.co.il/collections/%D7%A0%D7%A9%D7%99%D7%9D-%D7%91%D7%99%D7%92%D7%95%D7%93-%D7%97%D7%A6%D7%90%D7%99%D7%95%D7%AA',dress:'https://storyonline.co.il/collections/%D7%A0%D7%A9%D7%99%D7%9D-%D7%91%D7%99%D7%92%D7%95%D7%93-%D7%A9%D7%9E%D7%9C%D7%95%D7%AA',knit:'https://storyonline.co.il/collections/%D7%A0%D7%A9%D7%99%D7%9D-%D7%91%D7%99%D7%92%D7%95%D7%93-%D7%A1%D7%A8%D7%99%D7%92%D7%99%D7%9D'}},
+ {id:'razili',aud:'women',region:'ישראל',lang:'he',name:'Razili · רזילי',ship:'מעצבים ישראלים פרימיום, משלוח חינם מעל ₪299',tax:'מחירים בשקלים',search:q=>'https://www.razili.co.il/search?q='+q+'&type=product',sale:'https://www.razili.co.il/search?q=%D7%90%D7%95%D7%98%D7%9C%D7%98&type=product',catUrls:{skirt:'https://www.razili.co.il/collections/%D7%97%D7%A6%D7%90%D7%99%D7%95%D7%AA',top:'https://www.razili.co.il/collections/%D7%97%D7%95%D7%9C%D7%A6%D7%95%D7%AA'}},
+ {id:'jacadi-il',aud:'girls',region:'ישראל',lang:'short',name:'Jacadi ישראל · ג׳קאדי',ship:'אתר ישראלי רשמי, מחירים בשקלים, משלוח חינם מעל ₪500',tax:'משלוח בישראל',search:q=>'https://www.jacadi.co.il/en/search?controller=search&s='+q,sale:'https://www.jacadi.co.il/en/search?controller=search&s=girl+dress'},
+ {id:'story-girls',aud:'girls',region:'ישראל',lang:'he',name:'STORY Kids · סטורי ילדים',ship:'מותגי פרימיום לילדים בישראל, משלוח עד הבית',tax:'מחירים בשקלים',search:q=>'https://storyonline.co.il/search?q='+q+'&type=product',sale:'https://storyonline.co.il/collections/kids-sale'},
+ {id:'tartine',aud:'girls',region:'חו״ל',lang:'fr',name:'Tartine et Chocolat',ship:'ישראל מפורשת במדיניות המשלוח הרשמית',tax:'לבדוק מסים בקופה',search:q=>'https://www.tartine-et-chocolat.com/search?q='+q,sale:'https://www.tartine-et-chocolat.com/collections/sale'},
+ {id:'childrensalon',aud:'girls',region:'חו״ל',name:'Childrensalon',ship:'מותגי ילדים יוקרתיים, משלוח ל־190 מדינות',tax:'לבדוק מסים ומשלוח לישראל בקופה',search:q=>'https://www.childrensalon.com/search?q='+q,sale:'https://www.childrensalon.com/sale'},
+ {id:'farfetch-kids',aud:'girls',region:'חו״ל',name:'Farfetch Kids',ship:'שולח לישראל, DDU',tax:'מסים עלולים להתווסף במסירה',search:q=>'https://www.farfetch.com/il/shopping/kids/girls/search/items.aspx?q='+q,sale:'https://www.farfetch.com/il/shopping/kids/girls/sale/items.aspx'},
+ {id:'mytheresa-kids',aud:'girls',region:'חו״ל',name:'Mytheresa Kids',ship:'מחלקת ילדים של Mytheresa, משלוח בינלאומי לישראל',tax:'לבדוק מסים בקופה',search:q=>'https://www.mytheresa.com/int/en/kids/search?q='+q,sale:'https://www.mytheresa.com/int/en/kids/sale',catUrls:{skirt:'https://www.mytheresa.com/int/en/kids/clothing/skirts',dress:'https://www.mytheresa.com/int/en/kids/clothing/dresses',top:'https://www.mytheresa.com/int/en/kids/clothing/tops',knit:'https://www.mytheresa.com/int/en/kids/clothing/knitwear',coat:'https://www.mytheresa.com/int/en/kids/clothing/coats'}},
+ {id:'factory54-men',aud:'men',region:'ישראל',lang:'he',name:'Factory 54 גברים · פקטורי 54',ship:'יבואן רשמי בישראל (BOSS, Ralph Lauren ועוד), משלוח והחזרה בישראל',tax:'מחירים בשקלים, כולל מע״מ',search:q=>'https://factory54.co.il/search?q='+q+'&type=product',sale:'https://factory54.co.il/collections/all-sale-men'},
+ {id:'story-men',aud:'men',region:'ישראל',lang:'he',name:'STORY גברים · סטורי',ship:'מותגי פרימיום בישראל, משלוח עד הבית ואיסוף מסניף',tax:'מחירים בשקלים',search:q=>'https://storyonline.co.il/search?q='+q+'&type=product',sale:'https://storyonline.co.il/collections/sale'},
+ {id:'farfetch-men',aud:'men',region:'חו״ל',name:'Farfetch Men',ship:'שולח לישראל, DDU',tax:'מסים ודמי טיפול עלולים להתווסף במסירה',search:q=>'https://www.farfetch.com/il/shopping/men/search/items.aspx?q='+q,sale:'https://www.farfetch.com/il/shopping/men/sale/items.aspx'},
+ {id:'mytheresa-men',aud:'men',region:'חו״ל',name:'Mytheresa Men',ship:'משלוח בינלאומי לישראל, DHL/UPS',tax:'לבדוק מסים בקופה',search:q=>'https://www.mytheresa.com/int/en/men/search?q='+q,sale:'https://www.mytheresa.com/int/en/men/sale',catUrls:{shirt:'https://www.mytheresa.com/int/en/men/clothing/shirts'}},
+ {id:'ssense-men',aud:'men',region:'חו״ל',mode:'cat',name:'SSENSE Men',ship:'ישראל מפורשת: אקספרס 5–7 ימים, משלוח $77, חינם מעל $500',tax:'לבדוק אם מסים כלולים בקופה',sale:'https://www.ssense.com/en-il/men/sale',catUrls:{shirt:'https://www.ssense.com/en-il/men/shirts',chinos:'https://www.ssense.com/en-il/men/trousers',suit:'https://www.ssense.com/en-il/men/suits'}},
+ {id:'moda-men',aud:'men',region:'חו״ל',name:'Moda Operandi Men',ship:'ישראל מפורשת ברשימת DDP הרשמית',tax:'מסים מחושבים בקופה לישראל',search:q=>'https://www.modaoperandi.com/search?q='+q,sale:'https://www.modaoperandi.com/men/sale'},
+ {id:'luisa-men',aud:'men',region:'חו״ל',mode:'cat',cats:['shirt'],name:'Luisaviaroma Men',ship:'משלוח עולמי DHL/UPS מאיטליה — לבחור ישראל כמדינת משלוח',tax:'לבדוק מסים בקופה',sale:'https://www.luisaviaroma.com/en/men/clothing/',catUrls:{shirt:'https://www.luisaviaroma.com/en/men/clothing/shirts/'}}
+];
+function storesFor(aud,cat){return STORES.filter(s=>s.aud===aud&&(!s.cats||!cat||s.cats.indexOf(cat)>=0));}
+let sel={aud:'women',cat:'skirt',opts:defaultOpts('skirt'),mods:{closedneck:true,opaque:true,notight:false},sale:false};
+function currentQueries(){return buildQueries(sel.aud,sel.cat,sel.opts,$('color').value,$('brand').value,$('q').value);}
+function storeQuery(s,queries){return s.lang==='he'?queries.he:(s.lang==='fr'?queries.fr:(s.lang==='short'?queries.short:queries.en));}
+function optsAreDefault(){const d=defaultOpts(sel.cat);return Object.keys(d).every(k=>sel.opts[k]===d[k]);}
+function storeLink(s,queries,aud,cat,useSale){
+  if(useSale)return s.sale;
+  const catUrl=s.catUrls&&s.catUrls[cat];
+  const extra=($('color').value||$('brand').value||$('q').value||'').trim();
+  if(s.mode==='cat'&&catUrl)return catUrl;
+  if(catUrl&&!extra&&optsAreDefault())return catUrl;
+  if(s.search)return s.search(encodeURIComponent(storeQuery(s,queries)));
+  return catUrl||s.sale;
+}
+function renderChips(){
+  $('audChips').innerHTML=[['women','ליעל'],['girls','לילדות'],['men','לגברים']].map(a=>'<button class="chip'+(sel.aud===a[0]?' on':'')+'" onclick="pickAud(\''+a[0]+'\')">'+a[1]+'</button>').join('');
+  $('girlRow').style.display=sel.aud==='girls'?'block':'none';
+  $('catChips').innerHTML=CATS_BY_AUD[sel.aud].map(c=>'<button class="chip'+(sel.cat===c?' on':'')+'" onclick="pickCat(\''+c+'\')">'+CAT_DEF[c].he+'</button>').join('');
+  const d=CAT_DEF[sel.cat];
+  $('optGroups').innerHTML=(d.opts||[]).map(g=>'<label>'+g.label+'</label><div class="chips">'+g.items.map(i=>'<button class="chip'+(sel.opts[g.key]===i[0]?' on':'')+'" onclick="pickOpt(\''+g.key+'\',\''+i[0]+'\')">'+i[1]+'</button>').join('')+'</div>').join('')+(d.note?'<p class="note">'+d.note+'</p>':'');
+  const mods=d.mods||[];
+  $('modWrap').style.display=mods.length?'block':'none';
+  $('modChips').innerHTML=mods.map(m=>'<button class="chip'+(sel.mods[m]?' on':'')+'" onclick="toggleMod(\''+m+'\',\'search\')">'+MOD_DEF[m]+'</button>').join('');
+  modChipsProfile();
+}
+function modChipsProfile(){
+  const cur=state.profile.mods||{};
+  $('pModChips').innerHTML=Object.keys(MOD_DEF).map(m=>'<button class="chip'+(cur[m]?' on':'')+'" onclick="toggleMod(\''+m+'\',\'profile\')">'+MOD_DEF[m]+'</button>').join('');
+}
+function sizeOptions(){
+  const sets={women:['','XS','S','M','L','XL','36','38','40','42','44'],girls:['','92','98','104','110','116','122','128','140','152'],men:['','S','M','L','XL','XXL','38','39','40','41','42','43','44','46','48','50','52']};
+  $('size').innerHTML=sets[sel.aud].map(s=>'<option value="'+s+'">'+(s||'כל המידות')+'</option>').join('');
+}
+function pickAud(v){
+  sel.aud=v;sel.cat=CATS_BY_AUD[v][0];sel.opts=defaultOpts(sel.cat);
+  const prof=v==='women'?state.profile:(v==='girls'?state.girl:state.men);
+  if(prof.brands)$('brand').value=String(prof.brands).split(',')[0].trim();
+  if(prof.budget)$('maxPrice').value=prof.budget;
+  $('q').placeholder=v==='men'?'פרט נוסף, למשל: אוקספורד, פסים…':'פרט נוסף, למשל: פרחים, לחג, פסים…';
+  sizeOptions();renderChips();
+}
+function pickCat(c){sel.cat=c;sel.opts=defaultOpts(c);renderChips();}
+function pickOpt(k,v){sel.opts[k]=v;renderChips();}
+function toggleMod(k,t){if(t==='profile'){state.profile.mods=state.profile.mods||{};state.profile.mods[k]=!state.profile.mods[k];}else sel.mods[k]=!sel.mods[k];renderChips();}
+function toggleSale(){sel.sale=!sel.sale;$('saleChip').classList.toggle('on',sel.sale);}
+function openUrl(u){if(window.AndroidBridge&&AndroidBridge.openExternal)AndroidBridge.openExternal(u);else window.open(u,'_blank');}
+function resultsHtml(aud,cat,queries,useSale){
+  return storesFor(aud,cat).map(s=>{
+    const link=useSale?s.sale:storeLink(s,queries,aud,cat,false);
+    const kind=useSale?'סייל':((s.catUrls&&s.catUrls[cat]&&link===s.catUrls[cat])?'מחלקת '+CAT_DEF[cat].he:'חיפוש: '+storeQuery(s,queries));
+    return '<div class="store"><div class="avatar">'+esc(s.name[0])+'</div><div class="grow"><b>'+esc(s.name)+'</b>'+(useSale?'<span class="badge sale">סייל</span>':'')+
+    '<div class="note">'+esc(s.region)+' · '+esc(s.ship)+'</div><div class="note">'+esc(kind)+'</div></div><button class="btn small gold" onclick="openUrl(\''+esc(link)+'\')">פתיחה</button></div>';
+  }).join('');
+}
+function doSearch(){
+  const queries=currentQueries();
+  const modNote=queries.mods.filter(m=>sel.mods[m]).map(m=>MOD_DEF[m]);
+  $('results').innerHTML='<p class="note">'+esc(CAT_DEF[sel.cat].he)+' · שאילתה: <span dir="ltr">'+esc(queries.en)+'</span>'+(modNote.length?'<br>לבדוק בפריט עצמו: '+esc(modNote.join(', ')):'')+($('size').value?'<br>מידה '+esc($('size').value)+' — לסנן באתר':'')+($('maxPrice').value?'<br>עד ₪'+esc($('maxPrice').value)+' — לסנן באתר':'')+'</p>'+resultsHtml(sel.aud,sel.cat,queries,sel.sale);
+  $('results').scrollIntoView({behavior:'smooth'});
+}
+function renderStores(){
+  const groups=[['women','ישראל','ליעל · מותגים בישראל'],['women','חו״ל','ליעל · שולחים ישירות לישראל'],['girls','ישראל','ילדות · ישראל'],['girls','חו״ל','ילדות · שולחים לישראל'],['men','ישראל','גברים · מותגים בישראל'],['men','חו״ל','גברים · שולחים ישירות לישראל']];
+  $('storeList').innerHTML=groups.map(g=>{
+    const list=STORES.filter(s=>s.aud===g[0]&&s.region===g[1]);if(!list.length)return '';
+    return '<h3 style="margin:14px 0 4px">'+g[2]+'</h3>'+list.map(s=>'<div class="store"><div class="avatar">'+esc(s.name[0])+'</div><div class="grow"><b>'+esc(s.name)+'</b><span class="badge">'+esc(s.region)+'</span><div class="note">'+esc(s.ship)+'<br>'+esc(s.tax)+' · קישור נבדק 27.12.2026</div></div><button class="btn small ghost" onclick="openUrl(\''+esc(s.sale)+'\')">סייל</button></div>').join('');
+  }).join('');
+}
+const AUD_HE={women:'יעל',girls:'ילדות',men:'גברים'};
+function saveCurrentSearch(){
+  const queries=currentQueries();
+  state.saved.unshift({id:Date.now(),aud:sel.aud,cat:sel.cat,name:AUD_HE[sel.aud]+': '+CAT_DEF[sel.cat].he,queries:queries,query:queries.en,sale:sel.sale});
+  save();renderSaved();alertMsg('נשמר למעקב','הסוכן יבדוק את החיפוש הזה ואת עמודי הסייל, לא בשבת.');
+}
+function renderSaved(){
+  $('savedList').innerHTML=state.saved.length?state.saved.map(s=>'<div class="store"><div class="grow"><b>'+esc(s.name||'חיפוש')+'</b><div class="note" dir="ltr">'+esc(s.query||'')+'</div></div><button class="btn small" onclick="runSaved('+s.id+')">חיפוש</button><button class="btn small ghost" onclick="delSaved('+s.id+')">מחיקה</button></div>').join(''):'<p class="note">עוד אין חיפושים שמורים.</p>';
+  $('favList').innerHTML=state.favs.map(f=>'<div class="store"><div class="grow"><b>'+esc(f.name||'פריט')+'</b><div class="note">מחיר ששמרתם: <span class="price">₪'+esc(f.price||'')+'</span></div></div><button class="btn small" onclick="openUrl(\''+esc(f.url)+'\')">פתיחה</button><button class="btn small ghost" onclick="delFav('+f.id+')">מחיקה</button></div>').join('');
+  $('agentStatus').textContent=state.saved.length?('עוקב אחרי '+state.saved.length+' חיפושים (יעל, ילדות וגברים) ועמודי סייל. התראה עדינה אחת כשמשהו משתנה, לא בשבת.'):'שמרו חיפוש אחד — ליעל, לילדות או לגברים — והסוכן יעקוב אחריו ואחרי עמודי הסייל, לא בשבת.';
+}
+function runSaved(id){
+  const s=state.saved.find(x=>x.id===id);if(!s)return;
+  const aud=s.aud||'women',cat=s.cat&&CAT_DEF[s.cat]?s.cat:CATS_BY_AUD[aud][0];
+  const queries=s.queries||{en:s.query||'',he:s.query||'',fr:'',short:'',mods:[]};
+  go('home');
+  $('results').innerHTML='<p class="note">'+esc(s.name||'')+' · <span dir="ltr">'+esc(queries.en)+'</span></p>'+storesFor(aud,cat).map(st=>{
+    const link=s.sale?st.sale:((st.mode==='cat'&&st.catUrls&&st.catUrls[cat])?st.catUrls[cat]:(st.search?st.search(encodeURIComponent(storeQuery(st,queries))):st.sale));
+    return '<div class="store"><div class="avatar">'+esc(st.name[0])+'</div><div class="grow"><b>'+esc(st.name)+'</b></div><button class="btn small gold" onclick="openUrl(\''+esc(link)+'\')">פתיחה</button></div>';
+  }).join('');
+}
+function delSaved(id){state.saved=state.saved.filter(x=>x.id!==id);save();renderSaved();}
+function addFav(){const url=$('favUrl').value.trim();if(!url.startsWith('https://')){alertMsg('קישור לא תקין','הדביקו קישור שמתחיל ב־https');return;}
+  state.favs.unshift({id:Date.now(),url:url,name:$('favName').value,price:$('favPrice').value});save();renderSaved();}
+function delFav(id){state.favs=state.favs.filter(x=>x.id!==id);save();renderSaved();}
+function syncWatch(){
+  const urls=[];
+  state.saved.slice(0,6).forEach(s=>{
+    const aud=s.aud||'women',cat=s.cat&&CAT_DEF[s.cat]?s.cat:CATS_BY_AUD[aud][0];
+    const queries=s.queries||{en:s.query||'',he:s.query||'',fr:'',short:''};
+    const st=storesFor(aud,cat).find(x=>x.search)||storesFor(aud,cat)[0];
+    if(st)urls.push({name:s.name||'חיפוש שמור',url:s.sale?st.sale:(st.search?st.search(encodeURIComponent(storeQuery(st,queries))):st.sale)});
+  });
+  ['women','girls','men'].forEach(aud=>{storesFor(aud).slice(0,2).forEach(s=>urls.push({name:s.name+' סייל',url:s.sale}));});
+  if(window.AndroidBridge&&AndroidBridge.setWatchUrls)AndroidBridge.setWatchUrls(JSON.stringify(urls.slice(0,12)));
+}
+function enableAlerts(){
+  alertMsg('התראות עדינות','הסוכן יודיע פעם אחת כשעמוד סייל או חיפוש שמור משתנה — ליעל, לילדות ולגברים. לא בשבת, ולא יותר מפעם בכמה שעות.');
+  if(window.AndroidBridge&&AndroidBridge.requestNotifyPermission)AndroidBridge.requestNotifyPermission();
+}
+function saveProfile(){
+  state.profile.size=$('pSize').value;state.profile.brands=$('pBrands').value;state.profile.budget=$('pBudget').value;
+  save();$('profileMsg').textContent='נשמר. החיפושים הבאים ליעל יתחילו מהטעם שלה.';
+}
+function saveGirlProfile(){
+  state.girl.size=$('gSize').value;state.girl.brands=$('gBrands').value;state.girl.budget=$('gBudget').value;
+  save();$('girlMsg').textContent='נשמר. חיפושי הילדות יתחילו מהמידה והמותגים שלהן.';
+}
+function saveMenProfile(){
+  state.men.shirt=$('mShirt').value;state.men.pants=$('mPants').value;state.men.suit=$('mSuit').value;
+  state.men.brands=$('mBrands').value;state.men.budget=$('mBudget').value;
+  save();$('menMsg').textContent='נשמר. חיפושי הגברים יתחילו מהמידות והמותגים שלו.';
+}
+function go(scr){
+  document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));
+  $('scr-'+scr).classList.add('on');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.scr===scr));
+  window.scrollTo(0,0);
+}
+function alertMsg(t,b){$('modalBox').innerHTML='<h2>'+esc(t)+'</h2><p class="note">'+esc(b)+'</p><button class="btn gold" onclick="closeModal()">הבנתי</button>';$('modal').classList.add('on');}
+function closeModal(){$('modal').classList.remove('on');}
+window.__handleBack=function(){if($('modal').classList.contains('on')){closeModal();return true;}
+  if(!$('scr-home').classList.contains('on')){go('home');return true;}return false;};
+let pendingUpdate=null;
+async function sha256(buf){const h=await crypto.subtle.digest('SHA-256',buf);return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');}
+async function checkUpdate(manual){
+  try{
+    const r=await fetch(VERSION_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;
+    const v=await r.json();
+    localStorage.setItem('adina_last_check',new Date().toLocaleString('he-IL'));
+    $('updateStatus').textContent='גרסה '+APP_VERSION+' · בדיקה אחרונה: '+localStorage.getItem('adina_last_check');
+    if(v.versionCode>APP_VERSION_CODE){pendingUpdate=v;
+      $('modalBox').innerHTML='<h2>יש עדכון זמין</h2><p class="note">גרסה '+esc(v.versionName||'')+'<br>'+esc(v.changelog||'')+'</p><p class="note" id="updStatus"></p><div class="row"><button class="btn gold grow" onclick="doUpdate()">עדכן עכשיו</button><button class="btn ghost grow" onclick="closeModal()">אחר כך</button></div>';
+      $('modal').classList.add('on');
+    }else if(manual)alertMsg('וֵלָה מעודכנת','גרסה '+APP_VERSION+' היא החדשה ביותר.');
+  }catch(e){if(manual)alertMsg('לא הצלחתי לבדוק','בדקו חיבור לאינטרנט ונסו שוב.');}
+}
+async function doUpdate(){
+  const st=$('updStatus');try{
+    st.textContent='מוריד עדכון…';
+    const urls=pendingUpdate.apkBase64Parts||[pendingUpdate.apkBase64Url];
+    AndroidBridge.beginApk('update.apk');
+    let all='';
+    for(const u of urls){const r=await fetch(u+'?t='+Date.now(),{cache:'no-store'});all+=(await r.text()).replace(/\s/g,'');}
+    const bin=atob(all);const bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    if(pendingUpdate.sha256&&(await sha256(bytes.buffer))!==pendingUpdate.sha256.toLowerCase()){st.textContent='הקובץ לא עבר אימות. נסו שוב.';return;}
+    for(let i=0;i<all.length;i+=200000)AndroidBridge.appendApkChunk('update.apk',all.slice(i,i+200000));
+    st.textContent='פותח התקנה…';AndroidBridge.installSavedApk('update.apk');
+  }catch(e){st.textContent='העדכון נכשל. נסו שוב.';}
+}
+window.__onAppResume=function(){checkUpdate(false);};
+window.addEventListener('error',function(){var r=$('results');if(r&&!r.innerHTML)r.innerHTML='<p class="note">הייתה תקלה קטנה והאפליקציה התאוששה. נסו שוב.</p>';});
+try{
+if(state.profile.size)$('pSize').value=state.profile.size;
+if(state.profile.brands)$('pBrands').value=state.profile.brands;
+if(state.profile.budget)$('pBudget').value=state.profile.budget;
+if(state.profile.mods)sel.mods=Object.assign(sel.mods,state.profile.mods);
+if(state.girl.size)$('gSize').value=state.girl.size;
+if(state.girl.brands)$('gBrands').value=state.girl.brands;
+if(state.girl.budget)$('gBudget').value=state.girl.budget;
+if(state.men.shirt)$('mShirt').value=state.men.shirt;
+if(state.men.pants)$('mPants').value=state.men.pants;
+if(state.men.suit)$('mSuit').value=state.men.suit;
+if(state.men.brands)$('mBrands').value=state.men.brands;
+if(state.men.budget)$('mBudget').value=state.men.budget;
+sizeOptions();renderChips();renderStores();renderSaved();try{syncWatch();}catch(e){}
+$('updateStatus').textContent='גרסה '+APP_VERSION+(localStorage.getItem('adina_last_check')?' · בדיקה אחרונה: '+localStorage.getItem('adina_last_check'):'');
+}catch(e){
+  try{sizeOptions();renderChips();renderStores();renderSaved();}catch(_){}
+}
+setTimeout(()=>{try{checkUpdate(false);}catch(e){}},900);
+</script>
+</body>
+</html>
