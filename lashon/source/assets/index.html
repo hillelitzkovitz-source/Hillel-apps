@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>לשון־פרו — חיבורים וטקסטים לכיתות א׳–ו׳</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1><img class="brand-logo" src="logo.png" alt="">לשון־<span style="color:#ffe2b8">פרו</span></h1>
+  <small>חיבורים וטקסטים לפי רמה · טקסטים לקריאה באפליקציה + מקורות רשמיים · כיתות א׳–ו׳</small>
+</header>
+<main id="app"></main>
+<nav class="tabs" id="tabs">
+  <button data-tab="catalog"><span class="ic">📚</span>מאגר</button>
+  <button data-tab="bundle"><span class="ic">🗂️</span>מקבץ</button>
+  <button data-tab="rubrics"><span class="ic">📏</span>מחוונים</button>
+  <button data-tab="exams"><span class="ic">📝</span>מבחנים</button>
+  <button data-tab="students"><span class="ic">🧒</span>תלמידים</button>
+  <button data-tab="more"><span class="ic">⚙️</span>עוד</button>
+</nav>
+<div id="toast"></div>
+<div id="modalRoot"></div>
+<script src="catalog.js"></script>
+<script src="catalog-extra.js"></script>
+<script src="texts-data.js"></script>
+<script src="texts-extra-a.js"></script>
+<script src="texts-extra-b.js"></script>
+<script src="texts-ui.js"></script>
+<script src="banks-extra.js"></script>
+<script src="app.js"></script>
+<script src="exams.js"></script>
+</body>
+</html>

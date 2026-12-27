@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>אבחון־פרו — עוזר המאבחנת הדידקטית</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1><img class="brand-logo" src="logo.png" alt="">אבחון־<span style="color:#e8b84b">פרו</span></h1>
+  <small>עוזר המאבחנת הדידקטית · תיק נבדק, סוללה, פרופיל ודוח · הנתונים במכשיר בלבד</small>
+</header>
+<main id="app"></main>
+<nav class="tabs" id="tabs">
+  <button data-tab="home"><span class="ic">🗂️</span>נבדקים</button>
+  <button data-tab="battery"><span class="ic">🧪</span>סוללה</button>
+  <button data-tab="profile"><span class="ic">📊</span>פרופיל</button>
+  <button data-tab="report"><span class="ic">📄</span>דוח</button>
+  <button data-tab="more"><span class="ic">⚙️</span>עוד</button>
+</nav>
+<div id="toast"></div>
+<div id="modalRoot"></div>
+<script src="data.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+<script src="report.js"></script>
+</body>
+</html>

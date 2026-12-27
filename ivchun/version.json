@@ -1,8 +1,8 @@
 {
- "versionCode": 6,
- "versionName": "1.0.5",
- "changelog": "אבחון־פרו 1.0.5: התראת עדכון בשורת המשימות גם בלי לפתוח את האפליקציה — בדיקה חסכונית בסוללה פעם בכמה שעות, פעם אחת לכל גרסה.",
+ "versionCode": 7,
+ "versionName": "1.0.6",
+ "changelog": "שיפור ממשק ותיקוני יציבות.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/ivchun/ivchun-app.apk.b64",
- "sha256": "19fa93791eb56033f3db41dd3c000086fe8c815e3b496defeb3625ff6c077b64",
+ "sha256": "a88b3885a6b9eb275c17dcdbda36814d9cf723f3e95072cc3199d999c31db7d8",
  "mandatory": false
 }

@@ -50,7 +50,7 @@ a{color:#96703c}
 <header>
   <div class="logo"><img src="logo.png" alt="VELE" style="width:74px;height:74px;border-radius:50%;object-fit:cover"></div>
   <h1>וֵלָה <span style='font-size:18px;letter-spacing:4px'>VELE</span></h1>
-  <p>מותגים יפים, בצניעות מלאה · ליעל, לילדות ולגברים</p>
+  <p>מותגים צנועים · משלוח ישיר לישראל</p>
 </header>
 <main>
   <section id="scr-home" class="screen on">
@@ -76,7 +76,7 @@ a{color:#96703c}
       </div>
       <div class="chips"><button class="chip" id="saleChip" onclick="toggleSale()">רק סייל ומבצעים</button></div>
       <button class="btn gold" style="width:100%" onclick="doSearch()">חיפוש בכל האתרים</button>
-      <p class="note">כל קטגוריה מציגה רק את האופציות ששייכות לה: לחצאית אין שרוול, למעיל אין אורך מידי, לחולצת גברים אין מחשוף. כל קישור נפתח ישירות במחלקה הנכונה לפי מין וקטגוריה, מאומת חי, כדי שלא יתערבבו נשים, גברים והלבשה תחתונה. צבע, מותג ומידה מסננים בתוך האתר. רק אתרי מותגים ששולחים ישירות לישראל, בלי חברת שליחויות. התמונות והמחירים באתר עצמו.</p>
+      <p class="note">המחירים והתמונות באתר החנות.</p>
       <div id="results"></div>
     </div>
     <div class="card">
@@ -92,7 +92,7 @@ a{color:#96703c}
   <section id="scr-stores" class="screen">
     <div class="card">
       <h2>אתרי מותגים: ישראל וחו״ל</h2>
-      <p class="note">קישורים נבדקו חיים ב־27.12.2026. רק מותגים טופ, בלי פוקס, רנואר ורשתות מהירות. אתרים שהחיפוש שלהם שבור או לא נמצאה להם מחלקה מתאימה הוסרו במקום להשאיר קישור שגיאה. טומי הילפיגר, פולו ראלף לורן, לקוסט, BOSS, קלווין קליין ודיזל: אין להם אתר ישראלי רשמי עצמאי וראלף לורן לא שולח ישירות לישראל — בישראל הם רשמית דרך פקטורי 54. רבולב הוסר כי החיפוש שלו לא נפתח. קרולינה הררה: אין חנות אונליין רשמית בישראל. תמיד לבדוק מסים ומשלוח בקופה, ובאתרים בינלאומיים לוודא שישראל נבחרה כמדינת משלוח.</p>
+      <p class="note">נבדק ב־27.12.2026 · לבדוק מסים ומשלוח בקופה.</p>
       <div id="storeList"></div>
     </div>
   </section>
@@ -101,7 +101,7 @@ a{color:#96703c}
     <div class="card"><h2>חיפושים במעקב</h2><div id="savedList"></div></div>
     <div class="card">
       <h2>מועדפים ומעקב מחיר</h2>
-      <p class="note">מצאתם פריט? הדביקו קישור ומחיר, והסוכן יזכיר לבדוק אם ירד.</p>
+      
       <input id="favUrl" placeholder="קישור לפריט">
       <div class="row"><input id="favName" class="grow" placeholder="שם הפריט"><input id="favPrice" type="number" placeholder="מחיר ₪" style="width:120px"></div>
       <button class="btn small gold" onclick="addFav()">הוספה למועדפים</button>
@@ -137,13 +137,12 @@ a{color:#96703c}
       </div>
       <label>מותגים אהובים</label><input id="mBrands" placeholder="BOSS, Ralph Lauren, Sandro…">
       <label>תקציב רגיל לפריט (₪)</label><input id="mBudget" type="number">
-      <p class="note">העדפות קבועות: חולצות לבנות מכופתרות, מכנסי צ׳ינו כותנה בגזרת סקיני (לא ג׳ינס ולא סלים), חליפות מלאות מכנס + ג׳קט.</p>
+      
       <button class="btn gold" style="width:100%" onclick="saveMenProfile()">שמירת פרופיל גבר</button>
       <p class="note" id="menMsg"></p>
     </div>
     <div class="card">
-      <h2>איך הסוכן עובד</h2>
-      <p class="note">בערך כל 6 שעות, רק עם רשת וסוללה לא חלשה, האפליקציה בודקת אם עמודי הסייל והחיפושים השמורים — של יעל, הילדות והגברים — השתנו, ושולחת התראה אחת עדינה. בלי שבת (משישי 15:00 עד מוצאי שבת), בלי להציף, ובלי לזלול סוללה.</p>
+      <h2>עדכונים</h2>
       <p class="note" id="updateStatus"></p>
       <button class="btn small ghost" onclick="checkUpdate(true)">בדוק עדכון</button>
     </div>
@@ -157,7 +156,7 @@ a{color:#96703c}
 </nav>
 <div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
 <script>
-const APP_VERSION='1.5.0',APP_VERSION_CODE=7;
+const APP_VERSION='1.5.1',APP_VERSION_CODE=8;
 const VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/fashion/version.json';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

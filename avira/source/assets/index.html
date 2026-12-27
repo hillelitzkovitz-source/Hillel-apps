@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>אווירא צפת</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="topbar">
+  <img src="img/logo.png" alt="אווירא" class="brand-logo">
+  <div class="top-actions">
+    <span id="openBadge" class="open-badge"></span>
+    <button class="icon-btn" onclick="callRestaurant()" aria-label="התקשר">☎</button>
+  </div>
+</header>
+<main id="screens">
+  <section class="screen active" id="scr-home"></section>
+  <section class="screen" id="scr-menu"></section>
+  <section class="screen" id="scr-cart"></section>
+  <section class="screen" id="scr-more"></section>
+  <section class="screen" id="scr-station"></section>
+</main>
+<button id="cartFab" class="hidden" onclick="go('cart')"></button>
+<nav id="tabbar">
+  <button class="tab active" data-scr="home" onclick="go('home')"><span class="tab-ic">⌂</span>בית</button>
+  <button class="tab" data-scr="menu" onclick="go('menu')"><span class="tab-ic">🍕</span>תפריט</button>
+  <button class="tab" data-scr="cart" onclick="go('cart')"><span class="tab-ic">🛒</span>הזמנה<span id="cartCount" class="cart-count hidden"></span></button>
+  <button class="tab" data-scr="station" onclick="go('station')"><span class="tab-ic">🧾</span>עמדה</button>
+  <button class="tab" data-scr="more" onclick="go('more')"><span class="tab-ic">✦</span>עוד</button>
+</nav>
+<div id="modal" class="hidden"><div id="modalCard" role="dialog" aria-modal="true" aria-label="פרטי פריט"></div></div>
+<div id="toast" class="hidden" role="status" aria-live="polite"></div>
+<input type="file" id="importInput" accept=".json,application/json" class="hidden">
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="station.js"></script>
+</body>
+</html>
