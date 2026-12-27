@@ -189,7 +189,8 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
-                i.setType("audio/*");
+                i.setType("*/*");
+                i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"audio/*","video/mp4","application/ogg"});
                 startActivityForResult(i, 21);
             });
         }
@@ -283,13 +284,73 @@ public class MainActivity extends Activity {
                     int code = c.getResponseCode();
                     String b = ""; try { b = readAll(code < 300 ? c.getInputStream() : c.getErrorStream()); } catch (Exception ignored) {}
                     c.disconnect();
-                    if (code >= 200 && code < 300)
+                    if (code >= 200 && code < 300) {
+                        JSONObject tb = new JSONObject().put("contents", new org.json.JSONArray().put(
+                            new JSONObject().put("parts", new org.json.JSONArray()
+                                .put(new JSONObject().put("text", "ענה במילה אחת: תקין")))));
+                        geminiGenerate(key, tb);
                         js("window.__keyTest&&__keyTest(true," + q("המפתח תקין ועובד ✅") + ")");
+                    }
                     else
                         js("window.__keyTest&&__keyTest(false," + q(httpErrorHe(code, b)) + ")");
                 } catch (Exception e) {
                     js("window.__keyTest&&__keyTest(false," + q("לא ניתן לבדוק כרגע. בדוק אינטרנט ונסה שוב.") + ")");
                 }
+            }).start();
+            return "ok";
+        }
+        private String geminiGenerate(String apiKey, JSONObject body) throws Exception {
+            return geminiGenerate(apiKey, body, new String[]{"gemini-helium", "gemini-3.8-flash", "gemini-3.5-flash-lite"});
+        }
+        private String geminiGenerate(String apiKey, JSONObject body, String[] models) throws Exception {
+            Exception last = null;
+            for (String model : models) {
+                HttpURLConnection gen = (HttpURLConnection) new URL(
+                    "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent").openConnection();
+                activeConn = gen;
+                gen.setConnectTimeout(30000); gen.setReadTimeout(900000);
+                gen.setRequestMethod("POST"); gen.setDoOutput(true);
+                gen.setRequestProperty("Content-Type", "application/json");
+                gen.setRequestProperty("x-goog-api-key", apiKey.replaceAll("\\s+", ""));
+                byte[] gb = body.toString().getBytes(StandardCharsets.UTF_8);
+                gen.setFixedLengthStreamingMode(gb.length);
+                try (OutputStream o = gen.getOutputStream()) { o.write(gb); }
+                int gc = gen.getResponseCode();
+                String resp = "";
+                try { resp = readAll(gc >= 200 && gc < 300 ? gen.getInputStream() : gen.getErrorStream()); } catch (Exception ignored) {}
+                gen.disconnect();
+                if (gc >= 200 && gc < 300) {
+                    org.json.JSONArray cands = new JSONObject(resp).optJSONArray("candidates");
+                    StringBuilder text = new StringBuilder();
+                    if (cands != null && cands.length() > 0 && cands.optJSONObject(0).optJSONObject("content") != null) {
+                        org.json.JSONArray parts = cands.optJSONObject(0).optJSONObject("content").optJSONArray("parts");
+                        if (parts != null) for (int i = 0; i < parts.length(); i++)
+                            text.append(parts.optJSONObject(i).optString("text"));
+                    }
+                    if (!text.toString().trim().isEmpty()) return text.toString();
+                    last = new Exception("Gemini לא החזיר טקסט. נסה שוב.");
+                } else {
+                    last = new Exception(httpErrorHe(gc, resp));
+                    if (gc != 404 && gc != 429 && gc != 503 && !(gc == 400 && !resp.contains("API_KEY_INVALID"))) throw last;
+                }
+            }
+            throw last != null ? last : new Exception("Gemini נכשל. נסה שוב.");
+        }
+        @JavascriptInterface public String startGeminiText(String apiKey, String prompt, String requestId) {
+            if (apiKey == null || apiKey.trim().isEmpty()) return "err:אין מפתח Gemini בהגדרות.";
+            if (prompt == null || prompt.trim().isEmpty()) return "err:אין טקסט לעיבוד.";
+            new Thread(() -> {
+                try {
+                    JSONObject body = new JSONObject().put("contents", new org.json.JSONArray().put(
+                        new JSONObject().put("parts", new org.json.JSONArray()
+                            .put(new JSONObject().put("text", prompt)))))
+                        .put("generationConfig", new JSONObject().put("maxOutputTokens", 8192));
+                    String text = geminiGenerate(apiKey, body);
+                    js("window.__geminiTextDone&&__geminiTextDone(" + q(requestId) + "," + q(text) + ",'')");
+                } catch (Exception e) {
+                    String m = e.getMessage() == null ? "Gemini נכשל. בדוק אינטרנט ומפתח ונסה שוב." : e.getMessage();
+                    js("window.__geminiTextDone&&__geminiTextDone(" + q(requestId) + ",''," + q(m) + ")");
+                } finally { activeConn = null; }
             }).start();
             return "ok";
         }
@@ -404,32 +465,8 @@ public class MainActivity extends Activity {
                             .put(new JSONObject().put("text", prompt))
                             .put(new JSONObject().put("file_data", new JSONObject()
                                 .put("mime_type", mime).put("file_uri", fileInfo.optString("uri")))))));
-                    HttpURLConnection gen = (HttpURLConnection) new URL(
-                        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent").openConnection();
-                    activeConn = gen;
-                    gen.setConnectTimeout(30000); gen.setReadTimeout(900000);
-                    gen.setRequestMethod("POST"); gen.setDoOutput(true);
-                    gen.setRequestProperty("Content-Type", "application/json");
-                    gen.setRequestProperty("x-goog-api-key", apiKey.replaceAll("\\s+", ""));
-                    byte[] gb = body.toString().getBytes(StandardCharsets.UTF_8);
-                    gen.setFixedLengthStreamingMode(gb.length);
-                    try (OutputStream o = gen.getOutputStream()) { o.write(gb); }
-                    int gc = gen.getResponseCode();
-                    String resp = gc >= 200 && gc < 300 ? readAll(gen.getInputStream())
-                        : readAll(gen.getErrorStream());
-                    gen.disconnect();
-                    if (gc < 200 || gc >= 300) throw new Exception(httpErrorHe(gc, resp));
-                    org.json.JSONArray cands = new JSONObject(resp).optJSONArray("candidates");
-                    StringBuilder text = new StringBuilder();
-                    if (cands != null && cands.length() > 0) {
-                        org.json.JSONArray parts = cands.optJSONObject(0).optJSONObject("content") == null ? null
-                            : cands.optJSONObject(0).optJSONObject("content").optJSONArray("parts");
-                        if (parts != null) for (int i = 0; i < parts.length(); i++)
-                            text.append(parts.optJSONObject(i).optString("text"));
-                    }
-                    if (text.toString().trim().isEmpty())
-                        throw new Exception("Gemini לא החזיר תמלול. ייתכן שההקלטה שקטה או לא ברורה. נסה שוב.");
-                    js("window.__transcribeDone&&__transcribeDone(" + q(text.toString()) + ")");
+                    String text = geminiGenerate(apiKey, body, new String[]{"gemini-transcribe-1", "gemini-helium", "gemini-3.5-flash-lite"});
+                    js("window.__transcribeDone&&__transcribeDone(" + q(text) + ")");
                 } catch (Exception e) {
                     String m = transcribeCancelled ? "התמלול בוטל." :
                         (e.getMessage() == null ? "התמלול נכשל. בדוק אינטרנט ומפתח ונסה שוב." : e.getMessage());
@@ -581,7 +618,7 @@ public class MainActivity extends Activity {
                 String low = display.toLowerCase(Locale.ROOT);
                 if (low.endsWith(".mp3")) ext = ".mp3";
                 else if (low.endsWith(".wav")) ext = ".wav";
-                else if (low.endsWith(".ogg") || low.endsWith(".opus")) ext = ".ogg";
+                else if (low.endsWith(".ogg") || low.endsWith(".opus")) ext = ".opus";
                 else if (low.endsWith(".aac")) ext = ".aac";
                 else if (low.endsWith(".mp4")) ext = ".mp4";
                 String name = "imp-" + System.currentTimeMillis() + ext;
