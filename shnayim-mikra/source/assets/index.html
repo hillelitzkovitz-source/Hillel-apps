@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>שניים מקרא ואחד תרגום</title>
+<style>
+:root{--bg:#f7f1e3;--card:#fffdf7;--ink:#2b2118;--muted:#7a6a55;--gold:#a97c2f;--gold2:#c9a24b;--line:#e5d9bd;--accent:#5b3a8a;--ok:#1e7a4c;--hl:#ffe9a8}
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,Arial,sans-serif}
+header{background:linear-gradient(160deg,#3a2a14,#6b4d1c);color:#f7ecd2;padding:18px 16px 14px;border-bottom:3px solid var(--gold2)}
+header h1{margin:0;font-size:1.55rem;font-family:Georgia,"Times New Roman",serif}
+header .sub{opacity:.85;font-size:.9rem;margin-top:4px}
+main{padding:14px 14px 96px;max-width:860px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(90,65,20,.07)}
+.week{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.week .name{font-size:1.5rem;font-weight:800;font-family:Georgia,serif}
+.week .meta{color:var(--muted);font-size:.9rem}
+.btn{background:var(--gold);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-size:1rem;font-weight:700;cursor:pointer}
+.btn.sec{background:#fff;color:var(--gold);border:1.5px solid var(--gold)}
+.btn:active{transform:scale(.98)}
+.bar{height:10px;background:#eee2c4;border-radius:99px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));width:0;transition:width .4s}
+input[type=search],input[type=date],select{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;font-size:1.05rem;background:#fff;font-family:inherit}
+.book{font-weight:800;color:var(--gold);margin:16px 4px 8px;font-size:1.05rem}
+.par{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:1.05rem;cursor:pointer;font-family:inherit;color:var(--ink)}
+.par .pct{color:var(--muted);font-size:.85rem}
+.par .done{color:var(--ok);font-weight:800}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{border:1.5px solid var(--gold);background:#fff;color:var(--gold);border-radius:99px;padding:8px 14px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.95rem}
+.tab.on{background:var(--gold);color:#fff}
+.aliyot{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px}
+.aliyah{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 12px;cursor:pointer;font-family:inherit;font-weight:700;color:var(--ink)}
+.aliyah.on{border-color:var(--accent);color:var(--accent);background:#f1eafd}
+.aliyah .p{display:block;font-size:.72rem;color:var(--muted);font-weight:400}
+.verse{padding:14px 12px;border-bottom:1px solid var(--line);border-radius:10px}
+.verse.read{background:#f3ecd9}
+.verse.playing{background:var(--hl)}
+.vref{color:var(--gold);font-weight:800;font-size:.85rem;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.mikra{font-family:Georgia,"Times New Roman",serif;line-height:1.9;text-align:justify}
+.onk{font-family:Georgia,serif;line-height:1.8;color:#4a3d2a;background:#faf4e2;border-right:3px solid var(--gold2);padding:8px 12px;border-radius:8px;margin-top:8px}
+.onk .lbl{font-size:.75rem;color:var(--gold);font-weight:800}
+.marks{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.mark{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:7px 13px;cursor:pointer;font-family:inherit;font-weight:700;font-size:.9rem;color:var(--muted)}
+.mark.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.word{border-radius:5px;padding:0 1px}
+.word.hl{background:var(--gold2);color:#fff}
+.tikkun{font-family:Georgia,serif;text-align:justify;line-height:2.15;column-count:2;column-gap:34px;column-rule:1px solid var(--line)}
+@media(max-width:560px){.tikkun{column-count:1}}
+.tikkun .playing{background:var(--hl)}
+.break{color:var(--gold);font-weight:800}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fffdf7;border-top:1.5px solid var(--line);display:flex;z-index:20}
+nav button{flex:1;background:none;border:0;padding:11px 4px 13px;font-family:inherit;font-size:.92rem;font-weight:700;color:var(--muted);cursor:pointer}
+nav button.on{color:var(--gold)}
+.view{display:none}.view.on{display:block}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+small{color:var(--muted)}
+#modal{position:fixed;inset:0;background:rgba(30,20,5,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+#modal .box{background:#fff;border-radius:18px;padding:22px;max-width:420px;width:100%}
+#toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:#2b2118;color:#fff;padding:11px 20px;border-radius:99px;display:none;z-index:60;font-weight:700;max-width:92vw;text-align:center}
+.player{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.foot{font-size:.8rem;color:var(--muted);line-height:1.7}
+h2{font-family:Georgia,serif;margin:4px 0 12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>שניים מקרא ואחד תרגום</h1>
+  <div class="sub">מקרא עם טעמים · אונקלוס · תיקון קוראים · מעקב התקדמות</div>
+</header>
+<main>
+  <!-- HOME -->
+  <section id="v-home" class="view on">
+    <div class="card">
+      <div class="week">
+        <div>
+          <div class="meta" id="weekMeta">פרשת השבוע</div>
+          <div class="name" id="weekName">טוען…</div>
+          <div class="meta" id="weekRange"></div>
+        </div>
+        <button class="btn" id="weekGo">לקריאה</button>
+      </div>
+      <div class="bar"><i id="weekBar"></i></div>
+      <div class="meta" id="weekPct" style="margin-top:6px"></div>
+    </div>
+    <div class="card">
+      <h2>המשך מהמקום שעצרת</h2>
+      <div id="contBox"><small>עוד לא התחלת. בחר פרשה למטה או פתח את פרשת השבוע.</small></div>
+    </div>
+    <div class="card">
+      <h2>חיפוש פרשה</h2>
+      <input type="search" id="q" placeholder="לדוגמה: ויחי, בשלח, קדושים…">
+      <div id="parList"></div>
+    </div>
+    <div class="card foot">
+      <b>מקורות וייחוס:</b> נוסח המקרא עם ניקוד וטעמים — ״מקרא על פי המסורה״ (Miqra according to the Masorah) דרך Sefaria-Export, רישיון CC-BY-SA.
+      תרגום אונקלוס מנוקד לפי התאג׳ התימני, דרך Sefaria-Export, רישיון CC-BY-SA.
+      חלוקת העליות ופרשת השבוע — Hebcal (לוח ארץ ישראל כברירת מחדל). ההקראה היא הקראת טקסט (TTS) של המכשיר, לא הקלטת בעל קורא.
+      כל ההתקדמות נשמרת על המכשיר בלבד.
+    </div>
+  </section>
+
+  <!-- READER -->
+  <section id="v-reader" class="view">
+    <div class="card">
+      <div class="week">
+        <div>
+          <div class="name" id="rName"></div>
+          <div class="meta" id="rRange"></div>
+        </div>
+        <button class="btn sec" id="rBack">חזרה</button>
+      </div>
+      <div class="bar"><i id="rBar"></i></div>
+      <div class="meta" id="rPct" style="margin-top:6px"></div>
+    </div>
+    <div class="tabs" id="modeTabs">
+      <button class="tab on" data-mode="shnayim">שניים מקרא</button>
+      <button class="tab" data-mode="taamim">קריאה עם טעמים</button>
+      <button class="tab" data-mode="tikkun">תיקון קוראים</button>
+    </div>
+    <div class="aliyot" id="aliyot"></div>
+    <div class="player card" style="padding:12px 16px">
+      <button class="btn" id="playBtn">▶ הקראה</button>
+      <button class="btn sec" id="stopBtn">■ עצור</button>
+      <label><small>מהירות</small>
+        <select id="rate" style="width:auto;padding:8px">
+          <option value="0.65">איטי</option><option value="0.85" selected>רגיל</option><option value="1.05">מהיר</option>
+        </select></label>
+      <small id="ttsNote"></small>
+    </div>
+    <div class="card" id="verses"></div>
+    <div class="card">
+      <button class="btn" id="markAliyah" style="width:100%">סמן עלייה זו: מקרא ×2 + תרגום</button>
+      <button class="btn sec" id="clearAliyah" style="width:100%;margin-top:8px">נקה סימון עלייה זו</button>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="v-settings" class="view">
+    <div class="card">
+      <h2>הגדרות קריאה</h2>
+      <div class="row"><span>גודל גופן המקרא</span>
+        <select id="fontSize" style="width:auto"><option value="1.25">רגיל</option><option value="1.5">גדול</option><option value="1.8">גדול מאוד</option><option value="2.15">ענק</option></select></div>
+      <div class="row"><span>גופן</span>
+        <select id="fontFam" style="width:auto"><option value="serif">ספרי (סריף)</option><option value="sans">נקי</option></select></div>
+      <div class="row"><span>הצג אונקלוס מתחת לכל פסוק</span><input type="checkbox" id="showOnk" checked></div>
+      <div class="row"><span>ניקוד וטעמים בתיקון קוראים</span><input type="checkbox" id="tikkunNiqqud"></div>
+      <div class="row"><span>לוח פרשות</span>
+        <select id="diaspora" style="width:auto"><option value="on">ארץ ישראל</option><option value="off">חו״ל</option></select></div>
+      <div class="row"><span>תאריך לבדיקת פרשת השבוע</span><input type="date" id="datePick" style="width:auto"></div>
+    </div>
+    <div class="card">
+      <h2>גיבוי והתקדמות</h2>
+      <p><small>ההתקדמות נשמרת על המכשיר בלבד. אפשר לייצא קובץ גיבוי ולייבא אותו במכשיר אחר — וגם לייבא גיבוי מהגרסה הישנה של ״שניים מקרא״.</small></p>
+      <button class="btn" id="exportBtn" style="width:100%">ייצא גיבוי התקדמות</button>
+      <button class="btn sec" id="importBtn" style="width:100%;margin-top:8px">ייבא גיבוי</button>
+    </div>
+    <div class="card">
+      <h2>אודות ועדכונים</h2>
+      <div class="row"><span>גרסה</span><b>2.0.0</b></div>
+      <div class="row"><span id="upd">בדיקת עדכון אחרונה: טרם</span><button class="btn sec" id="updBtn">בדוק עדכון</button></div>
+      <div class="row"><span>התראת עדכון ברקע (חסכונית, בלי לזלול סוללה)</span><button class="btn sec" id="notifyBtn">אפשר התראות</button></div>
+      <p><small>התראת הרקע עובדת אחרי התקנת גרסה זו ומתן הרשאת התראות. היא בודקת רק אם יצאה גרסה חדשה, בערך כל 6 שעות ורק כשהסוללה לא חלשה.</small></p>
+    </div>
+  </section>
+</main>
+<nav>
+  <button data-v="home" class="on">🏠 בית</button>
+  <button data-v="reader">📖 קריאה</button>
+  <button data-v="settings">⚙️ הגדרות</button>
+</nav>
+<div id="modal"><div class="box">
+  <h2>יש עדכון זמין</h2>
+  <p id="updText"></p>
+  <button class="btn" id="doUpd" style="width:100%">עדכן עכשיו</button>
+  <button class="btn sec" id="laterUpd" style="width:100%;margin-top:8px">אחר כך</button>
+</div></div>
+<div id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const BOOKS=[["Genesis","בראשית"],["Exodus","שמות"],["Leviticus","ויקרא"],["Numbers","במדבר"],["Deuteronomy","דברים"]];
+const BOOK_HE=Object.fromEntries(BOOKS);
+const ALIYAH_NAMES=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שביעי","מפטיר"];
+let TORAH=null,PARSHIYOT=[],curPar=null,curAliyah="1",mode="shnayim",viewStack=["home"];
+let prog={}; try{prog=JSON.parse(localStorage.getItem("sm2-prog")||"{}")}catch(e){}
+let set={fontSize:"1.5",fontFam:"serif",showOnk:true,tikkunNiqqud:false,diaspora:"on"};
+try{Object.assign(set,JSON.parse(localStorage.getItem("sm2-set")||"{}"))}catch(e){}
+let lastPos=null; try{lastPos=JSON.parse(localStorage.getItem("sm2-last")||"null")}catch(e){}
+const saveProg=()=>{try{localStorage.setItem("sm2-prog",JSON.stringify(prog))}catch(e){}};
+const saveSet=()=>{try{localStorage.setItem("sm2-set",JSON.stringify(set))}catch(e){}};
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",3200)}
+function heNum(n){ // Hebrew letters for chapter/verse (15/16 as ט״ו/ט״ז)
+  if(n===15)return "ט״ו"; if(n===16)return "ט״ז";
+  const ones=["","א","ב","ג","ד","ה","ו","ז","ח","ט"],tens=["","י","כ","ל","מ","נ","ס","ע","פ","צ"];
+  let s=""; while(n>=100){s+="ק";n-=100} s+=tens[Math.floor(n/10)]+ones[n%10];
+  if(s.length===1)return s+"׳"; return s.slice(0,-1)+"״"+s.slice(-1);
+}
+const stripMarks=s=>s.replace(/[\u0591-\u05BD\u05BF-\u05C7]/g,"").replace(/־/g," ").replace(/׃/g,"").replace(/\s+/g," ").trim();
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+
+async function loadData(){
+  const [t,p]=await Promise.all([
+    fetch("torah.json").then(r=>r.json()),
+    fetch("parshiyot.json").then(r=>r.json())]);
+  TORAH=t; PARSHIYOT=p;
+}
+function bookIdx(en){return BOOKS.findIndex(b=>b[0]===en)}
+function versesOf(range){ // {k,b,e} -> [{book,ch,v,mikra,onk,key}]
+  const bi=bookIdx(range.k); if(bi<0)return[];
+  const [bc,bv]=range.b.split(":").map(Number),[ec,ev]=range.e.split(":").map(Number);
+  const out=[];
+  for(let c=bc;c<=ec;c++){
+    const ch=TORAH.books[bi].chapters[c-1]||[];
+    const from=c===bc?bv:1, to=c===ec?ev:ch.length;
+    for(let v=from;v<=to;v++){
+      const cell=ch[v-1]; if(!cell)continue;
+      out.push({book:range.k,ch:c,v,mikra:cell[0],onk:cell[1],key:bi+":"+c+":"+v});
+    }
+  }
+  return out;
+}
+function parVerses(par){
+  const seen=new Set(),out=[];
+  for(const k of Object.keys(par.aliyot)){
+    if(k==="M")continue;
+    for(const v of versesOf(par.aliyot[k])) if(!seen.has(v.key)){seen.add(v.key);out.push(v)}
+  }
+  return out;
+}
+function verseDone(v){const p=prog[v.key];return p&&p[0]&&p[1]&&p[2]}
+function parPct(par){const vs=parVerses(par);if(!vs.length)return 0;
+  return Math.round(vs.filter(verseDone).length/vs.length*100)}
+
+function showView(v,push=true){
+  document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));
+  document.querySelectorAll("nav button").forEach(e=>e.classList.toggle("on",e.dataset.v===v));
+  if(push&&viewStack[viewStack.length-1]!==v)viewStack.push(v);
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showView(b.dataset.v));
+window.__handleBack=function(){
+  if($("modal").style.display==="flex"){$("modal").style.display="none";return true}
+  if(viewStack.length>1){viewStack.pop();showView(viewStack[viewStack.length-1],false);return true}
+  return false;
+};
+
+function renderParList(){
+  const q=$("q").value.trim().replace(/[\u0591-\u05C7]/g,"");
+  let html="",lastBook="";
+  for(const par of PARSHIYOT){
+    const name=stripMarks(par.he);
+    if(q&&!name.includes(q)&&!par.en.toLowerCase().includes(q.toLowerCase()))continue;
+    const bookEn=par.aliyot["1"]?par.aliyot["1"].k:"";
+    if(bookEn!==lastBook){html+='<div class="book">חומש '+(BOOK_HE[bookEn]||"")+"</div>";lastBook=bookEn}
+    const pct=parPct(par);
+    html+='<button class="par" data-num="'+par.num+'"><span>פרשת '+esc(name)+'</span><span class="pct'+(pct===100?" done":"")+'">'+(pct===100?"הושלמה ✓":pct+"%")+"</span></button>";
+  }
+  $("parList").innerHTML=html||"<p><small>לא נמצאה פרשה בשם הזה.</small></p>";
+  document.querySelectorAll(".par").forEach(b=>b.onclick=()=>openPar(+b.dataset.num));
+}
+$("q").oninput=renderParList;
+
+function renderCont(){
+  if(!lastPos){$("contBox").innerHTML="<small>עוד לא התחלת. בחר פרשה למטה או פתח את פרשת השבוע.</small>";return}
+  const par=PARSHIYOT.find(p=>p.num===lastPos.num); if(!par)return;
+  $("contBox").innerHTML='<div class="week"><div><b>פרשת '+esc(stripMarks(par.he))+"</b> · עליית "+
+    ALIYAH_NAMES[(lastPos.aliyah==="M"?8:+lastPos.aliyah)-1]+"<div class='meta'>הושלמו "+parPct(par)+"% מהפרשה</div></div>"+
+    '<button class="btn" id="contGo">המשך</button></div>';
+  $("contGo").onclick=()=>openPar(par.num,lastPos.aliyah);
+}
+
+async function weeklyParsha(dateStr){
+  // Next Shabbat (or today if Shabbat) via Hebcal leyning; cached for offline.
+  const d=dateStr?new Date(dateStr+"T12:00:00"):new Date();
+  const shab=new Date(d); shab.setDate(d.getDate()+((6-d.getDay()+7)%7));
+  const iso=shab.toISOString().slice(0,10);
+  const cacheKey="sm2-week-"+iso+"-"+set.diaspora;
+  try{
+    const r=await fetch("https://www.hebcal.com/leyning?cfg=json&date="+iso+"&i="+set.diaspora);
+    const j=await r.json();
+    const it=(j.items||[]).find(x=>x.fullkriyah);
+    if(it){localStorage.setItem(cacheKey,JSON.stringify(it));return{it,iso}}
+  }catch(e){}
+  try{const it=JSON.parse(localStorage.getItem(cacheKey));if(it)return{it,iso}}catch(e){}
+  return null;
+}
+let weekPar=null;
+async function renderWeek(dateStr){
+  $("weekName").textContent="טוען…";
+  const w=await weeklyParsha(dateStr);
+  if(!w){$("weekName").textContent="אין חיבור — בחר פרשה מהרשימה";$("weekRange").textContent="";return}
+  const nums=Array.isArray(w.it.parshaNum)?w.it.parshaNum:[w.it.parshaNum];
+  const pars=nums.map(n=>PARSHIYOT.find(p=>p.num===n)).filter(Boolean);
+  weekPar=pars[0]||null;
+  // Combined parshiyot: merge aliyot from Hebcal for exact division this week.
+  if(pars.length>1||w.it.fullkriyah){
+    weekPar=Object.assign({},weekPar,{he:w.it.name.he,summary:w.it.summary,aliyot:w.it.fullkriyah,
+      combined:pars.map(p=>p.num)});
+  }
+  $("weekMeta").textContent="פרשת השבוע · שבת "+new Date(w.iso+"T12:00:00").toLocaleDateString("he-IL",{day:"numeric",month:"long"})+
+    (set.diaspora==="on"?" · ארץ ישראל":" · חו״ל");
+  $("weekName").textContent="פרשת "+stripMarks(w.it.name.he);
+  $("weekRange").textContent=(w.it.summary||"").replace(/Genesis/g,"בראשית").replace(/Exodus/g,"שמות")
+    .replace(/Leviticus/g,"ויקרא").replace(/Numbers/g,"במדבר").replace(/Deuteronomy/g,"דברים")+
+    (w.it.haftara?" · הפטרה: "+w.it.haftara:"");
+  const pct=weekPar?parPct(weekPar):0;
+  $("weekBar").style.width=pct+"%";
+  $("weekPct").textContent="הושלמו "+pct+"% משניים מקרא ואחד תרגום השבוע";
+}
+$("weekGo").onclick=()=>{if(weekPar)openParObj(weekPar)};
+
+function openPar(num,aliyah){
+  const par=PARSHIYOT.find(p=>p.num===num); if(par)openParObj(par,aliyah);
+}
+function openParObj(par,aliyah){
+  curPar=par; curAliyah=aliyah&&par.aliyot[aliyah]?aliyah:"1";
+  lastPos={num:par.num,aliyah:curAliyah};
+  try{localStorage.setItem("sm2-last",JSON.stringify(lastPos))}catch(e){}
+  renderReader(); showView("reader");
+}
+$("rBack").onclick=()=>{renderParList();renderCont();showView("home")};
+document.querySelectorAll("#modeTabs .tab").forEach(t=>t.onclick=()=>{
+  mode=t.dataset.mode;
+  document.querySelectorAll("#modeTabs .tab").forEach(x=>x.classList.toggle("on",x===t));
+  renderVerses();
+});
+
+function aliyahKeys(){return Object.keys(curPar.aliyot).sort((a,b)=>(a==="M"?9:+a)-(b==="M"?9:+b))}
+function renderReader(){
+  $("rName").textContent="פרשת "+stripMarks(curPar.he);
+  $("rRange").textContent=(curPar.summary||"")+(curPar.haftara?" · הפטרה: "+curPar.haftara:"");
+  const pct=parPct(curPar);
+  $("rBar").style.width=pct+"%"; $("rPct").textContent="הושלמו "+pct+"% מהפרשה (מקרא ×2 + תרגום)";
+  $("aliyot").innerHTML=aliyahKeys().map(k=>{
+    const vs=versesOf(curPar.aliyot[k]);
+    const done=vs.filter(verseDone).length;
+    const nm=ALIYAH_NAMES[(k==="M"?8:+k)-1];
+    return '<button class="aliyah'+(k===curAliyah?" on":"")+'" data-k="'+k+'">'+nm+
+      '<span class="p">'+done+"/"+vs.length+" פסוקים</span></button>";
+  }).join("");
+  document.querySelectorAll(".aliyah").forEach(b=>b.onclick=()=>{
+    curAliyah=b.dataset.k; stopPlay();
+    lastPos={num:curPar.num,aliyah:curAliyah};
+    try{localStorage.setItem("sm2-last",JSON.stringify(lastPos))}catch(e){}
+    renderReader();
+  });
+  renderVerses();
+}
+function fontStyle(){return "font-size:"+set.fontSize+"rem;"+(set.fontFam==="sans"?"font-family:system-ui,Arial,sans-serif":"")}
+function renderVerses(){
+  const vs=versesOf(curPar.aliyot[curAliyah]);
+  if(mode==="tikkun"){
+    const body=vs.map(v=>{
+      let t=v.mikra.replace(/\{(פ|ס)\}/g,"$1");
+      if(!set.tikkunNiqqud)t=stripMarks(t.replace(/[]/g,m=>m));
+      t=esc(t).replace(/(פ|ס)/g,'<span class="break">{$1}</span>');
+      return '<span class="tv" data-key="'+v.key+'">'+t+"</span>";
+    }).join(" ");
+    $("verses").innerHTML='<div class="tikkun" style="'+fontStyle()+'">'+body+"</div>"+
+      '<p><small>תיקון קוראים: אותיות בלבד, בלי ניקוד וטעמים, כמו בספר תורה. {פ} פרשה פתוחה, {ס} פרשה סתומה.</small></p>';
+    return;
+  }
+  $("verses").innerHTML=vs.map(v=>{
+    const p=prog[v.key]||[0,0,0];
+    const mikra=mode==="taamim"
+      ? v.mikra.split(/\s+/).map(w=>'<span class="word">'+esc(w)+"</span>").join(" ")
+      : esc(v.mikra);
+    const marks=mode==="shnayim"
+      ? '<div class="marks">'+["מקרא א׳","מקרא ב׳","תרגום"].map((lbl,i)=>
+          '<button class="mark'+(p[i]?" on":"")+'" data-key="'+v.key+'" data-i="'+i+'">'+(p[i]?"✓ ":"")+lbl+"</button>").join("")+"</div>"
+      : "";
+    return '<div class="verse'+(verseDone(v)?" read":"")+'" data-key="'+v.key+'">'+
+      '<div class="vref"><span>'+BOOK_HE[v.book]+" "+heNum(v.ch)+":"+heNum(v.v)+"</span>"+
+      '<button class="mark play1" data-key="'+v.key+'">▶ פסוק</button></div>'+
+      '<div class="mikra" style="'+fontStyle()+'">'+mikra+"</div>"+
+      (set.showOnk&&v.onk?'<div class="onk"><span class="lbl">אונקלוס</span><br>'+esc(v.onk)+"</div>":"")+
+      marks+"</div>";
+  }).join("");
+  document.querySelectorAll(".mark[data-i]").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.key,i=+b.dataset.i;
+    prog[k]=prog[k]||[0,0,0]; prog[k][i]=prog[k][i]?0:1; saveProg();
+    renderReader(); renderWeek();
+  });
+  document.querySelectorAll(".play1").forEach(b=>b.onclick=()=>{
+    const vs2=versesOf(curPar.aliyot[curAliyah]);
+    const idx=vs2.findIndex(v=>v.key===b.dataset.key);
+    playFrom(idx);
+  });
+}
+$("markAliyah").onclick=()=>{
+  for(const v of versesOf(curPar.aliyot[curAliyah]))prog[v.key]=[1,1,1];
+  saveProg(); renderReader(); renderWeek(); toast("העלייה סומנה כנקראה: מקרא ×2 + תרגום ✓");
+};
+$("clearAliyah").onclick=()=>{
+  for(const v of versesOf(curPar.aliyot[curAliyah]))delete prog[v.key];
+  saveProg(); renderReader(); renderWeek();
+};
+
+// ---- TTS reading with verse + word highlight (device TTS, not a recording) ----
+let playQueue=[],playIdx=-1,wordTimer=null,playing=false;
+function clearHl(){document.querySelectorAll(".verse.playing,.tv.playing").forEach(e=>e.classList.remove("playing"));
+  document.querySelectorAll(".word.hl").forEach(e=>e.classList.remove("hl"))}
+function highlightVerse(v){
+  clearHl();
+  const el=document.querySelector('[data-key="'+v.key+'"]');
+  if(el){el.classList.add("playing");el.scrollIntoView({behavior:"smooth",block:"center"})}
+  // Timed word highlight across the verse (estimate from word count).
+  const words=el?el.querySelectorAll(".word"):[];
+  if(words.length){
+    let i=0; const per=Math.max(280,3400/words.length/parseFloat($("rate").value));
+    const step=()=>{words.forEach(w=>w.classList.remove("hl"));
+      if(i<words.length&&playing){words[i].classList.add("hl");i++;wordTimer=setTimeout(step,per)}};
+    step();
+  }
+}
+function speakVerse(v){
+  const text=stripMarks(v.mikra.replace(/\{(פ|ס)\}/g,""));
+  highlightVerse(v);
+  if(window.AndroidBridge&&AndroidBridge.speak){
+    const r=AndroidBridge.speak(text,"v:"+v.key,parseFloat($("rate").value));
+    if(r==="ok")return;
+  }
+  if("speechSynthesis" in window){
+    const u=new SpeechSynthesisUtterance(text);u.lang="he-IL";u.rate=parseFloat($("rate").value);
+    u.onend=()=>advance(); speechSynthesis.cancel(); speechSynthesis.speak(u); return;
+  }
+  $("ttsNote").textContent="הקראה אינה זמינה במכשיר זה — אפשר לקרוא עם הדגשת הפסוק.";
+  setTimeout(advance,2600);
+}
+function advance(){
+  if(!playing)return;
+  clearTimeout(wordTimer);
+  playIdx++;
+  if(playIdx>=playQueue.length){stopPlay();toast("סיום העלייה ✓");return}
+  speakVerse(playQueue[playIdx]);
+}
+window.__ttsDone=function(id){if(playing)advance()};
+window.__ttsReady=function(ok){if(!ok)$("ttsNote").textContent="קול עברי לא נמצא במכשיר — ההדגשה תתקדם בלי קול."};
+function playFrom(idx){
+  playQueue=versesOf(curPar.aliyot[curAliyah]); playIdx=idx-1; playing=true;
+  $("playBtn").textContent="⏸ מקריא…"; advance();
+}
+function stopPlay(){
+  playing=false; clearTimeout(wordTimer); clearHl();
+  if(window.AndroidBridge&&AndroidBridge.stopSpeak)AndroidBridge.stopSpeak();
+  if("speechSynthesis" in window)speechSynthesis.cancel();
+  $("playBtn").textContent="▶ הקראה";
+}
+$("playBtn").onclick=()=>{if(playing)stopPlay();else playFrom(0)};
+$("stopBtn").onclick=stopPlay;
+
+// ---- settings ----
+function applySettings(){
+  $("fontSize").value=set.fontSize; $("fontFam").value=set.fontFam;
+  $("showOnk").checked=set.showOnk; $("tikkunNiqqud").checked=set.tikkunNiqqud;
+  $("diaspora").value=set.diaspora;
+}
+$("fontSize").onchange=e=>{set.fontSize=e.target.value;saveSet();if(curPar)renderVerses()};
+$("fontFam").onchange=e=>{set.fontFam=e.target.value;saveSet();if(curPar)renderVerses()};
+$("showOnk").onchange=e=>{set.showOnk=e.target.checked;saveSet();if(curPar)renderVerses()};
+$("tikkunNiqqud").onchange=e=>{set.tikkunNiqqud=e.target.checked;saveSet();if(curPar)renderVerses()};
+$("diaspora").onchange=e=>{set.diaspora=e.target.value;saveSet();renderWeek($("datePick").value||undefined)};
+$("datePick").onchange=e=>renderWeek(e.target.value||undefined);
+
+// ---- backup export/import (incl. old tracker format) ----
+$("exportBtn").onclick=()=>{
+  const data=JSON.stringify({app:"shnayim-mikra",version:2,prog,lastPos},null,1);
+  if(window.AndroidBridge&&AndroidBridge.saveTextFile)AndroidBridge.saveTextFile("shnayim-mikra-backup.json",data);
+  else{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));
+    a.download="shnayim-mikra-backup.json";a.click()}
+};
+window.__fileSaved=ok=>toast(ok?"הגיבוי נשמר ✓":"שמירת הגיבוי בוטלה");
+$("importBtn").onclick=()=>{
+  if(window.AndroidBridge&&AndroidBridge.pickTextFile)AndroidBridge.pickTextFile();
+  else toast("ייבוא קובץ זמין באפליקציה המותקנת");
+};
+window.__filePicked=function(text){
+  if(!text){toast("לא נבחר קובץ");return}
+  try{
+    const d=JSON.parse(text);
+    if(d.prog){prog=d.prog;saveProg();toast("הגיבוי יובא ✓")}
+    else if(d.smt1||d["smt-m"]){importOld(d)}
+    else{ // maybe raw old smt1 object
+      const keys=Object.keys(d);
+      if(keys.some(k=>/^\d+\.\d+$/.test(k)))importOld({smt1:d});
+      else toast("קובץ גיבוי לא מוכר");
+    }
+    renderParList();renderCont();renderWeek();if(curPar)renderReader();
+  }catch(e){toast("קובץ גיבוי לא תקין")}
+};
+function importOld(d){
+  // Old tracker: smt1 {"bookIdx.parIdx":[bits per aliyah]} bit1=mikra1 bit2=mikra2 bit4=targum bit8=rashi
+  const smt=d.smt1||{}; let n=0;
+  const order=[12,11,10,10,11]; // parshiyot per book in old app
+  for(const k of Object.keys(smt)){
+    const [b,p]=k.split(".").map(Number);
+    let num=p+1; for(let i=0;i<b;i++)num+=order[i];
+    const par=PARSHIYOT.find(x=>x.num===num); if(!par)continue;
+    (smt[k]||[]).forEach((bits,a)=>{
+      if(a>6||!bits)return;
+      const range=par.aliyot[String(a+1)]; if(!range)return;
+      for(const v of versesOf(range)){
+        prog[v.key]=[bits&1?1:0,bits&2?1:0,bits&4?1:0]; n++;
+      }
+    });
+  }
+  saveProg(); toast("יובאה התקדמות מהגרסה הישנה ("+n+" פסוקים) ✓");
+}
+
+// ---- updates (own version.json only, SHA-256 verified) ----
+const VC=2; let pending=null;
+async function sha256(buf){const h=await crypto.subtle.digest("SHA-256",buf);
+  return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function checkUpdate(manual){
+  try{
+    const v=await(await fetch("https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/shnayim-mikra/version.json?t="+Date.now())).json();
+    $("upd").textContent="בדיקת עדכון אחרונה: "+new Date().toLocaleTimeString("he-IL");
+    if(v.versionCode>VC){pending=v;$("updText").textContent=v.changelog||("גרסה "+v.versionName);
+      $("modal").style.display="flex"}
+    else if(manual)toast("האפליקציה מעודכנת ✓");
+  }catch(e){if(manual)toast("לא ניתן לבדוק עדכון כרגע")}
+}
+async function doUpdate(){
+  if(!pending)return; $("updText").textContent="מוריד עדכון…";
+  try{
+    let txt="";
+    const parts=pending.apkBase64Parts||[pending.apkBase64Url];
+    for(const u of parts)txt+=await(await fetch(u+"?t="+Date.now())).text();
+    txt=txt.replace(/\s/g,"");
+    const bin=atob(txt); const bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    if(await sha256(bytes.buffer)!==pending.sha256){toast("אימות העדכון נכשל — לא הותקן");return}
+    const B=window.AndroidBridge;
+    B.beginApk("shnayim-mikra-app.apk");
+    for(let i=0;i<txt.length;i+=200000)B.appendApkChunk("shnayim-mikra-app.apk",txt.slice(i,i+200000));
+    if(!B.canInstall())B.openInstallSettings();
+    B.installSavedApk("shnayim-mikra-app.apk");
+  }catch(e){toast("הורדת העדכון נכשלה")}
+}
+$("updBtn").onclick=()=>checkUpdate(true);
+$("doUpd").onclick=doUpdate;
+$("laterUpd").onclick=()=>$("modal").style.display="none";
+$("notifyBtn").onclick=()=>{
+  if(window.AndroidBridge&&AndroidBridge.requestNotifyPermission){
+    AndroidBridge.requestNotifyPermission();
+    toast("אם תאשר התראות, תקבל הודעה כשיצא עדכון — גם בלי לפתוח את האפליקציה");
+  }
+};
+window.__onAppResume=function(){checkUpdate(false)};
+
+(async function(){
+  applySettings();
+  await loadData();
+  renderParList(); renderCont(); renderWeek();
+  setTimeout(()=>checkUpdate(false),1500);
+})();
+</script>
+</body>
+</html>
