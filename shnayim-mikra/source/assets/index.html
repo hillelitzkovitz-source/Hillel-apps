@@ -293,7 +293,7 @@ try{Object.assign(set,JSON.parse(localStorage.getItem("sm2-set")||"{}"))}catch(e
 let lastPos=null; try{lastPos=JSON.parse(localStorage.getItem("sm2-last")||"null")}catch(e){}
 const saveProg=()=>{try{localStorage.setItem("sm2-prog",JSON.stringify(prog))}catch(e){}};
 const saveSet=()=>{try{localStorage.setItem("sm2-set",JSON.stringify(set))}catch(e){}};
-function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",3200)}
+function toast(t){const e=$("toast");e.onclick=()=>{clearTimeout(e._t);e.style.display="none"};e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",3200)}
 function heNum(n){
   if(n===0)return "אפס";
   const ones=["","א","ב","ג","ד","ה","ו","ז","ח","ט"],tens=["","י","כ","ל","מ","נ","ס","ע","פ","צ"];
@@ -896,7 +896,7 @@ window.__filePicked=function(text){
     renderParList();renderCont();renderWeek();if(curPar)renderReader();
   }catch(e){toast("קובץ גיבוי לא תקין")}
 };
-function importOld(d){
+function importOld(d,silent){
   // Old tracker: smt1 {"bookIdx.parIdx":[bits per aliyah]} bit1=mikra1 bit2=mikra2 bit4=targum bit8=rashi
   const smt=d.S||d.smt1||{}; let n=0,al=0;
   const order=[12,11,10,10,11]; // parshiyot per book in old app
@@ -914,11 +914,11 @@ function importOld(d){
       }
     });
   }
-  saveProg(); toast(al?"יובאה התקדמות מהישנה: "+heNum(al)+" עליות ✓":"לא נמצאה התקדמות בקובץ");
+  saveProg(); if(!silent)toast(al?"יובאה התקדמות מהישנה: "+heNum(al)+" עליות ✓":"לא נמצאה התקדמות בקובץ");
 }
 
 // ---- updates (own version.json only, SHA-256 verified) ----
-const VC=12; let pending=null;
+const VC=13; let pending=null;
 async function sha256(buf){const h=await crypto.subtle.digest("SHA-256",buf);
   return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function checkUpdate(manual){
@@ -965,10 +965,14 @@ window.__onAppResume=function(){$("todayLine").textContent=todayLine();renderWee
   // Auto-recover old progress: native bridge read it from the old origin
   // (app.local) before loading this page; merge only, never overwrite.
   try{
-    const legacy=window.AndroidBridge&&AndroidBridge.legacyData?AndroidBridge.legacyData():"";
-    if(legacy){const d=JSON.parse(legacy); if(d.S)importOld({S:d.S});}
-    const oldS=localStorage.getItem("smt1");
-    if(oldS)importOld({S:JSON.parse(oldS)});
+    if(!localStorage.getItem("sm2-legacy-done")){
+      const hadProg=Object.keys(prog).length>0;
+      const legacy=window.AndroidBridge&&AndroidBridge.legacyData?AndroidBridge.legacyData():"";
+      if(legacy){const d=JSON.parse(legacy); if(d.S)importOld({S:d.S},hadProg);}
+      const oldS=localStorage.getItem("smt1");
+      if(oldS)importOld({S:JSON.parse(oldS)},hadProg);
+      localStorage.setItem("sm2-legacy-done","1");
+    }
   }catch(e){}
   renderParList(); renderWeek(); renderCont();
   try{
