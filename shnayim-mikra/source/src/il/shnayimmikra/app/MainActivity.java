@@ -90,6 +90,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void openUrl(String url) {
             try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
         }
+        @JavascriptInterface public void shareApk() { ApkShare.share(MainActivity.this); }
         @JavascriptInterface public void shareText(String text) {
             try {
                 Intent i = new Intent(Intent.ACTION_SEND);

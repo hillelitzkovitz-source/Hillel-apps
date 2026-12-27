@@ -118,6 +118,26 @@ header .sub{font-size:.82rem;margin-top:2px}main{padding:14px 14px 96px;max-widt
 h2{font-size:1rem;margin:0 0 10px}.row{padding:11px 0}nav{background:rgba(8,13,24,.96)}
 .scopeNow{display:none}.readctl{top:64px}.scrollctl{gap:7px}
 input[type=search],select{border-radius:11px;padding:11px}
+
+/* 2.7 redesign */
+main{padding-top:12px}.hero{position:relative;overflow:hidden;border-radius:22px;padding:20px 18px 16px;margin-bottom:12px;background:linear-gradient(150deg,#1b2a4d,#0e1830 60%,#0a1224);border:1px solid rgba(232,194,104,.35)}
+.hero:before{content:"";position:absolute;inset-inline-end:-40px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(232,194,104,.28),transparent 70%)}
+.hero .k{color:var(--gold2);font-size:.82rem;font-weight:800;letter-spacing:.04em}
+.hero .name{font-size:2rem;font-weight:900;margin:2px 0 4px}
+.hero .date{color:#c7d2ea;font-size:.92rem}
+.times{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
+.time{flex:1;min-width:96px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:9px 11px}
+.time b{display:block;font-size:1.12rem;color:#fff}.time span{color:var(--muted);font-size:.76rem}
+.hero .haft{color:var(--muted);font-size:.86rem;margin-top:10px}
+.hero .bar{margin-top:12px}.hero .rowbtn{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}
+.mini{display:flex;gap:10px}.mini .card{flex:1;margin-bottom:12px;padding:14px}
+.mini h2{font-size:.82rem;color:var(--muted);margin-bottom:4px}.mini .big{font-size:1.05rem;font-weight:900}
+.vnum{display:inline-block;vertical-align:super;font-size:.62em;font-weight:900;color:#0a1224;background:var(--gold);border-radius:99px;padding:1px 7px;margin-inline-end:6px;font-family:system-ui,sans-serif;line-height:1.5}
+.mikra{text-align:right;line-height:2.05}
+.onkFlow{margin-top:14px;background:rgba(125,211,252,.06);border-inline-start:3px solid var(--accent);border-radius:10px;padding:10px 13px;line-height:1.9;text-align:right}
+.readctl{padding:9px 12px!important;gap:8px}.readctl .btn{padding:8px 14px;font-size:.92rem}
+.readctl input[type=range]{width:64px}#spdLbl{display:none}.aliyah{padding:6px 11px;font-size:.9rem}
+.tabs .tab{padding:7px 5px}
 </style>
 </head>
 <body>
@@ -128,28 +148,21 @@ input[type=search],select{border-radius:11px;padding:11px}
 <main>
   <!-- HOME -->
   <section id="v-home" class="view on">
-    <div class="card">
-      <div class="week">
-        <div>
-          <div class="meta" id="weekMeta">פרשת השבוע</div>
-          <div class="name" id="weekName">טוען…</div>
-          <div class="meta" id="weekRange"></div>
-        </div>
-        <button class="btn" id="weekGo">לקריאה</button>
+    <div class="hero">
+      <div class="k" id="weekMeta">השבת הקרובה</div>
+      <div class="name" id="weekName">טוען…</div>
+      <div class="date" id="weekDate"></div>
+      <div class="times">
+        <div class="time"><span>הדלקת נרות · פתח תקווה</span><b id="candleT">—</b></div>
+        <div class="time"><span>צאת השבת</span><b id="motzeiT">—</b></div>
       </div>
+      <div class="haft" id="weekRange"></div>
       <div class="bar"><i id="weekBar"></i></div>
-      <div class="meta" id="weekPct" style="margin-top:6px"></div>
+      <div class="rowbtn"><span class="meta" id="weekPct"></span><button class="btn" id="weekGo">לקריאה</button></div>
     </div>
-    <div class="card">
-      <h2>היום</h2>
-      <div id="planBox"><small>טוען…</small></div>
-      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-        <button class="btn sec" id="shareProg">שיתוף</button>
-      </div>
-    </div>
-    <div class="card">
-      <h2>המשך קריאה</h2>
-      <div id="contBox"><small>—</small></div>
+    <div class="mini">
+      <div class="card"><h2>היום</h2><div id="planBox"><small>טוען…</small></div></div>
+      <div class="card"><h2>המשך קריאה</h2><div id="contBox"><small>—</small></div></div>
     </div>
     <div class="card">
       <input type="search" id="q" placeholder="חיפוש פרשה">
@@ -182,8 +195,8 @@ input[type=search],select{border-radius:11px;padding:11px}
     </div>
     <div class="scopeNow" id="scopeNow"></div><div class="aliyot" id="aliyot"></div>
     <div class="card scrollctl readctl" style="padding:12px 16px">
-      <button class="btn" id="scrollBtn">התחל</button>
-      <button class="btn sec" id="scrollStop">עצור</button>
+      <button class="btn" id="scrollBtn">▶ קריאה</button>
+      <button class="btn sec" id="scrollStop">⏮</button>
       <span class="spd">קצב</span>
       <button class="btn sec" id="spdDown" aria-label="האט">−</button>
       <input type="range" id="scrollSpeed" min="4" max="90" step="2" value="26">
@@ -220,8 +233,9 @@ input[type=search],select{border-radius:11px;padding:11px}
     </div>
     <div class="card">
       <h2>אודות</h2>
-      <div class="row"><span>גרסה</span><b>2.6.0</b></div>
+      <div class="row"><span>גרסה</span><b>2.7.0</b></div>
       <div class="row"><span id="upd">עדכון</span><button class="btn sec" id="updBtn">בדיקה</button></div>
+      <button class="btn" id="shareApkBtn" style="width:100%">שתף את האפליקציה</button>
       <div class="row"><small>מקרא על פי המסורה · אונקלוס · גופני סת״ם: פרויקט קולמוס</small></div>
       <div class="row"><span>התראות עדכון</span><button class="btn sec" id="notifyBtn">הפעלה</button></div>
     </div>
@@ -375,12 +389,15 @@ function renderParList(){
 $("q").oninput=renderParList;
 
 function renderCont(){
-  if(!lastPos){$("contBox").innerHTML="<small>—</small>";return}
+  const wk=weekPar;
+  if(!lastPos||(wk&&lastPos.num!==wk.num&&!(wk.combined||[]).includes(lastPos.num))){
+    if(wk){$("contBox").innerHTML="<div class='big'>פרשת "+esc(stripMarks(wk.he))+"</div><div class='meta'>"+pctHe(parPct(wk))+" הושלם</div>";
+      $("contBox").onclick=()=>openParObj(wk);return}
+    $("contBox").innerHTML="<small>—</small>";return}
   const par=PARSHIYOT.find(p=>p.num===lastPos.num); if(!par)return;
-  $("contBox").innerHTML='<div class="week"><div><b>פרשת '+esc(stripMarks(par.he))+"</b> · עליית "+
-    ALIYAH_NAMES[(lastPos.aliyah==="M"?8:+lastPos.aliyah)-1]+"<div class='meta'>הושלמו "+pctHe(parPct(par))+" מהפרשה</div></div>"+
-    '<button class="btn" id="contGo">המשך</button></div>';
-  $("contGo").onclick=()=>openPar(par.num,lastPos.aliyah);
+  $("contBox").innerHTML="<div class='big'>פרשת "+esc(stripMarks(par.he))+"</div><div class='meta'>עליית "+
+    ALIYAH_NAMES[(lastPos.aliyah==="M"?8:+lastPos.aliyah)-1]+" · "+pctHe(parPct(par))+"</div>";
+  $("contBox").onclick=()=>openPar(par.num,lastPos.aliyah);
 }
 
 function localISO(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -397,6 +414,20 @@ function weeklyParsha(){
   }
   return hol?{it:hol,iso:localISO(shab),holiday:true,shabIso:localISO(shab)}:null;
 }
+
+function sunsetPT(iso){const d=new Date(iso+"T12:00:00");const lat=32.084,lon=34.887;
+ const N=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);
+ const lngHour=lon/15,t=N+((18-lngHour)/24),M=(0.9856*t)-3.289;
+ let L=M+(1.916*Math.sin(M*Math.PI/180))+(0.020*Math.sin(2*M*Math.PI/180))+282.634;L=((L%360)+360)%360;
+ let RA=Math.atan(0.91764*Math.tan(L*Math.PI/180))*180/Math.PI;RA=((RA%360)+360)%360;
+ RA+=(Math.floor(L/90)*90-Math.floor(RA/90)*90);RA/=15;
+ const sinDec=0.39782*Math.sin(L*Math.PI/180),cosDec=Math.cos(Math.asin(sinDec));
+ const cosH=(Math.cos(90.833*Math.PI/180)-sinDec*Math.sin(lat*Math.PI/180))/(cosDec*Math.cos(lat*Math.PI/180));
+ const H=Math.acos(Math.max(-1,Math.min(1,cosH)))*180/Math.PI/15;
+ const T=H+RA-(0.06571*t)-6.622;let UT=T-lngHour;UT=((UT%24)+24)%24;
+ const off=-d.getTimezoneOffset()/60;let local=UT+off;local=((local%24)+24)%24;
+ return local*60}
+const fmtMin=m=>{m=Math.round(m);return Math.floor(m/60)+":"+String(m%60).padStart(2,"0")};
 let weekPar=null;
 function renderWeek(){
   const w=weeklyParsha();
@@ -408,9 +439,11 @@ function renderWeek(){
     weekPar=Object.assign({},weekPar,{he:w.it.name.he,summary:w.it.summary,aliyot:w.it.fullkriyah,combined:pars.map(p=>p.num)});
   }
   const fmt=iso=>{const d=new Date(iso+"T12:00:00");return d.getDate()+" ב"+MONTHS_HE[d.getMonth()]};
-  $("weekMeta").textContent=w.holiday?"שבת חג "+fmt(w.shabIso)+" · שבת "+fmt(w.iso):"שבת "+fmt(w.iso);
+  $("weekMeta").textContent=w.holiday?"שבת חג · פרשת השבוע הבאה":"השבת הקרובה";
+  $("weekDate").textContent="שבת "+fmt(w.iso);
+  const ss=sunsetPT(w.iso);$("candleT").textContent=fmtMin(ss-40);$("motzeiT").textContent=fmtMin(ss+42);
   $("weekName").textContent="פרשת "+stripMarks(w.it.name.he);
-  $("weekRange").textContent=refHe(w.it.summary||"")+(w.it.haftara?" · הפטרה: "+refHe(w.it.haftara):"");
+  $("weekRange").textContent=w.it.haftara?"הפטרה: "+(()=>{const m=w.it.haftara.match(/^(.+?)\s+(\d+):/);return m?(TANAKH_HE[m[1]]||m[1])+" פרק "+heNum(+m[2]):refHe(w.it.haftara)})():"";
   const pct=weekPar?parPct(weekPar):0;
   $("weekBar").style.width=pct+"%";
   $("weekPct").textContent=pctHe(pct)+" הושלם";
@@ -423,14 +456,14 @@ function renderWeek(){
   const target=ALIYAH_NAMES[Math.min(dayIdx,6)];
   const doneAliyot=aliyahKeysOf(weekPar).filter(k=>k!=="M"&&versesOf(weekPar.aliyot[k]).every(verseDone)).length;
   $("planBox").innerHTML = pct>=100
-    ? "<b>הושלם ✓</b><div class='meta'>רצף: "+streak+" שבועות</div>"
-    : "<b>עליית "+target+"</b><div class='meta'>"+doneAliyot+"/7 עליות · רצף "+streak+"</div>";
+    ? "<div class='big'>הושלם ✓</div><div class='meta'>רצף "+streak+" שבועות</div>"
+    : "<div class='big'>עליית "+target+"</div><div class='meta'>"+doneAliyot+" מתוך 7 עליות</div>";
   if(window.AndroidBridge&&AndroidBridge.setWeeklyProgress)
     AndroidBridge.setWeeklyProgress(stripMarks(w.it.name.he),pct,w.iso);
 }
 function aliyahKeysOf(par){return Object.keys(par.aliyot).sort((a,b)=>(a==="M"?9:+a)-(b==="M"?9:+b))}
 $("weekGo").onclick=()=>{if(weekPar)openParObj(weekPar)};
-$("shareProg").onclick=()=>{
+if($("shareProg"))$("shareProg").onclick=()=>{
   const t="שניים מקרא · "+$("weekName").textContent+" · "+$("weekPct").textContent;
   if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText(t);
   else toast(t);
@@ -460,7 +493,7 @@ document.querySelectorAll("#scopeTabs .tab").forEach(t=>t.onclick=()=>{
 function aliyahKeys(){return Object.keys(curPar.aliyot).sort((a,b)=>(a==="M"?9:+a)-(b==="M"?9:+b))}
 function renderReader(){
   $("rName").textContent="פרשת "+stripMarks(curPar.he);
-  $("rRange").textContent=refHe(curPar.summary||"")+(curPar.haftara?" · הפטרה: "+refHe(curPar.haftara):"");
+  $("rRange").textContent=refHe(curPar.summary||"");
   const pct=parPct(curPar);
   $("rBar").style.width=pct+"%"; $("rPct").textContent=pctHe(pct)+" הושלם";
   $("aliyot").innerHTML=aliyahKeys().map(k=>{
@@ -678,7 +711,7 @@ function scrollStep(ts){
 function versePaceMs(){return Math.min(30000,Math.max(4000,320000/(+set.scrollSpeed)))}
 function startScroll(){
   if(scrolling)return; scrolling=true; lastTs=0;
-  $("scrollBtn").textContent="השהה קריאה";
+  $("scrollBtn").textContent="⏸ השהה";
   if(scope==="verse"){
     const total=versesOf(curPar.aliyot[curAliyah]).length;
     verseTimer=setInterval(()=>{
@@ -692,7 +725,7 @@ function startScroll(){
 }
 function stopScroll(){scrolling=false;cancelAnimationFrame(scrollRaf);
   if(verseTimer){clearInterval(verseTimer);verseTimer=null}
-  const b=$("scrollBtn");if(b)b.textContent="התחל קריאה"}
+  const b=$("scrollBtn");if(b)b.textContent="▶ קריאה"}
 $("scrollBtn").onclick=()=>scrolling?stopScroll():startScroll();
 $("scrollStop").onclick=()=>{stopScroll();const w=$("versesWrap");if(w)w.scrollTop=0};
 $("scrollSpeed").oninput=e=>{set.scrollSpeed=+e.target.value;saveSet();spdLabel();
@@ -770,7 +803,7 @@ function importOld(d){
 }
 
 // ---- updates (own version.json only, SHA-256 verified) ----
-const VC=9; let pending=null;
+const VC=11; let pending=null;
 async function sha256(buf){const h=await crypto.subtle.digest("SHA-256",buf);
   return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function checkUpdate(manual){
@@ -800,6 +833,7 @@ async function doUpdate(){
   }catch(e){toast("הורדת העדכון נכשלה")}
 }
 $("updBtn").onclick=()=>checkUpdate(true);
+$("shareApkBtn").onclick=()=>{if(window.AndroidBridge&&AndroidBridge.shareApk)AndroidBridge.shareApk();else if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText("שניים מקרא\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/shnayim-mikra/version.json")};
 $("doUpd").onclick=doUpdate;
 $("laterUpd").onclick=()=>$("modal").style.display="none";
 $("notifyBtn").onclick=()=>{
@@ -808,7 +842,7 @@ $("notifyBtn").onclick=()=>{
     toast("התראות הופעלו");
   }
 };
-window.__onAppResume=function(){$("todayLine").textContent=todayLine();renderWeek();checkUpdate(false)};
+window.__onAppResume=function(){$("todayLine").textContent=todayLine();renderWeek();renderCont();checkUpdate(false)};
 
 (async function(){
   applySettings(); $("todayLine").textContent=todayLine();
@@ -821,7 +855,7 @@ window.__onAppResume=function(){$("todayLine").textContent=todayLine();renderWee
     const oldS=localStorage.getItem("smt1");
     if(oldS)importOld({S:JSON.parse(oldS)});
   }catch(e){}
-  renderParList(); renderCont(); renderWeek();
+  renderParList(); renderWeek(); renderCont();
   try{
     const q=new URLSearchParams(location.search);
     if(q.get("par")){
