@@ -95,19 +95,21 @@ function computeZmanim(date,lat,lon,tz,opts){
   const tzeitDeg={'deg8.5':98.5,'deg7.083':97.083}[opts.tzeit];
   const tzeit=tzeitDeg?sunTime(date,lat,lon,tzeitDeg,false,tz):new Date(sunset.getTime()+(opts.tzeit==='min72'?72:42)*60000);
   const misheyakir=sunTime(date,lat,lon,101.5,true,tz);
-  const shaGRA=(sunset-sunrise)/12, shaMGA=(tzeit-alot)/12;
+  const alotF=alot||new Date(sunrise.getTime()-72*60000);
+  const tzeitF=tzeit||new Date(sunset.getTime()+42*60000);
+  const shaGRA=(sunset-sunrise)/12, shaMGA=(tzeitF-alotF)/12;
   const at=(base,h,sha)=>new Date(base.getTime()+h*(sha||shaGRA));
   const chatzot=new Date((sunrise.getTime()+sunset.getTime())/2);
   const dow=date.getDay(); /* הדלקת נרות רק בערב שבת, צאת שבת רק בשבת —
      אחרת ״הזמן הבא״ ביום חול מצביע על הדלקת נרות שלא קיימת */
   const rows=[
-    ['עלות השחר',alot],['משיכיר',misheyakir],['הנץ החמה',sunrise],
-    ['סוף זמן ק״ש מג״א',at(alot,3,shaMGA)],['סוף זמן ק״ש גר״א',at(sunrise,3)],
+    ['עלות השחר',alotF],['משיכיר',misheyakir||alotF],['הנץ החמה',sunrise],
+    ['סוף זמן ק״ש מג״א',at(alotF,3,shaMGA)],['סוף זמן ק״ש גר״א',at(sunrise,3)],
     ['סוף זמן תפילה גר״א',at(sunrise,4)],['חצות היום',chatzot],
     ['מנחה גדולה',at(sunrise,6.5)],['מנחה קטנה',at(sunrise,9.5)],['פלג המנחה',at(sunrise,10.75)]];
   if(dow===5)rows.push(['הדלקת נרות',new Date(sunset.getTime()-(opts.candleMin||20)*60000)]);
-  rows.push(['שקיעה',sunset],['צאת הכוכבים',tzeit]);
-  if(dow===6)rows.push(['צאת שבת / הבדלה',tzeit]);
+  rows.push(['שקיעה',sunset],['צאת הכוכבים',tzeitF]);
+  if(dow===6)rows.push(['צאת שבת / הבדלה',tzeitF]);
   return rows.map(([name,time])=>({name,time}));
 }
 /* תאריך עברי באותיות: י׳ בטבת תשפ״ז (לא 10 בטבת 5787) */
@@ -363,7 +365,7 @@ function readerHTML(t,opts){
     return `<div class="toolbar">
       <button class="btn small ${S.layout==='daf'?'active':''}" onclick="setLayout('daf')">צורת הדף</button>
       <button class="btn small ${S.layout==='modern'?'active':''}" onclick="setLayout('modern')">מודרני</button>
-      ${dy?`<a class="btn small" href="#/reader/${encodeURIComponent(dy.en+' '+dy.daf+'a')}?daf=1">דף יומי: ${esc(dy.he)} ${gematria(dafNum)}</a>`:''}
+      ${dy?`<a class="btn small" href="#/reader/${encodeURIComponent(dy.ref||(dy.en+' '+dy.daf+'a'))}?daf=1">דף יומי: ${esc(dy.he)} ${gematria(dy.daf)}</a>`:''}
       <button class="btn small" onclick="dafZoom(-1)" aria-label="הקטנת הדף">−</button>
       <button class="btn small" onclick="dafZoom(1)" aria-label="הגדלת הדף">+</button>
       ${readerTools(t,bm)}</div>
@@ -586,7 +588,9 @@ function hebrewDayKind(date){
   const winter=(m==='Tishri'&&d>=22)||winterMonths.includes(m)||(m==='Nisan'&&d<=14);
   const rain=(m==='Heshvan'&&d>=7)||['Kislev','Tevet','Shevat','Adar','Adar I','Adar II'].includes(m)||(m==='Nisan'&&d<=14);
   const noTachanun=roshChodesh||chanukah||purim||cholHaMoed||!!yomTov||m==='Nisan'||
-    is('Iyar',18)||is('Av',15)||is('Shevat',15)||(m==='Sivan'&&d>=1&&d<=12);
+    is('Iyar',18)||is('Av',15)||is('Shevat',15)||(m==='Sivan'&&d>=1&&d<=12)||
+    is('Elul',29)||is('Tishri',9)||is('Tishri',23)||is('Nisan',22)||
+    is('Sivan',7)||is('Iyar',14)||is('Av',9)||is('Av',10);
   return{h,fast,yomTov,cholHaMoed,roshChodesh,chanukah,purim,aseret,roshHashana,
     yomKippur,sukkot,shemini,pesach,shavuot,winter,rain,noTachanun};
 }
@@ -605,10 +609,15 @@ function additionsContext(now,serviceKey){
   now=now||new Date();
   const dateKey=now.getFullYear()+'-'+now.getMonth()+'-'+now.getDate();
   if(addOverrideDate!==dateKey){addOverrides={};addOverrideDate=dateKey}
-  const kind=hebrewDayKind(now),h=kind.h||{},dow=now.getDay();
+  let kind=hebrewDayKind(now);const dow=now.getDay();
   const z=computeZmanim(now,S.lat,S.lon,S.tz,S);
   const get=n=>{const x=z&&z.find(v=>v.name.includes(n));return x?x.time:null};
   const sunset=get('שקיעה'),tzeit=get('צאת הכוכבים');
+  /* גבול יום עברי בערבית: אחרי שקיעה היום העברי הבא כבר התחיל —
+     יעלה ויבוא בליל ראש חודש, לא במוצאיו; על הניסים, עננו, עומר */
+  if(/maariv|kabbalat|motzei/.test(serviceKey||'')&&sunset&&now>=sunset)
+    kind=hebrewDayKind(new Date(now.getTime()+864e5));
+  const h=kind.h||{};
   /* שבת לעניין רצה: מכניסת שבת בערב שבת עד צאת שבת */
   const shabbat=(dow===6&&(!tzeit||now<tzeit))||(dow===5&&sunset&&now>=sunset);
   const motzeiShabbat=dow===6&&tzeit&&now>=tzeit;
@@ -1208,10 +1217,11 @@ function filterShirShelYom(segments,ctx){
       if(seenHoshienu){keep=false;continue}
       seenHoshienu=true;out.push('¶הושיענו וגו׳, וקדיש יתום.');continue;
     }
-    if(/^קדיש יתום/.test(t)){
-      if(!keep&&seenHoshienu)continue;
-      out.push(raw);continue;
-    }
+    if(/^קדיש יתום/.test(t)){out.push(raw);continue}
+    /* סיום התפילה אחרי שיר של יום באותו עלה אינו חלק מהמזמור:
+       אין כאלוהינו, קדיש דרבנן, ברכו, עלינו וקדיש יתום תמיד נשארים */
+    if(seenHoshienu&&/^(אין כאלוהינו|אין כאלהינו|יתגדל|ברכו את|עלינו לשבח|קדיש|פטום הקטורת|אמר רבי אלעזר)/.test(t))
+      keep=true;
     if(keep)out.push(raw);
   }
   return out;
@@ -1274,7 +1284,7 @@ function filterConditionalSegments(segments,ctx){
     const raw=segments[i],t=stripNikud(raw).trim();
     if(raw.startsWith('§')){
       const head=raw.slice(1).trim();
-      skipSection=false;skipLong=false;longThroughKaddish=false;skipNextKaddish=false;skipReturn=false;
+      skipSection=false;skipLong=false;longThroughKaddish=false;skipNextKaddish=false;skipReturn=false;skipKohanim=false;
       if(skipTachanun){
         if(/קדיש|עלינו/.test(cleanText(head)))skipTachanun=false;
         else{skipSection=true;continue}
@@ -1331,8 +1341,9 @@ function filterConditionalSegments(segments,ctx){
        /בימים שני וחמישי אין אומרים את הקדיש הזה|בימי שני וחמישי אין אומרים את הקדיש/.test(t)){
       skipNextKaddish=true;continue}
     if(skipNextKaddish){
-      if(/^יתגדל/.test(t)){skipNextKaddish=false;continue}
       if(/^אל מלך/.test(t))skipNextKaddish=false;
+      else if(/^(יתגדל|יהא שמה|יתברך|תתקבל|יהא שלמא|עושה שלום|חצי קדיש|קדיש)/.test(t))continue;
+      else skipNextKaddish=false;
     }
     /* יהי רצון לכונן את בית חיינו: רק שני וחמישי שאומרים תחנון */
     if((tachSvc||ctx.assembled)&&!ctx.longTachanun&&/^יהי רצון מלפני אבינו שבשמים לכונן/.test(t))continue;
@@ -1422,7 +1433,9 @@ function filterConditionalSegments(segments,ctx){
       if(ADD_LABELS[key])found.add(key);
       if(rc==='alHanissim'){found.add('chanukah');found.add('purim')}
       const next=segments[i+1];
-      const nextIsContent=next&&!next.startsWith('§')&&!rubricCondition(stripNikud(next).trim());
+      const nextPlain=next?stripNikud(next).trim():'';
+      const nextIsContent=next&&!next.startsWith('§')&&!rubricCondition(nextPlain)&&
+        !/^(יתגדל|ברכו את|אשרי יושבי|עלינו לשבח|אדני שפתי|שמע ישראל|אין כאלוהינו|אין כאלהינו)/.test(nextPlain);
       if(condActive(rc,ctx)){
         out.push('¶'+raw);
         if(nextIsContent){out.push(...classifySegment(next,ctx));i++}
@@ -1701,7 +1714,7 @@ function pickSiddurLeaf(key,info){
 const SVC_PATTERNS={
   'shacharit':[/weekday shacharit/,/^weekday > shacharit/,/^shacharit >/],
   'mincha':[/weekday mincha/,/^weekday > minchah/,/^mincha >/],
-  'maariv':[/weekday (maariv|arvit)/,/^weekday > maariv/,/^maariv$/],
+  'maariv':[/weekday (maariv|arvit)/,/^weekday > maariv/,/^maariv >/,/^maariv$/],
   'erev-shabbat-mincha':[/shabbat eve mincha/],
   'kabbalat':[/kabbalat shabbat/],
   'shabbat-maariv':[/shabbat (eve maariv|arvit)/,/^shabbat > maariv/],
@@ -1751,9 +1764,9 @@ function serviceLeaves(key,info){
     if(key==='shacharit'||key==='shabbat-shacharit'){
       /* הלל ביום ששייך לו, לפני קריאת התורה */
       if(ctx.kind.roshChodesh||ctx.kind.chanukah||ctx.kind.cholHaMoed||ctx.kind.yomTov){
-        const hallel=leavesUnder([/rosh (chodesh|hodesh) > hallel/,/^hallel$/]);
+        const hallel=leavesUnder([/rosh (chodesh|hodesh) > hallel/,/chanukah > hallel/,/(festivals|holidays) > [^>]*hallel/,/^hallel$/]);
         if(hallel.length&&!leaves.some(l=>/hallel/i.test(l.path.join(' > ')))){
-          let at=leaves.findIndex(l=>/קריאת התורה|אל ארך אפים/.test(cleanText(l.he)));
+          let at=leaves.findIndex(l=>/קריאת התורה|ספר תורה|אל ארך אפים/.test(cleanText(l.he)));
           if(at<0)at=leaves.length;
           leaves.splice(at,0,...hallel);
         }
@@ -1894,10 +1907,13 @@ const NUSACHIM=[['Siddur Edot HaMizrach','עדות המזרח'],['Siddur Ashkena
    מצלמה קדמית בתוך האפליקציה, כמו מראה אמיתית: רקע אפור־כסף, מסגרת
    מעוצבת, תמונה הפוכה כמו במראה. בלי הקלטה ובלי שמירה — אין כפתור
    צילום, והמצלמה נכבית ביציאה מהמסך. הרשאה מתבקשת רק בלחיצה. */
-let mirrorStream=null;
+let mirrorStream=null,mirrorGen=0;
 function stopMirrorCamera(){
+  mirrorGen++;
   if(mirrorStream){mirrorStream.getTracks().forEach(t=>t.stop());mirrorStream=null}
   const v=$('#mirrorVideo');if(v)v.srcObject=null;
+  const ph=$('#mirrorPlaceholder'),btn=$('#mirrorToggle');
+  if(ph)ph.style.display='';if(btn){btn.disabled=false;btn.textContent='פתח מצלמה'}
 }
 window.stopMirrorCamera=stopMirrorCamera;
 window.openMirror=autoStart=>{
@@ -1939,9 +1955,16 @@ window.toggleMirrorCamera=async()=>{
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
     toast('המצלמה לא זמינה במכשיר זה');return}
   if(btn){btn.disabled=true;btn.textContent='פותח מצלמה…'}
+  const gen=++mirrorGen;
   try{
-    mirrorStream=await navigator.mediaDevices.getUserMedia(
-      {video:{facingMode:'user'},audio:false});
+    let stream;
+    try{stream=await navigator.mediaDevices.getUserMedia(
+      {video:{facingMode:{exact:'user'}},audio:false})}
+    catch(e1){stream=await navigator.mediaDevices.getUserMedia(
+      {video:{facingMode:'user'},audio:false})}
+    if(gen!==mirrorGen||!document.contains(v)){
+      stream.getTracks().forEach(t=>t.stop());return}
+    mirrorStream=stream;
     if(v){v.srcObject=mirrorStream;await v.play().catch(()=>{})}
     if(ph)ph.style.display='none';
     if(btn){btn.disabled=false;btn.textContent='סגור מצלמה'}
@@ -2045,7 +2068,7 @@ function viewGemara(){
   <div class="toolbar"><span class="muted">תצוגה:</span>
     <button class="btn small ${S.layout==='daf'?'active':''}" onclick="setLayout('daf')">צורת הדף</button>
     <button class="btn small ${S.layout==='modern'?'active':''}" onclick="setLayout('modern')">מודרני</button>
-    ${dy?`<a class="btn primary" href="#/reader/${encodeURIComponent(dy.en+' '+dy.daf+'a')}?daf=1">דף יומי: ${esc(dy.he)} ${gematria(dy.daf)}</a>`:''}
+    ${dy?`<a class="btn primary" href="#/reader/${encodeURIComponent(dy.ref||(dy.en+' '+dy.daf+'a'))}?daf=1">דף יומי: ${esc(dy.he)} ${gematria(dy.daf)}</a>`:''}
     <button class="btn" onclick="openBundledDaf()">ברכות ב׳ (לא מקוון)</button></div>
   <p class="muted small">טקסט הגמרא נטען מספריא ונשמר לקריאה לא מקוונת, בצורת הדף: גמרא במרכז, רש״י בצד הפנימי ותוספות בחיצוני. שוטנשטיין, מתיבתא ועוז והדר מוגנים בזכויות ואינם מועתקים; מקורות רשמיים בקטלוג ההלכה.</p>
   <div class="list">${DATA.talmud.map(([he,en,last])=>`<div class="row" style="cursor:default"><span class="grow"><b>מסכת ${he}</b><small>עד דף ${gematria(last)}</small></span>
@@ -2242,11 +2265,11 @@ window.openBenIshChai=async()=>{const y=$('#bicYear').value,p=$('#bicParsha').va
 
 /* Zmanim */
 function viewZmanim(){
-  const today=new Date().toISOString().slice(0,10);
+  const _n=new Date(),today=_n.getFullYear()+'-'+String(_n.getMonth()+1).padStart(2,'0')+'-'+String(_n.getDate()).padStart(2,'0');
   app.innerHTML=`<h1 class="section-title" style="margin-top:4px">זמני היום</h1>
   <div class="card"><div class="form-grid">
     <div class="field"><label>תאריך</label><input class="input" type="date" id="zDate" value="${today}"></div>
-    <div class="field"><label>עיר</label><select class="input" id="zCity">${DATA.cities.map((c,i)=>`<option value="${i}" ${S.city===i?'selected':''}>${c[0]}</option>`).join('')}<option value="-1" ${S.city===-1?'selected':''}>מותאם אישית / GPS</option></select></div>
+    <div class="field"><label>עיר</label><select class="input" id="zCity" onchange="zmanimCityChanged()">${DATA.cities.map((c,i)=>`<option value="${i}" ${S.city===i?'selected':''}>${c[0]}</option>`).join('')}<option value="-1" ${S.city===-1?'selected':''}>מותאם אישית / GPS</option></select></div>
     <div class="field"><label>קו רוחב</label><input class="input" id="zLat" type="number" step="0.0001" value="${S.lat}"></div>
     <div class="field"><label>קו אורך</label><input class="input" id="zLon" type="number" step="0.0001" value="${S.lon}"></div>
     <div class="field"><label>עלות השחר — אופק/שיטה</label><select class="input" id="zAlot">
@@ -2274,6 +2297,8 @@ function renderZmanim(date){
    :'<div class="notice">לא ניתן לחשב זמנים לתאריך/מיקום זה.</div>';
   tickCountdown();
 }
+window.zmanimCityChanged=()=>{const ci=+$('#zCity').value;
+  if(ci>=0&&DATA.cities[ci]){$('#zLat').value=DATA.cities[ci][1];$('#zLon').value=DATA.cities[ci][2]}};
 window.applyZmanim=()=>{const ci=+$('#zCity').value;
   const inLat=parseFloat($('#zLat').value),inLon=parseFloat($('#zLon').value);
   const manual=isFinite(inLat)&&isFinite(inLon)&&
@@ -2994,7 +3019,7 @@ window.clearCache=async()=>{if(window.caches){await caches.delete('otzrot-texts-
   toast('מטמון הטקסטים נוקה')};
 
 /* About / update / share */
-const APP_VERSION={name:'1.11.0',code:25};
+const APP_VERSION={name:'1.11.1',code:26};
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/version.json';
 let pendingUpdate=null;
 /* אבחון בדיקת עדכון: נשמר במכשיר ומוצג במסך האודות. */
@@ -3120,7 +3145,8 @@ window.checkUpdate=async(manual,opts)=>{
        <button class="btn" onclick="exportData()">גיבוי לפני עדכון</button></div>
        <div class="update-progress" id="updateProgress"></div>
        <span class="muted small">ההורדה תאומת בחתימת SHA-256, ואנדרואיד יבקש את אישורך להתקנה מעל הקיים. אל תמחק את האפליקציה קודם.</span></div>`;
-      else if(updatePopupDecision(v,{autoEnabled:manual?true:upd.auto!==false})!=='none')showUpdatePopup(v);
+      if(opts.forcePopup)showUpdatePopup(v);
+      else if(!out&&updatePopupDecision(v,{autoEnabled:manual?true:upd.auto!==false})!=='none')showUpdatePopup(v);
     }else{
       pendingUpdate=null;
       if(out)out.innerHTML='<div class="notice">הגרסה שלך מעודכנת ('+APP_VERSION.name+') ✓</div>';
@@ -3257,9 +3283,8 @@ async function downloadUpdateInner(){
 window.shareApp=async()=>{
   const upd=store.get('update',{url:''});
   const text='אוצרות — סידור בכל הנוסחים, תנ״ך, ש״ס בצורת הדף, משניות, הלכה, זמני היום ובתי כנסת קרובים. חינם ועובד גם לא מקוון.';
-  const url=DEFAULT_VERSION_URL;
-  if(navigator.share){try{await navigator.share({title:'אוצרות',text,url});return}catch(e){}}
-  copyText(text+'\n'+url);
+  if(navigator.share){try{await navigator.share({title:'אוצרות',text});return}catch(e){}}
+  copyText(text);
 };
 
 /* ---------- Navigation stack / Back ----------
@@ -3403,7 +3428,7 @@ function onAppResumeUpdateCheck(){
   if(shouldRecheckUpdate())autoCheckUpdateOnLaunch();
 }
 window.__onAppResume=onAppResumeUpdateCheck;
-window.__openUpdate=()=>{checkUpdate(false)}; /* התראת רקע / קישור חסום: פופאפ עדכון בתוך האפליקציה */
+window.__openUpdate=()=>{checkUpdate(true,{forcePopup:true})}; /* התראת רקע / קישור חסום: פופאפ עדכון בתוך האפליקציה */
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible')onAppResumeUpdateCheck()});
 addEventListener('online',()=>{
