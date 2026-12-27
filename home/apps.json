@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-21",
+ "updated": "2026-12-27",
  "note": "מרשם האפליקציות של הבית. אפליקציה חדשה: הוסף כאן רשומה והיא תופיע בבית אוטומטית.",
  "apps": [
   {
@@ -189,6 +189,17 @@
    "color": "#5b3df0",
    "moment": "erev",
    "desc": "מחולל לוטו, סטטיסטיקות ובדיקת טפסים"
+  },
+  {
+   "id": "shnayim-mikra",
+   "name": "שניים מקרא",
+   "pkg": "il.shnayimmikra.app",
+   "folder": "shnayim-mikra",
+   "repo": "Hillel-Apps",
+   "icon": "📜",
+   "color": "#a97c2f",
+   "moment": "shabbat",
+   "desc": "שניים מקרא ואחד תרגום, טעמים ותיקון קוראים"
   }
  ]
 }

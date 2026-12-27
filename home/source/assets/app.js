@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const Bridge=window.AndroidBridge||null;
-const APP_VERSION='2.3.4', APP_VERSION_CODE=11;
+const APP_VERSION='2.3.5', APP_VERSION_CODE=12;
 const GH='https://raw.githubusercontent.com/hillelitzkovitz-source/';
 const VERSION_URL=GH+'Hillel-Apps/main/home/version.json';
 const REGISTRY_URL=GH+'Hillel-Apps/main/home/apps.json';
@@ -28,6 +28,8 @@ const EMBEDDED_APPS=[
  {id:'teva',name:'טבע־שווה',pkg:'il.tevashaveh.app',folder:'teva',repo:'Hillel-Apps',icon:'🌿',color:'#15803d',moment:'super',desc:'אורגני בלי לשלם ביוקר: חנויות טבע ומחירים'},
  {id:'adina',name:'וֵלָה VELE',pkg:'il.adina.app',folder:'fashion',repo:'Hillel-Apps',icon:'👗',color:'#b08a4f',moment:'ishto',desc:'מותגים צנועים ליעל ולילדות, סייל וחדש'},
  {id:'kinor',name:'לירה של חנה',pkg:'il.kinor.app',folder:'violin',repo:'Hillel-Apps',icon:'🎻',color:'#4a2a72',moment:'erev',desc:'ארמון הצלילים של חנה: כל מנגינה, תווים, הופעה וניתוח עדין'},
+ {id:'shnayim-mikra',name:'שניים מקרא',pkg:'il.shnayimmikra.app',folder:'shnayim-mikra',repo:'Hillel-Apps',icon:'📜',color:'#a97c2f',moment:'shabbat',desc:'שניים מקרא ואחד תרגום, טעמים ותיקון קוראים'},
+ {id:'mevaker',name:'מְבַקֵּר',pkg:'il.tarshomet.app',folder:'tarshomet',repo:'Hillel-Apps',icon:'🎙️',color:'#33415e',moment:'avoda',desc:'תמלול, תרשומת ודוח ביקורת'},
  {id:'lotto',name:'מזל־חכם',pkg:'il.lotto.app',folder:'lotto',repo:'Hillel-Apps',icon:'🎱',color:'#5b3df0',moment:'erev',desc:'מחולל לוטו, סטטיסטיקות ובדיקת טפסים'}
 ];
 const MOMENTS=[
