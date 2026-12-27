@@ -3,6 +3,7 @@
 # Requires: JDK 17 + Android SDK build-tools 34 + platform android-34
 # (installed under ~/workspace/tools by default; override with JAVA_HOME / ANDROID_HOME).
 set -euo pipefail
+KS_PASS="${KS_PASS:?set KS_PASS in the environment; never commit it}"
 cd "$(dirname "$0")"
 export JAVA_HOME="${JAVA_HOME:-$HOME/workspace/tools/jdk17}"
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/workspace/tools/android-sdk}"
@@ -40,11 +41,11 @@ echo "== zipalign =="
 
 echo "== debug keystore + sign =="
 if [ ! -f debug.keystore ]; then
-  keytool -genkeypair -v -keystore debug.keystore -storepass android -keypass android \
+  keytool -genkeypair -v -keystore debug.keystore -storepass "$KS_PASS" -keypass "$KS_PASS" \
     -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
     -dname "CN=Android Debug,O=Adina,C=IL" >/dev/null
 fi
-"$BT/apksigner" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android \
+"$BT/apksigner" sign --ks debug.keystore --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" \
   --out build/adina-app.apk build/app-aligned.apk
 
 echo "== verify =="
