@@ -68,6 +68,63 @@ public class MainActivity extends Activity {
     private File pendingPhotoFile;
 
     public class Bridge {
+        /** Share this app's current installation file (no personal data). */
+        @JavascriptInterface
+        public boolean shareApk() {
+            new Thread(() -> {
+                try {
+                    String version = "";
+                    try {
+                        version = getPackageManager()
+                                .getPackageInfo(getPackageName(), 0).versionName;
+                    } catch (Exception ignored) {}
+                    java.io.File src = new java.io.File(getApplicationInfo().sourceDir);
+                    java.io.File dir = new java.io.File(getCacheDir(), "shared");
+                    if (!dir.exists()) dir.mkdirs();
+                    String name = "Hotam" + (version == null || version.isEmpty()
+                            ? "" : "-" + version) + ".apk";
+                    java.io.File dst = new java.io.File(dir, name);
+                    try (java.io.FileInputStream in = new java.io.FileInputStream(src);
+                         java.io.FileOutputStream out = new java.io.FileOutputStream(dst)) {
+                        byte[] buf = new byte[65536];
+                        int n;
+                        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                    }
+                    Uri uri = Uri.parse("content://il.kashrutbayit.app.shareprovider/shared/" + name);
+                    runOnUiThread(() -> {
+                        try {
+                            Intent i = new Intent(Intent.ACTION_SEND);
+                            i.setType("application/vnd.android.package-archive");
+                            i.putExtra(Intent.EXTRA_STREAM, uri);
+                            i.putExtra(Intent.EXTRA_SUBJECT, "חותם");
+                            i.putExtra(Intent.EXTRA_TEXT,
+                                    "חותם — קובץ התקנה. פתחו והתקינו.");
+                            i.setClipData(android.content.ClipData.newRawUri("חותם", uri));
+                            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                            startActivity(Intent.createChooser(i, "שתף את האפליקציה"));
+                        } catch (Exception e) {
+                            shareApkFallback();
+                        }
+                    });
+                } catch (Exception e) {
+                    runOnUiThread(this::shareApkFallback);
+                }
+            }).start();
+            return true;
+        }
+
+        private void shareApkFallback() {
+            try {
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_SUBJECT, "חותם");
+                i.putExtra(Intent.EXTRA_TEXT, "חותם — קישור עדכון רשמי: https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/kashrut/version.json");
+                startActivity(Intent.createChooser(i, "שתף את האפליקציה"));
+            } catch (Exception e) {
+                Toast.makeText(MainActivity.this, "השיתוף נכשל", Toast.LENGTH_SHORT).show();
+            }
+        }
+
         @JavascriptInterface
         public void vibrate(int ms) {
             try {

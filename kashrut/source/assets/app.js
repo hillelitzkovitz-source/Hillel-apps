@@ -1,5 +1,5 @@
 /* חותם 1.0.5 (לשעבר כשרות־בית) */
-const APP_VERSION='1.0.7', APP_VERSION_CODE=8;
+const APP_VERSION='1.0.8', APP_VERSION_CODE=9;
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/kashrut/version.json';
 const UPDATE_PREFIX='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/kashrut/';
 function validUpdateUrl(u){return typeof u==='string'&&u.trim().startsWith(UPDATE_PREFIX)}
@@ -865,10 +865,7 @@ function saveVersionUrl(){
   state.settings.versionUrl=u;
   save();toast('הכתובת נשמרה — לחץ ״בדוק עדכון״');
 }
-function shareApp(){
-  const txt='חותם — אפליקציית כשרות אישית בעברית: סריקת ברקוד, סטנדרטים אישיים ומדריכים. שלח לחבר את קובץ ה־APK והוא מתקין ישירות.';
-  openExternalUrl('https://wa.me/?text='+encodeURIComponent(txt));
-}
+function shareApp(){try{if(window.AndroidBridge&&AndroidBridge.shareApk){AndroidBridge.shareApk();return}}catch(e){}toast('השיתוף לא זמין בגרסה זו');}
 function updateStatus(html){const s=$('#updateStatus');if(s)s.innerHTML=html}
 function cmpVersionName(a,b){
   const pa=String(a||'0').split('.').map(n=>parseInt(n)||0),pb=String(b||'0').split('.').map(n=>parseInt(n)||0);

@@ -26,3 +26,4 @@
 
 ה־APK נוצר ב־`build/kashrut-app.apk` ומועתק ל־`~/workspace/your_files/kashrut-app.apk`.
 
+**שמור את `debug.keystore`** — בלעדיו עדכונים לא יותקנו מעל האפליקציה הקיימת.
