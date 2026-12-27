@@ -3,6 +3,10 @@
 חבילה (package): `il.boilernode.app`
 עדכונים: `boilernode/version.json` באותו מאגר; האפליקציה בודקת רק אותו.
 
+## 3.0.1 (versionCode 2) · il.boilernode.app · 2026-12-27
+
+שיפור ממשק ותיקוני יציבות.
+
 ## 3.0.0 (versionCode 1) · il.boilernode.app · 2026-12-27
 
 גרסת APK ראשונה, שדרוג של מפרט ה־PWA (v2): שלט שולח SMS אמיתי מתוך האפליקציה

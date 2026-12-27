@@ -168,10 +168,8 @@ nav button.on{color:var(--org2);background:rgba(255,122,26,.1)}
       <div id="checkList"></div>
     </div>
     <div class="card">
-      <h2>מענה אוטומטי לבדיקת זמינות</h2>
-      <div class="perm"><div class="meta"><b>ענה ״חי״ לבדיקה מהשלט</b>
-        <span>כשמגיע SMS בדיקה מהמספר שהוגדר, האפליקציה מחזירה אישור לבד. צריך הרשאות שליחה + קבלה, ומספר השלט מוגדר ב״עוד״.</span></div>
-        <button class="sw" id="autoReplySw"></button></div>
+      <h2>אישור מסירה</h2>
+      <div class="mut">האפליקציה לא קוראת SMS נכנסים. בשלט, אישור המסירה מהרשת מראה שהפקודה הגיעה ל־A06.</div>
     </div>
   </section>
 
@@ -274,11 +272,8 @@ const PERMS={
  send:{title:"שליחת SMS מתוך האפליקציה",
    body:"כדי שלא תצטרך לעבור לאפליקציית ההודעות, BoilerNode שולחת בעצמה SMS רגיל למספר שהגדרת — עם מילת הטריגר בלבד (למשל <b dir=ltr>BOILER_ON</b>).<br><br>• נשלח רק בלחיצה שלך, בתזמון שהגדרת, או מטיימר/ווידג׳ט.<br>• עלול לעלות לפי חבילת הסלולר שלך.<br>• שום הודעה אחרת לא נשלחת ולא נקראת.<br><br>באישור תופיע בקשת ההרשאה של אנדרואיד.",
    ok:"אני מאשר — בקש הרשאה"},
- receive:{title:"קבלת אישור מהנתב (אופציונלי)",
-   body:"האפליקציה תזהה רק SMS שמכיל את מילת האישור/הבדיקה שלך, כדי להציג ״הנתב חי ✓״ — ובמצב נתב, לענות אוטומטית לבדיקה אם הפעלת זאת.<br><br>הודעות אחרות לא נשמרות ולא מוצגות. אפשר לוותר — הכל עובד גם בלי זה, רק בלי אישור חוזר.",
-   ok:"אני מאשר — בקש הרשאה"},
  notify:{title:"התראות",
-   body:"התראה כשפקודה נשלחה/נכשלה, כשמגיע אישור, וכשיש עדכון לאפליקציה — בלי לבזבז סוללה.",
+   body:"התראה כשפקודה נשלחה/נמסרה/נכשלה, וכשיש עדכון לאפליקציה — בלי לבזבז סוללה.",
    ok:"אני מאשר — בקש הרשאה"}
 };
 function askPerm(name){
@@ -312,7 +307,7 @@ function doSend(action,source){
     S.lastAction=action;save();renderOrb();
     if(action==="ping"){
       awaitingAck=Date.now();
-      banner("warnb","📶 נשלחה בדיקה… ממתין לאישור מהנתב"+(nativeState.receiveSms?"":" (בלי הרשאת קבלה לא יוצג אישור)"));
+      banner("warnb","📶 נשלחה בדיקה… ממתין לאישור מסירה מהרשת");
     } else toast(action==="on"?"🔥 נשלחה הדלקה":"❄️ נשלח כיבוי");
   } else toast("השליחה נכשלה — ראה היסטוריה");
   refreshNative();
@@ -448,17 +443,7 @@ $("wakeBtn").onclick=()=>{
 $("dimBtn").onclick=()=>{if(B)B.dim(true);$("dim").classList.add("on")};
 let lastTap=0;
 $("dim").onclick=()=>{const n=Date.now();if(n-lastTap<400){$("dim").classList.remove("on");if(B)B.dim(false)}lastTap=n};
-$("autoReplySw").onclick=()=>{
-  if(!S.autoReply){
-    showModal("מענה אוטומטי לבדיקה",
-      "במצב נתב, כשמגיע SMS בדיקה מהמספר שהגדרת (השלט), האפליקציה תחזיר לבד SMS אישור — כך השלט יודע שה־A06 חי.<br><br>צריך: מספר השלט מוגדר ב״עוד״, הרשאות שליחה וקבלה. לא עונה לאף מספר אחר.",
-      "הפעל",()=>{S.autoReply=true;save();renderRouter();
-        if(B&&!nativeState.receiveSms)askPerm("receive");
-        else if(B&&!nativeState.sendSms)askPerm("send")});
-  } else {S.autoReply=false;save();renderRouter()}
-};
 function renderRouter(){
-  $("autoReplySw").classList.toggle("on",!!S.autoReply);
   const on=nativeState.wakeOn;
   $("wakeBtn").textContent=on?"כבה שמירת ערנות":"הפעל שמירת ערנות";
   $("wakeTxt").textContent=on&&nativeState.wakeStart?
@@ -482,8 +467,7 @@ $("saveCfg").onclick=()=>{
 function renderPerms(){
   const rows=[
    ["send","שליחת SMS","הלב של האפליקציה — שליחה מתוכה, בלי מעבר להודעות",nativeState.sendSms],
-   ["receive","קבלת אישור (אופציונלי)","זיהוי אישור מהנתב / מענה אוטומטי לבדיקה",nativeState.receiveSms],
-   ["notify","התראות","סטטוס שליחה, אישור ועדכוני אפליקציה",nativeState.notify]];
+   ["notify","התראות","סטטוס שליחה, אישור מסירה ועדכוני אפליקציה",nativeState.notify]];
   const el=$("permList");el.innerHTML="";
   rows.forEach(([name,t,d,ok])=>{
     const r=document.createElement("div");r.className="perm";
@@ -540,12 +524,12 @@ function refreshNative(){
   $("histMini").innerHTML=histHtml(history.slice(0,4));
   $("histFull").innerHTML=histHtml(history.slice(0,40));
   if(awaitingAck){
-    const ack=history.find(h=>h.action==="ack"&&h.t>=awaitingAck-2000);
-    if(ack){banner("okb","✅ אישור התקבל — הנתב בבית חי ועונה.");awaitingAck=0}
-    else if(Date.now()-awaitingAck>90000){banner("warnb","⏳ לא הגיע אישור תוך 90 שניות. בדוק קליטה ב־A06, או חייג אליו.");awaitingAck=0}
+    const ack=history.find(h=>h.action==="ping"&&h.t>=awaitingAck-2000&&/נמסר/.test(h.status));
+    if(ack){banner("okb","✅ נמסר ל־A06 — המכשיר בבית קיבל את הבדיקה.");awaitingAck=0}
+    else if(Date.now()-awaitingAck>90000){banner("warnb","⏳ אין אישור מסירה תוך 90 שניות. בדוק קליטה ב־A06, או חייג אליו.");awaitingAck=0}
   }
   renderStatus();renderPerms();renderRouter();renderSched();
-  $("aboutTxt").textContent="BoilerNode גרסה "+(nativeState.versionName||VN)+" · שליחת SMS מתוך האפליקציה, תזמונים, טיימר בטיחות ומענה אוטומטי. ההדלקה בפועל: שגרות Samsung ב־A06.";
+  $("aboutTxt").textContent="BoilerNode גרסה "+(nativeState.versionName||VN)+" · שליחת SMS מתוך האפליקציה, תזמונים וטיימר בטיחות. בלי קריאת SMS נכנסים. ההדלקה בפועל: שגרות Samsung ב־A06.";
 }
 
 /* ---------- tabs / mode / back ---------- */

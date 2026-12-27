@@ -40,7 +40,6 @@ public class MainActivity extends Activity {
             try{
                 JSONObject o=new JSONObject();
                 o.put("sendSms",perm(Manifest.permission.SEND_SMS));
-                o.put("receiveSms",perm(Manifest.permission.RECEIVE_SMS));
                 o.put("notify",Build.VERSION.SDK_INT<33||perm(Manifest.permission.POST_NOTIFICATIONS));
                 o.put("exactAlarm",Scheduler.canExact(MainActivity.this));
                 PowerManager pm=(PowerManager)getSystemService(POWER_SERVICE);
@@ -60,7 +59,6 @@ public class MainActivity extends Activity {
             runOnUiThread(()->{
                 String p=null; int code=0;
                 if("send".equals(name)){ p=Manifest.permission.SEND_SMS; code=31; }
-                else if("receive".equals(name)){ p=Manifest.permission.RECEIVE_SMS; code=32; }
                 else if("notify".equals(name)){ p=Manifest.permission.POST_NOTIFICATIONS; code=33; }
                 if(p!=null&&!perm(p)) requestPermissions(new String[]{p},code);
                 else js("window.__perm&&__perm("+q(name)+",true)");
@@ -229,7 +227,7 @@ public class MainActivity extends Activity {
     @Override public void onRequestPermissionsResult(int code,String[] perms,int[] res){
         super.onRequestPermissionsResult(code,perms,res);
         boolean ok=res.length>0&&res[0]==PackageManager.PERMISSION_GRANTED;
-        String name=code==31?"send":code==32?"receive":code==33?"notify":"";
+        String name=code==31?"send":code==33?"notify":"";
         if(!name.isEmpty()) js("window.__perm&&__perm("+q(name)+","+ok+")");
     }
 

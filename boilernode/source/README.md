@@ -1,6 +1,6 @@
 # BoilerNode — מקור נקי
 
-חבילה: `il.boilernode.app` · גרסה 3.0.0 (versionCode 1)
+חבילה: `il.boilernode.app` · גרסה 3.0.1 (versionCode 2)
 עדכונים: `boilernode/version.json` באותו מאגר.
 
 מבנה: `AndroidManifest.xml`, `assets/index.html` (ממשק עברי RTL),
