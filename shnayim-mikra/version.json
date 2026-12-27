@@ -2,6 +2,6 @@
  "versionCode": 3,
  "versionName": "2.0.1",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/shnayim-mikra/shnayim-mikra-app.apk.b64",
- "sha256": "6db719ab971c9aebfee8acfdbb70d12f56ef16bab212157e6d40f5a14ef909b7",
- "changelog": "שניים מקרא 2.0.1: תיקון ייבוא התקדמות מהגרסה הישנה (קובץ shnayim-mikra-backup.json מהגדרות הישנה), מיזוג בלי למחוק סימונים קיימים, והוראות העברה בהגדרות. לא למחוק את הישנה לפני ייבוא מוצלח."
+ "sha256": "269f4c148b0642625873b6a94baaf47d8761eebd2aaac082c89d91a49aea01f5",
+ "changelog": "שניים מקרא 2.0.1: עדכון מעל הגרסה הקיימת בחתימה המקורית, הנתונים וההתקדמות נשמרים. מקרא עם טעמים, אונקלוס, תיקון קוראים, הקראה והתקדמות."
 }
