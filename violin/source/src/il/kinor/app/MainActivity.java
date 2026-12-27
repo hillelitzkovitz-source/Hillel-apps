@@ -78,6 +78,57 @@ public class MainActivity extends Activity {
     private static final String APP_ORIGIN = "https://app.kinor.local";
 
     public class Bridge {
+        /** שתף APK: מעתיק את קובץ ההתקנה הנוכחי (sourceDir) ל-cache ומשתף
+         *  דרך ה-provider עם הרשאת קריאה זמנית. בלי נתוני משתמש.
+         *  בכשל — משתף את קישור העדכון הרשמי. */
+        @JavascriptInterface
+        public void shareApk() {
+            new Thread(() -> {
+                try {
+                    String version = "";
+                    try { version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) {}
+                    java.io.File src = new java.io.File(getApplicationInfo().sourceDir);
+                    java.io.File dir = new java.io.File(getCacheDir(), "share");
+                    if (!dir.exists()) dir.mkdirs();
+                    String name = "kinor-app" + (version == null || version.isEmpty() ? "" : "-" + version) + ".apk";
+                    java.io.File dst = new java.io.File(dir, name);
+                    java.io.File tmp = new java.io.File(dir, name + ".tmp");
+                    try (java.io.InputStream in = new java.io.FileInputStream(src);
+                         java.io.OutputStream out = new java.io.FileOutputStream(tmp)) {
+                        byte[] buf = new byte[65536]; int n;
+                        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                    }
+                    if (tmp.length() != src.length() || tmp.length() == 0) throw new java.io.IOException("copy mismatch");
+                    if (dst.exists()) dst.delete();
+                    if (!tmp.renameTo(dst)) throw new java.io.IOException("rename failed");
+                    final Uri uri = Uri.parse("content://il.kinor.app.apkprovider/share/" + dst.getName());
+                    final String label = "לירה של חנה" + (version == null || version.isEmpty() ? "" : " " + version);
+                    runOnUiThread(() -> {
+                        try {
+                            Intent i = new Intent(Intent.ACTION_SEND);
+                            i.setType("application/vnd.android.package-archive");
+                            i.putExtra(Intent.EXTRA_STREAM, uri);
+                            i.putExtra(Intent.EXTRA_SUBJECT, label);
+                            i.putExtra(Intent.EXTRA_TEXT, label);
+                            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                            i.setClipData(android.content.ClipData.newUri(getContentResolver(), label, uri));
+                            startActivity(Intent.createChooser(i, "שתף APK"));
+                        } catch (Exception e) { shareApkFallback(); }
+                    });
+                } catch (Exception e) {
+                    runOnUiThread(() -> shareApkFallback());
+                }
+            }).start();
+        }
+        private void shareApkFallback() {
+            try {
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_TEXT, "לירה של חנה\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/version.json");
+                startActivity(Intent.createChooser(i, "שתף APK"));
+            } catch (Exception ignored) {}
+        }
+
         @JavascriptInterface
         public void vibrate(int ms) {
             try {

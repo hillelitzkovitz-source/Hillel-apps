@@ -1,5 +1,5 @@
 
-const APP_VERSION='1.2.2',APP_VERSION_CODE=6;
+const APP_VERSION='1.2.3',APP_VERSION_CODE=7;
 const VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/version.json';
 const Bridge=window.AndroidBridge||null;
 const CHARACTER_MAP={
@@ -150,7 +150,7 @@ function openParents(){
  '<label>קוד הורים (ריק = בלי)</label><input id="pPin" dir="ltr" value="'+esc(S.settings.parentPin)+'">'+
  '<button class="btn gold big" onclick="saveParents()">שמירה</button>'+
  '<div class="card"><h2>משימה חדשה</h2><input id="newTitle" placeholder="כותרת"><select id="newChar"><option value="noble">👑 מינואט</option><option value="playful">🎪 קאן-קאן</option><option value="festive">✨ ריקוד יהודי</option></select><input id="newNote" placeholder="הערת מורה"><label>רמת תווים למשימה</label><select id="newLevel"><option value="beginner">מתחילה</option><option value="intermediate">מתקדמת</option><option value="challenging">מאתגרת</option></select><label>סולם למשימה</label><select id="newScale"><option value="G">סול מז׳ור</option><option value="D">רה מז׳ור</option><option value="A">לה מז׳ור</option><option value="C">דו מז׳ור</option></select><button class="btn" onclick="addAssignment()">הוספה</button></div>'+
- '<div class="card"><h2>עדכוני אפליקציה</h2><button class="btn gold big" onclick="checkUpdate(true)">בדוק עדכון עכשיו</button><p class="note" id="updateStatus">'+esc(updateStatusText())+'</p></div>'+'<div class="row wrap"><button class="btn ghost" onclick="weeklySummary()">סיכום למורה</button><button class="btn ghost" onclick="exportBackup()">ייצוא גיבוי</button><button class="btn ghost" onclick="importBackup()">ייבוא</button></div><p class="note">הכל על המכשיר, בלי חשבונות ובלי פרסומות.</p>');
+ '<div class="card"><h2>עדכוני אפליקציה</h2><button class="btn gold big" onclick="checkUpdate(true)">בדוק עדכון עכשיו</button><button class="btn ghost big" style="margin-top:8px" onclick="shareApkFile()">שתף APK</button><p class="note" id="updateStatus">'+esc(updateStatusText())+'</p></div>'+'<div class="row wrap"><button class="btn ghost" onclick="weeklySummary()">סיכום למורה</button><button class="btn ghost" onclick="exportBackup()">ייצוא גיבוי</button><button class="btn ghost" onclick="importBackup()">ייבוא</button></div><p class="note">הכל על המכשיר, בלי חשבונות ובלי פרסומות.</p>');
 }
 function saveParents(){S.profile.name=$('#pName').value;S.profile.stageName=$('#pStage').value;S.profile.teacherName=$('#pTeacher').value;S.settings.teacherPhone=$('#pTeacherPhone').value;S.settings.grandmaPhone=$('#pGrandmaPhone').value;S.profile.targetMinutes=+$('#pTarget').value||12;S.settings.petOutfit=$('#pOutfit').value;S.settings.parentPin=$('#pPin').value;saveStateAuto();scheduleReminder();closeModal();render();toast('נשמר ✓')}
 function addAssignment(){const t=$('#newTitle').value.trim();if(!t)return;S.assignments.unshift({id:'asg_'+Date.now(),title:t,category:'piece',character:$('#newChar').value,status:'active',targetMinutes:4,teacherNote:$('#newNote').value,noteLevel:$('#newLevel').value,noteScale:$('#newScale').value,stickerEarned:false,difficulty:'🌟'});saveStateAuto();closeModal();go('practice')}
@@ -515,3 +515,5 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdat
 window.addEventListener('focus',()=>checkUpdate(false));
 window.addEventListener('online',()=>checkUpdate(false));
 render();scheduleReminder();setTimeout(()=>checkUpdate(false),600);
+
+function shareApkFile(){try{if(window.AndroidBridge&&AndroidBridge.shareApk){AndroidBridge.shareApk();return;}}catch(e){}try{if(navigator.share)navigator.share({title:'לירה של חנה',text:'https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/version.json'});}catch(e){}}
