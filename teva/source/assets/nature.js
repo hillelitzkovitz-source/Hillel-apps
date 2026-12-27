@@ -1,5 +1,5 @@
 'use strict';
-/* טבע־שווה — pure nature logic (also unit-tested in Node).
+/* קנייה אורגנית — pure nature logic (also unit-tested in Node).
    Tags come from the product name/manufacturer and, when available,
    Open Food Facts labels. A tag means "the name/label says so" —
    never a claim of organic certification we did not verify. */

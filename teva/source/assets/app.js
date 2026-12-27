@@ -1,10 +1,10 @@
 'use strict';
-/* טבע־שווה 1.2.0 — שווה לחנויות טבע ומוצרים אורגניים, על מנוע שווה.
+/* קנייה אורגנית 1.2.0 — השוואה לחנויות טבע ומוצרים אורגניים, על מנוע שווה.
    מחירים אוטומטיים רק מרשתות שמפרסמות קבצי שקיפות; חנויות טבע בלי קובץ
    ציבורי הן קישור לאתר הרשמי + מחיר ידני, בלי להמציא מחירים. */
-const APP_VERSION='1.2.2', APP_VERSION_CODE=5;
+const APP_VERSION='1.3.0', APP_VERSION_CODE=6;
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/version.json';
-/* הלל 21.12: ״מה הקשר של כל החנויות ששמת בטבע־שווה?״ — צודק.
+/* הלל 21.12: ״מה הקשר של כל החנויות ששמת בקנייה אורגנית?״ — צודק.
    כאן רק חנויות טבע/אורגני. המקור האוטומטי היחיד הוא שופרסל גרין,
    מחלקת הטבע של שופרסל, דרך קבצי שופרסל — מסומן בבירור בכל מקום.
    אין רמי לוי/ויקטורי/קרפור/חצי חינם/סופר־פארם ושאר סופרים רגילים,
@@ -1104,7 +1104,7 @@ function renderHome(){
  const deals=dealsFeed();
  const unread=S.alerts.filter(a=>!a.read).length;
  const totalItems=Object.values(catalogs).filter(storeVisible).reduce((a,c)=>a+c.items.size,0);
- el.innerHTML='<div class="card hero"><h1>🌿 טבע־שווה</h1>'+
+ el.innerHTML='<div class="card hero"><h1>🌱 קנייה אורגנית</h1>'+
   '<p>חפש מוצר טבע או סרוק ברקוד.</p>'+
   '<div class="kpi" style="margin-top:14px"><div class="box"><b>'+Object.values(catalogs).filter(storeVisible).length+'</b><span>סניפים בסביבה</span></div>'+
   '<div class="box"><b>'+totalItems.toLocaleString('he-IL')+'</b><span>מוצרים במאגר</span></div>'+
@@ -1248,7 +1248,7 @@ function renderCart(){
  ensureImages(codes);
 }
 function shareCart(){
- const lines=['🛒 רשימת קניות — טבע־שווה'];
+ const lines=['🛒 רשימת קניות — קנייה אורגנית'];
  for(const code of Object.keys(S.cart)){const o=productOffers(code);
   lines.push('• '+(o.length?o[0].item.name:code)+' × '+S.cart[code]+(o.length?' ('+money(o[0].eff1.unit)+' ב'+chainById(o[0].chainId).name+')':''));}
  const bt=basketTotals(S.cart);
@@ -1324,10 +1324,10 @@ function renderSettings(){
   '<button class="btn small ghost" onclick="document.getElementById(\'importInput\').click()">ייבוא גיבוי</button>'+
    '<button class="btn small ghost" onclick="checkUpdate()">בדוק עדכון</button>'+
   '<button class="btn small ghost" onclick="shareApp()">שתף את האפליקציה</button>'+'<button class="btn small" onclick="showDiagnostics()">שלח אבחון למפתח</button></div>'+
-  '<p class="note" id="updateStatus">טבע־שווה '+APP_VERSION+'</p></div>';
+  '<p class="note" id="updateStatus">קנייה אורגנית '+APP_VERSION+'</p></div>';
 }
 function diagnosticsText(){
- const lines=['אבחון טבע־שווה '+APP_VERSION+' (vc'+APP_VERSION_CODE+') · '+new Date().toLocaleString('he-IL'),
+ const lines=['אבחון קנייה אורגנית '+APP_VERSION+' (vc'+APP_VERSION_CODE+') · '+new Date().toLocaleString('he-IL'),
   'סביבה: '+(S.loc.label||S.city)+' · רדיוס '+S.radiusKm+' ק״מ · מצב: '+(S.scope==='nation'?'כל הארץ':'רדיוס')+' · כיסוי ארצי: '+coverageText()+(nationSyncing||nationTotal?' · סנכרון כל הסניפים '+nationDone+'/'+nationTotal+(S.nationPaused?' (נעצר)':''):'')+' · רק חנויות טבע + שופרסל גרין (מחלקת טבע בשופרסל)'];
  const np=lastNetProbe||(()=>{try{return JSON.parse(localStorage.getItem('tevashaveh-net')||'null');}catch(e){return null;}})();
  lines.push(np?('חיבור: '+np.type+' · בדיקת DNS '+(np.ok?'✓':'✗')+' ('+np.detail+') · '+new Date(np.at).toLocaleTimeString('he-IL'))
@@ -1469,7 +1469,7 @@ async function downloadUpdate(){
  try{
   if(btn)btn.disabled=true;
   if(Bridge&&Bridge.canInstallApks&&!Bridge.canInstallApks()){
-   setProg(0,'צריך לאשר פעם אחת התקנה מטבע־שווה. נפתח מסך ההגדרות — אשר שם וחזור לכאן.');
+   setProg(0,'צריך לאשר פעם אחת התקנה מקנייה אורגנית. נפתח מסך ההגדרות — אשר שם וחזור לכאן.');
    Bridge.openInstallSettings();if(btn)btn.disabled=false;return;
   }
   let b64='';
@@ -1487,7 +1487,7 @@ async function downloadUpdate(){
   const hex=await sha256Hex(bytes);
   if(hex.toLowerCase()!==String(v.sha256).toLowerCase())throw new Error('אימות הקובץ נכשל — נסה שוב');
   if(!Bridge||!Bridge.beginApk)throw new Error('התקנה מתוך האפליקציה זמינה רק באנדרואיד');
-  const name='teva-shaveh-'+(v.versionName||'update')+'.apk';
+  const name='kniya-organit-'+(v.versionName||'update')+'.apk';
   let res=Bridge.beginApk(name);if(res!=='ok')throw new Error('לא ניתן לשמור את הקובץ');
   const CHUNK=49152;
   for(let i=0;i<bytes.length;i+=CHUNK){

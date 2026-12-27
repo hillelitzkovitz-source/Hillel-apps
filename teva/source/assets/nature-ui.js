@@ -1,5 +1,5 @@
 'use strict';
-/* טבע־שווה UI layer: nature tags, store cards, manual prices.
+/* קנייה אורגנית UI layer: nature tags, store cards, manual prices.
    Loaded before app.js; everything here runs at call time. */
 let offCache={}; /* code -> Open Food Facts labels_tags */
 try{offCache=JSON.parse(localStorage.getItem('tevashaveh-off')||'{}');}catch(e){}

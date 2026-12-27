@@ -129,7 +129,7 @@ body.dark .thumb{background:linear-gradient(140deg,var(--chip),#2a2410)}
 .big-search{font-size:18px!important;min-height:56px!important;border-width:2px!important}
 details summary{padding:6px 2px}
 
-/* ===== טבע־שווה: green-natural premium layer ===== */
+/* ===== קנייה אורגנית: green-natural premium layer ===== */
 :root{--bg:#f2f7ec;--card:#fffdf6;--ink:#14261a;--muted:#5f7263;--line:#d9e8cf;--brand:#15803d;--brand2:#14532d;--gold:#c9971c;--chip:#e7f3dc}
 body.dark{--bg:#07130b;--card:#0d2114;--ink:#eaf6ec;--muted:#a3bda6;--line:#1e3a28;--brand:#4ade80;--brand2:#bbf7d0;--chip:#14301e}
 #topbar{background:linear-gradient(120deg,#052e16,#14532d 55%,#166534)}
