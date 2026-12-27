@@ -2,7 +2,7 @@
 /* טבע־שווה 1.2.0 — שווה לחנויות טבע ומוצרים אורגניים, על מנוע שווה.
    מחירים אוטומטיים רק מרשתות שמפרסמות קבצי שקיפות; חנויות טבע בלי קובץ
    ציבורי הן קישור לאתר הרשמי + מחיר ידני, בלי להמציא מחירים. */
-const APP_VERSION='1.2.1', APP_VERSION_CODE=4;
+const APP_VERSION='1.2.2', APP_VERSION_CODE=5;
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/version.json';
 /* הלל 21.12: ״מה הקשר של כל החנויות ששמת בטבע־שווה?״ — צודק.
    כאן רק חנויות טבע/אורגני. המקור האוטומטי היחיד הוא שופרסל גרין,
@@ -1322,7 +1322,8 @@ function renderSettings(){
   '<div class="row"><button class="btn small" onclick="requestNotify()">הפעל התראות</button>'+
   '<button class="btn small ghost" onclick="exportBackup()">ייצוא גיבוי</button>'+
   '<button class="btn small ghost" onclick="document.getElementById(\'importInput\').click()">ייבוא גיבוי</button>'+
-   '<button class="btn small ghost" onclick="checkUpdate()">בדוק עדכון</button>'+'<button class="btn small" onclick="showDiagnostics()">שלח אבחון למפתח</button></div>'+
+   '<button class="btn small ghost" onclick="checkUpdate()">בדוק עדכון</button>'+
+  '<button class="btn small ghost" onclick="shareApp()">שתף את האפליקציה</button>'+'<button class="btn small" onclick="showDiagnostics()">שלח אבחון למפתח</button></div>'+
   '<p class="note" id="updateStatus">טבע־שווה '+APP_VERSION+'</p></div>';
 }
 function diagnosticsText(){
@@ -1415,6 +1416,7 @@ async function fetchVersion(){
  if(!r.ok)throw new Error('HTTP '+r.status);
  return r.json();
 }
+function shareApp(){try{if(window.Android&&Android.shareApk){Android.shareApk();return}}catch(e){}toast('השיתוף לא זמין בגרסה זו');}
 async function checkUpdate(){
  const st=$('#updateStatus');if(st)st.textContent='בודק גרסה חדשה…';
  try{const v=await fetchVersion();
