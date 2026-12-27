@@ -1,7 +1,7 @@
 {
- "versionCode": 6,
- "versionName": "2.3.0",
+ "versionCode": 7,
+ "versionName": "2.4.0",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/shnayim-mikra/shnayim-mikra-app.apk.b64",
- "sha256": "68c6bbddf7578d8a47c23bd34ead22c87f56a26dbf50828ef434ddc36567db81",
- "changelog": "שניים מקרא 2.3.0: גלילה אוטומטית רק בתוך הקריאה, תיקון קוראים כצורת ספר תורה בעמודות קלף, בחירת פסוק־פסוק / עלייה־עלייה / כל הפרשה, גודל תיקון קוראים רק בתיקון קוראים."
+ "sha256": "7465488700abccbb96d7eed6c9c1e5f800d12faf4ed8af8eca7b4574c585a3a2",
+ "changelog": "שניים מקרא 2.4.0: תיקון קוראים בכתב סת״ם אמיתי עם תגים, אשכנז או ספרד לבחירה בהגדרות. תאריך עברי ולועזי בראש המסך. עלייה־עלייה מציגה עכשיו עלייה שלמה ברצף, פסוק־פסוק רק פסוק אחד."
 }
