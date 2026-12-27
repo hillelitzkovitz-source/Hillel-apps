@@ -1,8 +1,8 @@
 {
- "versionCode": 23,
- "versionName": "3.1.2",
- "changelog": "תיקון חלון העדכון: בדיקה פעם אחת בפתיחה, ״אחר כך״ משתיק ליום.",
+ "versionCode": 24,
+ "versionName": "3.2.0",
+ "changelog": "שיפור ממשק ותיקוני יציבות.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64",
- "sha256": "968ee1da6efc1c5324fd321218388c13280ba575e0bf9bdfc2c1b9384262672b",
+ "sha256": "40505111b8166c56dcec93c7b4c92ee416368c68b88d2ba136116d024c79b7d0",
  "mandatory": false
 }
