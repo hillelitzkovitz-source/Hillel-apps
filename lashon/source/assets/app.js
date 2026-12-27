@@ -1,6 +1,6 @@
 /* לשון־פרו 1.3.0 — חיבורים וטקסטים לכיתות א׳–ו׳ ממקורות רשמיים */
 'use strict';
-const APP_VERSION='1.3.2', APP_VERSION_CODE=9;
+const APP_VERSION='1.3.3', APP_VERSION_CODE=10;
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/lashon/version.json';
 const LS_KEY='lashonbayit_v1';
 const LEVELS=['בסיסי','בינוני','מתקדם','חינוך מיוחד מותאם'];
@@ -959,7 +959,7 @@ function viewMore(){
    '<a href="#" onclick="openExternal(\'https://rama.gov.il/field/language\');return false">כלי שפת־אם בראמ״ה</a>.<br>'+
    'במאגר שתי לשוניות: טקסטים מקוריים של האפליקציה לקריאה בתוכה (מותאמים לתוכנית הלימודים, לא של משרד החינוך), וקטלוג קישורים למקורות הרשמיים של ראמ״ה.</p>'+
    '<label class="f">כתובת version.json</label><input dir="ltr" style="text-align:left" value="'+esc(s.versionUrl||DEFAULT_VERSION_URL)+'" onchange="if(validUpdateUrl(this.value.trim())){state.settings.versionUrl=this.value.trim();save();}else{toast(\'מטעמי אבטחה מותרת רק כתובת העדכונים הרשמית\');render();}">'+
-   '<div class="row" style="margin-top:10px"><button class="btn small" onclick="checkUpdate()">בדוק עדכון</button></div>'+
+   '<div class="row" style="margin-top:10px"><button class="btn small" onclick="checkUpdate()">בדוק עדכון</button><button class="btn small" onclick="shareApk()">שתף את האפליקציה</button></div>'+
    '<div id="updateStatus" style="margin-top:8px"></div>'+
    '<p class="mut" id="updateDiag" style="margin-top:8px;font-size:12.5px">'+esc(updateDiagText())+'</p></div>';
   return h;
@@ -1255,3 +1255,5 @@ async function downloadUpdate(){
 
 render();
 setTimeout(autoCheckUpdate,1200);
+
+function shareApk(){if(window.AndroidBridge&&AndroidBridge.shareApk)AndroidBridge.shareApk();else toast('השיתוף אינו זמין בגרסה זו');}

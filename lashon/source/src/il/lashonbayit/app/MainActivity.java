@@ -49,6 +49,44 @@ public class MainActivity extends Activity {
     private PermissionRequest pendingPermission;
 
     public class Bridge {
+        /** One-tap share of the currently installed APK (no personal data). */
+        @JavascriptInterface public void shareApk() {
+            runOnUiThread(() -> {
+                try {
+                    String vn = "";
+                    try { vn = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
+                    catch (Exception ignored) {}
+                    File src = new File(getApplicationInfo().sourceDir);
+                    File dir = new File(getCacheDir(), "shared_apk");
+                    if (!dir.exists()) dir.mkdirs();
+                    File dst = new File(dir, "LashonPro" + (vn == null || vn.isEmpty() ? "" : "-" + vn) + ".apk");
+                    try (java.io.FileInputStream in = new java.io.FileInputStream(src);
+                         java.io.FileOutputStream out = new java.io.FileOutputStream(dst)) {
+                        byte[] buf = new byte[65536]; int n;
+                        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                    }
+                    if (!dst.exists() || dst.length() == 0) throw new Exception("empty apk copy");
+                    Uri uri = Uri.parse("content://il.lashonbayit.app.fileprovider/shared_apk/" + Uri.encode(dst.getName()));
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    i.setType("application/vnd.android.package-archive");
+                    i.putExtra(Intent.EXTRA_STREAM, uri);
+                    i.putExtra(Intent.EXTRA_SUBJECT, "לשון־פרו");
+                    i.putExtra(Intent.EXTRA_TEXT, "לשון־פרו — להתקנה");
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    i.setClipData(ClipData.newUri(getContentResolver(), "לשון־פרו", uri));
+                    startActivity(Intent.createChooser(i, "שתף את האפליקציה"));
+                } catch (Exception e) {
+                    try {
+                        Intent i = new Intent(Intent.ACTION_SEND);
+                        i.setType("text/plain");
+                        i.putExtra(Intent.EXTRA_SUBJECT, "לשון־פרו");
+                        i.putExtra(Intent.EXTRA_TEXT, "לשון־פרו — קישור עדכון רשמי: https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/lashon/version.json");
+                        startActivity(Intent.createChooser(i, "שתף את האפליקציה"));
+                    } catch (Exception ignored) {}
+                }
+            });
+        }
+
         @JavascriptInterface
         public void vibrate(int ms) {
             try {
