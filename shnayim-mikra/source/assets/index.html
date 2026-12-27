@@ -108,12 +108,22 @@ h2{margin:4px 0 12px;font-size:1.2rem}
 .amudSep{display:flex;align-items:center;gap:10px;color:#8a6420;font-weight:900;font-size:.78rem;padding:12px 16px 4px}
 .amudSep:before,.amudSep:after{content:"";flex:1;border-top:1px solid rgba(146,104,32,.55)}
 .seferNote{color:#6d5320;font-size:.8rem;line-height:1.7;padding:10px 16px 16px;text-align:center}
+/* 2.6 clean interface */
+body{background:#080d18}header{padding:13px 18px 11px;background:rgba(8,13,24,.94)}
+header h1{font-size:1.28rem;background:none;color:#fff;-webkit-text-fill-color:#fff}
+header .sub{font-size:.82rem;margin-top:2px}main{padding:14px 14px 96px;max-width:760px}
+.card{background:#101827;border-color:rgba(255,255,255,.09);border-radius:16px;padding:16px;margin-bottom:10px;box-shadow:none;backdrop-filter:none}
+.week .name{font-size:1.45rem}.btn{border-radius:11px;padding:10px 16px;box-shadow:none}
+.btn.sec{background:transparent}.bar{height:6px}.tabs{gap:6px}.tab{padding:8px 5px;font-size:.9rem}
+h2{font-size:1rem;margin:0 0 10px}.row{padding:11px 0}nav{background:rgba(8,13,24,.96)}
+.scopeNow{display:none}.readctl{top:64px}.scrollctl{gap:7px}
+input[type=search],select{border-radius:11px;padding:11px}
 </style>
 </head>
 <body>
 <header>
   <h1>שניים מקרא ואחד תרגום</h1>
-  <div class="sub" id="todayLine"></div><div class="sub">מקרא עם טעמים · אונקלוס · תיקון קוראים · מעקב התקדמות</div>
+  <div class="sub" id="todayLine"></div>
 </header>
 <main>
   <!-- HOME -->
@@ -131,23 +141,19 @@ h2{margin:4px 0 12px;font-size:1.2rem}
       <div class="meta" id="weekPct" style="margin-top:6px"></div>
     </div>
     <div class="card">
-      <h2>התוכנית להיום</h2>
+      <h2>היום</h2>
       <div id="planBox"><small>טוען…</small></div>
       <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-        <button class="btn sec" id="shareProg">שתף התקדמות</button>
+        <button class="btn sec" id="shareProg">שיתוף</button>
       </div>
     </div>
     <div class="card">
-      <h2>המשך מהמקום שעצרת</h2>
-      <div id="contBox"><small>עוד לא התחלת. בחר פרשה למטה או פתח את פרשת השבוע.</small></div>
+      <h2>המשך קריאה</h2>
+      <div id="contBox"><small>—</small></div>
     </div>
     <div class="card">
-      <h2>חיפוש פרשה</h2>
-      <input type="search" id="q" placeholder="לדוגמה: ויחי, בשלח, קדושים…">
+      <input type="search" id="q" placeholder="חיפוש פרשה">
       <div id="parList"></div>
-    </div>
-    <div class="card foot">
-      <b>מקורות וייחוס:</b> נוסח המקרא עם ניקוד וטעמים — ״מקרא על פי המסורה״. תרגום אונקלוס מנוקד לפי התאג׳ התימני. חלוקת העליות ופרשת השבוע לפי לוח ארץ ישראל כברירת מחדל, ומתעדכנת אוטומטית בלי אינטרנט. אין הקראה קולית. כל ההתקדמות נשמרת על המכשיר בלבד.
     </div>
   </section>
 
@@ -166,63 +172,58 @@ h2{margin:4px 0 12px;font-size:1.2rem}
     </div>
     <div class="tabs" id="modeTabs">
       <button class="tab on" data-mode="shnayim">שניים מקרא</button>
-      <button class="tab" data-mode="taamim">קריאה עם טעמים</button>
+      <button class="tab" data-mode="taamim">טעמים</button>
       <button class="tab" data-mode="tikkun">תיקון קוראים</button>
     </div>
     <div class="tabs scopeTabs" id="scopeTabs">
-      <button class="tab" data-scope="verse">פסוק־פסוק</button>
-      <button class="tab on" data-scope="aliyah">עלייה־עלייה</button>
-      <button class="tab" data-scope="full">כל הפרשה</button>
+      <button class="tab" data-scope="verse">פסוק</button>
+      <button class="tab on" data-scope="aliyah">עלייה</button>
+      <button class="tab" data-scope="full">פרשה</button>
     </div>
     <div class="scopeNow" id="scopeNow"></div><div class="aliyot" id="aliyot"></div>
     <div class="card scrollctl readctl" style="padding:12px 16px">
-      <button class="btn" id="scrollBtn">התחל קריאה</button>
+      <button class="btn" id="scrollBtn">התחל</button>
       <button class="btn sec" id="scrollStop">עצור</button>
-      <span class="spd">קצב הקריאה שלך</span>
+      <span class="spd">קצב</span>
       <button class="btn sec" id="spdDown" aria-label="האט">−</button>
       <input type="range" id="scrollSpeed" min="4" max="90" step="2" value="26">
       <button class="btn sec" id="spdUp" aria-label="המהר">+</button>
-      <small id="spdLbl"></small><span id="tikkunSizeWrap" style="display:none;align-items:center;gap:9px"><span class="spd">גודל תיקון קוראים</span><input type="range" id="tikkunSize" min="70" max="130" step="5" value="100"></span>
+      <small id="spdLbl"></small><span id="tikkunSizeWrap" style="display:none;align-items:center;gap:9px"><span class="spd">גודל</span><input type="range" id="tikkunSize" min="70" max="130" step="5" value="100"></span>
     </div>
     <div id="versesWrap"><div class="card" id="verses"></div></div>
     <div class="card">
-      <button class="btn" id="markAliyah" style="width:100%">סמן עלייה זו: מקרא פעמיים + תרגום</button>
-      <button class="btn sec" id="clearAliyah" style="width:100%;margin-top:8px">נקה סימון עלייה זו</button>
+      <button class="btn" id="markAliyah" style="width:100%">סמן עלייה</button>
+      <button class="btn sec" id="clearAliyah" style="width:100%;margin-top:8px">נקה סימון</button>
     </div>
   </section>
 
   <!-- SETTINGS -->
   <section id="v-settings" class="view">
     <div class="card">
-      <h2>הגדרות קריאה</h2>
-      <div class="row"><span>גודל גופן המקרא</span>
+      <h2>קריאה</h2>
+      <div class="row"><span>גודל גופן</span>
         <select id="fontSize" style="width:auto"><option value="1.05">קטן</option><option value="1.25">רגיל</option><option value="1.5">גדול</option><option value="1.8">גדול מאוד</option><option value="2.15">ענק</option></select></div>
       <div class="row"><span>גופן</span>
         <select id="fontFam" style="width:auto"><option value="serif">ספרי (סריף)</option><option value="sans">נקי</option></select></div>
-      <div class="row"><span>הצג אונקלוס מתחת לכל פסוק</span><input type="checkbox" id="showOnk" checked></div>
-      <div class="row"><span>עמודת מנוקד עם טעמים בתיקון קוראים</span><input type="checkbox" id="tikkunMenukad" checked></div>
-      <div class="row"><span>כתב סת״ם בתיקון קוראים</span>
+      <div class="row"><span>אונקלוס</span><input type="checkbox" id="showOnk" checked></div>
+      <div class="row"><span>עמודת מנוקד</span><input type="checkbox" id="tikkunMenukad" checked></div>
+      <div class="row"><span>כתב סת״ם</span>
         <select id="stamFont" style="width:auto"><option value="ashkenaz">אשכנז (בית יוסף)</option><option value="sefarad">ספרד (ווליש)</option></select></div>
-      <p><small>כתב סת״ם אמיתי עם תגים על שעטנ״ז ג״ץ ובד״ק חי״ה, בגופני Stam Ashkenaz CLM ו־Stam Sefarad CLM של יורם גנת, פרויקט קולמוס, ברישיון GPL עם חריג הטמעת גופן.</small></p>
       <div class="row"><span>לוח פרשות</span>
         <select id="diaspora" style="width:auto"><option value="on">ארץ ישראל</option><option value="off">חו״ל</option></select></div>
-      <div class="row"><span>פרשת השבוע</span><small>מתעדכנת אוטומטית לפי לוח השנה, בלי אינטרנט</small></div>
-      <div class="row"><span>באנר התקדמות בשורת המשימות</span><input type="checkbox" id="progressNotify" checked></div>
-      <p><small>באנר שקט עם ההתקדמות השבועית, חסכוני בסוללה, לא מופיע בשבת. תזכורת עדינה בחמישי או שישי בבוקר אם לא סיימת. צריך הרשאת התראות.</small></p>
+      <div class="row"><span>התראת התקדמות</span><input type="checkbox" id="progressNotify" checked></div>
     </div>
     <div class="card">
-      <h2>גיבוי והתקדמות</h2>
-      <p><small>ההתקדמות נשמרת על המכשיר בלבד.</small></p>
-      <p><small><b>העברה מהישנה:</b> בישנה פתח הגדרות ← גיבוי נתונים ← הורד/שתף את קובץ הגיבוי, שמור אותו, וכאן לחץ ״ייבא גיבוי״ ובחר אותו. רק אחרי שהייבוא הצליח אפשר למחוק את הישנה. אין קובץ? פתח כל פרשה/עלייה שכבר קראת ולחץ ״סמן עלייה כנקראה״.</small></p>
-      <button class="btn" id="exportBtn" style="width:100%">ייצא גיבוי התקדמות</button>
-      <button class="btn sec" id="importBtn" style="width:100%;margin-top:8px">ייבא גיבוי</button>
+      <h2>גיבוי</h2>
+      <button class="btn" id="exportBtn" style="width:100%">ייצוא</button>
+      <button class="btn sec" id="importBtn" style="width:100%;margin-top:8px">ייבוא</button>
     </div>
     <div class="card">
-      <h2>אודות ועדכונים</h2>
-      <div class="row"><span>גרסה</span><b>ב׳.ה׳</b></div>
-      <div class="row"><span id="upd">בדיקת עדכון אחרונה: טרם</span><button class="btn sec" id="updBtn">בדוק עדכון</button></div>
-      <div class="row"><span>התראת עדכון ברקע (חסכונית, בלי לזלול סוללה)</span><button class="btn sec" id="notifyBtn">אפשר התראות</button></div>
-      <p><small>התראת הרקע עובדת אחרי התקנת גרסה זו ומתן הרשאת התראות. היא בודקת רק אם יצאה גרסה חדשה, בערך כל שש שעות ורק כשהסוללה לא חלשה.</small></p>
+      <h2>אודות</h2>
+      <div class="row"><span>גרסה</span><b>2.6.0</b></div>
+      <div class="row"><span id="upd">עדכון</span><button class="btn sec" id="updBtn">בדיקה</button></div>
+      <div class="row"><small>מקרא על פי המסורה · אונקלוס · גופני סת״ם: פרויקט קולמוס</small></div>
+      <div class="row"><span>התראות עדכון</span><button class="btn sec" id="notifyBtn">הפעלה</button></div>
     </div>
   </section>
 </main>
@@ -289,12 +290,12 @@ function refHe(ref){
     return outs.join(" ");
   }).join(" וגם ");
 }
-const pctHe=n=>heNum(n)+" אחוזים";
+const pctHe=n=>n+"%";
 function heYear(y){const h=["","ק","ר","ש","ת","תק","תר","תש","תת","תתק"];let n=y-5000;const s=h[Math.floor(n/100)];n%=100;
   const rest=n===15?"טו":n===16?"טז":(["","י","כ","ל","מ","נ","ס","ע","פ","צ"][Math.floor(n/10)]+["","א","ב","ג","ד","ה","ו","ז","ח","ט"][n%10]);
   const full=s+rest;return full.length<2?full+"׳":full.slice(0,-1)+"״"+full.slice(-1)}
 const MONTHS_HE=["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
-const civDate=d=>heNum(d.getDate())+" ב"+MONTHS_HE[d.getMonth()]+" "+d.getFullYear();
+const civDate=d=>d.getDate()+" ב"+MONTHS_HE[d.getMonth()]+" "+d.getFullYear();
 function todayLine(){
   const now=new Date();
   const days=["יום ראשון","יום שני","יום שלישי","יום רביעי","יום חמישי","יום שישי","שבת קודש"];
@@ -368,13 +369,13 @@ function renderParList(){
     const pct=parPct(par);
     html+='<button class="par" data-num="'+par.num+'"><span>פרשת '+esc(name)+'</span><span class="pct'+(pct===100?" done":"")+'">'+(pct===100?"הושלמה ✓":pctHe(pct))+"</span></button>";
   }
-  $("parList").innerHTML=html||"<p><small>לא נמצאה פרשה בשם הזה.</small></p>";
+  $("parList").innerHTML=html||"<p><small>אין תוצאות</small></p>";
   document.querySelectorAll(".par").forEach(b=>b.onclick=()=>openPar(+b.dataset.num));
 }
 $("q").oninput=renderParList;
 
 function renderCont(){
-  if(!lastPos){$("contBox").innerHTML="<small>עוד לא התחלת. בחר פרשה למטה או פתח את פרשת השבוע.</small>";return}
+  if(!lastPos){$("contBox").innerHTML="<small>—</small>";return}
   const par=PARSHIYOT.find(p=>p.num===lastPos.num); if(!par)return;
   $("contBox").innerHTML='<div class="week"><div><b>פרשת '+esc(stripMarks(par.he))+"</b> · עליית "+
     ALIYAH_NAMES[(lastPos.aliyah==="M"?8:+lastPos.aliyah)-1]+"<div class='meta'>הושלמו "+pctHe(parPct(par))+" מהפרשה</div></div>"+
@@ -406,14 +407,13 @@ function renderWeek(){
   if(weekPar&&(pars.length>1||w.it.fullkriyah)){
     weekPar=Object.assign({},weekPar,{he:w.it.name.he,summary:w.it.summary,aliyot:w.it.fullkriyah,combined:pars.map(p=>p.num)});
   }
-  const fmt=iso=>{const d=new Date(iso+"T12:00:00");return heNum(d.getDate())+" ב"+MONTHS_HE[d.getMonth()]};
-  $("weekMeta").textContent=(w.holiday?"שבת חג "+fmt(w.shabIso)+" · הכנה לפרשה הבאה, שבת "+fmt(w.iso):"פרשת השבוע · שבת "+fmt(w.iso))+
-    (set.diaspora==="on"?" · ארץ ישראל":" · חו״ל")+" · אוטומטי";
+  const fmt=iso=>{const d=new Date(iso+"T12:00:00");return d.getDate()+" ב"+MONTHS_HE[d.getMonth()]};
+  $("weekMeta").textContent=w.holiday?"שבת חג "+fmt(w.shabIso)+" · שבת "+fmt(w.iso):"שבת "+fmt(w.iso);
   $("weekName").textContent="פרשת "+stripMarks(w.it.name.he);
   $("weekRange").textContent=refHe(w.it.summary||"")+(w.it.haftara?" · הפטרה: "+refHe(w.it.haftara):"");
   const pct=weekPar?parPct(weekPar):0;
   $("weekBar").style.width=pct+"%";
-  $("weekPct").textContent="הושלמו "+pctHe(pct)+" משניים מקרא ואחד תרגום השבוע";
+  $("weekPct").textContent=pctHe(pct)+" הושלם";
   // weekly history, streak, daily plan, status-bar banner
   let weeks={}; try{weeks=JSON.parse(localStorage.getItem("sm2-weeks")||"{}")}catch(e){}
   weeks[w.iso]=pct; try{localStorage.setItem("sm2-weeks",JSON.stringify(weeks))}catch(e){}
@@ -423,8 +423,8 @@ function renderWeek(){
   const target=ALIYAH_NAMES[Math.min(dayIdx,6)];
   const doneAliyot=aliyahKeysOf(weekPar).filter(k=>k!=="M"&&versesOf(weekPar.aliyot[k]).every(verseDone)).length;
   $("planBox").innerHTML = pct>=100
-    ? "<b>סיימת את פרשת "+esc(stripMarks(w.it.name.he))+" השבוע</b><div class='meta'>רצף שבועות שהושלמו: "+heNum(streak)+"</div>"
-    : "<b>היום: עליית "+target+"</b><div class='meta'>הושלמו "+heNum(doneAliyot)+" עליות מתוך שבע · רצף שבועות שהושלמו: "+heNum(streak)+"</div>";
+    ? "<b>הושלם ✓</b><div class='meta'>רצף: "+streak+" שבועות</div>"
+    : "<b>עליית "+target+"</b><div class='meta'>"+doneAliyot+"/7 עליות · רצף "+streak+"</div>";
   if(window.AndroidBridge&&AndroidBridge.setWeeklyProgress)
     AndroidBridge.setWeeklyProgress(stripMarks(w.it.name.he),pct,w.iso);
 }
@@ -462,23 +462,21 @@ function renderReader(){
   $("rName").textContent="פרשת "+stripMarks(curPar.he);
   $("rRange").textContent=refHe(curPar.summary||"")+(curPar.haftara?" · הפטרה: "+refHe(curPar.haftara):"");
   const pct=parPct(curPar);
-  $("rBar").style.width=pct+"%"; $("rPct").textContent="הושלמו "+pctHe(pct)+" מהפרשה (מקרא פעמיים + תרגום)";
+  $("rBar").style.width=pct+"%"; $("rPct").textContent=pctHe(pct)+" הושלם";
   $("aliyot").innerHTML=aliyahKeys().map(k=>{
     const vs=versesOf(curPar.aliyot[k]);
     const done=vs.filter(verseDone).length;
     const nm=ALIYAH_NAMES[(k==="M"?8:+k)-1];
     return '<button class="aliyah'+(k===curAliyah?" on":"")+'" data-k="'+k+'">'+nm+
-      '<span class="p">'+heNum(done)+" מתוך "+heNum(vs.length)+" פסוקים</span></button>";
+      '<span class="p">'+done+"/"+vs.length+"</span></button>";
   }).join("");
   $("aliyot").style.display=scope==="full"?"none":"flex";
   const scopeCount=scopeVerses().length;
-  $("scopeNow").textContent=scope==="verse"?"מציג: פסוק אחד בכל פעם":
-    scope==="full"?"מציג: כל הפרשה ברצף · "+heNum(scopeCount)+" פסוקים":
-    "מציג: עליית "+ALIYAH_NAMES[(curAliyah==="M"?8:+curAliyah)-1]+" שלמה ברצף · "+heNum(scopeCount)+" פסוקים";
-  $("markAliyah").textContent=scope==="full"?"סמן את כל הפרשה: מקרא פעמיים + תרגום":
-    scope==="verse"?"סמן פסוק זה: מקרא פעמיים + תרגום":"סמן עלייה זו: מקרא פעמיים + תרגום";
-  $("clearAliyah").textContent=scope==="full"?"נקה סימון כל הפרשה":
-    scope==="verse"?"נקה סימון פסוק זה":"נקה סימון עלייה זו";
+    $("scopeNow").textContent="";
+  $("markAliyah").textContent=scope==="full"?"סמן פרשה":
+    scope==="verse"?"סמן פסוק":"סמן עלייה";
+  $("clearAliyah").textContent=scope==="full"?"נקה סימון":
+    scope==="verse"?"נקה סימון":"נקה סימון";
   document.querySelectorAll(".aliyah").forEach(b=>b.onclick=()=>{
     curAliyah=b.dataset.k; verseIdx=0; stopPlay();
     lastPos={num:curPar.num,aliyah:curAliyah};
@@ -557,7 +555,7 @@ function tikkunHtml(vs){
     "פרשת "+stripMarks(curPar.he)+" · עליית "+ALIYAH_NAMES[(curAliyah==="M"?8:+curAliyah)-1];
   let html='<div class="sefer"><div class="roller"></div>'+
     '<div class="seferTitle">'+esc(title)+'</div>'+
-    '<div class="seferSub">תיקון קוראים · עמודות ספר תורה, מ״ב שורות לעמוד</div><div class="amudim">';
+    '<div class="amudim">';
   for(let a=0;a<lines.length;a+=42){
     const chunk=lines.slice(a,a+42);
     if(a>0)html+='<div class="amudSep">עמוד '+heNum(a/42+1)+"</div>";
@@ -568,7 +566,7 @@ function tikkunHtml(vs){
       chunk.map(l=>tkLineHtml(l,"men",fs*0.94)).join("")+"</div>":"")+
       "</div>";
   }
-  html+='</div><div class="seferNote">רווח רחב בתוך השורה — פרשה סתומה · סוף שורה ריק — פרשה פתוחה. כתב סת״ם עם תגים, ניתן להחליף אשכנז/ספרד בהגדרות.</div>'+
+  html+='</div>'+
     '<div class="roller"></div></div>';
   return html;
 }
@@ -639,9 +637,9 @@ function renderVerses(){
 function verseNavHtml(){
   if(scope!=="verse")return "";
   const total=versesOf(curPar.aliyot[curAliyah]).length;
-  return '<div class="verseNav"><button class="btn sec" id="vPrev">הפסוק הקודם</button>'+
+  return '<div class="verseNav"><button class="btn sec" id="vPrev">הקודם</button>'+
     '<span class="cnt">פסוק '+heNum(verseIdx+1)+" מתוך "+heNum(total)+"</span>"+
-    '<button class="btn" id="vNext">הפסוק הבא</button></div>';
+    '<button class="btn" id="vNext">הבא</button></div>';
 }
 function bindVerseNav(){
   if(scope!=="verse")return;
@@ -650,12 +648,12 @@ function bindVerseNav(){
     const w=$("versesWrap"); if(w)w.scrollTop=0};
   const pv=$("vPrev"),nx=$("vNext");
   if(pv)pv.onclick=()=>go(-1);
-  if(nx)nx.onclick=()=>{if(verseIdx>=total-1){stopScroll();toast("סיימת את העלייה ✓")}else go(1)};
+  if(nx)nx.onclick=()=>{if(verseIdx>=total-1){stopScroll();toast("הושלם ✓")}else go(1)};
 }
 $("markAliyah").onclick=()=>{
   for(const v of scopeVerses())prog[v.key]=[1,1,1];
   saveProg(); renderReader(); renderWeek();
-  toast(scope==="full"?"כל הפרשה סומנה: מקרא פעמיים + תרגום ✓":
+  toast(scope==="full"?"סומן ✓":
     scope==="verse"?"הפסוק סומן: מקרא פעמיים + תרגום ✓":"העלייה סומנה כנקראה: מקרא פעמיים + תרגום ✓");
 };
 $("clearAliyah").onclick=()=>{
@@ -674,7 +672,7 @@ function scrollStep(ts){
   const wrap=$("versesWrap");
   if(lastTs){scrollPos+=(ts-lastTs)/1000*(+set.scrollSpeed);
     wrap.scrollTop=scrollPos;
-    if(wrap.scrollTop+wrap.clientHeight>=wrap.scrollHeight-4){stopScroll();toast("הגעת לסוף הקריאה");return}}
+    if(wrap.scrollTop+wrap.clientHeight>=wrap.scrollHeight-4){stopScroll();toast("סוף הקריאה");return}}
   lastTs=ts; scrollRaf=requestAnimationFrame(scrollStep);
 }
 function versePaceMs(){return Math.min(30000,Math.max(4000,320000/(+set.scrollSpeed)))}
@@ -684,7 +682,7 @@ function startScroll(){
   if(scope==="verse"){
     const total=versesOf(curPar.aliyot[curAliyah]).length;
     verseTimer=setInterval(()=>{
-      if(verseIdx>=total-1){stopScroll();toast("סיימת את העלייה ✓");return}
+      if(verseIdx>=total-1){stopScroll();toast("הושלם ✓");return}
       verseIdx++; renderVerses(); const w=$("versesWrap"); if(w)w.scrollTop=0;
     },versePaceMs());
   }else{
@@ -740,7 +738,7 @@ window.__filePicked=function(text){
   try{
     const d=JSON.parse(text);
     if(d.prog){for(const k in d.prog){const o=prog[k]||[0,0,0],n=d.prog[k]||[];prog[k]=[o[0]||n[0]||0,o[1]||n[1]||0,o[2]||n[2]||0]}
-      if(d.lastPos&&!lastPos)lastPos=d.lastPos;saveProg();toast("הגיבוי מוזג בלי למחוק התקדמות ✓")}
+      if(d.lastPos&&!lastPos)lastPos=d.lastPos;saveProg();toast("הגיבוי יובא ✓")}
     else if(d.S||d.smt1||d["smt-m"]){importOld(d)}
     else{ // maybe raw old smt1 object
       const keys=Object.keys(d);
@@ -772,7 +770,7 @@ function importOld(d){
 }
 
 // ---- updates (own version.json only, SHA-256 verified) ----
-const VC=8; let pending=null;
+const VC=9; let pending=null;
 async function sha256(buf){const h=await crypto.subtle.digest("SHA-256",buf);
   return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function checkUpdate(manual){
@@ -782,7 +780,7 @@ async function checkUpdate(manual){
     if(v.versionCode>VC){pending=v;$("updText").textContent=v.changelog||"גרסה חדשה";
       $("modal").style.display="flex"}
     else if(manual)toast("האפליקציה מעודכנת ✓");
-  }catch(e){if(manual)toast("לא ניתן לבדוק עדכון כרגע")}
+  }catch(e){if(manual)toast("בדיקת העדכון נכשלה")}
 }
 async function doUpdate(){
   if(!pending)return; $("updText").textContent="מוריד עדכון…";
@@ -793,7 +791,7 @@ async function doUpdate(){
     txt=txt.replace(/\s/g,"");
     const bin=atob(txt); const bytes=new Uint8Array(bin.length);
     for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-    if(await sha256(bytes.buffer)!==pending.sha256){toast("אימות העדכון נכשל — לא הותקן");return}
+    if(await sha256(bytes.buffer)!==pending.sha256){toast("אימות העדכון נכשל");return}
     const B=window.AndroidBridge;
     B.beginApk("shnayim-mikra-app.apk");
     for(let i=0;i<txt.length;i+=200000)B.appendApkChunk("shnayim-mikra-app.apk",txt.slice(i,i+200000));
@@ -807,7 +805,7 @@ $("laterUpd").onclick=()=>$("modal").style.display="none";
 $("notifyBtn").onclick=()=>{
   if(window.AndroidBridge&&AndroidBridge.requestNotifyPermission){
     AndroidBridge.requestNotifyPermission();
-    toast("אם תאשר התראות, תקבל הודעה כשיצא עדכון — גם בלי לפתוח את האפליקציה");
+    toast("התראות הופעלו");
   }
 };
 window.__onAppResume=function(){$("todayLine").textContent=todayLine();renderWeek();checkUpdate(false)};
