@@ -16,6 +16,8 @@ header{display:flex;align-items:center;gap:10px;padding:6px 2px 10px}
 .logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#ffd166,#ff9a3d);display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 h1{font-size:26px;margin:0;letter-spacing:.5px}
 .sub{color:var(--mut);font-size:13px}
+.tablewrap{overflow-x:auto;scrollbar-width:none}
+.tablewrap table{min-width:600px}
 .searchrow{display:flex;gap:8px;margin:8px 0}
 .searchbox{flex:1;position:relative}
 input[type=search]{width:100%;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font-size:17px;outline:none}
@@ -101,7 +103,7 @@ a{color:var(--rain)}
 <div class="wrap">
 <header>
   <div class="logo">🌦️</div>
-  <div><h1>שָׁמַיִם</h1><div class="sub">תחזית חכמה לכל הארץ · השוואת מודלים</div></div>
+  <div><h1>שָׁמַיִם</h1><div class="sub">תחזית חכמה לכל הארץ · השוואת 8 מודלים</div></div>
 </header>
 
 <div class="searchrow">
@@ -142,8 +144,8 @@ a{color:var(--rain)}
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const VC=2;
-const VN="1.0.1";
+const VC=3;
+const VN="1.1.0";
 let place=JSON.parse(localStorage.getItem("place")||"null")||{name:"פתח תקווה–גבעת שמואל",lat:32.084,lon:34.887};
 let favs=JSON.parse(localStorage.getItem("favs")||"[]");
 let D=null,M=null,AQ=null,updatedAt=null,pending=null,curTab="now";
@@ -233,7 +235,7 @@ async function load(){
     "&forecast_days=14";
   const md="https://api.open-meteo.com/v1/forecast?"+base+
     "&hourly=temperature_2m,precipitation,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_sum"+
-    "&models=ecmwf_ifs025,icon_seamless,gfs_seamless,ukmo_seamless,meteofrance_seamless&forecast_days=7";
+    "&models=ecmwf_ifs025,ecmwf_aifs025_single,icon_seamless,ukmo_seamless,meteofrance_seamless,gfs_seamless,jma_seamless,gem_seamless&forecast_days=7";
   const aq="https://air-quality-api.open-meteo.com/v1/air-quality?"+base+"&current=european_aqi,pm2_5,pm10,dust,ozone,nitrogen_dioxide";
   try{
     const [a,b,c]=await Promise.allSettled([fetch(fc).then(r=>r.json()),fetch(md).then(r=>r.json()),fetch(aq).then(r=>r.json())]);
@@ -249,24 +251,68 @@ async function load(){
   }
 }
 
-const MODELS=[["ecmwf_ifs025","ECMWF","אירופי · נחשב מהמדויקים בעולם"],["icon_seamless","ICON","גרמני · DWD"],["gfs_seamless","GFS","אמריקאי · NOAA"],["ukmo_seamless","UKMO","בריטי · Met Office"],["meteofrance_seamless","Météo-France","צרפתי · ARPEGE/AROME"]];
+// 8 free Open-Meteo models, weighted by known skill for our region:
+// ECMWF IFS/AIFS and the European high-resolution models count most,
+// GFS/JMA less, GEM (coarser, often an outlier here) least. Weights only
+// shape the consensus; every model is still shown in the table.
+const MODELS=[
+ ["ecmwf_ifs025","ECMWF IFS","אירופי · מהמדויקים בעולם",3],
+ ["ecmwf_aifs025_single","ECMWF AIFS","אירופי · מודל בינה מלאכותית חדש",2.5],
+ ["icon_seamless","ICON","גרמני · DWD, רזולוציה גבוהה",2.5],
+ ["ukmo_seamless","UKMO","בריטי · Met Office",2.5],
+ ["meteofrance_seamless","Météo-France","צרפתי · ARPEGE/AROME, טווח קצר",2],
+ ["gfs_seamless","GFS","אמריקאי · NOAA",2],
+ ["jma_seamless","JMA","יפני · GSM/MSM",1.5],
+ ["gem_seamless","GEM","קנדי · גס יותר, משקל נמוך",1]];
 function nowIdx(){const now=todayLocal();let i=D.hourly.time.findIndex(x=>x>now);return Math.max(0,(i<0?D.hourly.time.length:i)-1)}
+function wQuantile(pairs,q){ // pairs: [value,weight]
+  const a=pairs.slice().sort((x,y)=>x[0]-y[0]);
+  const tot=a.reduce((s,x)=>s+x[1],0);let acc=0;
+  for(const x of a){acc+=x[1];if(acc>=q*tot)return x[0]}
+  return a.length?a[a.length-1][0]:null;
+}
 function modelHour(i){
   if(!M||!M.hourly)return null;
   const t=D.hourly.time[i],j=M.hourly.time.indexOf(t);
   if(j<0)return null;
-  const temps=[],rains=[];
+  const temps=[],rains=[];let rainW=0,rainTotW=0;
   for(const m of MODELS){
     const tv=M.hourly["temperature_2m_"+m[0]],rv=M.hourly["precipitation_"+m[0]];
-    if(tv&&tv[j]!=null)temps.push(tv[j]);
-    if(rv&&rv[j]!=null)rains.push(rv[j]);
+    if(tv&&tv[j]!=null)temps.push([tv[j],m[3]]);
+    if(rv&&rv[j]!=null){rains.push([rv[j],m[3]]);rainTotW+=m[3];if(rv[j]>=0.1)rainW+=m[3]}
   }
   if(temps.length<2)return null;
-  temps.sort((a,b)=>a-b);const spread=temps.length>=4?temps[temps.length-2]-temps[1]:temps[temps.length-1]-temps[0];
-  const rainVotes=rains.filter(x=>x>=0.1).length;
-  return{spread,rainVotes,rainOf:rains.length,
-    conf:spread<=1.5?"גבוה":spread<=3?"בינוני":"נמוך",
-    cls:spread<=1.5?"":spread<=3?"mid":"low"};
+  // Weighted interquartile spread: how far apart the middle of the
+  // weighted models sits, so one outlier model cannot fake disagreement.
+  const spread=wQuantile(temps,0.75)-wQuantile(temps,0.25);
+  return{spread,n:temps.length,
+    medianTemp:wQuantile(temps,0.5),
+    medianRain:rains.length?wQuantile(rains,0.5):null,
+    rainShare:rainTotW?Math.round(100*rainW/rainTotW):0,
+    conf:spread<=1?"גבוה":spread<=2?"בינוני":"נמוך",
+    cls:spread<=1?"":spread<=2?"mid":"low"};
+}
+function consensus24(){
+  // Plain-language weighted consensus for the next 24 hours.
+  if(!M||!M.hourly)return null;
+  const s=nowIdx(),j0=Math.max(0,M.hourly.time.indexOf(D.hourly.time[s]));
+  const totals=[],maxes=[];let rainW=0,totW=0,n=0;
+  for(const m of MODELS){
+    const rain=M.hourly["precipitation_"+m[0]],temp=M.hourly["temperature_2m_"+m[0]];
+    if(!rain||!temp)continue;
+    let sum=0,mx=-99,seen=false;
+    for(let j=j0+1;j<Math.min(j0+25,rain.length);j++){
+      if(rain[j]!=null){sum+=rain[j];seen=true}
+      if(temp[j]!=null)mx=Math.max(mx,temp[j]);
+    }
+    if(!seen)continue;
+    n++;totW+=m[3];if(sum>=0.5)rainW+=m[3];
+    totals.push([sum,m[3]]);if(mx>-90)maxes.push([mx,m[3]]);
+  }
+  if(n<2)return null;
+  return{n,rainShare:Math.round(100*rainW/totW),
+    rainMedian:wQuantile(totals,0.5),rainLo:wQuantile(totals,0.25),rainHi:wQuantile(totals,0.75),
+    tempMaxMedian:maxes.length?wQuantile(maxes,0.5):null};
 }
 function isWet(i){const H=D.hourly;return (H.precipitation[i]||0)>=0.1||(H.precipitation_probability[i]||0)>=50}
 function rainWindow(){
@@ -367,7 +413,7 @@ function smartSummary(){
   s1+=dayName(D.daily.time[di])+" בין "+r0(todayMin)+"° ל־"+r0(todayMax)+"°. ";
   s1+=rainSentence();
   const mh=modelHour(s+6);
-  if(mh)s1+="הסכמת המודלים "+(mh.conf==="גבוה"?"גבוהה, אפשר לסמוך על התחזית":mh.conf==="בינוני"?"בינונית, ייתכנו שינויים קטנים":"נמוכה, התחזית עוד יכולה להשתנות")+".";
+  if(mh)s1+="הסכמת "+mh.n+" המודלים "+(mh.conf==="גבוה"?"גבוהה, אפשר לסמוך על התחזית":mh.conf==="בינוני"?"בינונית, ייתכנו שינויים קטנים":"נמוכה, התחזית עוד יכולה להשתנות")+".";
   return s1;
 }
 function pressureTrend(){
@@ -488,12 +534,21 @@ function renderModels(){
   let spreads=[];
   for(let i=s;i<Math.min(s+24,D.hourly.time.length);i++){const mh=modelHour(i);if(mh)spreads.push(mh.spread)}
   const avgSpread=spreads.length?spreads.reduce((a,b)=>a+b,0)/spreads.length:0;
-  const agree=Math.max(0,Math.min(100,Math.round(100-avgSpread*18)));
+  const agree=Math.max(0,Math.min(100,Math.round(100-avgSpread*28)));
   html+='<div class="agree"><div style="font-size:34px;font-weight:800">'+agree+'%</div><div class="agreebar"><i style="width:'+agree+'%"></i></div></div>';
   html+='<p class="summary">'+(agree>=75?"המודלים מסכימים היטב ביממה הקרובה, אפשר לסמוך על התחזית.":agree>=50?"הסכמה בינונית בין המודלים, ייתכנו שינויים קטנים בעיקר בתזמון הגשם.":"המודלים חלוקים, התחזית עוד יכולה להשתנות. כדאי לבדוק שוב מאוחר יותר.")+'</p>';
-  html+='<div class="small">הפער הממוצע בין המודלים בטמפרטורה: '+r1(avgSpread)+'°</div>';
+  html+='<div class="small">הפער הטיפוסי בין המודלים בטמפרטורה (משוקלל, בלי חריגים): '+r1(avgSpread)+'°</div>';
+  const con=consensus24();
+  if(con){
+    html+='<p class="summary">🌦️ מה יקרה בפועל ב־24 השעות הקרובות, לפי '+con.n+' המודלים: '+
+      (con.rainShare>=70?"רוב גדול של המודלים צופים גשם":con.rainShare>=40?"חלק מהמודלים צופים גשם וחלק לא, התזמון עוד יכול לזוז":con.rainShare>=15?"רוב המודלים לא צופים גשם משמעותי":"כמעט כל המודלים מסכימים שלא ירד גשם משמעותי")+
+      ' ('+con.rainShare+'% מהמשקל). כמות הגשם הטיפוסית: כ־'+r1(con.rainMedian)+' מ״מ'+
+      (con.rainHi-con.rainLo>=1?", ובין המודלים הטווח הוא "+r1(con.rainLo)+"–"+r1(con.rainHi)+" מ״מ":"")+
+      (con.tempMaxMedian!=null?". הטמפרטורה הגבוהה הטיפוסית: כ־"+r0(con.tempMaxMedian)+"°":"")+'.</p>';
+  }
+  html+='<p class="small">איך מחשבים: לא כל המודלים שווים. ECMWF (הרגיל וה־AIFS החדש של הבינה המלאכותית), ICON, UKMO ו־Météo-France נחשבים חזקים לאזור שלנו ולכן מקבלים משקל גבוה; GFS ו־JMA משקל בינוני; GEM הקנדי גס יותר ומקבל משקל נמוך. ככה מודל חריג אחד לא מטה את התשובה, אבל הוא עדיין מוצג בטבלה למטה.</p>';
   const mdi=M.daily&&M.daily.time?Math.max(0,M.daily.time.indexOf(todayLocal().slice(0,10))):0;
-  html+='<table><tr><th>מודל</th><th>'+(M.daily&&M.daily.time?dayName(M.daily.time[mdi]):"היום")+'</th><th>'+(M.daily&&M.daily.time&&M.daily.time[mdi+1]?dayName(M.daily.time[mdi+1]):"מחר")+'</th><th>גשם 24ש׳</th><th>גשם 72ש׳</th><th>גשם ראשון</th></tr>';
+  html+='<div class="tablewrap"><table><tr><th>מודל</th><th>'+(M.daily&&M.daily.time?dayName(M.daily.time[mdi]):"היום")+'</th><th>'+(M.daily&&M.daily.time&&M.daily.time[mdi+1]?dayName(M.daily.time[mdi+1]):"מחר")+'</th><th>גשם 24ש׳</th><th>גשם 72ש׳</th><th>גשם ראשון</th></tr>';
   for(const m of MODELS){
     const key=m[0],H=M.hourly,dy=M.daily;
     const tmax=dy&&dy["temperature_2m_max_"+key],tmin=dy&&dy["temperature_2m_min_"+key];
@@ -502,17 +557,52 @@ function renderModels(){
     const sum=n=>rain.slice(j0+1,j0+1+n).reduce((a,b)=>a+(b||0),0);
     let first="—";
     for(let j=j0+1;j<Math.min(j0+73,rain.length);j++)if((rain[j]||0)>=0.1){first=whenLabel(shiftHour(H.time[j],-1));break}
-    html+='<tr><td>'+m[1]+'<br><small class="meta">'+m[2]+'</small></td>'+
+    html+='<tr><td>'+m[1]+'<br><small class="meta">'+m[2]+' · משקל '+m[3]+'</small></td>'+
       '<td>'+(tmin&&tmin[mdi]!=null?r0(tmin[mdi])+"°–"+r0(tmax[mdi])+"°":"—")+'</td>'+
       '<td>'+(tmin&&tmin[mdi+1]!=null?r0(tmin[mdi+1])+"°–"+r0(tmax[mdi+1])+"°":"—")+'</td>'+
       '<td>'+r1(sum(24))+' מ״מ</td><td>'+r1(sum(72))+' מ״מ</td><td>'+first+'</td></tr>';
   }
-  html+='</table><p class="small">התחזית הראשית באפליקציה היא שילוב המיטבי של Open-Meteo. אף מודל לא מדויק תמיד, לכן כשכולם מסכימים הביטחון גבוה, וכשהם חלוקים אנחנו אומרים זאת בגלוי.</p></div>';
+  html+='</table></div><p class="small">התחזית הראשית באפליקציה היא שילוב המיטבי של Open-Meteo. אף מודל לא מדויק תמיד, לכן כשכולם מסכימים הביטחון גבוה, וכשהם חלוקים אנחנו אומרים זאת בגלוי.</p></div>';
   $("models").innerHTML=html;
 }
+function widgetCities(){
+  try{
+    if(window.AndroidBridge&&AndroidBridge.getWidgetCities)return JSON.parse(AndroidBridge.getWidgetCities());
+  }catch(e){}
+  return JSON.parse(localStorage.getItem("widgetCities")||'[{"name":"פתח תקווה–גבעת שמואל","lat":32.084,"lon":34.887},{"name":"","lat":0,"lon":0}]');
+}
+function setWidgetSlot(slot){
+  if(window.AndroidBridge&&AndroidBridge.setWidgetCity)AndroidBridge.setWidgetCity(slot,place.name,place.lat,place.lon);
+  else{const c=widgetCities();c[slot-1]={name:place.name,lat:place.lat,lon:place.lon};localStorage.setItem("widgetCities",JSON.stringify(c))}
+  renderMore();
+  alert("העיר "+place.name+" נקבעה כעיר "+(slot===1?"הראשונה":"השנייה")+" בווידג׳ט. הווידג׳ט יתעדכן בעוד רגע.");
+}
+function clearWidgetSlot2(){
+  if(window.AndroidBridge&&AndroidBridge.setWidgetCity)AndroidBridge.setWidgetCity(2,"",0,0);
+  else{const c=widgetCities();c[1]={name:"",lat:0,lon:0};localStorage.setItem("widgetCities",JSON.stringify(c))}
+  renderMore();
+}
+function pinWidget(){
+  if(window.AndroidBridge&&AndroidBridge.requestPinWidget&&AndroidBridge.requestPinWidget())return;
+  alert("כדי להוסיף ווידג׳ט: לחצו לחיצה ארוכה על מסך הבית, בחרו ״ווידג׳טים״, וחפשו ״שָׁמַיִם · תחזית״. אפשר למתוח אותו כדי ששתי הערים ייכנסו בנוחות.");
+}
+window.__openPlace=(name,lat,lon)=>{
+  if(!name)return;
+  place={name:name,lat:lat,lon:lon};savePlace();
+  document.querySelector('nav button[data-tab="now"]').click();
+  load();
+};
 function renderMore(){
-  $("more").innerHTML='<div class="card"><h2>⚙️ עוד</h2>'+
-  '<p class="summary">מקורות: Open-Meteo, מודלים ECMWF, ICON, GFS, UKMO ו־Météo-France, ואיכות אוויר CAMS. חינמי, בלי מפתח.</p>'+
+  const wc=widgetCities();
+  $("more").innerHTML='<div class="card"><h2>📱 ווידג׳ט למסך הבית</h2>'+
+  '<p class="summary">תחזית יומית ושעות קרובות לעיר אחת או שתיים, בלי לפתוח את האפליקציה. הקשה על הווידג׳ט פותחת את שָׁמַיִם בעיר שנלחצה.</p>'+
+  '<p class="small">עיר ראשונה: <b>'+esc(wc[0]&&wc[0].name?wc[0].name:"—")+'</b><br>עיר שנייה: <b>'+esc(wc[1]&&wc[1].name?wc[1].name:"לא נקבעה")+'</b></p>'+
+  '<p class="small">העיר שמוצגת עכשיו באפליקציה: <b>'+esc(place.name)+'</b></p>'+
+  '<p><button class="btn" onclick="setWidgetSlot(1)">קבע כעיר ראשונה</button> <button class="btn" onclick="setWidgetSlot(2)">קבע כעיר שנייה</button></p>'+
+  '<p><button class="btn" onclick="pinWidget()">➕ הוסף ווידג׳ט למסך הבית</button>'+(wc[1]&&wc[1].name?' <button class="btn" onclick="clearWidgetSlot2()">הסר עיר שנייה</button>':"")+'</p>'+
+  '<p class="small">הווידג׳ט מתעדכן בערך כל 3 שעות דרך מנגנון החיסכון של אנדרואיד, רק כשיש רשת והסוללה לא נמוכה, בלי להעיר את הטלפון. אחרי שינוי ערים הוא מתעדכן מיד.</p></div>'+
+  '<div class="card"><h2>⚙️ עוד</h2>'+
+  '<p class="summary">מקורות: Open-Meteo, 8 מודלים (ECMWF IFS, ECMWF AIFS, ICON, UKMO, Météo-France, GFS, JMA, GEM), ואיכות אוויר CAMS. חינמי, בלי מפתח.</p>'+
   '<p class="small">אזהרות רשמיות של השירות המטאורולוגי דורשות מפתח גישה, לכן הן לא מוצגות כאן ישירות. ההתראות באפליקציה נגזרות מהמודלים. לאזהרות רשמיות:</p>'+
   '<p><button class="btn" onclick="openExt(\'https://ims.gov.il/he/warnings\')">אזהרות השירות המטאורולוגי ↗</button></p>'+
   '<p><button class="btn" onclick="load()">🔄 רענון תחזית</button> <button class="btn" onclick="notifyPerm()">🔔 התראות עדכון</button></p>'+

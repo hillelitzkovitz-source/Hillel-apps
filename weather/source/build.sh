@@ -15,11 +15,11 @@ export PATH="$JAVA_HOME/bin:$PATH"
 : "${KEY_ALIAS:?set KEY_ALIAS locally (never commit it)}"
 : "${KEY_PASS:?set KEY_PASS locally (never commit it)}"
 
-rm -rf build && mkdir -p build/classes build/dex build/res-compiled
+rm -rf build && mkdir -p build/classes build/dex build/res-compiled build/gen
 "$BT/aapt2" compile --dir res -o build/res-compiled/res.zip
 "$BT/aapt2" link -o build/app-unsigned.apk -I "$PLATFORM" \
-  --manifest AndroidManifest.xml -A assets build/res-compiled/res.zip
-find src -name '*.java' > build/sources.txt
+  --manifest AndroidManifest.xml --java build/gen -A assets build/res-compiled/res.zip
+find src build/gen -name '*.java' > build/sources.txt
 javac -encoding UTF-8 -source 8 -target 8 -classpath "$PLATFORM" -d build/classes @build/sources.txt
 "$BT/d8" --release --lib "$PLATFORM" --output build/dex $(find build/classes -name '*.class')
 (cd build/dex && zip -q ../app-unsigned.apk classes.dex)

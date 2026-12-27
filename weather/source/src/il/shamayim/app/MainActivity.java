@@ -34,6 +34,7 @@ public class MainActivity extends Activity {
     private MediaRecorder recorder;
     private String recordingName = "";
     private MediaPlayer player;
+    private String pendingWidgetJs = null;
 
     private void js(String code) { runOnUiThread(() -> { if (web != null) web.evaluateJavascript(code, null); }); }
     private String q(String s) { return JSONObject.quote(s == null ? "" : s); }
@@ -137,6 +138,24 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void openUrl(String url) {
             try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch(Exception ignored){}
+        }
+        // ---- home-screen widget ----
+        @JavascriptInterface public String getWidgetCities() {
+            return WeatherWidgetProvider.citiesJson(MainActivity.this);
+        }
+        @JavascriptInterface public void setWidgetCity(int slot, String name, double lat, double lon) {
+            WeatherWidgetProvider.setCity(MainActivity.this, slot, name, lat, lon);
+        }
+        @JavascriptInterface public boolean requestPinWidget() {
+            try {
+                if (Build.VERSION.SDK_INT < 26) return false;
+                android.appwidget.AppWidgetManager mgr =
+                        (android.appwidget.AppWidgetManager) getSystemService(APPWIDGET_SERVICE);
+                if (mgr == null || !mgr.isRequestPinAppWidgetSupported()) return false;
+                android.content.ComponentName provider =
+                        new android.content.ComponentName(MainActivity.this, WeatherWidgetProvider.class);
+                return mgr.requestPinAppWidget(provider, null, null);
+            } catch (Exception e) { return false; }
         }
         
         @JavascriptInterface public void requestLocation() { runOnUiThread(() -> startLocation()); }
@@ -355,9 +374,26 @@ public class MainActivity extends Activity {
         }).start();
     }
 
+    private void captureWidgetIntent(Intent i) {
+        if (i == null) return;
+        String name = i.getStringExtra("widget_name");
+        if (name == null || name.isEmpty()) return;
+        double lat = i.getDoubleExtra("widget_lat", 0), lon = i.getDoubleExtra("widget_lon", 0);
+        pendingWidgetJs = "window.__openPlace&&__openPlace(" + q(name) + "," + lat + "," + lon + ")";
+        if (web != null) js(pendingWidgetJs);
+    }
+
+    @Override protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        captureWidgetIntent(i);
+    }
+
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         UpdateCheckJobService.schedule(this);
+        WidgetUpdateJobService.schedule(this);
+        captureWidgetIntent(getIntent());
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -387,6 +423,9 @@ public class MainActivity extends Activity {
                 if (url.startsWith(ORIGIN)) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
                 return true;
+            }
+            @Override public void onPageFinished(WebView v, String url) {
+                if (pendingWidgetJs != null) js(pendingWidgetJs);
             }
         });
         setContentView(web);
