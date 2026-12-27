@@ -1,8 +1,8 @@
 {
- "versionCode": 10,
- "versionName": "1.0.9",
- "changelog": "כפתור ״שתף את האפליקציה״ בהגדרות/אודות — שיתוף קובץ ההתקנה הנוכחי בלחיצה אחת, בלי נתונים אישיים.",
+ "versionCode": 11,
+ "versionName": "1.1.0",
+ "changelog": "שיפור ממשק ותיקוני יציבות.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tax/tax-refund.apk.b64",
- "sha256": "21c8df928bf8edb84d8960e986cea12a2fe6195504a58b6bce7344166302d26f",
+ "sha256": "cd809890ceea35ed328838c3f1678e5af70c4436159fbd321b16b3bf82eeef21",
  "mandatory": false
 }
