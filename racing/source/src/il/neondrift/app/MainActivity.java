@@ -79,7 +79,7 @@ public class MainActivity extends Activity implements SensorEventListener {
                     if (dst.exists()) dst.delete();
                     if (!tmp.renameTo(dst)) throw new java.io.IOException("rename failed");
                     final Uri uri = Uri.parse("content://il.neondrift.app.apkprovider/share/" + dst.getName());
-                    final String label = "דריפט" + (version == null || version.isEmpty() ? "" : " " + version);
+                    final String label = "מהירות שיא" + (version == null || version.isEmpty() ? "" : " " + version);
                     runOnUiThread(() -> {
                         try {
                             Intent i = new Intent(Intent.ACTION_SEND);
@@ -101,7 +101,7 @@ public class MainActivity extends Activity implements SensorEventListener {
             try {
                 Intent i = new Intent(Intent.ACTION_SEND);
                 i.setType("text/plain");
-                i.putExtra(Intent.EXTRA_TEXT, "דריפט\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/version.json");
+                i.putExtra(Intent.EXTRA_TEXT, "מהירות שיא\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/version.json");
                 startActivity(Intent.createChooser(i, "שתף APK"));
             } catch (Exception ignored) {}
         }
