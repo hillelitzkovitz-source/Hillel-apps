@@ -126,8 +126,13 @@ public class MainActivity extends Activity {
                 startActivity(Intent.createChooser(i, "שיתוף"));
             } catch (Exception ignored) {}
         }
-        // Legacy bridge expected by the original Atim web app.
-        @JavascriptInterface public int versionCode() { return 2; }
+        // Real installed versionCode, so the update check can never drift from the manifest.
+        @JavascriptInterface public int versionCode() {
+            try {
+                android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+                return (int) (Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode);
+            } catch (Exception e) { return 0; }
+        }
         @JavascriptInterface public String updateUrl() { return ""; }
         @JavascriptInterface public void setSecure(boolean on) {
             runOnUiThread(() -> {

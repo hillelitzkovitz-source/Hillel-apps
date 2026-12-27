@@ -394,7 +394,7 @@ function showView(v,push=true){
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showView(b.dataset.v));
 window.__handleBack=function(){
-  if($("modal").style.display==="flex"){$("modal").style.display="none";return true}
+  if($("modal").style.display==="flex"){if(window.__dismissUpdate)window.__dismissUpdate();else $("modal").style.display="none";return true}
   if(viewStack.length>1){viewStack.pop();showView(viewStack[viewStack.length-1],false);return true}
   return false;
 };
@@ -918,15 +918,24 @@ function importOld(d,silent){
 }
 
 // ---- updates (own version.json only, SHA-256 verified) ----
-const VC=13; let pending=null;
+// Installed versionCode comes from Android itself; the constant is only a fallback.
+const VC=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||15;
+let pending=null, autoChecked=false;
 async function sha256(buf){const h=await crypto.subtle.digest("SHA-256",buf);
   return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function checkUpdate(manual){
+  if(!manual){ if(autoChecked)return; autoChecked=true; } // auto: once per launch only
   try{
     const v=await(await fetch("https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/shnayim-mikra/version.json?t="+Date.now())).json();
     $("upd").textContent="בדיקת עדכון אחרונה: היום";
-    if(v.versionCode>VC){pending=v;$("updText").textContent=v.changelog||"גרסה חדשה";
-      $("modal").style.display="flex"}
+    if(v.versionCode>VC){
+      // "אחר כך" snoozes this version for a day; manual check always shows it.
+      let snoozed=false;
+      try{const s=JSON.parse(localStorage.getItem("sm2-upd-snooze")||"null");
+        snoozed=!!(s&&s.vc===v.versionCode&&Date.now()-s.at<864e5)}catch(e){}
+      if(manual||!snoozed){pending=v;$("updText").textContent=v.changelog||"גרסה חדשה";
+        $("modal").style.display="flex"}
+    }
     else if(manual)toast("האפליקציה מעודכנת ✓");
   }catch(e){if(manual)toast("בדיקת העדכון נכשלה")}
 }
@@ -950,14 +959,16 @@ async function doUpdate(){
 $("updBtn").onclick=()=>checkUpdate(true);
 $("shareApkBtn").onclick=()=>{if(window.AndroidBridge&&AndroidBridge.shareApk)AndroidBridge.shareApk();else if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText("שניים מקרא\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/shnayim-mikra/version.json")};
 $("doUpd").onclick=doUpdate;
-$("laterUpd").onclick=()=>$("modal").style.display="none";
+window.__dismissUpdate=function(){$("modal").style.display="none";
+  if(pending)try{localStorage.setItem("sm2-upd-snooze",JSON.stringify({vc:pending.versionCode,at:Date.now()}))}catch(e){}};
+$("laterUpd").onclick=window.__dismissUpdate;
 $("notifyBtn").onclick=()=>{
   if(window.AndroidBridge&&AndroidBridge.requestNotifyPermission){
     AndroidBridge.requestNotifyPermission();
     toast("התראות הופעלו");
   }
 };
-window.__onAppResume=function(){$("todayLine").textContent=todayLine();renderWeek();renderCont();checkUpdate(false)};
+window.__onAppResume=function(){$("todayLine").textContent=todayLine();renderWeek();renderCont()};
 
 (async function(){
   applySettings(); $("todayLine").textContent=todayLine();
