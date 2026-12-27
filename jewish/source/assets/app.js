@@ -500,25 +500,22 @@ async function viewHome(){
   const dy=dafYomi(now);
   const prayerInfo=currentPrayerInfo(now);
   app.innerHTML=`
-  <section class="hero"><div class="kicker">${esc(hebrewDate(now))}</div>
-    <h1>מה לומדים ומתפללים היום?</h1>
+  <section class="hero"><div class="kicker">התפילה של עכשיו · ${esc(hebrewDate(now))}</div>
+    <h1>${esc(prayerInfo.he)}</h1>
     
     <div class="hero-meta" id="heroMeta">
       <span class="pill">פרשה: <b id="parsha">טוען…</b></span>
       <span class="pill">דף יומי: <b>${dy?esc(dy.he)+' '+gematria(dy.daf):'—'}</b></span>
       ${next?`<span class="pill">הזמן הבא: <b>${esc(next.name)} ${fmtTime(next.time)}</b> · <span class="countdown" data-count="${next.time.getTime()}"></span></span>`:''}
     </div>
-    <div class="toolbar"><button class="btn primary" onclick="location.hash='#/siddur';setTimeout(openCurrentPrayer,350)">${esc(prayerInfo.he)} עכשיו</button>
+    <div class="toolbar"><button class="btn primary" onclick="location.hash='#/siddur';setTimeout(openCurrentPrayer,350)">פתח תפילה</button>
     <a class="btn" href="#/reader/${encodeURIComponent(dy?dy.ref:'Berakhot 2a')}?daf=1">לדף היומי</a>
-    <a class="btn" href="#/synagogues">בית כנסת קרוב</a></div>
+</div>
   </section>
+  <h2 class="section-title">הבית שלך</h2>
   <div class="grid">
     ${card('#/siddur','i-book','סידור','כל הנוסחים')}
-    ${card('#/library/tanakh','i-book','תנ״ך','24 ספרים')}
-    ${card('#/library/gemara','i-book','ש״ס וגמרא','צורת הדף')}
-    ${card('#/library/mishnah','i-book','משניות','שישה סדרים')}
-    ${card('#/library/halacha','i-book','הלכה','משנה ברורה ועוד')}
-    ${card('#/library/mussar','i-book','מוסר','מסילת ישרים ועוד')}
+    ${card('#/library','i-book','ספרייה','תנ״ך · ש״ס · הלכה')}
     ${card('#/zmanim','i-clock','זמני היום','לפי מיקום')}
     ${card('#/synagogues','i-pin','בתי כנסת קרובים','לפי מיקום')}
     ${card('#/calendar','i-cal','לוח עברי','חגים, מועדים וראשי חודשים')}
@@ -2690,7 +2687,7 @@ window.findSynagogues=async(useGps,quiet)=>{
       S.lat=+lat.toFixed(5);S.lon=+lon.toFixed(5);S.city=-1;saveS();
       return findSynagoguesAt(lat,lon,'המיקום שלי (GPS)');
     }catch(e){
-      toast('לא אושר מיקום GPS — מחפש לפי העיר הנבחרת. לאישור: הגדרות ← אפליקציות ← אוצרות ← הרשאות ← מיקום');
+      toast('לא אושר מיקום GPS — מחפש לפי העיר הנבחרת. לאישור: הגדרות ← אפליקציות ← הבית היהודי ← הרשאות ← מיקום');
     }
   }
   if(quiet)return findSynagoguesAt(S.lat,S.lon,(DATA.cities[S.city]||[])[0]||'המיקום שלי');
@@ -3019,7 +3016,7 @@ window.clearCache=async()=>{if(window.caches){await caches.delete('otzrot-texts-
   toast('מטמון הטקסטים נוקה')};
 
 /* About / update / share */
-const APP_VERSION={name:'1.11.3',code:28};
+const APP_VERSION={name:'1.12.0',code:29};
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/version.json';
 let pendingUpdate=null;
 /* אבחון בדיקת עדכון: נשמר במכשיר ומוצג במסך האודות. */
@@ -3062,7 +3059,7 @@ function viewAbout(){
   const upd=store.get('update',{url:'',auto:true});
   const url=upd.url||DEFAULT_VERSION_URL;
   app.innerHTML=`<h1 class="section-title" style="margin-top:4px">אודות ועדכונים</h1>
-  <div class="hero"><div class="kicker">אוצרות</div><h1 style="font-size:32px">גרסה ${APP_VERSION.name}</h1>
+  <div class="hero"><div class="kicker">הבית היהודי</div><h1 style="font-size:32px">גרסה ${APP_VERSION.name}</h1>
    <p>קוד גרסה ${APP_VERSION.code}</p>
    <div class="toolbar"><button class="btn primary" onclick="shareApp()">שתף את האפליקציה</button>
    <button class="btn" onclick="exportData()">גיבוי לפני עדכון</button></div></div>
@@ -3104,7 +3101,7 @@ function showUpdatePopup(v){
   overlay.setAttribute('aria-modal','true');
   overlay.setAttribute('aria-label','יש עדכון זמין');
   overlay.innerHTML=`<div class="update-modal-card">
-    <div class="kicker" style="color:var(--gold2);font-weight:700;font-size:13px">אוצרות</div>
+    <div class="kicker" style="color:var(--gold2);font-weight:700;font-size:13px">הבית היהודי</div>
     <h2 style="font-family:var(--font-text);margin:6px 0 4px;font-size:26px">יש עדכון זמין</h2>
     <p style="margin:4px 0"><b>גרסה ${esc(v.versionName||'')}</b>${v.versionCode?' (קוד '+esc(v.versionCode)+')':''}${v.mandatory?' · <b>עדכון חובה</b>':''}</p>
     ${v.changelog?`<p class="muted" style="line-height:1.65">${esc(v.changelog)}</p>`:''}
@@ -3281,7 +3278,7 @@ async function downloadUpdateInner(){
 }
 window.shareApp=async()=>{
   if(window.AndroidBridge&&AndroidBridge.shareApk){AndroidBridge.shareApk();return}
-  const text='אוצרות\n'+DEFAULT_VERSION_URL;
+  const text='הבית היהודי\n'+DEFAULT_VERSION_URL;
   if(window.AndroidBridge&&AndroidBridge.shareText){AndroidBridge.shareText('אוצרות',text);return}
   if(navigator.share){try{await navigator.share({title:'אוצרות',text});return}catch(e){}}
   copyText(text);
