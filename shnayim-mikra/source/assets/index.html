@@ -151,13 +151,14 @@ h2{font-family:Georgia,serif;margin:4px 0 12px}
     </div>
     <div class="card">
       <h2>גיבוי והתקדמות</h2>
-      <p><small>ההתקדמות נשמרת על המכשיר בלבד. אפשר לייצא קובץ גיבוי ולייבא אותו במכשיר אחר — וגם לייבא גיבוי מהגרסה הישנה של ״שניים מקרא״.</small></p>
+      <p><small>ההתקדמות נשמרת על המכשיר בלבד.</small></p>
+      <p><small><b>העברה מהישנה:</b> בישנה פתח הגדרות ← גיבוי נתונים ← הורד/שתף את <span dir="ltr">shnayim-mikra-backup.json</span>, שמור אותו, וכאן לחץ ״ייבא גיבוי״ ובחר אותו. רק אחרי שהייבוא הצליח אפשר למחוק את הישנה. אין קובץ? פתח כל פרשה/עלייה שכבר קראת ולחץ ״סמן עלייה כנקראה״.</small></p>
       <button class="btn" id="exportBtn" style="width:100%">ייצא גיבוי התקדמות</button>
       <button class="btn sec" id="importBtn" style="width:100%;margin-top:8px">ייבא גיבוי</button>
     </div>
     <div class="card">
       <h2>אודות ועדכונים</h2>
-      <div class="row"><span>גרסה</span><b>2.0.0</b></div>
+      <div class="row"><span>גרסה</span><b>2.0.1</b></div>
       <div class="row"><span id="upd">בדיקת עדכון אחרונה: טרם</span><button class="btn sec" id="updBtn">בדוק עדכון</button></div>
       <div class="row"><span>התראת עדכון ברקע (חסכונית, בלי לזלול סוללה)</span><button class="btn sec" id="notifyBtn">אפשר התראות</button></div>
       <p><small>התראת הרקע עובדת אחרי התקנת גרסה זו ומתן הרשאת התראות. היא בודקת רק אם יצאה גרסה חדשה, בערך כל 6 שעות ורק כשהסוללה לא חלשה.</small></p>
@@ -479,8 +480,8 @@ window.__filePicked=function(text){
   if(!text){toast("לא נבחר קובץ");return}
   try{
     const d=JSON.parse(text);
-    if(d.prog){prog=d.prog;saveProg();toast("הגיבוי יובא ✓")}
-    else if(d.smt1||d["smt-m"]){importOld(d)}
+    if(d.prog){prog=d.prog;if(d.lastPos)lastPos=d.lastPos;saveProg();toast("הגיבוי יובא ✓")}
+    else if(d.S||d.smt1||d["smt-m"]){importOld(d)}
     else{ // maybe raw old smt1 object
       const keys=Object.keys(d);
       if(keys.some(k=>/^\d+\.\d+$/.test(k)))importOld({smt1:d});
@@ -491,7 +492,7 @@ window.__filePicked=function(text){
 };
 function importOld(d){
   // Old tracker: smt1 {"bookIdx.parIdx":[bits per aliyah]} bit1=mikra1 bit2=mikra2 bit4=targum bit8=rashi
-  const smt=d.smt1||{}; let n=0;
+  const smt=d.S||d.smt1||{}; let n=0,al=0;
   const order=[12,11,10,10,11]; // parshiyot per book in old app
   for(const k of Object.keys(smt)){
     const [b,p]=k.split(".").map(Number);
@@ -500,16 +501,18 @@ function importOld(d){
     (smt[k]||[]).forEach((bits,a)=>{
       if(a>6||!bits)return;
       const range=par.aliyot[String(a+1)]; if(!range)return;
+      al++;
       for(const v of versesOf(range)){
-        prog[v.key]=[bits&1?1:0,bits&2?1:0,bits&4?1:0]; n++;
+        const old=prog[v.key]||[0,0,0];
+        prog[v.key]=[old[0]||(bits&1?1:0),old[1]||(bits&2?1:0),old[2]||(bits&4?1:0)]; n++;
       }
     });
   }
-  saveProg(); toast("יובאה התקדמות מהגרסה הישנה ("+n+" פסוקים) ✓");
+  saveProg(); toast(al?"יובאה התקדמות מהישנה: "+al+" עליות ✓":"לא נמצאה התקדמות בקובץ");
 }
 
 // ---- updates (own version.json only, SHA-256 verified) ----
-const VC=2; let pending=null;
+const VC=3; let pending=null;
 async function sha256(buf){const h=await crypto.subtle.digest("SHA-256",buf);
   return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function checkUpdate(manual){
