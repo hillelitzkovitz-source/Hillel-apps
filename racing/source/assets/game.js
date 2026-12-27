@@ -1,6 +1,6 @@
 'use strict';
 /* דריפט — מרוץ לילה, גרסה 5.2.0 (מיתוג מחדש: מג׳נטה־ציאן על שחור). משחק מקורי. מנוע תלת־ממד: Three.js (MIT). היגוי בהטיה כברירת מחדל. */
-const APP_VERSION_CODE=13,APP_VERSION_NAME='5.2.3';
+const APP_VERSION_CODE=14,APP_VERSION_NAME='5.2.4';
 const DEFAULT_UPDATE_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/version.json';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -2681,7 +2681,7 @@ function bindUI(){
  if(upLater)upLater.onclick=dismissAutoUpdatePopup;
  const ru=$('resetUpdateUrl');if(ru)ru.onclick=()=>{save.settings.updateUrl=DEFAULT_UPDATE_URL;persist();syncSettingsUI();toast('הכתובת אופסה לברירת המחדל');};
  const av=$('appVersion');if(av)av.textContent=APP_VERSION_NAME;
- $('shareApp').onclick=()=>shareText('🏁 דריפט — מרוץ לילה! משחק מרוצים בעברית עם מכוניות־על, מרדף משטרה ומרוץ מול חבר. בקש ממני את קובץ ה־APK והתקן.');
+ $('shareApp').onclick=()=>shareApkFile();
  $('resetSave').onclick=()=>{if(confirm('לאפס את כל ההתקדמות?')){
    localStorage.removeItem(SAVE_KEY);location.reload();}};
  document.addEventListener('visibilitychange',()=>{
@@ -3162,3 +3162,5 @@ window.addEventListener('load',()=>{
    input.gas=true;G.state='racing';$('countdown').style.display='none';
    G.headlessTest=true;for(let i=0;i<210;i++){autopilot();updateRace(1/30);}G.headlessTest=false;updateHUD();updateCamera(0.016);},300);}
 });
+
+function shareApkFile(){try{if(window.AndroidShare&&AndroidShare.shareApk){AndroidShare.shareApk();return;}}catch(e){}shareText('דריפט\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/version.json');}
