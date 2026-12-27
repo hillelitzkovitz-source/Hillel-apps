@@ -70,17 +70,6 @@
    "desc": "אורגני בלי לשלם ביוקר: חנויות טבע ומחירים"
   },
   {
-   "id": "hotam",
-   "name": "חותם",
-   "pkg": "il.kashrutbayit.app",
-   "folder": "kashrut",
-   "repo": "Hillel-Apps",
-   "icon": "✡️",
-   "color": "#5b4a8a",
-   "moment": "super",
-   "desc": "כשרות לפי הסטנדרטים שלך"
-  },
-  {
    "id": "chef",
    "name": "שף־בית",
    "pkg": "il.taambait.app",
