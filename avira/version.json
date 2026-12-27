@@ -1,8 +1,8 @@
 {
- "versionCode": 13,
- "versionName": "1.2.4",
- "changelog": "שיפור ממשק ותיקוני יציבות.",
+ "versionCode": 14,
+ "versionName": "1.2.5",
+ "changelog": "כפתור ״שתף את האפליקציה״ בהגדרות/אודות — שיתוף קובץ ההתקנה הנוכחי בלחיצה אחת, בלי נתונים אישיים.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/avira/avira-pizza.apk.b64",
- "sha256": "37b7d3f631802da73d55e409a76786a55e1059ecfd3c7a56f624155c8e81fe92",
+ "sha256": "a20900a50671ddf111e17910f96c47de58b2937a65ec318e3d9cc772b9295142",
  "mandatory": false
 }
