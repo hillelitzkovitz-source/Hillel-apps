@@ -1,8 +1,0 @@
-{
- "versionCode": 9,
- "versionName": "1.0.8",
- "changelog": "חותם 1.0.8: כפתור ״שתף את האפליקציה״ — שיתוף קובץ ההתקנה הנוכחי בלחיצה אחת, בלי נתונים אישיים.",
- "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/kashrut/kashrut-app.apk.b64",
- "sha256": "e7e56bc72c9e685680ac1bdd0c30d1b7945b41aa132163862ccebd1acfce5ba4",
- "mandatory": false
-}
