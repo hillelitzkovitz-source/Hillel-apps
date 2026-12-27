@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Build a signed installable APK without Gradle. Signing keystore and
-# its password (KS_PASS env) are kept locally only, never in GitHub.
+# Build a debug-signed installable APK without Gradle.
 # Requires: JDK 17 + Android SDK build-tools 34 + platform android-34
 # (installed under ~/workspace/tools by default; override with JAVA_HOME / ANDROID_HOME).
 set -euo pipefail
@@ -41,11 +40,11 @@ echo "== zipalign =="
 
 echo "== debug keystore + sign =="
 if [ ! -f debug.keystore ]; then
-  keytool -genkeypair -v -keystore debug.keystore -storepass "$KS_PASS" -keypass "$KS_PASS" \
+  keytool -genkeypair -v -keystore debug.keystore -storepass android -keypass android \
     -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
     -dname "CN=Android Debug,O=Adina,C=IL" >/dev/null
 fi
-"$BT/apksigner" sign --ks debug.keystore --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" \
+"$BT/apksigner" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android \
   --out build/adina-app.apk build/app-aligned.apk
 
 echo "== verify =="

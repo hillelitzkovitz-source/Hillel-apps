@@ -144,7 +144,7 @@ a{color:#96703c}
     <div class="card">
       <h2>עדכונים</h2>
       <p class="note" id="updateStatus"></p>
-      <button class="btn small ghost" onclick="checkUpdate(true)">בדוק עדכון</button>
+      <button class="btn small ghost" onclick="checkUpdate(true)">בדוק עדכון</button> <button class="btn small ghost" onclick="shareApkFile()">שתף APK</button>
     </div>
   </section>
 </main>
@@ -156,7 +156,7 @@ a{color:#96703c}
 </nav>
 <div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
 <script>
-const APP_VERSION='1.5.1',APP_VERSION_CODE=8;
+const APP_VERSION='1.5.2',APP_VERSION_CODE=9;
 const VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/fashion/version.json';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -401,6 +401,7 @@ window.__handleBack=function(){if($('modal').classList.contains('on')){closeModa
   if(!$('scr-home').classList.contains('on')){go('home');return true;}return false;};
 let pendingUpdate=null;
 async function sha256(buf){const h=await crypto.subtle.digest('SHA-256',buf);return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');}
+function shareApkFile(){try{if(window.AndroidBridge&&AndroidBridge.shareApk){AndroidBridge.shareApk();return;}}catch(e){}try{AndroidBridge.shareText('וֵלָה VELE\n'+VERSION_URL);}catch(e){}}
 async function checkUpdate(manual){
   try{
     const r=await fetch(VERSION_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;
