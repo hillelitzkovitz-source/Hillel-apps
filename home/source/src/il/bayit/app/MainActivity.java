@@ -245,6 +245,7 @@ public class MainActivity extends Activity {
                 return true;
             } catch (Exception e) { return false; }
         }
+        @JavascriptInterface public void shareApk() { ApkShare.share(MainActivity.this); }
         @JavascriptInterface
         public void shareText(String title, String text) {
             runOnUiThread(() -> {

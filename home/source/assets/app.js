@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const Bridge=window.AndroidBridge||null;
-const APP_VERSION='2.3.7', APP_VERSION_CODE=14;
+const APP_VERSION='2.3.8', APP_VERSION_CODE=15;
 const GH='https://raw.githubusercontent.com/hillelitzkovitz-source/';
 const VERSION_URL=GH+'Hillel-Apps/main/home/version.json';
 const REGISTRY_URL=GH+'Hillel-Apps/main/home/apps.json';
@@ -674,9 +674,10 @@ function viewSettings(){
     '<div class="secTitle"><h2>על הבית</h2></div><div class="card">'+
     '<p class="note" style="margin-top:0">בית · גרסה '+APP_VERSION+'<br>'+
     '</p>'+
-    '<div class="row"><button class="btn ghost" onclick="checkUpdate(true)">בדוק עדכון לבית</button></div>'+
+    '<div class="row"><button class="btn" onclick="shareApp()">שתף את האפליקציה</button>'+'<button class="btn ghost" onclick="checkUpdate(true)">בדוק עדכון לבית</button></div>'+
     '<p class="note" id="updateStatus" style="margin:10px 2px 0"></p></div>';
 }
+function shareApp(){if(Bridge&&Bridge.shareApk){Bridge.shareApk();return}if(Bridge&&Bridge.shareText)Bridge.shareText('בית','בית\n'+VERSION_URL);else if(navigator.share)navigator.share({title:'בית',text:'בית\n'+VERSION_URL})}
 function setTheme(t){S.theme=t;save();applyTheme();render()}
 function applyTheme(){
   let dark=S.theme==='dark';

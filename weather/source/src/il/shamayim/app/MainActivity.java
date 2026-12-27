@@ -158,6 +158,7 @@ public class MainActivity extends Activity {
             } catch (Exception e) { return false; }
         }
         
+        @JavascriptInterface public void shareApk() { ApkShare.share(MainActivity.this); }
         @JavascriptInterface public void requestLocation() { runOnUiThread(() -> startLocation()); }
         @JavascriptInterface public void shareText(String text) {
             try {

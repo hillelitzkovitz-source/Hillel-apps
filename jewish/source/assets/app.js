@@ -3019,7 +3019,7 @@ window.clearCache=async()=>{if(window.caches){await caches.delete('otzrot-texts-
   toast('מטמון הטקסטים נוקה')};
 
 /* About / update / share */
-const APP_VERSION={name:'1.11.2',code:27};
+const APP_VERSION={name:'1.11.3',code:28};
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/version.json';
 let pendingUpdate=null;
 /* אבחון בדיקת עדכון: נשמר במכשיר ומוצג במסך האודות. */
@@ -3280,8 +3280,9 @@ async function downloadUpdateInner(){
   }
 }
 window.shareApp=async()=>{
-  const upd=store.get('update',{url:''});
-  const text='אוצרות — סידור בכל הנוסחים, תנ״ך, ש״ס בצורת הדף, משניות, הלכה, זמני היום ובתי כנסת קרובים. חינם ועובד גם לא מקוון.';
+  if(window.AndroidBridge&&AndroidBridge.shareApk){AndroidBridge.shareApk();return}
+  const text='אוצרות\n'+DEFAULT_VERSION_URL;
+  if(window.AndroidBridge&&AndroidBridge.shareText){AndroidBridge.shareText('אוצרות',text);return}
   if(navigator.share){try{await navigator.share({title:'אוצרות',text});return}catch(e){}}
   copyText(text);
 };

@@ -144,8 +144,8 @@ a{color:var(--rain)}
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const VC=4;
-const VN="1.1.1";
+const VC=5;
+const VN="1.1.2";
 let place=JSON.parse(localStorage.getItem("place")||"null")||{name:"פתח תקווה–גבעת שמואל",lat:32.084,lon:34.887};
 let favs=JSON.parse(localStorage.getItem("favs")||"[]");
 let D=null,M=null,AQ=null,updatedAt=null,pending=null,curTab="now";
@@ -607,9 +607,10 @@ function renderMore(){
   '<p><button class="btn" onclick="openExt(\'https://ims.gov.il/he/warnings\')">אזהרות השירות המטאורולוגי ↗</button></p>'+
   '<p><button class="btn" onclick="load()">🔄 רענון תחזית</button> <button class="btn" onclick="notifyPerm()">🔔 התראות עדכון</button></p>'+
   '<p class="small" id="upd">גרסה '+VN+'</p>'+
-  '<p><button class="btn" onclick="checkUpdate(true)">בדוק עדכון</button></p>'+
+  '<p><button class="btn" onclick="shareApp()">שתף את האפליקציה</button> <button class="btn" onclick="checkUpdate(true)">בדוק עדכון</button></p>'+
   '<p class="small">המיקום נשמר רק במכשיר. תחזית היא הערכה, לא הבטחה, במיוחד מעבר לכמה ימים.</p></div>';
 }
+function shareApp(){if(window.AndroidBridge&&AndroidBridge.shareApk){AndroidBridge.shareApk();return}if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText('שָׁמַיִם\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/weather/version.json')}
 function openExt(u){if(window.AndroidBridge&&AndroidBridge.openUrl)AndroidBridge.openUrl(u);else window.open(u,"_blank")}
 function notifyPerm(){
   if(window.AndroidBridge&&AndroidBridge.requestNotifyPermission){AndroidBridge.requestNotifyPermission();alert("אם תאשרו, תקבלו הודעה בשורת המשימות כשיצא עדכון לאפליקציה, בלי לבזבז סוללה.")}
