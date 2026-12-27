@@ -97,17 +97,17 @@ public class MainActivity extends Activity {
                     Intent i = new Intent(Intent.ACTION_SEND);
                     i.setType("application/vnd.android.package-archive");
                     i.putExtra(Intent.EXTRA_STREAM, uri);
-                    i.putExtra(Intent.EXTRA_SUBJECT, "חיוך");
-                    i.putExtra(Intent.EXTRA_TEXT, "חיוך — להתקנה");
+                    i.putExtra(Intent.EXTRA_SUBJECT, "חיוך רחב");
+                    i.putExtra(Intent.EXTRA_TEXT, "חיוך רחב — להתקנה");
                     i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                    i.setClipData(ClipData.newUri(getContentResolver(), "חיוך", uri));
+                    i.setClipData(ClipData.newUri(getContentResolver(), "חיוך רחב", uri));
                     startActivity(Intent.createChooser(i, "שתף את האפליקציה"));
                 } catch (Exception e) {
                     try {
                         Intent i = new Intent(Intent.ACTION_SEND);
                         i.setType("text/plain");
-                        i.putExtra(Intent.EXTRA_SUBJECT, "חיוך");
-                        i.putExtra(Intent.EXTRA_TEXT, "חיוך — קישור עדכון רשמי: https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/smile/version.json");
+                        i.putExtra(Intent.EXTRA_SUBJECT, "חיוך רחב");
+                        i.putExtra(Intent.EXTRA_TEXT, "חיוך רחב — קישור עדכון רשמי: https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/smile/version.json");
                         startActivity(Intent.createChooser(i, "שתף את האפליקציה"));
                     } catch (Exception ignored) {}
                 }
@@ -274,7 +274,7 @@ public class MainActivity extends Activity {
                         getSystemService(Context.ALARM_SERVICE);
                 if (am == null) return false;
                 Intent i = new Intent(MainActivity.this, TimerReceiver.class);
-                i.putExtra("title", "חיוך");
+                i.putExtra("title", "חיוך רחב");
                 i.putExtra("body", body);
                 PendingIntent pi = PendingIntent.getBroadcast(MainActivity.this,
                         key == null ? 0 : key.hashCode(), i,
@@ -310,6 +310,31 @@ public class MainActivity extends Activity {
                 if (am == null) return false;
                 Intent i = new Intent(MainActivity.this, TimerReceiver.class);
                 i.putExtra("title", title); i.putExtra("body", body);
+                PendingIntent pi = PendingIntent.getBroadcast(MainActivity.this,
+                        key == null ? 0 : key.hashCode(), i,
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                java.util.Calendar c = java.util.Calendar.getInstance();
+                c.set(java.util.Calendar.HOUR_OF_DAY, hour);
+                c.set(java.util.Calendar.MINUTE, minute);
+                c.set(java.util.Calendar.SECOND, 0);
+                if (c.getTimeInMillis() <= System.currentTimeMillis())
+                    c.add(java.util.Calendar.DAY_OF_YEAR, 1);
+                am.setRepeating(android.app.AlarmManager.RTC_WAKEUP, c.getTimeInMillis(),
+                        android.app.AlarmManager.INTERVAL_DAY, pi);
+                return true;
+            } catch (Exception e) { return false; }
+        }
+        /** Daily reminder that can skip Shabbat (Fri 16:00+ and Saturday). */
+        @JavascriptInterface
+        public boolean scheduleDailyReminderShabbat(String key, String title, String body,
+                                                    int hour, int minute, boolean skipShabbat) {
+            try {
+                android.app.AlarmManager am = (android.app.AlarmManager)
+                        getSystemService(Context.ALARM_SERVICE);
+                if (am == null) return false;
+                Intent i = new Intent(MainActivity.this, TimerReceiver.class);
+                i.putExtra("title", title); i.putExtra("body", body);
+                i.putExtra("skipShabbat", skipShabbat);
                 PendingIntent pi = PendingIntent.getBroadcast(MainActivity.this,
                         key == null ? 0 : key.hashCode(), i,
                         PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -387,7 +412,7 @@ public class MainActivity extends Activity {
                     android.print.PrintManager pm = (android.print.PrintManager)
                             getSystemService(Context.PRINT_SERVICE);
                     if (pm != null && webView != null) {
-                        pm.print("חיוך", webView.createPrintDocumentAdapter("חיוך"), null);
+                        pm.print("חיוך רחב", webView.createPrintDocumentAdapter("חיוך רחב"), null);
                     }
                 } catch (Exception ignored) {}
             });

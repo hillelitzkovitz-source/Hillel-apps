@@ -1,6 +1,6 @@
 'use strict';
-/* חיוך 1.1.0 — צחצוח נכון לפי הנחיות משרד הבריאות, ADA ו-NHS */
-const APP_VERSION='1.1.4', APP_VERSION_CODE=6;
+/* חיוך רחב 1.2.0 — צחצוח נכון לפי הנחיות משרד הבריאות, ADA ו-NHS */
+const APP_VERSION='1.2.0', APP_VERSION_CODE=7;
 const INSTALLED_VC=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||APP_VERSION_CODE;
 const VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/smile/version.json';
 const $=s=>document.querySelector(s);
@@ -14,13 +14,18 @@ function openExternal(url){try{if(Bridge&&Bridge.openExternal&&Bridge.openExtern
 /* ---------- state ---------- */
 let S={theme:'light',profile:'me',profiles:{me:{name:'אני',emoji:'😁',log:{},floss:{},points:0}},
   voice:true,sound:true,remindMorning:'07:30',remindEvening:'21:30',remindersOn:false,
-  brushDate:'',dentistDate:'',quizDone:{}};
+  brushDate:'',dentistDate:'',quizDone:{},shabbatMode:true};
 try{const r=localStorage.getItem('hiyuch');if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
 function save(){try{localStorage.setItem('hiyuch',JSON.stringify(S));}catch(e){}}
 function prof(){return S.profiles[S.profile]||S.profiles.me;}
 function todayKey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function dayLog(key){return prof().log[key||todayKey()]||{};}
 function slotNow(){const h=new Date().getHours();return h<15?'morning':'evening';}
+/* Shabbat quiet window: Friday from 16:00 and all Saturday (device clock).
+   Reminders are skipped natively too (skipShabbat extra); this mirrors it in UI. */
+function inShabbatWindow(d){d=d||new Date();const day=d.getDay();
+ return day===6||(day===5&&d.getHours()>=16);}
+function shabbatQuiet(){return S.shabbatMode!==false&&inShabbatWindow();}
 function streak(){
   let n=0;const d=new Date();
   const full=k=>{const l=prof().log[k]||{};return l.morning&&l.evening;};
@@ -168,7 +173,7 @@ function saveProfile(){
 function renderHome(){
   const el=$('#scr-home');const l=dayLog();const st=streak();
   const tip=TIPS[Math.floor(Date.now()/86400000)%TIPS.length];
-  el.innerHTML='<div class="card hero"><h1>'+esc(prof().emoji)+' שלום '+esc(prof().name)+', מוכנים לחיוך?</h1>'+
+  el.innerHTML=(shabbatQuiet()?'<div class="shabbat-banner"><b>🕯️ שבת שלום</b><p style="margin:6px 0 0">מצב שבת פעיל — בלי תזכורות בשבת. מצחצחים בקצב רגוע.</p></div>':'')+'<div class="card hero"><h1>'+esc(prof().emoji)+' שלום '+esc(prof().name)+', מוכנים לחיוך?</h1>'+
   '<p>2 דקות · 4 אזורים</p>'+
   '<div class="kpi" style="margin-top:14px"><div class="box"><b>'+st+'</b><span>ימי רצף</span></div>'+
   '<div class="box"><b>'+totalBrushes()+'</b><span>צחצוחים</span></div>'+
@@ -181,7 +186,7 @@ function renderHome(){
   '<div class="row" style="margin-top:10px"><button class="btn ghost small grow" onclick="markFloss()">🧵 חוט דנטלי היום'+(prof().floss[todayKey()]?' ✓':'')+'</button>'+
   '<button class="btn ghost small grow" onclick="go(\'learn\')">🎬 סרטונים והדגמות</button></div></div>'+
   '<div class="card"><h2>טיפ היום</h2><p style="margin:0;line-height:1.7">'+esc(tip)+'</p></div>'+
-  '<div class="card"><h2>טכניקה</h2><div class="anim-box">'+toothSvg(-32)+'</div>'+
+  '<div class="card big-demo"><h2>הדגמה גדולה — טכניקה נכונה</h2><div class="anim-box">'+toothSvg(-32)+'</div>'+
   '<p class="note" style="margin:0">רכה, 45° לחניכיים, תנועות עדינות. לשון בסוף. יורקים, לא שוטפים.</p></div>';
 }
 function markFloss(){
@@ -385,7 +390,7 @@ function renderLearn(){
   '<div class="yt-wrap" id="yt-'+v.id+'"><button class="yt-thumb" onclick="playVideo(\''+v.id+'\',this)" aria-label="נגן את '+esc(v.title)+'">'+
   '<img src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" alt="" loading="lazy"><span class="yt-play">▶</span></button></div>'+
   '<p class="note" style="margin:6px 0 0">מקור: <a href="#" onclick="openExternal(\'https://www.youtube.com/watch?v='+v.id+'\');return false">YouTube</a></p></div>').join('')+'</div>'+
-  '<div class="card"><h2>🦷 הדגמות מונפשות</h2><p class="note">עובדות גם בלי אינטרנט. אפשר להשהות ולהפעיל כל הדגמה.</p>'+
+  '<div class="card"><h2>🦷 הדגמות גדולות וברורות</h2><p class="note">כל אזור בהדגמה גדולה, עובד גם בלי אינטרנט. אפשר להשהות ולהפעיל כל הדגמה.</p>'+
   demoBox('angle','1. זווית 45° ותנועה עדינה','הסיבים נוגעים בשן ובקצה החניכיים. תנועות קצרות ועדינות, ברוחב שן־שתיים, בלי לחץ חזק. עוברים על חוץ, פנים ולעיסה.')+
   demoBox('zones','2. ארבעת האזורים','מחלקים את הפה לארבעה רבעים, כ־30 שניות לכל אחד, תמיד באותו סדר — כך שום אזור לא נשכח. הטיימר מוביל אותך.')+
   demoBox('floss','3. חוט דנטלי בצורת C','מחליקים בעדינות בין השיניים, עוטפים כל שן בצורת C ומזיזים מעלה־מטה. לא מקפיצים את החוט לתוך החניכיים.')+
@@ -455,7 +460,7 @@ function renderProgress(){
   '<h3>תגים</h3>'+badges().map(b=>'<span class="badge'+(b[2]?' earned':'')+'">'+b[0]+' '+esc(b[1])+(b[2]?' ✓':'')+'</span>').join('')+
   '<h3>'+now.toLocaleDateString('he-IL',{month:'2-digit',year:'numeric'})+'</h3><div class="cal">'+cal+'</div></div>'+
   '<div class="card"><h2>🔔 תזכורות</h2>'+
-  '<div class="switch-row"><span class="grow">תזכורת בוקר וערב</span><button class="chip'+(S.remindersOn?' on':'')+'" onclick="toggleReminders()">'+(S.remindersOn?'פועלות':'כבויות')+'</button></div>'+
+  '<div class="switch-row"><span class="grow">🕯️ מצב שבת — בלי תזכורות בשבת</span><button class="chip'+(S.shabbatMode!==false?' on':'')+'" onclick="toggleShabbatMode()">'+(S.shabbatMode!==false?'פעיל':'כבוי')+'</button></div>'+'<p class="note">כשמצב שבת פעיל, תזכורות בוקר/ערב ועדכונים לא יופיעו מיום שישי ב־16:00 ועד מוצאי שבת (לפי שעון המכשיר).</p>'+'<div class="switch-row"><span class="grow">תזכורת בוקר וערב</span><button class="chip'+(S.remindersOn?' on':'')+'" onclick="toggleReminders()">'+(S.remindersOn?'פועלות':'כבויות')+'</button></div>'+
   '<label class="f">שעת בוקר</label><input type="time" id="remM" value="'+esc(S.remindMorning)+'">'+
   '<label class="f">שעת ערב</label><input type="time" id="remE" value="'+esc(S.remindEvening)+'">'+
   '<button class="btn small" style="margin-top:12px" onclick="saveReminders()">שמור תזכורות</button>'+
@@ -470,6 +475,7 @@ function renderProgress(){
   '<div class="row"><button class="btn small ghost" onclick="checkUpdate(true)">בדוק עדכון</button>'+'<button class="btn small" onclick="shareApk()">שתף את האפליקציה</button></div>'+
   '<p class="note" id="updateStatus"></p></div>';
 }
+function toggleShabbatMode(){S.shabbatMode=!(S.shabbatMode!==false);save();applyReminders();render();toast(S.shabbatMode?'מצב שבת פעיל — בלי תזכורות בשבת 🕯️':'מצב שבת כבוי');}
 function toggleReminders(){S.remindersOn=!S.remindersOn;save();applyReminders();render();}
 function saveReminders(){
   S.remindMorning=$('#remM').value||'07:30';S.remindEvening=$('#remE').value||'21:30';
@@ -479,10 +485,16 @@ function applyReminders(){
   try{
     if(!Bridge)return;
     if(Bridge.requestNotifyPermission)Bridge.requestNotifyPermission();
-    if(S.remindersOn&&Bridge.scheduleDailyReminder){
+    if(S.remindersOn&&(Bridge.scheduleDailyReminderShabbat||Bridge.scheduleDailyReminder)){
       const m=S.remindMorning.split(':'),e=S.remindEvening.split(':');
-      Bridge.scheduleDailyReminder('hiyuch-morning','חיוך ☀️','זמן לצחצוח בוקר של 2 דקות',+m[0],+m[1]);
-      Bridge.scheduleDailyReminder('hiyuch-evening','חיוך 🌙','צחצוח לפני שינה — החשוב ביותר היום',+e[0],+e[1]);
+      const skip=S.shabbatMode!==false;
+      if(Bridge.scheduleDailyReminderShabbat){
+        Bridge.scheduleDailyReminderShabbat('hiyuch-morning','חיוך רחב ☀️','זמן לצחצוח בוקר של 2 דקות',+m[0],+m[1],skip);
+        Bridge.scheduleDailyReminderShabbat('hiyuch-evening','חיוך רחב 🌙','צחצוח לפני שינה — החשוב ביותר היום',+e[0],+e[1],skip);
+      }else{
+        Bridge.scheduleDailyReminder('hiyuch-morning','חיוך רחב ☀️','זמן לצחצוח בוקר של 2 דקות',+m[0],+m[1]);
+        Bridge.scheduleDailyReminder('hiyuch-evening','חיוך רחב 🌙','צחצוח לפני שינה — החשוב ביותר היום',+e[0],+e[1]);
+      }
     }else if(Bridge.cancelTimerNotification){
       Bridge.cancelTimerNotification('hiyuch-morning');
       Bridge.cancelTimerNotification('hiyuch-evening');
@@ -507,6 +519,7 @@ async function sha256Hex(buf){
   return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');
 }
 async function checkUpdate(manual){
+  if(!manual&&shabbatQuiet())return; /* no update noise on Shabbat */
   if(!manual){if(autoUpdateChecked)return;autoUpdateChecked=true;}
   const st=$('#updateStatus');
   try{
@@ -567,6 +580,7 @@ window.__onAppResume=function(){}; // auto update check runs once per launch onl
 /* ---------- init ---------- */
 applyTheme();
 render();
+try{if(S.remindersOn)applyReminders();}catch(e){}
 setTimeout(()=>checkUpdate(false),1200);
 
 function shareApk(){if(window.AndroidBridge&&AndroidBridge.shareApk)AndroidBridge.shareApk();else toast('השיתוף אינו זמין בגרסה זו');}

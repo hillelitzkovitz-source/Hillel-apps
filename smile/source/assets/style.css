@@ -1,10 +1,10 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--bg:#eef7f5;--card:#fff;--ink:#07332f;--muted:#5d7a76;--teal:#0a7c6e;--teal2:#12b5a0;--deep:#062e33;--gold:#f5c542;--coral:#ff7a66;--line:#dcebe8;--chip:#e3f2ef}
+:root{--bg:#e9f6f2;--card:#fff;--ink:#063c3a;--muted:#52756f;--teal:#0a8a7d;--teal2:#14b8a6;--deep:#053f3d;--gold:#f5c542;--coral:#ff7a66;--line:#dcebe8;--chip:#e3f2ef}
 body.dark{--bg:#052226;--card:#0a333a;--ink:#eaf7f4;--muted:#9fc4bd;--line:#14505a;--chip:#0e4048}
 html,body{margin:0;padding:0}
 body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);direction:rtl;padding-bottom:86px}
 #topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px 16px;background:linear-gradient(135deg,var(--deep),#0a5a52);color:#fff}
-.logo{font-size:30px;background:rgba(255,255,255,.14);width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center}
+.logo{background:rgba(255,255,255,.14);width:52px;height:52px;overflow:hidden;border-radius:16px;display:flex;align-items:center;justify-content:center}
 .app-name{font-size:24px;font-weight:800;letter-spacing:.5px}
 .app-sub{font-size:13px;opacity:.85}
 .grow{flex:1}
@@ -99,3 +99,13 @@ a{color:var(--teal);font-weight:700}
 .yt-frame{position:absolute;inset:0;width:100%;height:100%;border:0}
 .demo{margin-bottom:22px}
 .demo canvas{width:100%;height:auto;display:block;border-radius:14px}
+
+/* ===== New look: turquoise / mint / gold, big demo, Shabbat ===== */
+#topbar{background:linear-gradient(135deg,#053f3d,#0a8a7d 70%,#14b8a6)}
+.hero{background:linear-gradient(150deg,#053f3d,#0a8a7d 60%,#14b8a6)}
+.demo .anim-box{padding:14px;border:2px solid rgba(20,184,166,.35)}
+.demo canvas{width:100%;min-height:210px}
+.big-demo .anim-box{padding:16px}
+.shabbat-banner{background:linear-gradient(135deg,#053f3d,#0a6b5e);color:#eafffa;border-radius:22px;
+ padding:18px;margin-bottom:14px;text-align:center}
+.shabbat-banner b{font-size:20px}

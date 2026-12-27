@@ -83,6 +83,12 @@ public class UpdateCheckJobService extends JobService {
     private void checkOnce() throws Exception {
         SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
         if (!p.getBoolean("enabled", true)) return;
+        // Shabbat quiet: no update check/notification Fri 16:00+ or Saturday.
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        int dow = cal.get(java.util.Calendar.DAY_OF_WEEK);
+        if (dow == java.util.Calendar.SATURDAY
+                || (dow == java.util.Calendar.FRIDAY
+                    && cal.get(java.util.Calendar.HOUR_OF_DAY) >= 16)) return;
         long now = System.currentTimeMillis();
         // Hard floor: never check more than once per 5 hours, whatever wakes us.
         if (now - p.getLong("last_check", 0) < 5L*60*60*1000) return;

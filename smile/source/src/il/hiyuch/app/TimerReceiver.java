@@ -14,9 +14,17 @@ public class TimerReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         try {
+            // Shabbat mode: skip reminders Friday 16:00+ and all Saturday.
+            if (intent.getBooleanExtra("skipShabbat", false)) {
+                java.util.Calendar c = java.util.Calendar.getInstance();
+                int dow = c.get(java.util.Calendar.DAY_OF_WEEK);
+                if (dow == java.util.Calendar.SATURDAY
+                        || (dow == java.util.Calendar.FRIDAY
+                            && c.get(java.util.Calendar.HOUR_OF_DAY) >= 16)) return;
+            }
             String title = intent.getStringExtra("title");
             String body = intent.getStringExtra("body");
-            if (title == null) title = "חיוך";
+            if (title == null) title = "חיוך רחב";
             if (body == null) body = "הטיימר הסתיים";
             NotificationManager nm = (NotificationManager)
                     context.getSystemService(Context.NOTIFICATION_SERVICE);
