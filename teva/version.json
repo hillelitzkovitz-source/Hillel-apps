@@ -1,8 +1,8 @@
 {
- "versionCode": 3,
- "versionName": "1.2.0",
- "changelog": "טבע־שווה 1.2.0: רק חנויות טבע ואורגני. הוסרו כל הסופרים הרגילים; מחירים אוטומטיים רק משופרסל גרין, מחלקת הטבע של שופרסל. נתוני רשתות ישנות נמחקים בעדכון.",
+ "versionCode": 4,
+ "versionName": "1.2.1",
+ "changelog": "שיפור ממשק ותיקוני יציבות.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64",
- "sha256": "24cf8a0b4bad067231e24375b285d35949b3a4617a459f24be6b21d29d4474e2",
+ "sha256": "d87760a50ff0beb709556bb2ab2985c918dd6df6639e74b0aad697baabf65f85",
  "mandatory": false
 }
