@@ -219,6 +219,7 @@ nav button.on{color:var(--org2);background:rgba(255,122,26,.1)}
       <h2>אודות ועדכון</h2>
       <div class="mut" id="aboutTxt">BoilerNode</div>
       <button class="btn" id="updBtn" style="width:100%;margin-top:12px">בדוק עדכון</button>
+      <button class="btn" id="shareApkBtn" style="width:100%;margin-top:10px">שתף APK</button>
       <button class="btn danger" id="resetBtn" style="width:100%;margin-top:10px">איפוס מלא</button>
     </div>
   </section>
@@ -244,7 +245,7 @@ nav button.on{color:var(--org2);background:rgba(255,122,26,.1)}
 "use strict";
 const B=window.AndroidBridge||null;
 const $=id=>document.getElementById(id);
-const VN="3.0.2"; let VC=1;
+const VN="3.0.3"; let VC=1;
 const DAY_HE=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","שבת"];
 const DAY_FULL=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 let S=load();
@@ -619,6 +620,7 @@ async function doUpdate(){
   }catch(e){toast("העדכון נכשל, נסו שוב מאוחר יותר")}
 }
 $("updBtn").onclick=()=>checkUpdate(true);
+$("shareApkBtn").onclick=()=>{try{if(B&&B.shareApk){B.shareApk();return;}}catch(e){}try{B.shareText("BoilerNode\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/boilernode/version.json");}catch(e){}};
 
 /* ---------- init ---------- */
 function renderAll(){renderMode();renderOrb();renderDays();renderSched();renderNext();renderChecks();renderRouter();refreshNative()}

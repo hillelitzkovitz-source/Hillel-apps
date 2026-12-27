@@ -1,6 +1,10 @@
 # BoilerNode — CHANGELOG
 
 חבילה (package): `il.boilernode.app`
+## 3.0.3 (versionCode 4) — 2026-12-27
+Package: `il.boilernode.app`
+- נוסף כפתור ״שתף APK״ (הגדרות/אודות): שיתוף קובץ ההתקנה הנוכחי מ־sourceDir דרך provider עם file_paths והרשאת קריאה זמנית; בכשל — קישור עדכון רשמי. בלי נתונים אישיים.
+
 עדכונים: `boilernode/version.json` באותו מאגר; האפליקציה בודקת רק אותו.
 
 ## 3.0.1 (versionCode 2) · il.boilernode.app · 2026-12-27

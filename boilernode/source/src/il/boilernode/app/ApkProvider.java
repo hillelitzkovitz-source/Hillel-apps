@@ -14,6 +14,8 @@ public class ApkProvider extends ContentProvider {
     private File fileFor(Uri uri) {
         String name = uri.getLastPathSegment();
         if (name == null || name.contains("/") || name.contains("..")) name = "update.apk";
+        String sharePath = uri.getPath() == null ? "" : uri.getPath();
+        if (sharePath.startsWith("/share/")) return new File(new File(getContext().getCacheDir(), "share"), name);
         if (name.endsWith(".docx") || name.endsWith(".txt"))
             return new File(new File(getContext().getCacheDir(), "shared"), name);
         if (name.startsWith("rec-") || name.startsWith("imp-"))
