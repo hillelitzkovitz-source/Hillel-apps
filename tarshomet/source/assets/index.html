@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מְבַקֵּר — ביקורת פנימית</title>
+<style>
+:root{--ink:#0e1e33;--ink2:#1b3350;--gold:#b98a2f;--gold2:#e8c87a;--paper:#f4efe2;--card:#fffdf8;--mut:#66788e;--line:#e3d7ba;--ok:#1e7a52;--bad:#b03a2e;--green:#dff0d2;--yellow:#fff3a6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:radial-gradient(900px 420px at 85% -80px,#2a4a73 0,transparent 60%),linear-gradient(180deg,#0b1a2e 0,#122740 238px,var(--paper) 239px);color:var(--ink);min-height:100vh}
+header{padding:24px 20px 16px;color:#fff;display:flex;align-items:center;gap:15px;max-width:780px;margin:auto}
+.logo{width:62px;height:62px;border-radius:18px;background:linear-gradient(145deg,#1e3a5c,#0b1a2e);border:1px solid #c69a3e99;display:grid;place-items:center;box-shadow:0 12px 28px #0006,inset 0 1px 0 #ffffff33}
+h1{margin:0;font-size:33px;letter-spacing:.4px;font-family:David,"Times New Roman",serif} .sub{color:#d7e4f3;font-size:13.5px;margin-top:3px}
+.verchip{margin-inline-start:auto;background:#ffffff1c;border:1px solid #ffffff38;color:#ffe9b0;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800;direction:ltr}
+main{padding:6px 14px 118px;max-width:780px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 14px 34px #1020341c}
+.card.hero{background:linear-gradient(150deg,#fffdf8,#fbf3dc);border-color:#d9c48c}
+.eyebrow{color:var(--gold);font-weight:900;font-size:12.5px;letter-spacing:1.2px;margin-bottom:6px}
+h2{margin:2px 0 10px;font-size:23px;font-family:David,"Times New Roman",serif} h3.sec{margin:20px 0 8px;color:var(--ink2);font-size:17px}
+.lede{color:#42566e;line-height:1.65;margin:0 0 14px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+.step{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 10px;text-align:center}
+.step b{display:grid;place-items:center;width:30px;height:30px;margin:0 auto 7px;border-radius:50%;background:var(--ink);color:var(--gold2);font-size:15px}
+.step span{font-size:13px;font-weight:800;line-height:1.35;display:block}.step small{color:var(--mut);font-size:11.5px;line-height:1.4;display:block;margin-top:3px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.tile{border:1.5px solid var(--line);background:#fff;border-radius:18px;padding:16px 14px;text-align:right;cursor:pointer;font-family:inherit;color:var(--ink)}
+.tile:active{transform:scale(.985)} .tile .ic{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#16293f,#0e1e33);display:grid;place-items:center;margin-bottom:10px}
+.tile b{font-size:16.5px;display:block;line-height:1.35}.tile small{color:var(--mut);font-size:12.5px;line-height:1.45;display:block;margin-top:4px}
+.tile.primary{background:linear-gradient(145deg,#16293f,#0b1a2e);color:#fff;border-color:#0b1a2e}.tile.primary small{color:#c9d9ec}.tile.primary .ic{background:#ffffff1f;border:1px solid #e8c87a66}
+.tile.goldtile{background:linear-gradient(145deg,#e8c87a,#c69a3e);border-color:#b98a2f}.tile.goldtile small{color:#4d3a0d}.tile.goldtile .ic{background:#0e1e33}
+.big{display:flex;gap:11px}
+.btn{border:0;border-radius:16px;padding:15px 18px;font-size:16.5px;font-weight:800;cursor:pointer;background:var(--ink);color:#fff;flex:1;font-family:inherit}
+.btn.gold{background:linear-gradient(135deg,#d9b45c,#a87c28);color:#fff;box-shadow:0 8px 20px #c69a3e44}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.small{flex:none;padding:10px 14px;font-size:14.5px}.btn:disabled{opacity:.45}
+.mic{width:122px;height:122px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#f0d48c,#c69a3e 60%,#9a7424);color:#fff;box-shadow:0 16px 38px #c69a3e66,inset 0 2px 0 #ffffff88;cursor:pointer;display:grid;place-items:center;margin:16px auto}
+.mic.live{animation:pulse 1.4s infinite;background:radial-gradient(circle at 35% 30%,#e07a6a,#b03a2e 65%)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #b03a2e55}70%{box-shadow:0 0 0 28px #b03a2e00}100%{box-shadow:0 0 0 0 #b03a2e00}}
+label{font-size:13.5px;color:var(--mut);display:block;margin:13px 0 5px;font-weight:800}
+input,textarea,select{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:13px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
+input:focus,textarea:focus,select:focus{outline:2px solid #c69a3e88;border-color:var(--gold)}
+textarea{min-height:120px;line-height:1.65}
+.meta{background:#fbf7ea;border:1px dashed #d9c48c;border-radius:18px;padding:4px 15px 15px;margin:14px 0}
+.meta .mt{font-weight:900;color:var(--ink2);margin-top:12px;font-size:14.5px}
+.titleprev{background:#0e1e33;color:#ffe9b0;border-radius:13px;padding:12px 14px;font-weight:800;line-height:1.55;margin-top:13px;font-size:14.5px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.seg{border-right:4px solid var(--gold);padding:9px 13px;margin:10px 0;background:#fbf7ea;border-radius:0 13px 13px 0;line-height:1.7}
+.seg b{color:var(--ink2)} .time{color:var(--mut);font-size:12.5px;direction:ltr;display:inline-block;font-weight:700}
+.partial{color:var(--mut);font-style:italic;min-height:26px;text-align:center;line-height:1.5}
+.sess{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px 6px;border-bottom:1px solid var(--line);cursor:pointer}
+.sess:last-child{border:0}.sess h3{margin:0 0 4px;font-size:16px;line-height:1.45}.sess p{margin:0;color:var(--mut);font-size:12.5px}
+.badge{display:inline-block;background:var(--green);color:#245c1e;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:900}
+.badge.draft{background:var(--yellow);color:#6b5600}
+.note{background:#fdf3d8;border:1px solid #ecd9a0;border-radius:15px;padding:13px 15px;line-height:1.65;font-size:14px}
+.err{background:#fdecea;border-color:#f2b8b0}
+.quality{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;background:#f4f8ee;border:1px solid #cfe3bd;border-radius:16px;padding:14px 16px;margin:12px 0;font-size:13.5px;font-weight:700}
+.quality div{display:flex;gap:7px;align-items:flex-start;line-height:1.45}.quality .ok{color:var(--ok);font-weight:900}.quality .no{color:var(--bad);font-weight:900}
+nav{position:fixed;bottom:0;right:0;left:0;background:#0b1a2ef5;backdrop-filter:blur(10px);display:flex;padding:9px 7px calc(9px + env(safe-area-inset-bottom));z-index:5;border-top:1px solid #e8c87a33}
+nav button{flex:1;background:none;border:0;color:#a9bfd8;font-size:11.5px;font-weight:800;padding:7px 1px;cursor:pointer;border-radius:13px;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button.on{color:#ffe9b0;background:#ffffff1e}
+.screen{display:none}.screen.on{display:block}
+.modal{position:fixed;inset:0;background:#0d1c2f99;display:none;place-items:center;z-index:20;padding:20px}
+.modal.on{display:grid}.modal .box{background:#fff;border-radius:24px;padding:26px;max-width:430px;width:100%}
+.timer{text-align:center;font-size:36px;font-weight:900;direction:ltr;letter-spacing:1px}
+.meter{height:8px;background:#e9e2cf;border-radius:99px;overflow:hidden;margin:10px 0}
+.meter i{display:block;height:100%;width:0;background:var(--gold);transition:width .15s}
+.small{font-size:13px;color:var(--mut);line-height:1.65}
+.row{display:flex;gap:10px;align-items:flex-start}.row>*{flex:1;min-width:0}
+.check{display:flex;gap:10px;align-items:flex-start;line-height:1.55;font-size:14.5px;color:var(--ink);font-weight:600}
+.check input{width:22px;height:22px;flex:none;margin-top:2px}
+.docwrap{background:linear-gradient(180deg,#e9e1ca,#f7f2e2);border:1px solid var(--line);border-radius:18px;padding:14px 10px}
+.docpage{background:#fff;border:1px solid #ddd6c2;border-radius:4px;padding:30px 26px;font-family:David,"Times New Roman",serif;font-size:17.5px;line-height:1.8;text-align:justify;box-shadow:0 10px 28px #10203426;max-width:640px;margin:auto}
+.docpage .t{text-align:center;font-weight:700;text-decoration:underline;font-size:19px;margin-bottom:16px;line-height:1.55}
+.docpage .h{font-weight:700;margin:16px 0 5px}.docpage .sub2{font-weight:700;text-decoration:underline;margin:13px 0 3px}
+.docpage p{margin:0 0 9px}.docpage .item{margin:0 24px 5px 0;position:relative}
+.docpage .item::before{content:"•";position:absolute;right:-19px;font-weight:700}
+.docpage table{width:100%;border-collapse:collapse;margin:8px 0 14px}.docpage td{padding:5px 0;vertical-align:top;text-align:right}
+.docpage td:first-child{font-weight:700;width:42%;white-space:nowrap}.docpage mark{padding:0 1px;border-radius:2px}
+.toast{position:fixed;bottom:100px;right:16px;left:16px;background:var(--ink);color:#fff;border-radius:15px;padding:15px;text-align:center;display:none;z-index:30;font-weight:800;box-shadow:0 14px 34px #0005}
+@media(max-width:430px){.tiles{grid-template-columns:1fr 1fr}.docpage{padding:22px 17px;font-size:16.5px}.docpage td:first-child{white-space:normal;width:44%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" aria-label="לוגו מבקר"><svg width="44" height="44" viewBox="0 0 64 64"><path d="M32 4 54 12v18c0 15-9 25-22 30C19 55 10 45 10 30V12Z" fill="#102034" stroke="#e8c87a" stroke-width="3"/><circle cx="28" cy="28" r="11" fill="none" stroke="#e8c87a" stroke-width="4"/><path d="m36 36 10 10" stroke="#e8c87a" stroke-width="5" stroke-linecap="round"/><path d="m22 28 4 4 8-9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div><h1>מְבַקֵּר</h1><div class="sub">ביקורת פנימית · תמלול · תרשומת · דוח ביקורת</div></div><div class="verchip">v3.0.0</div>
+</header>
+<main>
+<!-- HOME -->
+<section id="scr-home" class="screen on">
+  <div class="card hero">
+    <div class="eyebrow">מהקלטה לתרשומת מוכנה לחתימה</div>
+    <h2>שיחה אחת. שני קבצים מסודרים.</h2>
+    <p class="lede">האפליקציה מתמללת, מסנתזת לתרשומת בפורמט המדויק שלך — כותרת, טבלת משתתפים, כותרות ממוספרות, ממצאים בירוק בהיר, מסמכים בצהוב בפעם הראשונה ודרישת חומרים בסוף — ומשתפת תמלול + תרשומת יחד.</p>
+    <div class="steps">
+      <div class="step"><b>1</b><span>מקליטים או מעלים</span><small>חי, קובץ, או תמלול מוכן</small></div>
+      <div class="step"><b>2</b><span>התרשומת נכתבת</span><small>ניסוח פורמלי, לא דיבורי</small></div>
+      <div class="step"><b>3</b><span>בודקים ומשתפים</span><small>שני DOCX בלחיצה אחת</small></div>
+    </div>
+    <div class="tiles">
+      <button class="tile primary" onclick="go('live')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e8c87a" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><b>תמלול חי</b><small>מדברים, והטקסט נכתב בעברית בזמן אמת</small></button>
+      <button class="tile goldtile" onclick="go('import')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e8c87a" stroke-width="2" stroke-linecap="round"><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3M12 4v11M7 10l5 5 5-5"/></svg></span><b>קובץ הקלטה</b><small>מעלים הקלטה קיימת — תמלול ותרשומת לבד</small></button>
+      <button class="tile" onclick="go('paste')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e8c87a" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg></span><b>תמלול מוכן</b><small>מדביקים תמלול מכל מקום, מקבלים רק תרשומת</small></button>
+      <button class="tile" onclick="go('audit')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e8c87a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><b>דוח ביקורת</b><small>מהתרשומות: ממצאים, המלצות ודרישת חומרים</small></button>
+    </div>
+    <div class="big" style="margin-top:11px">
+      <button class="btn ghost" onclick="quickPaste()">הדבק תמלול מהלוח</button>
+      <button class="btn ghost" onclick="go('example')">דוגמת תרשומת בפורמט שלי</button>
+    </div>
+    <p class="small" id="homeStatus" style="margin-top:12px"></p>
+  </div>
+  <div class="card"><h2>השיחות והתרשומות שלי</h2><div id="sessList"></div></div>
+</section>
+
+<!-- LIVE -->
+<section id="scr-live" class="screen">
+  <div class="card">
+    <h2>תמלול חי בעברית</h2>
+<div class="meta"><div class="mt">פרטי הפגישה — מהם נבנים הכותרת, שם הקובץ והטבלה</div>
+    <label>נושא הפגישה</label><input id="liveTitle" placeholder="לדוגמה: ניהול צי הרכב" oninput="titlePreview('live')">
+    <div class="row"><div><label>איש קשר</label><input id="liveContact" placeholder="לדוגמה: יניב" oninput="titlePreview('live')"></div><div><label>שם החברה</label><input id="liveCompany" placeholder="שם החברה" oninput="titlePreview('live')"></div></div>
+    <div class="row"><div><label>תאריך הפגישה</label><input id="liveDate" type="date" oninput="titlePreview('live')"></div><div><label>סוג</label><select id="liveKind"><option>פגישה</option><option>שיחה</option><option>שיחת טלפון</option><option>דיון</option><option>ביקורת</option></select></div></div>
+    <label>משתתפים מטעם החברה</label><input id="livePartsCompany" placeholder="שם – תפקיד">
+    <label>משתתפים מטעם המשרד</label><input id="livePartsOffice" placeholder="לדוגמה: איציק והלל איצקוביץ">
+    <label>מקום הפגישה</label><input id="livePlace" placeholder="לדוגמה: משרדי החברה / שיחה טלפונית">
+    <div class="titleprev" id="liveTitlePrev">תרשומת פגישה בנושא … מיום … -איש קשר- חברה</div></div>
+    <label>מי מדבר עכשיו</label>
+    <div class="chips" id="speakerChips"></div>
+    <div class="row"><input id="newSpeaker" placeholder="הוסף דובר"><button class="btn ghost small" onclick="addSpeaker()">הוסף</button></div>
+    <div class="timer" id="liveTimer">00:00</div>
+    <div class="meter"><i id="meterFill"></i></div>
+    <button class="mic" id="micBtn" onclick="toggleLive()" aria-label="התחל או עצור תמלול חי"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#ffffff33"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></button>
+    <div class="partial" id="partial"></div>
+    <label class="check"><input type="checkbox" id="consent"><span>המשתתפים יודעים שהשיחה מוקלטת ומתומללת, וקיבלתי את הסכמתם כנדרש.</span></label>
+    <div id="liveSegs"></div>
+    <div class="big" style="margin-top:14px">
+      <button class="btn gold" onclick="finishLive()">סיים ושמור</button>
+      <button class="btn ghost" onclick="go('home')">ביטול</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>הקלטה בלבד</h2>
+    <p class="small">מקליט שמע למכשיר בלי תמלול חי. אחר כך אפשר לתמלל את הקובץ במפתח אישי.</p>
+    <div class="big">
+      <button class="btn" id="recBtn" onclick="toggleRecord()">התחל הקלטה</button>
+    </div>
+    <div class="partial" id="recState"></div>
+  </div>
+</section>
+
+
+<!-- PASTE TRANSCRIPT -> MEMO ONLY -->
+<section id="scr-paste" class="screen">
+  <div class="card">
+    <h2>תמלול מוכן → תרשומת</h2>
+    <p class="small">הדבק תמלול ממקום אחר, או ייבא קובץ TXT / DOCX, והאפליקציה תבנה רק תרשומת בפורמט שלך. בלי הקלטה ובלי מפתח. אם יש מפתח Gemini בהגדרות, אפשר גם לשפר בסגנון שלך.</p>
+    <div style="background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.45);border-radius:12px;padding:12px;margin:10px 0">
+      <b>מ־Summary AI לתרשומת, בלי להעתיק ידנית:</b>
+      <p class="small" style="margin:6px 0">1. ב־Summary AI פתח את ההקלטה ועבור ללשונית התמלול המלא, לא רק הסיכום.<br>2. לחץ על שיתוף או שלוש הנקודות ובחר Share / Copy transcript.<br>3. בשיתוף בחר ״תרשומת״, התמלול ייכנס לכאן לבד. בהעתקה, חזור לכאן ולחץ ״הדבק מהלוח״.<br>4. אם ייצאת קובץ TXT או DOCX, לחץ ״ייבא מהורדות״ ובחר אותו. עדיף טקסט מלא על PDF של סיכום.</p>
+    </div>
+    <label>נושא הפגישה</label><input id="pasteTitle" oninput="titlePreview('paste')" placeholder="לדוגמה: ניהול צי הרכב">
+    <div class="row"><div><label>איש קשר</label><input id="pasteContact" oninput="titlePreview('paste')" placeholder="לדוגמה: יניב"></div><div><label>שם החברה</label><input id="pasteCompany" oninput="titlePreview('paste')" placeholder="שם החברה"></div></div>
+    <div class="titleprev" id="pasteTitlePrev">תרשומת פגישה בנושא … מיום … -איש קשר- חברה</div>
+    <div class="row">
+      <div><label>תאריך הפגישה</label><input id="pasteDate" type="date" oninput="titlePreview('paste')"></div>
+      <div><label>סוג</label><select id="pasteKind"><option>פגישה</option><option>שיחה</option><option>שיחת טלפון</option><option>דיון</option><option>ביקורת</option></select></div>
+    </div>
+    <label>משתתפים מטעם החברה</label><input id="pastePartsCompany" placeholder="שם – תפקיד, כל אחד בשורה או בפסיק">
+    <label>משתתפים מטעם המשרד</label><input id="pastePartsOffice" placeholder="לדוגמה: שי סופר והלל איצקוביץ">
+    <label>מקום הפגישה</label><input id="pastePlace" placeholder="לדוגמה: משרדי החברה / שיחה טלפונית">
+    <label>התמלול</label>
+    <textarea id="pasteText" style="min-height:260px" placeholder="הדבק כאן את התמלול המלא ממקום אחר...&#10;אפשר עם דוברים וזמנים, למשל:&#10;[00:01] דובר 1: ...&#10;או פשוט טקסט חופשי." oninput="pasteCount()"></textarea>
+    <p class="small" id="pasteInfo"></p>
+    <div class="big" style="margin-top:10px">
+      <button class="btn ghost" onclick="importTranscriptFile()">ייבא מהורדות TXT / DOCX</button>
+      <button class="btn ghost" onclick="pasteFromClipboard()">הדבק מהלוח</button>
+    </div>
+    <button class="btn gold" style="width:100%;margin-top:12px" onclick="memoFromPaste(false)">בנה תרשומת (בלי מפתח)</button>
+    <button class="btn" style="width:100%;margin-top:10px" onclick="memoFromPaste(true)">בנה ושפר בסגנון שלי (מפתח Gemini)</button>
+    <p class="small">התרשומת נבנית מהתמלול בלבד, בלי להמציא עובדות. אחר כך אפשר לערוך, לייצא DOCX ולשתף לוואטסאפ או Outlook. הכול נשמר במכשיר.</p>
+  </div>
+</section>
+
+<!-- IMPORT -->
+<section id="scr-import" class="screen">
+  <div class="card">
+    <h2>תמלול ישיר מהקלטה</h2>
+    <p class="small">בחר קובץ שמע מהטלפון, מוואטסאפ או מהמייל. לתמלול הקובץ צריך מפתח אישי בהגדרות, כי אין מנוע חינמי במכשיר שמתמלל קבצים בעברית. עם מפתח Gemini אפשר גם הקלטות גדולות מעל 20MB: הקובץ מועלה בחלקים עם התקדמות ומתומלל. בלי מפתח אפשר להאזין ולהדביק תמלול ידני.</p>
+    <div id="keyWizard" style="background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.45);border-radius:12px;padding:12px;margin:10px 0">
+      <b>פעם אחת, מפתח Gemini חינמי:</b>
+      <p class="small" style="margin:6px 0">1. לחץ ״פתח Google AI Studio״ והתחבר לחשבון Google שלך.<br>2. לחץ Create API key וצור מפתח בחינם.<br>3. העתק אותו, חזור לכאן והדבק בהגדרות. לא לשלוח בצ׳אט.<br>אחר כך: בחר הקלטה, והתמלול והתרשומת ייבנו לבד, בלי Summary AI ובלי קבצים באמצע.</p>
+      <div class="big"><button class="btn ghost" onclick="window.open('https://aistudio.google.com/apikey','_blank')">פתח Google AI Studio</button>
+      <button class="btn ghost" onclick="go('settings')">הדבק מפתח בהגדרות</button></div>
+      <p class="small" id="keyStatus"></p>
+    </div>
+    <button class="btn gold" onclick="pickAudio()">בחר הקלטה ותמלל ישיר</button>
+    <div id="pickedInfo" style="margin-top:12px"></div>
+<div class="meta"><div class="mt">פרטי הפגישה — מהם נבנים הכותרת, שם הקובץ והטבלה</div>
+    <label>נושא הפגישה</label><input id="impTitle" placeholder="לדוגמה: ניהול צי הרכב" oninput="titlePreview('imp')">
+    <div class="row"><div><label>איש קשר</label><input id="impContact" placeholder="לדוגמה: יניב" oninput="titlePreview('imp')"></div><div><label>שם החברה</label><input id="impCompany" placeholder="שם החברה" oninput="titlePreview('imp')"></div></div>
+    <div class="row"><div><label>תאריך הפגישה</label><input id="impDate" type="date" oninput="titlePreview('imp')"></div><div><label>סוג</label><select id="impKind"><option>פגישה</option><option>שיחה</option><option>שיחת טלפון</option><option>דיון</option><option>ביקורת</option></select></div></div>
+    <label>משתתפים מטעם החברה</label><input id="impPartsCompany" placeholder="שם – תפקיד">
+    <label>משתתפים מטעם המשרד</label><input id="impPartsOffice" placeholder="לדוגמה: איציק והלל איצקוביץ">
+    <label>מקום הפגישה</label><input id="impPlace" placeholder="לדוגמה: משרדי החברה / שיחה טלפונית">
+    <div class="titleprev" id="impTitlePrev">תרשומת פגישה בנושא … מיום … -איש קשר- חברה</div></div>
+    <div class="big" style="margin-top:14px">
+      <button class="btn" id="transcribeBtn" onclick="transcribeImported()" disabled>תמלל את הקובץ</button>
+      <button class="btn ghost" id="playBtn" onclick="togglePlay()" disabled>האזן</button>
+    </div>
+    <div class="partial" id="impState"></div>
+    <div id="upBarWrap" style="display:none;margin-top:8px"><div style="height:12px;border-radius:8px;background:rgba(255,255,255,.14);overflow:hidden"><div id="upBar" style="height:100%;width:0%;background:#d4af37;transition:width .3s"></div></div>
+    <button class="btn ghost" id="cancelUpBtn" style="width:100%;margin-top:8px" onclick="cancelUpload()">ביטול</button></div>
+    <div class="note" style="margin-top:12px"><b>הקלטה גדולה?</b> עם מפתח Gemini אין מגבלת 19MB: בחר את הקובץ והאפליקציה תעלה אותו בחלקים ותתמלל. אם בכל זאת רוצים להקטין: הקלטה ב־WhatsApp/מקליט קול בפורמט M4A או MP3, מונו, 64kbps, מספיקה לדיבור ושעה תופסת כ־29MB. אפשר גם לחתוך הקלטה ארוכה לשני קבצים ולתמלל כל אחד בנפרד.</div>
+  </div>
+</section>
+
+<!-- EDITOR -->
+<section id="scr-editor" class="screen">
+  <div class="card">
+    <h2 id="edTitle">שיחה</h2>
+    <label>נושא הפגישה</label><input id="edTitleIn" placeholder="לדוגמה: ניהול צי הרכב">
+    <div class="row"><div><label>תאריך הפגישה</label><input id="edDateIn" type="date"></div><div><label>איש קשר</label><input id="edContactIn"></div></div>
+    <label>שם החברה</label><input id="edCompanyIn">
+    <label>משתתפים מטעם החברה</label><input id="edPartsCompanyIn">
+    <label>משתתפים מטעם המשרד</label><input id="edPartsOfficeIn">
+    <label>מקום הפגישה</label><input id="edPlaceIn">
+    <h3 class="sec">התמלול</h3>
+    <div id="edSegs"></div>
+    <label>עריכה חופשית של התמלול</label>
+    <textarea id="edText" style="min-height:200px"></textarea>
+    <div class="big" style="margin-top:12px">
+      <button class="btn ghost" onclick="saveEditor()">שמור שינויים</button>
+      <button class="btn ghost" onclick="shareTranscript()">שתף תמלול</button>
+    </div>
+    <button class="btn gold" style="width:100%;margin-top:12px" onclick="go('memo');buildMemo(false)">הפוך לתרשומת מסודרת</button>
+    <button class="btn ghost" style="width:100%;margin-top:10px;color:var(--bad)" onclick="deleteSession()">מחק שיחה</button>
+  </div>
+</section>
+
+<!-- MEMO -->
+<section id="scr-memo" class="screen">
+  <div class="card">
+    <div class="eyebrow">התרשומת מוכנה לבדיקה</div>
+    <h2>תרשומת</h2>
+    <p class="small" id="memoHow"></p>
+    <div id="memoQuality"></div>
+    <h3 class="sec">כך ייראה ה־DOCX</h3>
+    <div class="docwrap"><div class="docpage" id="memoPreview"></div></div>
+    <button class="btn gold" style="width:100%;margin-top:16px;padding:18px" onclick="exportBothDocx()">שתף שני קבצים: תמלול + תרשומת</button>
+    <div class="big" style="margin-top:10px">
+      <button class="btn ghost" onclick="exportDocx()">רק תרשומת DOCX</button>
+      <button class="btn ghost" onclick="exportTranscriptDocx()">רק תמלול DOCX</button>
+    </div>
+    <div class="big" style="margin-top:10px">
+      <button class="btn" onclick="buildMemo(true)">שפר בסגנון שלי</button>
+      <button class="btn ghost" onclick="buildMemo(false)">בנה מחדש</button>
+    </div>
+    <details style="margin-top:16px"><summary style="font-weight:900;cursor:pointer;padding:8px 0">עריכת טקסט התרשומת</summary>
+    <p class="small">סימונים: ++ממצא++ ירוק בהיר · ==שם מסמך== צהוב · **תת־כותרת** מודגשת ומקו תחתון · שורת טאב ומקף היא בולט.</p>
+    <textarea id="memoText" style="min-height:320px" oninput="renderMemoPreview()"></textarea></details>
+    <div class="big" style="margin-top:12px">
+      <button class="btn ghost" onclick="shareMemoText()">שתף כטקסט</button>
+      <button class="btn ghost" onclick="go('editor')">חזרה לתמלול</button>
+      <button class="btn gold" onclick="auditFromCurrent()">דוח ביקורת מהתרשומת</button>
+    </div>
+    <p class="small">השיתוף פותח את תפריט המערכת: וואטסאפ, Outlook, מייל וכל אפליקציה שמקבלת קובץ. שמות הקבצים נשמרים בעברית; וואטסאפ עלול לקצר שם קובץ עברי בהורדה.</p>
+  </div>
+</section>
+
+
+
+<!-- AUDIT REPORT -->
+<section id="scr-audit" class="screen">
+  <div class="card">
+    <h2>דוח ביקורת</h2>
+    <p class="small">הדוח נבנה מהתרשומות שתבחר או תייבא, בלי להמציא עובדות. ממצאים, המלצות ודרישת חומרים בסוף. אפשר להעלות פורמט דוח ביקורת בהגדרות, והדוח ייכתב לפי המבנה שלו.</p>
+    <h3 class="sec">1. בחירת תרשומות קיימות</h3>
+    <div id="auditSessList"></div>
+    <h3 class="sec">2. או ייבוא תרשומות מהמכשיר</h3>
+    <button class="btn ghost" style="width:100%" onclick="importMemoFiles()">ייבא כמה תרשומות DOCX / TXT</button>
+    <div id="auditImportedList" style="margin-top:8px"></div>
+    <h3 class="sec">3. פרטי הדוח</h3>
+    <label>נושא הביקורת</label><input id="auditSubject" placeholder="לדוגמה: ניהול צי הרכב">
+    <div class="row"><div><label>שם החברה</label><input id="auditCompany"></div><div><label>תאריך הדוח</label><input id="auditDate" type="date"></div></div>
+    <div class="row"><div><label>תקופת הביקורת</label><input id="auditPeriod" placeholder="לדוגמה: שנת 2026"></div><div><label>המבקר</label><input id="auditAuditor" placeholder="שם המבקר"></div></div>
+    <label>מטרת הביקורת והיקפה</label><textarea id="auditScope" style="min-height:80px" placeholder="מה נבדק, באילו יחידות ובאיזו תקופה"></textarea>
+    <button class="btn gold" style="width:100%;margin-top:12px" onclick="buildAuditReport(false)">בנה דוח ביקורת מהתרשומות</button>
+    <button class="btn" style="width:100%;margin-top:10px" onclick="buildAuditReport(true)">בנה ושפר בסגנון שלי (מפתח Gemini)</button>
+    <p class="small" id="auditHow"></p>
+    <label>דוח הביקורת, לעריכה</label>
+    <textarea id="auditText" style="min-height:340px" oninput="renderAuditPreview()" placeholder="כאן יופיע דוח הביקורת אחרי בנייה מהתרשומות"></textarea>
+    <h3 class="sec">תצוגה מקדימה של ה־DOCX</h3>
+    <div class="docwrap"><div class="docpage" id="auditPreview"></div></div>
+    <button class="btn gold" style="width:100%;margin-top:12px" onclick="exportAuditDocx()">יצא ושתף דוח ביקורת DOCX</button>
+    <div class="big" style="margin-top:10px">
+      <button class="btn ghost" onclick="exportAuditTemplate()">תבנית דוח ריקה DOCX</button>
+      <button class="btn ghost" onclick="go('settings')">ייבא פורמט דוח בהגדרות</button>
+    </div>
+  </div>
+</section>
+
+<!-- EXAMPLE -->
+<section id="scr-example" class="screen">
+  <div class="card">
+    <h2>דוגמת תרשומת</h2>
+    <p class="small">ככה נראית תרשומת בפורמט שלך: כותרת ממורכזת ומקו תחתון, פתיחה ממוספרת, טבלת מקום ומשתתפים מטעם החברה והמשרד, כותרות נושא ממוספרות ומודגשות, תת־כותרות מודגשות ומקו תחתון, בולטים, וסיום בדרישת חומרים, ממצאים בירוק בהיר ושמות מסמכים בצהוב. הדוגמה גנרית, בלי תוכן מהקבצים שלך.</p>
+    <div class="docwrap"><div class="docpage" id="examplePage"></div></div>
+    <div class="big" style="margin-top:14px">
+      <button class="btn gold" onclick="exportExampleDocx()">יצא את הדוגמה כ־DOCX</button>
+      <button class="btn ghost" onclick="useExampleAsStyle()">השתמש כדוגמת סגנון</button>
+    </div>
+    <button class="btn ghost" style="width:100%;margin-top:10px" onclick="go('settings')">הדבק או ייבא את הדוגמאות שלי</button>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section id="scr-settings" class="screen">
+  <div class="card">
+    <h2>סגנון התרשומות שלי</h2>
+    <p class="small">הדבק כאן דוגמה אחת או יותר של תרשומות שכתבת, בפורמט ובסגנון שאתה רוצה. כשתבקש שיפור בסגנון שלי, התרשומת תיכתב לפי הדוגמאות. הדוגמאות נשמרות במכשיר ונשלחות רק למנוע שבחרת, רק כשתבקש שיפור.</p>
+    <textarea id="styleSamples" style="min-height:220px" placeholder="הדבק כאן תרשומת לדוגמה..."></textarea>
+    <p class="small" id="styleStatus"></p>
+    <div class="big" style="margin-top:10px">
+      <button class="btn" onclick="saveStyle()">שמור סגנון</button>
+      <button class="btn ghost" onclick="importStyleFile()">ייבא קובץ DOCX או TXT</button>
+    </div>
+    <div class="big" style="margin-top:10px">
+      <button class="btn ghost" onclick="go('example')">ראה דוגמת תרשומת</button>
+      <button class="btn ghost" style="color:var(--bad)" onclick="clearStyle()">מחק דוגמאות</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>פורמט דוח הביקורת שלי</h2>
+    <p class="small">יש לך פורמט של דוח ביקורת? העלה אותו כאן כ־DOCX או TXT, והאפליקציה תלמד את המבנה והכותרות שלו ותבנה את הדוח לפיו. הפורמט נשמר במכשיר ונשלח רק למנוע שבחרת, רק כשתבקש שיפור בסגנון שלי.</p>
+    <textarea id="auditFormat" style="min-height:180px" placeholder="הדבק כאן פורמט דוח ביקורת, או ייבא קובץ..."></textarea>
+    <p class="small" id="auditFormatStatus"></p>
+    <div class="big" style="margin-top:10px">
+      <button class="btn" onclick="saveAuditFormat()">שמור פורמט</button>
+      <button class="btn ghost" onclick="importAuditFormatFile()">ייבא פורמט DOCX / TXT</button>
+    </div>
+    <button class="btn ghost" style="width:100%;margin-top:10px;color:var(--bad)" onclick="clearAuditFormat()">מחק פורמט</button>
+  </div>
+  <div class="card">
+    <h2>מפתח אישי לתמלול קבצים ולשיפור</h2>
+    <p class="small">אופציונלי. המפתח נשמר רק במכשיר הזה, לא מוטמע באפליקציה ולא עובר עם שיתוף. בלי מפתח: תמלול חי ותרשומת מבנית עובדים, תמלול קובץ לא.</p>
+    <label>מפתח Gemini אישי</label>
+    <input id="geminiKey" type="password" dir="ltr" placeholder="AIza...">
+    <label>או מפתח OpenAI אישי, לתמלול קבצים בלבד</label>
+    <input id="openaiKey" type="password" dir="ltr" placeholder="sk-...">
+    <div class="big" style="margin-top:12px">
+      <button class="btn" onclick="saveKeys()">שמור מפתחות במכשיר</button>
+      <button class="btn ghost" onclick="testKey()">בדוק מפתח Gemini</button>
+    </div>
+    <p class="small" id="keyTestState"></p>
+    <p class="small">אל תשלח מפתח בצ׳אט. צור מפתח Gemini חינמי ב־Google AI Studio והדבק רק כאן.</p><button class="btn ghost" style="width:100%" onclick="window.open('https://aistudio.google.com/apikey','_blank')">פתח Google AI Studio ליצירת מפתח חינמי</button>
+  </div>
+  <div class="card">
+    <h2>פרטיות ועדכונים</h2>
+    <p class="small">שיחות, הקלטות, תמלולים ומפתחות נשמרים במכשיר בלבד. תמלול חי משתמש במנוע הדיבור של המכשיר, שעלול לשלוח שמע לשרתי הספק שלו לפי הגדרות המכשיר. תמלול קובץ ושיפור סגנון שולחים את התוכן רק למנוע שהזנת לו מפתח, ורק בלחיצה שלך.</p>
+    <p class="small" id="verLine"></p>
+    <button class="btn ghost" style="width:100%" onclick="checkUpdate(true)">בדוק עדכון</button>
+  </div>
+</section>
+</main>
+
+<nav>
+<button data-nav="home" class="on" onclick="go('home')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/></svg>בית</button>
+<button data-nav="live" onclick="go('live')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>תמלול חי</button>
+<button data-nav="import" onclick="go('import')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3M12 4v11M7 10l5 5 5-5"/></svg>קובץ</button>
+<button data-nav="paste" onclick="go('paste')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg>תמלול מוכן</button>
+<button data-nav="audit" onclick="go('audit')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg>דוח ביקורת</button>
+<button data-nav="settings" onclick="go('settings')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2"/></svg>הגדרות</button>
+</nav>
+
+<div class="modal" id="updateModal"><div class="box">
+  <h2>יש עדכון זמין</h2><p id="updateText"></p>
+  <div class="big"><button class="btn gold" onclick="doUpdate()">עדכן עכשיו</button>
+  <button class="btn ghost" onclick="closeUpdate()">אחר כך</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const APP_VC=19, APP_VN='3.0.0';
+const VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/version.json';
+let sessions=[]; try{sessions=JSON.parse(localStorage.getItem('tar_sessions')||'[]')}catch(e){sessions=[]}
+let currentId=null, stack=['home'];
+let speakers=['דובר 1','דובר 2'], curSpeaker='דובר 1';
+let live={on:false,segs:[],start:0,timer:null};
+let recording=false, recName='', imported=null, playing=false;
+function save(){localStorage.setItem('tar_sessions',JSON.stringify(sessions))}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3200)}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmtT(sec){sec=Math.max(0,Math.floor(sec));return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
+function go(name,push=true){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  $('scr-'+name).classList.add('on');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.nav===name));
+  if(push&&stack[stack.length-1]!==name)stack.push(name);
+  window.scrollTo(0,0);
+  if(name==='home')renderList();
+  if(name==='audit')renderAuditSources();
+}
+window.__handleBack=function(){
+  if($('updateModal').classList.contains('on')){closeUpdate();return true}
+  if(stack.length>1){stack.pop();go(stack[stack.length-1],false);return true}
+  return false;
+};
+function renderList(){
+  homeStatus();
+  $('sessList').innerHTML=sessions.length?sessions.map(s=>
+    `<div class="sess" onclick="openSession('${s.id}')"><div><h3>${esc(memoTitleOf(s))}</h3>
+     <p>${esc(s.dateStr||'')} · ${s.segs?s.segs.length:0} קטעי תמלול ${s.memo?'· <span class="badge">יש תרשומת</span>':'· <span class="badge draft">בלי תרשומת</span>'}</p></div><div style="font-size:22px;color:var(--gold)">‹</div></div>`).join('')
+    :'<p class="small">עדיין אין שיחות. התחל תמלול חי, העלה הקלטה, או הדבק תמלול מוכן.</p>';
+}
+function renderSpeakers(){
+  $('speakerChips').innerHTML=speakers.map(s=>
+    `<button class="chip ${s===curSpeaker?'on':''}" onclick="curSpeaker='${esc(s)}';renderSpeakers()">${esc(s)}</button>`).join('');
+}
+function addSpeaker(){const v=$('newSpeaker').value.trim();if(!v)return;if(!speakers.includes(v))speakers.push(v);curSpeaker=v;$('newSpeaker').value='';renderSpeakers()}
+function renderLive(){
+  $('liveSegs').innerHTML=live.segs.map(s=>
+    `<div class="seg"><span class="time">${fmtT(s.t)}</span> <b>${esc(s.speaker)}:</b> ${esc(s.text)}</div>`).join('');
+}
+window.__speech=function(type,text){
+  if(type==='partial'){$('partial').textContent=text}
+  else if(type==='final'){
+    $('partial').textContent='';
+    const t=(Date.now()-live.start)/1000;
+    const last=live.segs[live.segs.length-1];
+    if(last&&last.speaker===curSpeaker&&t-last.t<25)last.text+=' '+text;
+    else live.segs.push({t:Math.max(0,t-4),speaker:curSpeaker,text});
+    renderLive();
+  }
+  else if(type==='rms'){const v=Math.min(100,Math.max(0,(parseFloat(text)+2)*14));$('meterFill').style.width=v+'%'}
+  else if(type==='error'){toast(text);stopLiveUi()}
+};
+function toggleLive(){
+  if(live.on){stopLive();return}
+  if(!$('consent').checked){toast('סמן שהמשתתפים יודעים ומסכימים להקלטה ולתמלול');return}
+  const r=window.AndroidBridge?AndroidBridge.startLive():'err';
+  if(r==='need-permission'){toast('אשר הרשאת מיקרופון ולחץ שוב');return}
+  if(r!=='ok'){toast('לא ניתן להפעיל תמלול חי');return}
+  live.on=true;live.start=Date.now()-((live.segs.length?live.segs[live.segs.length-1].t*1000:0));
+  $('micBtn').classList.add('live');$('micBtn').textContent='';
+  live.timer=setInterval(()=>{$('liveTimer').textContent=fmtT((Date.now()-live.start)/1000)},500);
+}
+function stopLiveUi(){live.on=false;$('micBtn').classList.remove('live');$('micBtn').textContent='';clearInterval(live.timer);$('meterFill').style.width='0'}
+function stopLive(){if(window.AndroidBridge)AndroidBridge.stopLive();stopLiveUi()}
+function memoTitleOf(s){
+  const subject=String(s.subject||s.title||'').replace(/^תרשומת פגישה בנושא\s+/,'').replace(/\s+מיום\s+\d{1,2}\.\d{1,2}\.\d{4}.*$/,'').trim();
+  if(!subject)return s.title||'תרשומת';
+  const d=new Date(s.dateISO||Date.now());
+  let t='תרשומת פגישה בנושא '+subject+' מיום '+d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear();
+  if(s.contact)t+=' -'+String(s.contact).trim()+'-';
+  if(s.company)t+=' '+String(s.company).trim();
+  return t;
+}
+
+function metaOf(prefix){
+  const v=id=>{const e=$(prefix+id);return e?e.value.trim():''};
+  const dateVal=v('Date');
+  return {subject:v('Title'),contact:v('Contact'),company:v('Company'),
+    dateISO:dateVal?dateVal+'T12:00:00':'',kind:v('Kind')||'שיחה',place:v('Place'),
+    partsCompany:v('PartsCompany'),partsOffice:v('PartsOffice'),source:prefix};
+}
+function titlePreview(prefix){
+  const el=$(prefix+'TitlePrev');if(!el)return;
+  const m=metaOf(prefix);
+  el.textContent=m.subject?memoTitleOf({subject:m.subject,contact:m.contact,company:m.company,dateISO:m.dateISO||new Date().toISOString()})
+    :'תרשומת פגישה בנושא … מיום … -איש קשר- חברה';
+}
+function homeStatus(){
+  const el=$('homeStatus');if(!el)return;
+  const hasKey=!!(localStorage.getItem('tar_gemini')||'');
+  const withMemo=sessions.filter(s=>s.memo).length;
+  el.innerHTML=(hasKey
+    ?'<span class="badge">מפתח Gemini מחובר במכשיר</span> התרשומת תיכתב ותשופר לבד בסגנון שלך.'
+    :'<span class="badge draft">בלי מפתח</span> תמלול חי וטיוטת תרשומת עובדים. לניסוח מסונתז מלא הוסף מפתח Gemini חינמי בהגדרות.')
+    +(sessions.length?' &nbsp;·&nbsp; '+sessions.length+' שיחות שמורות, '+withMemo+' עם תרשומת.':'');
+}
+function newSession(title,parts,segs,audioName,opts){
+  opts=opts||{};
+  const now=opts.dateISO?new Date(opts.dateISO):new Date();
+  const s={id:'s'+Date.now(),title:title||'שיחה ללא כותרת',participants:parts||'',
+    dateStr:now.toLocaleDateString('he-IL'),dateISO:now.toISOString(),segs:segs||[],memo:'',audioName:audioName||'',
+    kind:opts.kind||'',place:opts.place||'',source:opts.source||'',partsCompany:opts.partsCompany||'',partsOffice:opts.partsOffice||'',subject:opts.subject||title||'',contact:opts.contact||'',company:opts.company||''};
+  s.title=memoTitleOf(s);
+  sessions.unshift(s);save();return s;
+}
+function finishLive(){
+  stopLive();
+  if(!live.segs.length){toast('עדיין אין תמלול. דבר אחרי לחיצה על המיקרופון');return}
+  const m=metaOf('live');const s=newSession(m.subject||'שיחה',m.partsCompany,live.segs,'',m);
+  live.segs=[];renderLive();$('liveTimer').textContent='00:00';
+  currentId=s.id;go('memo');buildMemo(false);toast('התמלול והתרשומת מוכנים');
+}
+function toggleRecord(){
+  if(!recording){
+    if(!$('consent').checked){toast('סמן הסכמת משתתפים קודם');return}
+    const r=AndroidBridge.startRecording();
+    if(r==='need-permission'){toast('אשר הרשאת מיקרופון ולחץ שוב');return}
+    if(String(r).startsWith('err:')){toast('ההקלטה נכשלה: '+r.slice(4));return}
+    recording=true;recName=r;$('recBtn').textContent='עצור הקלטה';$('recState').textContent='מקליט…';
+  }else{
+    const r=AndroidBridge.stopRecording();recording=false;
+    $('recBtn').textContent='התחל הקלטה';
+    if(String(r).startsWith('err:')){$('recState').textContent='שמירת ההקלטה נכשלה';return}
+    const m=metaOf('live');const s=newSession(m.subject||'הקלטה',m.partsCompany,[],r,m);
+    $('recState').textContent='ההקלטה נשמרה בשיחה: '+s.title;
+    toast('ההקלטה נשמרה. לתמלול הקובץ צריך מפתח אישי בהגדרות');
+  }
+}
+function testKey(){
+  const k=cleanKey($('geminiKey').value)||cleanKey(localStorage.getItem('tar_gemini'));
+  if(!k){$('keyTestState').textContent='הדבק מפתח Gemini קודם, ואז לחץ בדוק.';return}
+  $('geminiKey').value=k;localStorage.setItem('tar_gemini',k);refreshKeyStatus();
+  $('keyTestState').textContent='בודק מפתח…';
+  window.__keyTest=function(ok,msg){$('keyTestState').textContent=msg;toast(msg)};
+  const r=AndroidBridge.testGeminiKey(k);
+  if(String(r).startsWith('err:'))$('keyTestState').textContent=String(r).slice(4);
+}
+function refreshKeyStatus(){const el=$('keyStatus');if(!el)return;const gk=localStorage.getItem('tar_gemini')||'',ok=localStorage.getItem('tar_openai')||'';el.textContent=gk?'מפתח Gemini שמור במכשיר. בחר הקלטה והכול ייעשה לבד.':(ok?'מפתח OpenAI שמור במכשיר.':'עדיין אין מפתח. צור מפתח חינמי פעם אחת לפי ההסבר למעלה.')}
+function pickAudio(){refreshKeyStatus();AndroidBridge.pickAudio()}
+window.__copyProgress=function(done,total){
+  const pct=total>0?Math.min(100,Math.round(done/total*100)):0;
+  $('impState').textContent='קורא את הקובץ מהטלפון… '+(done/1048576).toFixed(1)+' MB'+(total>0?' ('+pct+'%)':'');
+  showUpBar(pct);
+};
+function showUpBar(pct){$('upBarWrap').style.display='block';$('upBar').style.width=pct+'%'}
+function hideUpBar(){$('upBarWrap').style.display='none';$('upBar').style.width='0%'}
+window.__picked=function(name,display,size,mime){
+  hideUpBar();
+  if(!name){$('impState').textContent='';if(mime&&mime.startsWith('err:'))toast('ייבוא הקובץ נכשל: '+mime.slice(4));return}
+  imported={name,display,size,mime};
+  $('pickedInfo').innerHTML=`<div class="note"><b>${esc(display)}</b><br>${(size/1048576).toFixed(1)} MB</div>`;
+  if(!$('impTitle').value){$('impTitle').value=display.replace(/\.[^.]+$/,'');titlePreview('imp')}
+  $('transcribeBtn').disabled=false;$('playBtn').disabled=false;
+  if(localStorage.getItem('tar_gemini')||localStorage.getItem('tar_openai'))transcribeImported();
+};
+function cancelUpload(){if(window.__cancelUpload)window.__cancelUpload();$('impState').textContent='מבטל…'}
+function togglePlay(){
+  if(!imported)return;
+  if(playing){AndroidBridge.stopAudio();playing=false;$('playBtn').textContent='האזן'}
+  else{const r=AndroidBridge.playAudio(imported.name);if(r==='ok'){playing=true;$('playBtn').textContent='עצור'}else toast('לא ניתן לנגן את הקובץ')}
+}
+window.__audioDone=function(){playing=false;$('playBtn').textContent='האזן'};
+function readFileB64(name){
+  const size=AndroidBridge.fileSize(name);let out='';const CH=393216;
+  for(let off=0;off<size;off+=CH)out+=AndroidBridge.readChunk(name,off,Math.min(CH,size-off));
+  return out;
+}
+function mimeOf(name,mime){
+  if(mime&&mime.startsWith('audio/'))return mime;
+  if(name.endsWith('.mp3'))return 'audio/mpeg';
+  if(name.endsWith('.wav'))return 'audio/wav';
+  if(name.endsWith('.ogg'))return 'audio/ogg';
+  if(name.endsWith('.aac'))return 'audio/aac';
+  return 'audio/mp4';
+}
+function cleanTranscriptText(text){
+  let t=String(text||'').replace(/\r/g,'');
+  // Strip export headers (Summary AI / Otter style): "Transcript of X Created on ... ---"
+  t=t.replace(/Transcript of[\s\S]*?Created on[^\n]*?(?:---|\n)/i,'');
+  t=t.replace(/^.*(?:Created on|Generated by|https?:\/\/\S+).*$/gim,'');
+  // Strip every timestamp form: [00:02] (00:02) 00:02) 02) at fragment starts
+  t=t.replace(/\[\d{1,2}:\d{2}(?::\d{2})?\]/g,' ');
+  t=t.replace(/\(\d{1,2}:\d{2}(?::\d{2})?\)/g,' ');
+  t=t.replace(/(^|[.!?]\s*)\d{1,2}:\d{2}(?::\d{2})?\)\s*/g,'$1');
+  t=t.replace(/(^|[.!?]\s*)\d{1,2}\)\s*/g,'$1');
+  t=t.replace(/\b(?:Speaker|דובר)\s*\d+\s*[:：]/gi,'');
+  return t;
+}
+function parseTranscript(text){
+  const segs=[];
+  cleanTranscriptText(text).split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(line=>{
+    if(/^WEBVTT/i.test(line)||/^\d+$/.test(line))return;
+    const cue=line.match(/^(\d{1,2}):(\d{2}):(\d{2})[.,]\d+\s*-->/)||line.match(/^(\d{1,2}):(\d{2})[.,]\d+\s*-->/);
+    if(cue)return;
+    const m=line.match(/^\[?(\d{1,2}):(\d{2})(?::(\d{2}))?\]?\s*[-–]?\s*([^:]{1,30}):\s*(.*)$/);
+    if(m&&m[5]){const t=m[3]?(+m[1])*3600+(+m[2])*60+(+m[3]):(+m[1])*60+(+m[2]);
+      segs.push({t,speaker:m[4].trim(),text:m[5].trim()});return}
+    const sp=line.match(/^([^:：]{1,30})[:：]\s*(.+)$/);
+    if(sp&&!/^https?$/.test(sp[1].trim())&&sp[1].trim().split(/\s+/).length<=4&&!/[.!?]$/.test(sp[1].trim())){
+      segs.push({t:segs.length?segs[segs.length-1].t:0,speaker:sp[1].trim(),text:sp[2].trim()});return}
+    if(segs.length)segs[segs.length-1].text+=' '+line;
+    else segs.push({t:0,speaker:'דובר',text:line});
+  });
+  return segs.filter(x=>x.text);
+}
+async function transcribeImported(){
+  if(!imported)return;
+  const gk=localStorage.getItem('tar_gemini')||'', ok=localStorage.getItem('tar_openai')||'';
+  if(!gk&&!ok){toast('לתמלול קובץ צריך מפתח אישי בהגדרות');go('settings');return}
+  $('impState').textContent='מתמלל… זה יכול לקחת זמן לפי אורך ההקלטה';
+  $('transcribeBtn').disabled=true;
+  try{
+    let text='';
+    const prompt='תמלל את ההקלטה בעברית מילה במילה, בלי לסכם ובלי להמציא. חלק לדוברים וסמן זמן בתחילת כל קטע בפורמט [mm:ss] דובר 1: טקסט. אם שם דובר נאמר בהקלטה, השתמש בו. מילים לא ברורות סמן [לא ברור]. החזר תמלול בלבד.';
+    if(gk){
+      // Native upload+transcribe: real progress, timeouts, cancel. No WebView fetch.
+      text=await new Promise((resolve,reject)=>{
+        let lastBeat=Date.now();const t0=Date.now();
+        const timer=setInterval(()=>{
+          const sec=Math.round((Date.now()-t0)/1000);
+          if(Date.now()-lastBeat>240000){clearInterval(timer);
+            try{AndroidBridge.cancelTranscribe()}catch(e){}
+            reject(new Error('ההעלאה נתקעה בלי התקדמות 4 דקות. בדוק אינטרנט ונסה שוב.'))}
+          else if($('impState').dataset.stage)$('impState').textContent=$('impState').dataset.stage+' ('+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+')';
+        },1000);
+        window.__upProgress=function(stage,pct){lastBeat=Date.now();
+          $('impState').dataset.stage=stage+(pct>0&&pct<100?' '+pct+'%':'');showUpBar(pct)};
+        window.__transcribeDone=function(t){clearInterval(timer);resolve(t)};
+        window.__transcribeError=function(m){clearInterval(timer);reject(new Error(m))};
+        window.__cancelUpload=function(){try{AndroidBridge.cancelTranscribe()}catch(e){}};
+        const r=AndroidBridge.startGeminiTranscribe(imported.name,gk,mimeOf(imported.name,imported.mime),imported.display||'recording',prompt);
+        if(String(r).startsWith('err:')){clearInterval(timer);reject(new Error(String(r).slice(4)))}
+      });
+    }else{
+      if(imported.size>24*1048576)throw new Error('עם מפתח OpenAI בלבד המגבלה כ־25MB. להקלטה גדולה הוסף מפתח Gemini בהגדרות, או חתוך את ההקלטה לחלקים.');
+      const b64=readFileB64(imported.name);
+      const bin=atob(b64);const bytes=new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+      const fd=new FormData();
+      fd.append('file',new Blob([bytes],{type:mimeOf(imported.name,imported.mime)}),imported.display||'audio.m4a');
+      fd.append('model','whisper-1');fd.append('language','he');fd.append('response_format','verbose_json');
+      const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),600000);
+      let res;try{res=await fetch('https://api.openai.com/v1/audio/transcriptions',{method:'POST',
+        headers:{'Authorization':'Bearer '+ok},body:fd,signal:ctl.signal})}catch(e){clearTimeout(to);
+        throw new Error(e.name==='AbortError'?'התמלול התארך מדי (10 דקות). בדוק אינטרנט ונסה שוב.':'בעיית רשת. בדוק אינטרנט ונסה שוב.')}
+      clearTimeout(to);
+      const j=await res.json();
+      if(!res.ok)throw new Error((j.error&&j.error.message)||('שגיאה '+res.status));
+      text=(j.segments||[]).map(s=>'['+fmtT(s.start)+'] דובר: '+s.text.trim()).join('\n')||j.text||'';
+    }
+    if(!text.trim())throw new Error('המנוע לא החזיר תמלול');
+    const m=metaOf('imp');const s=newSession(m.subject||$('impTitle').value.trim(),m.partsCompany,parseTranscript(text),imported.name,m);
+    $('impState').textContent='התמלול הושלם, בונה תרשומת…';
+    currentId=s.id;go('memo');await buildMemo(false);
+    toast('התמלול והתרשומת מוכנים');
+  }catch(e){$('impState').textContent='';toast('התמלול נכשל: '+e.message)}
+  hideUpBar();delete $('impState').dataset.stage;$('transcribeBtn').disabled=false;
+}
+function pasteCount(){const v=$('pasteText').value.trim();$('pasteInfo').textContent=v?('התמלול: '+v.length.toLocaleString('he-IL')+' תווים, כ־'+v.split(/\s+/).length.toLocaleString('he-IL')+' מילים.'):'עדיין לא הודבק תמלול.'}
+async function pasteFromClipboard(){
+  try{const t=await navigator.clipboard.readText();if(!t){toast('הלוח ריק');return}$('pasteText').value=t;pasteCount();toast('הודבק מהלוח')}
+  catch(e){toast('לא ניתן לקרוא מהלוח. הדבק ידנית בלחיצה ארוכה על התיבה')}
+}
+async function quickPaste(){go('paste');await pasteFromClipboard()}
+window.__sharedTranscript=function(text,name){
+  if(!text){toast('השיתוף הגיע ריק. נסה העתקה והדבק מהלוח');go('paste');return}
+  $('pasteText').value=text.trim();pasteCount();
+  if(name&&name!=='err'&&!$('pasteTitle').value)$('pasteTitle').value=name.replace(/\.[^.]+$/,'');
+  go('paste');toast('התמלול הגיע מתרשומת שיתוף. מלא נושא ולחץ בנה תרשומת');
+};
+function importTranscriptFile(){if(window.AndroidBridge&&AndroidBridge.pickTranscriptFile)AndroidBridge.pickTranscriptFile();else toast('ייבוא קובץ אינו זמין בגרסה זו')}
+window.__transcriptFile=function(text,name){
+  if(!text){toast('לא ניתן לקרוא את הקובץ. נסה TXT או DOCX');return}
+  $('pasteText').value=text.trim();pasteCount();
+  if(!$('pasteTitle').value&&name)$('pasteTitle').value=name.replace(/\.[^.]+$/,'');
+  go('paste');toast('התמלול יובא: '+name);
+};
+async function memoFromPaste(withStyle){
+  const text=$('pasteText').value.trim();
+  if(text.length<40){toast('הדבק או ייבא תמלול מלא קודם');return}
+  const dateVal=$('pasteDate').value;
+  const s=newSession($('pasteTitle').value.trim()||'תרשומת', $('pastePartsCompany').value.trim(),
+    parseTranscript(text),'',{dateISO:dateVal?dateVal+'T12:00:00':'',kind:$('pasteKind').value,place:$('pastePlace').value.trim(),source:'paste',partsCompany:$('pastePartsCompany').value.trim(),partsOffice:$('pastePartsOffice').value.trim(),subject:$('pasteTitle').value.trim(),contact:$('pasteContact').value.trim(),company:$('pasteCompany').value.trim()});
+  currentId=s.id;go('memo');
+  await buildMemo(withStyle);
+  toast('התרשומת נבנתה מהתמלול');
+}
+function cur(){return sessions.find(s=>s.id===currentId)}
+function transcriptText(s){return (s.segs||[]).map(x=>'['+fmtT(x.t)+'] '+x.speaker+': '+x.text).join('\n')}
+function openSession(id){
+  currentId=id;const s=cur();if(!s)return;
+  $('edTitle').textContent=memoTitleOf(s);$('edTitleIn').value=s.subject||s.title;$('edDateIn').value=(s.dateISO||'').slice(0,10);$('edContactIn').value=s.contact||'';$('edCompanyIn').value=s.company||'';$('edPartsCompanyIn').value=s.partsCompany||s.participants||'';$('edPartsOfficeIn').value=s.partsOffice||'';$('edPlaceIn').value=s.place||'';
+  $('edSegs').innerHTML=(s.segs||[]).map(x=>`<div class="seg"><span class="time">${fmtT(x.t)}</span> <b>${esc(x.speaker)}:</b> ${esc(x.text)}</div>`).join('')||'<p class="small">אין תמלול עדיין. אפשר להדביק תמלול בעריכה החופשית, או לתמלל את ההקלטה במפתח אישי.</p>';
+  $('edText').value=transcriptText(s);
+  go('editor');
+}
+function saveEditor(){
+  const s=cur();if(!s)return;
+  s.subject=$('edTitleIn').value.trim()||s.subject||s.title;if($('edDateIn').value)s.dateISO=$('edDateIn').value+'T12:00:00';s.contact=$('edContactIn').value.trim();s.company=$('edCompanyIn').value.trim();s.title=memoTitleOf(s);s.partsCompany=$('edPartsCompanyIn').value.trim();s.partsOffice=$('edPartsOfficeIn').value.trim();s.place=$('edPlaceIn').value.trim();s.participants=s.partsCompany;
+  const txt=$('edText').value.trim();
+  if(txt&&txt!==transcriptText(s))s.segs=parseTranscript(txt);
+  save();openSession(s.id);toast('נשמר');
+}
+function deleteSession(){
+  if(!confirm('למחוק את השיחה והתרשומת?'))return;
+  sessions=sessions.filter(s=>s.id!==currentId);save();go('home');
+}
+function shareTranscript(){const s=cur();if(s)AndroidBridge.shareText(s.title+'\n'+s.dateStr+'\n\n'+transcriptText(s))}
+/* ---- memo: structure learned from the sample format (abstract) ----
+   Centered bold underlined title; opening numbered line "ביום <date> התקיימה
+   <meeting> ... כלהלן:"; numbered bold topic headings; bold sub-headings;
+   justified formal factual paragraphs; indented sub-items; closing section
+   of materials and follow-up meetings. No signature block. */
+/* ---- memo engine v3: formal synthesis, exact format, quality gate ----
+   Title/filename, opening, place+participants table, numbered bold headings,
+   bold underlined sub-headings, spaced right bullets, David 12, formal
+   reported wording, findings light-green (phrase only), document names
+   yellow on first mention only (never in materials), no legend, ends with
+   דרישת חומרים. Local builder is an honest draft; with a personal Gemini
+   key the memo is synthesized automatically and then normalized+checked. */
+function formalize(x){
+  let t=String(x||'').trim();
+  const R=[
+    [/^(ככה|אוקיי|אוקי|טוב|נו|אז|בעצם|כאילו)[,،]?\s*/,''],
+    [/(?<![א-ת])(אתה יודע|את יודעת|זאת אומרת|דרך אגב|עוד פעם|קודם כל|בסופו של דבר)(?![א-ת])[,،]?\s*/g,''],
+    [/(?<![א-ת])(ככה|בעצם|כאילו|אתה יודע|את יודעת|אוקיי|אוקי)(?![א-ת])[,،]?\s*/g,''],
+    [/סתם לדוגמה/g,'לדוגמה'],
+    [/התברר לי ש/g,'התברר, כי '],[/התברר ש/g,'התברר, כי '],
+    [/(?<![א-ת])(אני חושב ש|אני חושבת ש|לדעתי|נראה לי ש)\s*/g,''],
+    [/בשבוע שעבר/g,'בשבוע שקדם לשיחה'],[/שבוע שעבר/g,'השבוע שקדם לשיחה'],
+    [/התחלנו את ההפצה/g,'החלה פעילות ההפצה'],[/התחלנו את/g,'החלה'],[/התחלנו/g,'החלה הפעילות'],
+    [/הצוות יושב ב/g,'הצוות ממוקם ב'],[/יושבים ב/g,'ממוקמים ב'],[/יושב ב/g,'ממוקם ב'],
+    [/עומס (ממש )?גדול/g,'עומס ניכר'],[/ויש עומס/g,'וקיים עומס'],
+    [/מגיע בראשון לחודש/g,'מבקר בראשון לכל חודש'],[/מגיע בראשון/g,'מבקר בראשון'],
+    [/ונותן (דוח)/g,'ובתום הבדיקה מועבר $1'],[/נותן (דוח)/g,'מועבר $1'],
+    [/כל מלגזה יש לה ביטוח לתקופה אחרת,? אין תאריך אחיד/g,'מועדי הביטוח של המלגזות אינם אחידים, ולכל מלגזה תקופת ביטוח שונה'],
+    [/כל ([א-ת]+) יש לה ([א-ת]+) לתקופה אחרת,? אין תאריך אחיד/g,'מועדי ה$2 אינם אחידים'],
+    [/זה (ממש )?בעיה\.?/g,''],[/זו (ממש )?בעיה\.?/g,''],
+    [/לא מנוצלת/g,'אינה מנוצלת'],[/לא מנוצל/g,'אינו מנוצל'],
+    [/לא אחידים/g,'אינם אחידים'],[/לא אחידות/g,'אינן אחידות'],[/לא אחיד/g,'אינו אחיד'],
+    [/מתעדכן ידנית/g,'מתעדכן באופן ידני'],[/מתעדכנת ידנית/g,'מתעדכנת באופן ידני'],
+    [/בגלל ש/g,'מאחר ש'],[/בגלל/g,'בשל'],
+    [/(?<![א-ת])צריך ל/g,'יש ל'],[/(?<![א-ת])חייבים ל/g,'יש ל'],[/(?<![א-ת])חייב ל/g,'יש ל'],
+    [/(?<![א-ת])עכשיו(?![א-ת])/g,'כעת'],[/(?<![א-ת])הרבה מאוד(?![א-ת])/g,'רבים'],
+    [/(?<![א-ת])עושים(?![א-ת])/g,'מבצעים'],[/(?<![א-ת])עושה(?![א-ת])/g,'מבצע'],[/(?<![א-ת])לעשות(?![א-ת])/g,'לבצע'],
+    [/(?<![א-ת])(אמרתי|אמרנו)(?![א-ת])/g,'נמסר'],
+    [/נמסר כי/g,'נמסר, כי'],[/הוסבר כי/g,'הוסבר, כי'],[/צוין כי/g,'צוין, כי'],
+    [/^יש (שישה|שניים|ארבעה|שלושה|חמישה|\d)/g,'ברשות החברה $1'],
+    [/ו-(\d+%) בבעלות/g,'והיתר, כ־$1, בבעלות'],
+    [/(?<![א-ת])אנחנו(?![א-ת])\s*/g,''],[/(?<![א-ת])אני(?![א-ת])\s*/g,''],
+    [/כ-(\d)/g,'כ־$1'],[/ו-(\d)/g,'ו־$1'],[/ל-(\d)/g,'ל־$1'],
+    [/(\d)\s*אחוז/g,'$1%'],
+    [/\s+([,.;:!?])/g,'$1'],[/\s{2,}/g,' '],
+    [/^[-–•]\s*/,''],[/^אז\s+/,''],
+    [/,\s*,/g,','],[/,\./g,'.'],[/\.\./g,'.'],[/\s+,/g,',']
+  ];
+  R.forEach(([a,b])=>{t=t.replace(a,b)});
+  t=t.replace(/^[,،]\s*/,'').replace(/,\s*\./g,'.').replace(/,\s*$/,'').trim();
+  t=t.replace(/המערכת של ([א-ת]+)/g,'מערכת $1').replace(/מערכת של ([א-ת]+)/g,'מערכת $1');
+  if(t)t=t.charAt(0).toUpperCase()+t.slice(1);
+  if(t&&!/[.!?:;]$/.test(t))t+='.';
+  return t;
+}
+function cleanSentence(t){
+  let x=String(t||'')
+    .replace(/\d{1,2}\)\s*/g,' ')
+    .replace(/—\s*(?=[א-ת])/g,' ')
+    .replace(/\s+/g,' ').trim();
+  return formalize(x);
+}
+function memoSentences(s){
+  const seen=new Set(),out=[];
+  (s.segs||[]).forEach(seg=>{
+    cleanTranscriptText(seg.text).split(/(?<=[.!?])\s+/).forEach(raw=>{
+      const x=cleanSentence(raw);
+      const words=x.split(/\s+/).filter(Boolean);
+      if(words.length<4)return;
+      if(/\?$/.test(x))return;
+      if(/^(שלום|היי|תודה|בוקר טוב|ערב טוב|אתה שומע|שומעים|כן[,.]? אני שומע)/.test(x))return;
+      if(/Transcript of|Created on|Summary AI|https?:\/\//i.test(x))return;
+      if(/^(תרשומת|\d+\.\s*(עיקרי הדברים|החלטות|משימות|סיכום)|ביום \d{2}\/\d{2}\/\d{4} התקיימה)/.test(x))return;
+      if(/^(מקום הפגישה|משתתפים מטעם)/.test(x))return;
+      const key=x.replace(/[^א-תa-z0-9]/gi,'').slice(0,70);
+      if(seen.has(key))return;seen.add(key);
+      out.push(x);
+    });
+  });
+  return out;
+}
+const MEMO_TOPICS=[
+ ['רקע ומבנה האחריות',[[/רקע|החלה פעילות|מעבר|ממוקם|אחראי|אחריות|כפוף|מבנה|בעלי תפקידים/,3],[/צוות|מנהל|עובד/,1]]],
+ ['צי הרכבים והמלגזות',[[/משאיות|מלגזות|רכבים פרטיים|צי |ליסינג|שכורות|בבעלות החברה/,3]]],
+ ['תחזוקה וביקורת',[[/קצין התעבורה|תחזוקה|מוסך|מוסכים|טיפולים|תיקון|צמיגים|טסט/,4],[/תקלה|תקלות/,1]]],
+ ['ביטוח',[[/ביטוח|פוליס/,4],[/השתתפות עצמית/,2]]],
+ ['כרטיסי דלק',[[/כרטיסי דלק|כרטיס דלק|דלק|סולר|בנזין/,4],[/תשלום|חיוב/,1]]],
+ ['מערכות מידע ומעקב אחר הצי',[[/מערכת|איתורן|ממוחשב|מעקב|נתונים|אקסל|תוכנה/,4],[/דוח|דוחות/,1]]],
+ ['כוח אדם ונהגים',[[/נהגים|נהג |כרטיס נהג|שעות עבודה|משמרת|העסקה/,3]]],
+ ['רכש, ספקים והסכמים',[[/רכש|ספק|ספקים|הסכם|חוזה|קבלן|מכרז|הזמנה/,3]]],
+ ['כספים ועלויות',[[/תקציב|עלות|עלויות|מחיר|שכירות|הוצאה/,3]]],
+ ['לקוחות ושירות',[[/לקוח|לקוחות|שירות|תלונה|פנייה/,3]]],
+ ['תאונות, סיכונים ובקרה',[[/תאונה|תאונות|סיכון|בקרה|חריג|ליקוי|רגולציה|ציות/,3]]],
+ ['תהליכי עבודה ותפעול',[[/תהליך|הפצה|תפעול|ביצוע|עבודה/,2]]]
+];
+const SUBTOPICS=[
+ ['ביטוח המלגזות',/ביטוח.*מלגז|מלגז.*ביטוח/],
+ ['תזמון טיפולים ורכב חלופי',/רכב חלופי|תזמון.*טיפול|השבתת רכב/],
+ ['תאונות ואחריות',/תאונה|תאונות/],
+ ['מוסכים ובעלי מקצוע',/מוסך|מוסכים|בעלי מקצוע/],
+ ['כרטיסי דלק',/כרטיסי דלק/],
+];
+function topicOf(x){
+  if(/ביטוח/.test(x)&&/מלגז|רכב|משאית/.test(x))return 'צי הרכבים והמלגזות';
+  let best=null,bestScore=0;
+  MEMO_TOPICS.forEach(([name,rules])=>{
+    let sc=0;rules.forEach(([re,w])=>{if(re.test(x))sc+=w});
+    if(sc>bestScore){bestScore=sc;best=name}
+  });
+  return best||'תהליכי עבודה ותפעול';
+}
+const FINDING_RE=/(אין |אינו |אינה |אינם |אינן |לא ניתן|לא קיים|לא קיימת|לא קיימים|ליקוי(?!ים)|חריג|מושבת|המתינו|לא תמיד|ידני|באופן ידני|לא מנוהל|לא נמצא|חסר|חסרה|בעיה|תקלה|אינו מנוצל|אינה מנוצלת|עיכוב|ללא |לא הוסדר|לא מתועד|לא מעודכן)/;
+const DOC_HEAD=/^(דוחות|דוח|קובץ|קבצי|הסכם|הסכמי|הסכמים|פוליסת|פוליסות|רשימת|פירוט|מצגת|פרוטוקול|חשבונית|חשבוניות|מערכת|כרטיס|כרטיסי)$/;
+const DOC_STOP=/^(אינה|אינו|אינם|אינן|אין|לא|הכולל|אשר|כי|את|ואת|ואל|ועל|על|בין|יש|אין|הוא|היא|הם|הן|מתעדכן|מתעדכנת|שמתעדכן|שמתעדכנת|מועבר|מועברת|נמצא|נמצאת|שמורים|שמור|כולל|לרבות|בשעה|בעוד|אחרי|לפני|עם|בלי|ללא|אצל|מול|נגד|לפי|בהתאם|כדי|אם|אבל|אולם|וגם|גם|רק|כבר|עדיין|מאוד|ממש)$/;
+function docNamesIn(text){
+  const out=[];const words=String(text||'').replace(/[.,;:!?()"]/g,' ').split(/\s+/).filter(Boolean);
+  for(let i=0;i<words.length;i++){
+    const variants=[words[i],words[i].slice(1),words[i].slice(2)];
+    const head=variants.find(v=>DOC_HEAD.test(v))||null;
+    if(!head)continue;
+    if(head==='כרטיס'&&!/^(נהג|דלק)$/.test(words[i+1]||''))continue;
+    if(head==='כרטיסי'&&!/^(דלק|נהג)$/.test(words[i+1]||''))continue;
+    if(head==='מערכת'&&!(words[i+1]&&/^[א-תA-Za-z]{2,}$/.test(words[i+1])&&!DOC_STOP.test(words[i+1])))continue;
+    if(head==='מערכת'&&words[i+1]==='של'&&words[i+2]){out.push('מערכת '+words[i+2]);i+=2;continue}
+    const name=[head];let j=i+1;
+    while(j<words.length&&name.length<5){
+      const nw=words[j];
+      if(DOC_STOP.test(nw))break;
+      if(nw==='של'){if(words[j+1]&&!DOC_STOP.test(words[j+1])){name.push(nw,words[j+1]);j+=2;continue}break}
+      if(!/^[א-ת][א-ת\-־״"]*$/.test(nw)&&!/^[A-Za-z][A-Za-z0-9]*$/.test(nw))break;
+      name.push(nw);j++;
+      if((head==='כרטיס'||head==='כרטיסי')&&name.length>=2)break;
+      if(name.length>=4)break; if(name.length===3&&!/^ל/.test(name[2]))break;
+    }
+    if(name.length<2&&head!=='חשבונית')continue;
+    out.push(name.join(' '));i=j-1;
+  }
+  return out;
+}
+function docKey(n){
+  return String(n||'').replace(/\s+/g,' ').trim()
+    .replace(/^דוחות /,'דוח ').replace(/^הסכמי /,'הסכם ').replace(/^פוליסות /,'פוליסת ')
+    .replace(/האקסל/g,'אקסל').replace(/הליקויים/g,'ליקויים').replace(/הביטוח/g,'ביטוח')
+    .replace(/הנהגים/g,'נהגים').replace(/הדלק/g,'דלק').replace(/^ה/,'');
+}
+let DOC_SEEN=new Set();
+function findingSpans(x){
+  const spans=[];
+  const manual=x.match(/(ש?מתעדכן|ש?מתעדכנת|מנוהל|מנוהלת|מתועד|מתועדת) באופן ידני/);
+  const clauses=x.split(/(?<=[,;])\s+|\s+(?=וכי\s|אך\s|אולם\s|אבל\s)/);
+  let pos=0;
+  clauses.forEach(c=>{
+    const idx=x.indexOf(c,pos);pos=idx+c.length;
+    if(!FINDING_RE.test(c))return;
+    let s=idx,e=idx+c.length;
+    while(e>s&&/[\s.,;]$/.test(x[e-1]))e--;
+    while(s<e&&/\s/.test(x[s]))s++;
+    if(/^יש\s/.test(x.slice(s,e)))s+=3;
+    if(/^כי\s/.test(x.slice(s,e)))s+=3;
+    if(/^ו(?=[א-ת])/.test(x.slice(s,e)))s+=1;
+    spans.push([s,e]);
+  });
+  if(manual){
+    const ms=x.indexOf(manual[0]),me=ms+manual[0].length;
+    // narrow a broad clause span that only findings because of manual update
+    for(let i=0;i<spans.length;i++){
+      if(spans[i][0]<=ms&&spans[i][1]>=me&&spans[i][1]-spans[i][0]>manual[0].length+18){
+        spans[i]=[ms,me];
+      }
+    }
+  }
+  return spans;
+}
+function highlightMemoLine(x){
+  const spans=findingSpans(x);
+  const docs=[];
+  docNamesIn(x).forEach(name=>{
+    if(/^(כרטיס|כרטיסי)\s/.test(name))return; // cards derive materials, not yellow
+    const k=docKey(name);
+    for(const seen of DOC_SEEN){if(k===seen||k.includes(seen)||seen.includes(k))return}
+    const idx=x.indexOf(name);
+    if(idx<0)return;
+    const spanName=/^קובץ\s/.test(name)?name.split(' ').slice(0,2).join(' '):name;
+    DOC_SEEN.add(k);docs.push([idx,idx+spanName.length]);
+  });
+  // build with nested markers: green clause may contain a yellow doc name
+  let out='',i=0;
+  const events=[];
+  spans.forEach(span=>{events.push([span[0],'++',2]);events.push([span[1],'++',1])})
+  docs.forEach(([a,b])=>{events.push([a,'==',3]);events.push([b,'==',0])});
+  events.sort((p,q)=>p[0]-q[0]||p[2]-q[2]);
+  events.forEach(([pos,mark])=>{out+=x.slice(i,pos)+mark;i=pos});
+  out+=x.slice(i);
+  return out;
+}
+function dedupeDocHighlights(memo){
+  const seen=new Set();let inMat=false;
+  return String(memo||'').split('\n').map(line=>{
+    if(/^\d+\.\s*דרישת חומרים/.test(line.trim()))inMat=true;
+    if(line.trim().startsWith('מקרא'))return '';
+    return line.replace(/==(.+?)==/g,(m,g1)=>{
+      const k=docKey(g1);
+      if(inMat)return g1;
+      for(const x of seen){if(k===x||k.includes(x)||x.includes(k))return g1}
+      seen.add(k);return m;
+    });
+  }).join('\n');
+}
+function materialLine(name,allText){
+  const n=name.trim();
+  if(/דוח.*ליקויים|דוחות.*ליקויים/.test(n))return 'דוחות הליקויים'+(/קצין התעבורה/.test(allText)?' של קצין התעבורה':'');
+  if(/^כרטיס נהג/.test(n))return 'רשימת הנהגים, לרבות ציון הנהגים המחזיקים בכרטיס נהג ואלו שאינם מחזיקים בו';
+  if(/^כרטיסי דלק/.test(n))return 'פירוט כרטיסי הדלק, לרבות סוג הכרטיס, מקום שמירתו והגורם המחזיק בו';
+  if(/^מערכת/.test(n)){const sys=n.replace(/^מערכת\s*/,'');return 'דוחות ממערכת '+sys+' ופירוט הנתונים שהועברו אליה'}
+  if(/^קובץ/.test(n))return n.replace('קובץ אקסל','קובץ האקסל')+', עדכני למועד הפגישה';
+  if(/^פוליס/.test(n))return n.replace(/^פוליסת /,'פוליסות ')+(/מלגז/.test(allText)&&!/מלגז/.test(n)?' של המלגזות':'');
+  if(/^רשימת/.test(n))return n;
+  if(/^הסכם/.test(n))return n.replace(/^הסכם /,'הסכמי ');
+  if(/^דוח/.test(n))return n.replace(/^דוח /,'דוחות ')+', עדכני למועד הפגישה';
+  return n+', עדכני למועד הפגישה';
+}
+function materialsFrom(all){
+  const allText=all.join(' ');
+  const seen=new Set(),out=[];
+  all.forEach(x=>{
+    docNamesIn(x).forEach(name=>{
+      const line=materialLine(name,allText);
+      const k=docKey(line.split(',')[0]);
+      for(const x of seen){if(k===x||k.includes(x)||x.includes(k))return}
+      seen.add(k);out.push(line);
+    });
+  });
+  return out.slice(0,15);
+}
+function bulletsFromSentence(x){
+  const m=x.match(/^(.*?)(הכולל|כולל|לרבות):\s*(.+)$/);
+  if(!m)return null;
+  const items=m[3].replace(/[.]$/,'').replace(/(\d),(\d)/g,'$1\u0003$2').split(/,\s*|\s+ו(?=[א-ת]{3,})/).map(s=>s.replace(/\u0003/g,',')).map(s=>s.trim()).filter(s=>s.length>2);
+  if(items.length<3)return null;
+  return {intro:m[1].trim()+' '+m[2]+':',items};
+}
+function buildMemoLocal(s){
+  DOC_SEEN=new Set();
+  const all=memoSentences(s);
+  const dec=all.filter(x=>/(הוחלט|סוכם|הוסכם|אושר כי|נקבע כי)/.test(x));
+  const transfer=all.filter(x=>/(אשלח|אעביר|יועבר|תועבר|יישלח|תישלח|יש להעביר|יש לשלוח|יש להמציא)/.test(x));
+  const main=all.filter(x=>!dec.includes(x)&&!transfer.includes(x));
+  const d=new Date(s.dateISO||Date.now());
+  const dateStr=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+  const topic=String(s.subject||s.title||'').replace(/^תרשומת פגישה בנושא\s+/,'').replace(/\s+מיום\s+\d{1,2}\.\d{1,2}\.\d{4}.*$/,'').trim();
+  let out=memoTitleOf(s)+'\n\n';
+  out+='1. ביום '+dateStr+' התקיימה '+(s.kind||'שיחה')+' במסגרת דוח הביקורת'+(topic&&topic!=='תרשומת'?' בנושא '+topic:'')+', כלהלן:\n\n';
+  out+='מקום הפגישה: '+(s.place||'לא צוין')+'\n';
+  out+='משתתפים מטעם החברה: '+(s.partsCompany||s.participants||'לא צוין')+'\n';
+  out+='משתתפים מטעם המשרד: '+(s.partsOffice||'לא צוין')+'\n\n';
+  const groups=new Map();
+  main.forEach(x=>{
+    const name=topicOf(x);
+    if(!groups.has(name))groups.set(name,[]);
+    groups.get(name).push(x);
+  });
+  let n=2;
+  if(!groups.size)out+=(n++)+'. תהליכי עבודה ותפעול\nלא צוין.\n\n';
+  groups.forEach((items,name)=>{
+    const heading=(name==='תחזוקה וביקורת'&&items.some(x=>/קצין התעבורה/.test(x)))?'תחזוקה וביקורת קצין התעבורה':name;
+    out+=(n++)+'. '+heading+'\n';
+    const usedSub=new Set();let para=[];
+    const flush=()=>{if(para.length){out+=para.map(highlightMemoLine).join(' ')+'\n';para=[]}};
+    items.forEach(x=>{
+      const sub=SUBTOPICS.find(([sn,re])=>re.test(x)&&sn!==name&&!name.includes(sn)&&!usedSub.has(sn));
+      const bl=bulletsFromSentence(x);
+      if(sub&&items.length>1){flush();usedSub.add(sub[0]);out+='**'+sub[0]+'**\n'}
+      if(bl){
+        flush();
+        out+=highlightMemoLine(bl.intro)+'\n';
+        bl.items.forEach((it,i)=>{out+='\t- '+highlightMemoLine(it.replace(/[;.]$/,''))+(i<bl.items.length-1?';':'.')+'\n'});
+      }else{
+        para.push(x);
+        if(para.length>=2)flush();
+      }
+    });
+    flush();out+='\n';
+  });
+  if(dec.length){out+=(n++)+'. החלטות\n'+dec.map(x=>highlightMemoLine(x)).join(' ')+'\n\n'}
+  out+=(n++)+'. דרישת חומרים\n';
+  const mats=materialsFrom(all);
+  if(mats.length)mats.forEach((x,i)=>{out+='\t- '+x+(i<mats.length-1?';':'.')+'\n'});
+  else out+='\t- החומרים הרלוונטיים לנושאי התרשומת, בהתאם לצורך.\n';
+  return dedupeDocHighlights(out);
+}
+function dateStrOf(s){const d=new Date(s.dateISO||Date.now());return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()}
+function normalizeMemo(text,s){
+  let lines=String(text||'').replace(/\r/g,'').replace(/^```[a-z]*$/gm,'').split('\n')
+    .map(l=>l.replace(/^#{1,4}\s*/,'').replace(/\s+$/,''));
+  lines=lines.filter(l=>!/^מקרא[:\s]/.test(l.trim()));
+  // drop model title/opening/table; force exact ones
+  const body=[];
+  let started=false,sawTable=false;
+  lines.forEach(l=>{
+    const t=l.trim();
+    if(!started){
+      if(!t)return;
+      if(/^תרשומת פגישה בנושא/.test(t))return;
+      if(/^1\.\s*ביום/.test(t))return;
+      if(/^(מקום הפגישה|משתתפים מטעם החברה|משתתפים מטעם המשרד):/.test(t)){sawTable=true;return}
+      if(!sawTable&&!/^\d+\.\s/.test(t)&&body.length===0&&lines.some(x=>/^1\.\s*ביום/.test(x.trim())))return; // model title line
+      started=true;
+    }
+    body.push(l);
+  });
+  // rename summary/next-steps heading to materials if it is last, else append materials
+  let hasMat=body.some(l=>/^\d+\.\s*דרישת חומרים/.test(l.trim())||/^דרישת חומרים$/.test(l.trim()));
+  if(!hasMat){
+    for(let i=body.length-1;i>=0;i--){
+      if(/^\d+\.\s*(סיכום|המשך טיפול|סיכום והמשך טיפול|משימות להמשך)/.test(body[i].trim())){
+        body[i]=body[i].replace(/(סיכום והמשך טיפול|המשך טיפול|סיכום|משימות להמשך)/,'דרישת חומרים');hasMat=true;break;
+      }
+    }
+  }
+  // renumber headings sequentially from 2; light formalize body lines
+  let n=2;const outBody=[];
+  body.forEach(l=>{
+    const t=l.trim();
+    const hm=t.match(/^\d+\.\s+(.+)$/);
+    if(hm&&t.length<90&&!/[.:]$/.test(t)){outBody.push((n++)+'. '+hm[1].replace(/\*\*/g,''));return}
+    if(!t){outBody.push('');return}
+    if(/^\*\*.+\*\*$/.test(t)||l.startsWith('\t')||/^[-•]\s/.test(t)){outBody.push(l.startsWith('\t')?l:'\t- '+t.replace(/^[-•]\s*/,''));return}
+    outBody.push(formalize(t.replace(/\+\+/g,'\u0001').replace(/==/g,'\u0002')).replace(/\u0001/g,'++').replace(/\u0002/g,'=='));
+  });
+  if(!hasMat){
+    const mats=materialsFrom(memoSentences(s));
+    outBody.push('',(n++)+'. דרישת חומרים');
+    if(mats.length)mats.forEach((x,i)=>outBody.push('\t- '+x+(i<mats.length-1?';':'.')));
+    else outBody.push('\t- החומרים הרלוונטיים לנושאי התרשומת, בהתאם לצורך.');
+  }
+  const topic=String(s.subject||s.title||'').replace(/^תרשומת פגישה בנושא\s+/,'').replace(/\s+מיום\s+\d{1,2}\.\d{1,2}\.\d{4}.*$/,'').trim();
+  const head=[memoTitleOf(s),'',
+    '1. ביום '+dateStrOf(s)+' התקיימה '+(s.kind||'שיחה')+' במסגרת דוח הביקורת'+(topic&&topic!=='תרשומת'?' בנושא '+topic:'')+', כלהלן:','',
+    'מקום הפגישה: '+(s.place||'לא צוין'),
+    'משתתפים מטעם החברה: '+(s.partsCompany||s.participants||'לא צוין'),
+    'משתתפים מטעם המשרד: '+(s.partsOffice||'לא צוין'),''];
+  let memo=head.concat(outBody).join('\n').replace(/\n{3,}/g,'\n\n').trim()+'\n';
+  memo=dedupeDocHighlights(memo);
+  // bullet punctuation inside materials: ; ... .
+  const ml=memo.split('\n');let inMat=false;const matIdx=[];
+  ml.forEach((l,i)=>{if(/^\d+\.\s*דרישת חומרים/.test(l.trim()))inMat=true;else if(inMat&&/^\t-\s/.test(l))matIdx.push(i)});
+  matIdx.forEach((idx,k)=>{ml[idx]=ml[idx].replace(/[;.]\s*$/,'')+(k<matIdx.length-1?';':'.')});
+  return ml.join('\n');
+}
+function qualityCheck(memo,s){
+  const lines=String(memo||'').split('\n').map(l=>l.trim()).filter(Boolean);
+  const headings=lines.filter(l=>/^\d+\.\s+/.test(l)&&l.length<90);
+  const nums=headings.map(l=>parseInt(l,10));
+  const seq=nums.every((v,i)=>v===i+1);
+  const lastHeading=headings[headings.length-1]||'';
+  const yellow=[...String(memo).matchAll(/==(.+?)==/g)].map(m=>docKey(m[1]));
+  const yellowDup=yellow.some((k,i)=>yellow.indexOf(k)!==i);
+  const matPart=String(memo).split(/דרישת חומרים/)[1]||'';
+  return [
+    ['כותרת ושם קובץ מדויקים',lines[0]===memoTitleOf(s)],
+    ['פתיחה ממוספרת עם תאריך',/^1\.\s*ביום \d{2}\/\d{2}\/\d{4} התקיימה/.test(lines[1]||'')],
+    ['טבלת מקום ומשתתפים (חברה ומשרד)',lines.some(l=>/^מקום הפגישה:/.test(l))&&lines.some(l=>/^משתתפים מטעם החברה:/.test(l))&&lines.some(l=>/^משתתפים מטעם המשרד:/.test(l))],
+    ['כותרות ממוספרות ברצף',seq&&headings.length>=3],
+    ['סיום בדרישת חומרים',/דרישת חומרים$/.test(lastHeading)],
+    ['ממצאים בירוק בהיר',/\+\+.+?\+\+/.test(memo)],
+    ['מסמכים בצהוב — אזכור ראשון בלבד',!yellowDup&&!/==/.test(matPart)],
+    ['בלי שורת מקרא',!lines.some(l=>/^מקרא/.test(l))],
+    ['ניסוח פורמלי, לא דיבורי',!/(כאילו|בעצם|אתה יודע|אוקיי|ממש בעיה)/.test(memo)],
+    ['בולטים ברשימות ובחומרים',/^\t-\s/m.test(memo)]
+  ];
+}
+function renderQuality(memo,s){
+  const el=$('memoQuality');if(!el||!s)return;
+  const q=qualityCheck(memo,s);
+  el.innerHTML='<div class="quality">'+q.map(([label,ok])=>'<div><span class="'+(ok?'ok':'no')+'">'+(ok?'✓':'✗')+'</span><span>'+esc(label)+'</span></div>').join('')+'</div>';
+}
+
+async function geminiMemo(s,fixNote){
+  const gk=localStorage.getItem('tar_gemini')||'';
+  const style=localStorage.getItem('tar_style')||'';
+  const prompt='כתוב תרשומת ביקורת מקצועית בעברית מתוך תמלול השיחה המצורף, בדיוק בסגנון תרשומות הביקורת של המשרד. חובה לסנתז ולנסח מחדש, אסור להעתיק קטעי תמלול גולמיים או להפוך כל משפט לבולט.\n'
+    +'סגנון: כתיבה עובדתית, פורמלית ומלוטשת בגוף שלישי, במשפטים קצרים וברורים ובפסקאות תוכן של שניים־שלושה משפטים. רוב המשפטים נכתבים כעובדה (לדוגמה: "החברה פועלת...", "קיימות...", "בצי קיימות..."), ורק מדי פעם "נמסר, כי..." כאשר מדובר בטענה של המשתתף. אסור ניסוח דיבורי: בלי כאילו, בעצם, אתה יודע, אוקיי, ממש, גוף ראשון, שאלות, ברכות, חותמות זמן, שמות דוברים וחזרות. שמור שמות, מספרים, אחוזים, שעות, תאריכים ומונחים כפי שנאמרו, בלי להמציא עובדות, החלטות או משימות. פרט חסר כתוב "לא צוין". החלטות רק מהתחייבויות מפורשות.\n'
+    +'פורמט קבוע בדיוק: שורת כותרת אחת במבנה תרשומת פגישה בנושא <נושא> מיום <תאריך> -<איש קשר>- <חברה>; שורה ריקה; פסקת פתיחה ממוספרת "1. ביום <תאריך> התקיימה <פגישה/שיחה> במסגרת דוח הביקורת בנושא <נושא>, כלהלן:"; אחריה שלוש שורות בדיוק: "מקום הפגישה: ...", "משתתפים מטעם החברה: ...", "משתתפים מטעם המשרד: ..."; אחר כך כותרות נושא ממוספרות החל מ־2, ספציפיות לתוכן ולא גנריות (אסור: עיקרי הדברים, רקע ופעילות, כספים תקציב ועלויות ככותרת כוללת; מותר: רקע ומבנה האחריות, צי המשאיות והמלגזות, תחזוקה וביקורת קצין התעבורה, כרטיסי דלק, מערכות מידע ומעקב אחר הצי). סדר הנושאים כסדר עלייתם בשיחה. תת־כותרות בסימון **כותרת** בלי מספר, מודגשות ומקו תחתון, כאשר בתוך נושא יש תת־נושא מובחן (לדוגמה **ביטוח המלגזות**). פסקאות תוכן; פריטי רשימה רק כשיש רשימה אמיתית, בשורה שמתחילה בטאב ומקף, עם נקודה־פסיק בסוף כל פריט ונקודה בסוף האחרון.\n'
+    +'סיום תמיד בכותרת ממוספרת "דרישת חומרים" בלבד, לא סיכום ולא המשך טיפול: זהה מהשיחה חומרים שאפשר לקבל ורשום אותם כפריטי רשימה ספציפיים ומנוסחים היטב (לדוגמה: דוחות הליקויים של קצין התעבורה; קובץ האקסל לניהול הצי, עדכני למועד הפגישה; פוליסות הביטוח של המלגזות; רשימת הנהגים, לרבות ציון המחזיקים בכרטיס נהג; פירוט כרטיסי הדלק), בלי להמציא מסמכים שלא הוזכרו או שאינם נובעים ישירות מהנושאים.\n'
+    +'הדגשות: עטוף ב־++...++ רק את ביטוי הממצא עצמו, כלומר הדבר הלא תקין, החריג, החסר או הלא מנוצל — לא את כל המשפט (לדוגמה: ++מועדי הביטוח של המלגזות אינם אחידים++, ++לנהגים רבים אין כרטיס נהג++). עטוף ב־==...== שם קובץ או מסמך רק בפעם הראשונה שהוא מוזכר (לדוגמה ==דוח ליקויים==); אם חוזרים עליו אין למרקר שוב, ובפריטי דרישת החומרים אין מרקור צהוב כלל. בלי שורת מקרא. בלי חתימה ובלי הקדמות.\n'
+    +'פיסוק ומספרים: נקודה ופסיק צמודים למילה שלפניהם גם אחרי מספר, אחוז, שעה או מילה באנגלית. אחוזים במבנה כ־60% עם מקף עברי, שעות במבנה 17:00, מספרים עם פסיק אלפים במבנה 2,000 — בלי שיתהפכו.\n'
+    +(fixNote?('תקן את הליקויים הבאים שנמצאו בטיוטה קודמת: '+fixNote+'\n'):'')
+    +(style?('התאם את הניסוח, המבנה ואוצר המילים לדוגמאות הסגנון הבאות, בלי להעתיק מהן תוכן:\n---\n'+style.slice(0,12000)+'\n---\n'):'')
+    +'כותרת בדיוק כך, בלי לשנות: '+memoTitleOf(s)+'\nתאריך: '+dateStrOf(s)+'\nמקום הפגישה: '+(s.place||'לא צוין')+'\nמשתתפים מטעם החברה: '+(s.partsCompany||s.participants||'לא צוין')+'\nמשתתפים מטעם המשרד: '+(s.partsOffice||'לא צוין')+'\n\nתמלול:\n'+transcriptText(s).slice(0,60000);
+  const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{
+    method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':gk},
+    body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.2,maxOutputTokens:8192}})});
+  const j=await res.json();
+  if(!res.ok)throw new Error((j.error&&j.error.message)||('שגיאה '+res.status));
+  const text=j.candidates[0].content.parts.map(p=>p.text||'').join('').trim();
+  if(!text)throw new Error('לא הוחזר טקסט');
+  return normalizeMemo(text,s);
+}
+async function buildMemo(withStyle){
+  const s=cur();if(!s){toast('בחר שיחה קודם');return}
+  saveEditorSilent();
+  const hasKey=!!(localStorage.getItem('tar_gemini')||'');
+  if(withStyle&&!hasKey){toast('שיפור בסגנון צריך מפתח Gemini אישי בהגדרות');go('settings');return}
+  if(hasKey){
+    $('memoHow').textContent='כותב תרשומת מסונתזת בסגנון שלך מהתמלול…';
+    try{
+      let memo=await geminiMemo(s,'');
+      const bad=qualityCheck(memo,s).filter(([,ok])=>!ok).map(([l])=>l);
+      if(bad.length){
+        $('memoHow').textContent='בודק ומתקן את התרשומת מול כללי הפורמט…';
+        try{memo=await geminiMemo(s,bad.join('; '))}catch(e){}
+      }
+      s.memo=memo;save();$('memoText').value=memo;renderMemoPreview();
+      $('memoHow').textContent='התרשומת נכתבה בסגנון שלך, נורמלה לפורמט המדויק ונבדקה מול הכללים. בדוק וערוך לפני שליחה.';
+      return;
+    }catch(e){
+      toast('הכתיבה בסגנון נכשלה, נבנתה טיוטה מקומית: '+e.message);
+    }
+  }
+  s.memo=buildMemoLocal(s);save();
+  $('memoText').value=s.memo;renderMemoPreview();
+  $('memoHow').textContent=hasKey
+    ?'טיוטת תרשומת מקומית מהתמלול. בדוק וערוך לפני שליחה.'
+    :'טיוטת תרשומת מקומית בפורמט המדויק. לניסוח מסונתז ברמה הגבוהה ביותר הוסף מפתח Gemini חינמי בהגדרות — מאז התרשומת תיכתב לבד בסגנון שלך. בדוק וערוך לפני שליחה.';
+}
+
+function saveEditorSilent(){
+  const s=cur();if(!s)return;
+  if($('edTitleIn').value)s.subject=$('edTitleIn').value.trim();if($('edDateIn').value)s.dateISO=$('edDateIn').value+'T12:00:00';s.contact=$('edContactIn').value.trim();s.company=$('edCompanyIn').value.trim();s.title=memoTitleOf(s);
+  s.partsCompany=$('edPartsCompanyIn').value.trim();s.partsOffice=$('edPartsOfficeIn').value.trim();s.place=$('edPlaceIn').value.trim();s.participants=s.partsCompany;
+  save();
+}
+function shareMemoText(){const s=cur();AndroidBridge.shareText($('memoText').value)}
+function saveStyle(){localStorage.setItem('tar_style',$('styleSamples').value);styleStatus();toast('הסגנון נשמר במכשיר')}
+function cleanKey(v){return String(v||'').replace(/[\s"']/g,'')}
+function saveKeys(){
+  $('geminiKey').value=cleanKey($('geminiKey').value);
+  $('openaiKey').value=cleanKey($('openaiKey').value);
+  localStorage.setItem('tar_gemini',$('geminiKey').value);
+  localStorage.setItem('tar_openai',$('openaiKey').value);
+  toast('המפתחות נשמרו במכשיר בלבד');
+}
+/* ---- DOCX: minimal OOXML, David 12pt RTL justified, like the sample ---- */
+const CRC_TABLE=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(bytes){let c=0xFFFFFFFF;for(let i=0;i<bytes.length;i++)c=CRC_TABLE[(c^bytes[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zipStore(files){
+  const enc=new TextEncoder();let offset=0;const chunks=[],central=[];
+  files.forEach(f=>{
+    const name=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(data);
+    const head=new DataView(new ArrayBuffer(30));
+    head.setUint32(0,0x04034b50,true);head.setUint16(4,20,true);head.setUint16(6,0x0800,true);
+    head.setUint32(14,crc,true);head.setUint32(18,data.length,true);head.setUint32(22,data.length,true);
+    head.setUint16(26,name.length,true);
+    chunks.push(new Uint8Array(head.buffer),name,data);
+    const cen=new DataView(new ArrayBuffer(46));
+    cen.setUint32(0,0x02014b50,true);cen.setUint16(4,20,true);cen.setUint16(6,20,true);cen.setUint16(8,0x0800,true);
+    cen.setUint32(16,crc,true);cen.setUint32(20,data.length,true);cen.setUint32(24,data.length,true);
+    cen.setUint16(28,name.length,true);cen.setUint32(42,offset,true);
+    central.push(new Uint8Array(cen.buffer),name);
+    offset+=30+name.length+data.length;
+  });
+  const cenSize=central.reduce((a,c)=>a+c.length,0);
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);
+  end.setUint32(12,cenSize,true);end.setUint32(16,offset,true);
+  const all=[...chunks,...central,new Uint8Array(end.buffer)];
+  const out=new Uint8Array(all.reduce((a,c)=>a+c.length,0));let p=0;
+  all.forEach(c=>{out.set(c,p);p+=c.length});
+  return out;
+}
+function xesc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function docxBytes(memo,opts){
+  // Exact sample format: David 12 RTL justified, A4, margins 2.54/3.175cm,
+  // spacing 6pt, real numbering (opening 1, headings 2..), right bullets,
+  // borderless place/participants table, noProof + he-IL so Word shows no
+  // red spell/grammar underlines, LTR runs for numbers/times/Latin.
+  opts=opts||{};
+  const lines=String(memo||'').split('\n');
+  const run=(text,bold,underline)=>{
+    // tokenizer with nested ++green==yellow==green++ and **bold**
+    let out='',i=0;const stack={b:!!bold,u:!!underline,hl:false,gr:false};
+    const emit=(t)=>{
+      if(!t)return;
+      const rPr=ltr=>'<w:rPr><w:rFonts w:ascii="David" w:hAnsi="David" w:cs="David" w:hint="cs"/>'
+        +(stack.b?'<w:b/><w:bCs/>':'')+'<w:noProof/><w:sz w:val="24"/><w:szCs w:val="24"/>'
+        +(stack.u?'<w:u w:val="single"/>':'')+(stack.hl?'<w:highlight w:val="yellow"/>':(stack.gr?'<w:highlight w:val="green"/>':''))
+        +(ltr?'':'<w:rtl/><w:cs/>')+'<w:lang w:val="he-IL" w:bidi="he-IL"/></w:rPr>';
+      String(t).split(/([A-Za-z][A-Za-z0-9]*(?:[ ._-][A-Za-z0-9]+)*|\d[\d,:.\/%–-]*\d%?|\d%|₪\s?\d[\d,]*)/).forEach(seg=>{
+        if(!seg)return;
+        const ltr=/^([A-Za-z]|\d|₪)/.test(seg);
+        const txt=ltr?seg:seg.replace(/([.,;:!?])/g,'\u200f$1');
+        out+='<w:r>'+rPr(ltr)+'<w:t xml:space="preserve">'+xesc(txt)+'</w:t></w:r>';
+      });
+    };
+    const s=String(text);
+    while(i<s.length){
+      const two=s.slice(i,i+2);
+      if(two==='**'){stack.b=!stack.b;i+=2;continue}
+      if(two==='=='){stack.hl=!stack.hl;i+=2;continue}
+      if(two==='++'){stack.gr=!stack.gr;i+=2;continue}
+      let j=i+1;
+      while(j<s.length&&!['**','==','++'].includes(s.slice(j,j+2)))j++;
+      emit(s.slice(i,j));i=j;
+    }
+    return out;
+  };
+  const para=(text,o)=>{
+    o=o||{};
+    const num=o.num?'<w:numPr><w:ilvl w:val="0"/><w:numId w:val="'+o.num+'"/></w:numPr>':'';
+    const tabs=o.num===1?'<w:tabs><w:tab w:val="clear" w:pos="720"/><w:tab w:val="left" w:pos="33"/></w:tabs>':'';
+    const ind=o.num===1?'<w:ind w:left="19" w:hanging="420"/>':(o.num===2?'<w:ind w:left="360"/>':'');
+    const spacing=o.num===1?'<w:spacing w:before="120"/>':(o.num===2?'<w:spacing w:after="120"/>':'<w:spacing w:before="120" w:after="120"/>');
+    const mark='<w:rPr><w:rFonts w:ascii="David" w:hAnsi="David" w:cs="David"/>'
+      +(o.bold?'<w:b/><w:bCs/>':'')+'<w:noProof/><w:sz w:val="24"/><w:szCs w:val="24"/>'
+      +(o.underline?'<w:u w:val="single"/>':'')+'<w:rtl/><w:lang w:val="he-IL" w:bidi="he-IL"/></w:rPr>';
+    return '<w:p><w:pPr><w:pStyle w:val="Normal"/>'+num+tabs+'<w:bidi/>'+spacing+ind
+      +'<w:jc w:val="'+(o.center?'center':'both')+'"/>'+mark+'</w:pPr>'
+      +run(text,o.bold,o.underline)+'</w:p>';
+  };
+  let body='';
+  for(let i=0;i<lines.length;i++){
+    const raw=lines[i],line=raw.replace(/\*\*/g,'').replace(/==/g,'').replace(/\+\+/g,'').trim();
+    if(!line)continue;
+    if(i===0){body+=para(line,{center:true,bold:true,underline:true});continue}
+    if(!opts.transcript&&/^מקום הפגישה:/.test(line)){
+      const rows=[];let j=i;
+      while(j<lines.length&&/^(מקום הפגישה|משתתפים מטעם החברה|משתתפים מטעם המשרד):/.test(lines[j].trim())){
+        const m=lines[j].trim().match(/^([^:]+):\s*(.*)$/);rows.push([m[1]+':',m[2]]);j++;
+      }
+      const cell=(txt,w,bold)=>'<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/>'
+        +'<w:tcMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tcMar>'
+        +'<w:vAlign w:val="center"/></w:tcPr>'+para(txt,{bold:!!bold})+'</w:tc>';
+      body+='<w:tbl><w:tblPr><w:bidiVisual/><w:tblW w:w="8452" w:type="dxa"/><w:jc w:val="center"/>'
+        +'<w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar>'
+        +'<w:tblLook w:val="04A0" w:firstRow="1" w:lastRow="0" w:firstColumn="1" w:lastColumn="0" w:noHBand="0" w:noVBand="1"/></w:tblPr>'
+        +'<w:tblGrid><w:gridCol w:w="2948"/><w:gridCol w:w="5504"/></w:tblGrid>'
+        +rows.map(r=>'<w:tr><w:trPr><w:trHeight w:val="476"/><w:jc w:val="center"/></w:trPr>'
+          +cell(r[0],2948,true)+cell(r[1],5504,false)+'</w:tr>').join('')
+        +'</w:tbl>';
+      i=j-1;continue;
+    }
+    if(opts.transcript){
+      const m=raw.trim().match(/^\[(\d{1,2}:\d{2}(?::\d{2})?)\]\s*([^:]{1,40}):\s*(.*)$/);
+      if(m){body+=para('['+m[1]+'] **'+m[2]+':** '+m[3],{});continue}
+      body+=para(raw.trim(),{});continue;
+    }
+    const numbered=line.match(/^\d+\.\s+(.*)$/);
+    if(numbered&&(i<3||(line.length<90&&!/[.:]$/.test(line)))){
+      body+=para(numbered[1],{num:1,bold:i>2});continue;
+    }
+    if(/^\*\*.+\*\*$/.test(raw.trim())){body+=para(line,{bold:true,underline:true});continue}
+    if(raw.startsWith('\t')||raw.startsWith('    ')||/^[-•]\s/.test(line)){
+      body+=para(raw.trim().replace(/^[-•]\s*/,''),{num:2});continue;
+    }
+    body+=para(raw.trim(),{});
+  }
+  const lvlRPr=bold=>'<w:rPr><w:rFonts w:ascii="David" w:hAnsi="David" w:cs="David" w:hint="default"/>'
+    +(bold?'<w:b/><w:bCs/>':'')+'<w:noProof/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="he-IL" w:bidi="he-IL"/></w:rPr>';
+  const numbering='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+    +'<w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="multilevel"/>'
+    +'<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/><w:lvlJc w:val="left"/>'
+    +'<w:pPr><w:tabs><w:tab w:val="num" w:pos="720"/></w:tabs><w:ind w:left="720" w:hanging="360"/></w:pPr>'+lvlRPr(true)+'</w:lvl></w:abstractNum>'
+    +'<w:abstractNum w:abstractNumId="1"><w:multiLevelType w:val="multilevel"/>'
+    +'<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="•"/><w:lvlJc w:val="left"/>'
+    +'<w:pPr><w:tabs><w:tab w:val="num" w:pos="720"/></w:tabs><w:ind w:left="720" w:hanging="360"/></w:pPr>'
+    +'<w:rPr><w:rFonts w:ascii="Symbol" w:hAnsi="Symbol" w:hint="default"/><w:noProof/><w:sz w:val="20"/><w:lang w:val="he-IL" w:bidi="he-IL"/></w:rPr></w:lvl></w:abstractNum>'
+    +'<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>'
+    +'<w:num w:numId="2"><w:abstractNumId w:val="1"/></w:num></w:numbering>';
+  const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+    +'<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="David" w:hAnsi="David" w:cs="David" w:eastAsia="David"/>'
+    +'<w:noProof/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="he-IL" w:eastAsia="he-IL" w:bidi="he-IL"/></w:rPr></w:rPrDefault>'
+    +'<w:pPrDefault><w:pPr><w:bidi/><w:spacing w:before="120" w:after="120"/><w:jc w:val="both"/></w:pPr></w:pPrDefault></w:docDefaults>'
+    +'<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/>'
+    +'<w:pPr><w:bidi/><w:spacing w:before="120" w:after="120"/><w:jc w:val="both"/></w:pPr>'
+    +'<w:rPr><w:rFonts w:ascii="David" w:hAnsi="David" w:cs="David"/><w:noProof/><w:sz w:val="24"/><w:szCs w:val="24"/><w:rtl/><w:lang w:val="he-IL" w:bidi="he-IL"/></w:rPr></w:style>'
+    +'</w:styles>';
+  const settings='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+    +'<w:proofState w:spelling="clean" w:grammar="clean"/>'
+    +'<w:defaultTabStop w:val="720"/><w:characterSpacingControl w:val="doNotCompress"/>'
+    +'<w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat>'
+    +'<w:themeFontLang w:val="he-IL" w:bidi="he-IL"/></w:settings>';
+  const fontTable='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<w:fonts xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+    +'<w:font w:name="David"><w:family w:val="roman"/><w:pitch w:val="variable"/></w:font>'
+    +'<w:font w:name="Symbol"><w:family w:val="decorative"/><w:pitch w:val="variable"/></w:font></w:fonts>';
+  const doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>'
+    +body
+    +'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>'
+    +'<w:pgMar w:top="1440" w:right="1800" w:bottom="1440" w:left="1800" w:header="708" w:footer="708" w:gutter="0"/>'
+    +'<w:cols w:space="708"/><w:bidi/><w:rtlGutter/></w:sectPr>'
+    +'</w:body></w:document>';
+  const contentTypes='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+    +'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+    +'<Default Extension="xml" ContentType="application/xml"/>'
+    +'<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+    +'<Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>'
+    +'<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'
+    +'<Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>'
+    +'<Override PartName="/word/fontTable.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml"/>'
+    +'</Types>';
+  const rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>'
+    +'</Relationships>';
+  const docRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>'
+    +'<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+    +'<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>'
+    +'<Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml"/>'
+    +'</Relationships>';
+  return zipStore([
+    {name:'[Content_Types].xml',data:contentTypes},
+    {name:'_rels/.rels',data:rels},
+    {name:'word/document.xml',data:doc},
+    {name:'word/numbering.xml',data:numbering},
+    {name:'word/styles.xml',data:styles},
+    {name:'word/settings.xml',data:settings},
+    {name:'word/fontTable.xml',data:fontTable},
+    {name:'word/_rels/document.xml.rels',data:docRels}
+  ]);
+}
+
+function b64Of(bytes){let s='';for(let i=0;i<bytes.length;i+=32768)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+32768));return btoa(s)}
+function exportDocx(){
+  const s=cur();const memo=$('memoText').value.trim();
+  if(!memo){toast('אין תרשומת לייצוא');return}
+  const finalMemo=s?normalizeMemo(memo,s):memo;
+  if(s){s.memo=finalMemo;save();$('memoText').value=finalMemo;renderMemoPreview()}
+  const bytes=docxBytes(finalMemo);
+  const memoTitle=(s&&(s.subject||s.contact||s.company))?memoTitleOf(s):(memo.split('\n')[0]||'').replace(/\*\*/g,'').trim();
+  const safeTitle=(memoTitle||'תרשומת').replace(/"/g,'״').replace(/[\\/:*?<>|]/g,' ').replace(/\s+/g,' ').trim()||'תרשומת';
+  const name=safeTitle+'.docx';
+  const saved=AndroidBridge.saveSharedFile(name,b64Of(bytes));
+  if(String(saved).startsWith('err:')){toast('יצירת הקובץ נכשלה');return}
+  const r=AndroidBridge.shareFile(saved,'application/vnd.openxmlformats-officedocument.wordprocessingml.document',safeTitle);
+  if(String(r).startsWith('err:'))toast('השיתוף נכשל: '+r.slice(4));
+}
+
+function transcriptTextOf(s){
+  const title=memoTitleOf(s).replace(/^תרשומת/,'תמלול');
+  const lines=[title,''];
+  (s.segs||[]).forEach(x=>lines.push('['+fmtT(x.t)+'] '+(x.speaker||'דובר')+': '+x.text,''));
+  return lines.join('\n');
+}
+function saveDocxNamed(title,text,opts){
+  const safeTitle=title.replace(/"/g,'״').replace(/[\\/:*?<>|]/g,' ').replace(/\s+/g,' ').trim();
+  const saved=AndroidBridge.saveSharedFile(safeTitle+'.docx',b64Of(docxBytes(text,opts)));
+  return String(saved).startsWith('err:')?null:saved;
+}
+function exportTranscriptDocx(){
+  const s=cur();if(!s||!(s.segs||[]).length){toast('אין תמלול לייצוא');return}
+  const saved=saveDocxNamed(memoTitleOf(s).replace(/^תרשומת/,'תמלול'),transcriptTextOf(s),{transcript:true});
+  if(!saved){toast('יצירת הקובץ נכשלה');return}
+  AndroidBridge.shareFile(saved,'application/vnd.openxmlformats-officedocument.wordprocessingml.document','תמלול');
+}
+function exportBothDocx(){
+  const s=cur();const memo=$('memoText').value.trim();
+  if(!s||!memo){toast('אין תרשומת לייצוא');return}
+  const finalMemo=normalizeMemo(memo,s);s.memo=finalMemo;save();$('memoText').value=finalMemo;renderMemoPreview();
+  const memoSaved=saveDocxNamed(memoTitleOf(s),finalMemo);
+  const trSaved=(s.segs||[]).length?saveDocxNamed(memoTitleOf(s).replace(/^תרשומת/,'תמלול'),transcriptTextOf(s),{transcript:true}):null;
+  if(!memoSaved){toast('יצירת הקבצים נכשלה');return}
+  const names=trSaved?[trSaved,memoSaved]:[memoSaved];
+  const r=AndroidBridge.shareFiles(JSON.stringify(names),memoTitleOf(s));
+  if(String(r).startsWith('err:'))toast('השיתוף נכשל: '+r.slice(4));
+}
+
+
+/* ---- audit report from memos ---- */
+let auditImported=[]; try{auditImported=JSON.parse(localStorage.getItem('tar_audit_memos')||'[]')}catch(e){auditImported=[]}
+function saveAuditImported(){try{localStorage.setItem('tar_audit_memos',JSON.stringify(auditImported))}catch(e){}}
+function renderAuditSources(){
+  const withMemo=sessions.filter(s=>s.memo);
+  $('auditSessList').innerHTML=withMemo.length?withMemo.map(s=>`<label class="check" style="padding:8px 0;border-bottom:1px solid var(--line)"><input type="checkbox" class="auditPick" value="${s.id}" ${currentId===s.id?'checked':''}><span><b>${esc(s.title||'תרשומת')}</b><br><span class="small">${esc(s.dateStr||'')}</span></span></label>`).join(''):'<p class="small">עדיין אין תרשומות שמורות. צור תרשומת מתמלול, או ייבא תרשומות DOCX למטה.</p>';
+  $('auditImportedList').innerHTML=auditImported.length?auditImported.map((m,i)=>`<label class="check" style="padding:8px 0;border-bottom:1px solid var(--line)"><input type="checkbox" class="auditImpPick" value="${i}" checked><span><b>${esc(m.name)}</b><br><span class="small">${m.text.length.toLocaleString('he-IL')} תווים</span></span><button class="btn ghost small" onclick="removeImportedMemo(${i})">הסר</button></label>`).join(''):'<p class="small">לא יובאו תרשומות עדיין.</p>';
+  if(!$('auditDate').value)$('auditDate').value=new Date().toISOString().slice(0,10);
+  const s=cur(); if(s){if(!$('auditSubject').value)$('auditSubject').value=s.subject||'';if(!$('auditCompany').value)$('auditCompany').value=s.company||''}
+}
+function removeImportedMemo(i){auditImported.splice(i,1);saveAuditImported();renderAuditSources()}
+function importMemoFiles(){if(window.AndroidBridge&&AndroidBridge.pickMemoFiles)AndroidBridge.pickMemoFiles();else toast('ייבוא קבצים אינו זמין בגרסה זו')}
+window.__memoFile=function(text,name){
+  if(!text)return;
+  auditImported.push({name:name||'תרשומת',text:String(text).slice(0,120000)});
+  saveAuditImported();renderAuditSources();toast('יובאה תרשומת: '+name);
+};
+function auditSources(){
+  const out=[];
+  document.querySelectorAll('.auditPick:checked').forEach(c=>{const s=sessions.find(x=>x.id===c.value);if(s&&s.memo)out.push({name:s.title,text:s.memo})});
+  document.querySelectorAll('.auditImpPick:checked').forEach(c=>{const m=auditImported[+c.value];if(m)out.push(m)});
+  return out;
+}
+function auditFromCurrent(){go('audit');setTimeout(()=>{document.querySelectorAll('.auditPick').forEach(c=>c.checked=c.value===currentId)},50)}
+function auditTitle(){
+  const d=$('auditDate').value?new Date($('auditDate').value+'T12:00:00'):new Date();
+  let t='דוח ביקורת בנושא '+($('auditSubject').value.trim()||'לא צוין')+' מיום '+d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear();
+  if($('auditCompany').value.trim())t+=' -'+$('auditCompany').value.trim();
+  return t;
+}
+function buildAuditLocal(sources){
+  DOC_SEEN=new Set();
+  const findings=[],materials=[],recs=[],topics=new Map();
+  sources.forEach(src=>{
+    let inMats=false;
+    src.text.split('\n').forEach(raw=>{
+      const line=raw.replace(/\*\*/g,'').trim(); if(!line)return;
+      if(/דרישת חומרים/.test(line)){inMats=true;return}
+      if(/^\d+\.\s/.test(line)&&line.length<80){inMats=false;const h=line.replace(/^\d+\.\s*/,'');if(!/דרישת חומרים|רקע/.test(h)&&!topics.has(h))topics.set(h,[]);return}
+      const green=[...raw.matchAll(/\+\+(.+?)\+\+/g)].map(m=>m[1].trim());
+      green.forEach(g=>{if(g&&!findings.includes(g))findings.push(g)});
+      if(inMats){const m=line.replace(/^[-•]\s*/,'').replace(/[;.]$/,'');if(m&&!materials.includes(m))materials.push(m);return}
+      if(/(אין|לא קיים|לא קיימת|חסר|חריג|לא תקין|לא אחיד|ידני|ללא|לא מנוצל|עיכוב|המתינו)/.test(line)&&line.length>15&&line.length<260){
+        const clean=line.replace(/\+\+|==/g,'');if(!findings.includes(clean))findings.push(clean);
+      }
+      if(/(מומלץ|יש לבחון|יש לקבוע|יש להסדיר|נדרש להסדיר|ראוי)/.test(line)){const clean=line.replace(/\+\+|==/g,'');if(!recs.includes(clean))recs.push(clean)}
+    });
+  });
+  const d=$('auditDate').value?new Date($('auditDate').value+'T12:00:00'):new Date();
+  const dateStr=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+  let n=1,out=auditTitle()+'\n\n';
+  out+=(n++)+'. פרטי הביקורת\n';
+  out+='מקום הפגישה: '+($('auditCompany').value.trim()||'לא צוין')+'\n';
+  out+='משתתפים מטעם החברה: '+($('auditPeriod').value.trim()?'תקופת הביקורת: '+$('auditPeriod').value.trim():'לא צוין')+'\n';
+  out+='משתתפים מטעם המשרד: '+($('auditAuditor').value.trim()||'לא צוין')+'\n';
+  out+='תאריך הדוח: '+dateStr+'. הדוח מבוסס על '+sources.length+' תרשומות: '+sources.map(x=>x.name).join('; ')+'.\n\n';
+  out+=(n++)+'. מטרת הביקורת והיקפה\n'+($('auditScope').value.trim()||'לבחון את הנושא כפי שעלה מהתרשומות, לאתר ממצאים וחריגים, ולהמליץ על פעולות מתקנות. היקף הביקורת מבוסס על התרשומות שנבחרו בלבד.')+'\n\n';
+  out+=(n++)+'. תמצית מנהלים\n';
+  out+=findings.length?('במהלך הביקורת עלו '+findings.length+' ממצאים עיקריים, כמפורט להלן.\n\n'):'לא עלו ממצאים מפורשים מהתרשומות שנבחרו. יש לבדוק את התרשומות ולהוסיף ממצאים ידנית לפני שליחה.\n\n';
+  out+=(n++)+'. ממצאים\n';
+  if(findings.length)findings.slice(0,30).forEach((f,i)=>{out+='**ממצא '+(i+1)+'**\n++'+f.replace(/\+\+/g,'')+'++\n';});
+  else out+='לא צוין.\n';
+  out+='\n'+(n++)+'. המלצות\n';
+  if(recs.length)out+=recs.slice(0,20).map(x=>'\t- '+x).join('\n')+'\n';
+  else if(findings.length)out+=findings.slice(0,10).map(f=>'\t- להסדיר את הנושא הבא ולתעד את הטיפול בו: '+f.replace(/[.]$/,'')+';').join('\n')+'\n';
+  else out+='\t- לא צוין.\n';
+  out+='\n'+(n++)+'. דרישת חומרים\n';
+  out+=materials.length?materials.slice(0,30).map(x=>'\t- '+x.replace(/[;.]$/,'')+';').join('\n')+'\n':'\t- החומרים הרלוונטיים לממצאי הדוח, בהתאם לצורך.\n';
+  out+='\n'+(n++)+'. סיכום\nהדוח מבוסס על התרשומות שנבחרו בלבד, בלי להוסיף עובדות שלא עלו מהן. יש לבדוק את הממצאים וההמלצות מול החומרים שיומצאו, ולעדכן את הדוח בהתאם.\n';
+  return dedupeDocHighlights(out);
+}
+async function buildAuditReport(withStyle){
+  const sources=auditSources();
+  if(!sources.length){toast('בחר או ייבא לפחות תרשומת אחת');return}
+  if(!withStyle){
+    $('auditText').value=buildAuditLocal(sources);renderAuditPreview();
+    $('auditHow').textContent='טיוטת דוח מהתרשומות שנבחרו: ממצאים, המלצות ודרישת חומרים, בלי להמציא עובדות. לניסוח סופי בסגנון שלך השתמש בשיפור עם מפתח Gemini, ובדוק לפני שליחה.';
+    return;
+  }
+  const gk=localStorage.getItem('tar_gemini')||'';
+  if(!gk){toast('שיפור בסגנון צריך מפתח Gemini אישי בהגדרות');go('settings');return}
+  const format=localStorage.getItem('tar_audit_format')||'';
+  const style=localStorage.getItem('tar_style')||'';
+  $('auditHow').textContent='כותב דוח ביקורת מהתרשומות בסגנון שלך…';
+  const prompt='כתוב דוח ביקורת פנימית מקצועי בעברית, המבוסס אך ורק על התרשומות המצורפות. אסור להמציא עובדות, מספרים, שמות, ממצאים או מסמכים שלא עלו מהתרשומות. פרט חסר כתוב לא צוין. ניסוח מלוטש ורשמי, לא כפי שמדברים, גוף שלישי, פסקאות תוכן.\n'
+    +'מבנה הדוח: כותרת בדיוק כך: '+auditTitle()+'\nאחריה כותרות ממוספרות: פרטי הביקורת, מטרת הביקורת והיקפה, תמצית מנהלים, ממצאים, המלצות, דרישת חומרים, סיכום. כל ממצא בתת־כותרת **ממצא N — כותרת קצרה**, ואחריו תיאור, משמעות והמלצה אם נובעת מהתרשומות. עטוף ממצא לא תקין ב־++...++ (ירוק בהיר), ושם קובץ או מסמך ב־==...== רק בפעם הראשונה (צהוב). בלי שורת מקרא. פריטי רשימה בטאב ומקף. דרישת חומרים רק מסמכים שהוזכרו או נובעים ישירות מהנושאים.\n'
+    +(format?('בנה את הדוח בדיוק לפי מבנה והכותרות של פורמט דוח הביקורת הבא, בלי להעתיק ממנו תוכן:\n---\n'+format.slice(0,12000)+'\n---\n'):'')
+    +(style?('התאם ניסוח לדוגמאות הסגנון הבאות, בלי להעתיק תוכן:\n---\n'+style.slice(0,8000)+'\n---\n'):'')
+    +'פרטי הדוח: חברה '+($('auditCompany').value.trim()||'לא צוין')+', תקופה '+($('auditPeriod').value.trim()||'לא צוין')+', מבקר '+($('auditAuditor').value.trim()||'לא צוין')+', מטרה והיקף: '+($('auditScope').value.trim()||'לא צוין')+'\n\nהתרשומות:\n'
+    +sources.map((x,i)=>'--- תרשומת '+(i+1)+': '+x.name+' ---\n'+x.text.slice(0,25000)).join('\n\n').slice(0,90000);
+  try{
+    const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':gk},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+    const j=await res.json(); if(!res.ok)throw new Error((j.error&&j.error.message)||('שגיאה '+res.status));
+    const text=j.candidates[0].content.parts.map(p=>p.text||'').join('').trim(); if(!text)throw new Error('לא הוחזר טקסט');
+    $('auditText').value=dedupeDocHighlights(text);renderAuditPreview();
+    $('auditHow').textContent='הדוח נכתב מהתרשומות בסגנון שלך. בדוק וערוך לפני שליחה.';
+  }catch(e){$('auditHow').textContent='';toast('בניית הדוח נכשלה: '+e.message)}
+}
+function renderAuditPreview(){renderDocPage($('auditPreview'),$('auditText').value)}
+function exportAuditDocx(){
+  const text=$('auditText').value.trim(); if(!text){toast('בנה דוח ביקורת קודם');return}
+  const saved=saveDocxNamed(auditTitle(),text); if(!saved){toast('יצירת הקובץ נכשלה');return}
+  AndroidBridge.shareFile(saved,'application/vnd.openxmlformats-officedocument.wordprocessingml.document',auditTitle());
+}
+function exportAuditTemplate(){
+  const t=[auditTitle(),'','1. פרטי הביקורת','מקום הפגישה: '+($('auditCompany').value.trim()||'לא צוין'),'משתתפים מטעם החברה: לא צוין','משתתפים מטעם המשרד: '+($('auditAuditor').value.trim()||'לא צוין'),'','2. מטרת הביקורת והיקפה','לא צוין.','','3. תמצית מנהלים','לא צוין.','','4. ממצאים','**ממצא 1**','לא צוין.','','5. המלצות','\t- לא צוין.','','6. דרישת חומרים','\t- לא צוין.','','7. סיכום','לא צוין.'].join('\n');
+  $('auditText').value=t;renderAuditPreview();exportAuditDocx();
+}
+let styleTarget='style';
+function auditFormatStatus(){const v=localStorage.getItem('tar_audit_format')||'';$('auditFormatStatus').textContent=v?('נשמר פורמט דוח ביקורת במכשיר ('+v.length.toLocaleString('he-IL')+' תווים). הדוח ייבנה לפי המבנה שלו.'):'עדיין לא הועלה פורמט. אפשר להעלות פורמט דוח ביקורת DOCX, והדוח ייבנה לפיו.'}
+function saveAuditFormat(){localStorage.setItem('tar_audit_format',$('auditFormat').value);auditFormatStatus();toast('פורמט דוח הביקורת נשמר במכשיר')}
+function importAuditFormatFile(){styleTarget='auditFormat';importStyleFile()}
+function clearAuditFormat(){if(!confirm('למחוק את פורמט דוח הביקורת מהמכשיר?'))return;$('auditFormat').value='';localStorage.removeItem('tar_audit_format');auditFormatStatus();toast('הפורמט נמחק')}
+
+/* ---- example memo (generic, same structure) + DOCX preview + style import ---- */
+const EXAMPLE_MEMO = [
+'תרשומת פגישה בנושא ניהול צי הרכב מיום 1.1.2027 -מנהל הלוגיסטיקה- חברה לדוגמה בע"מ','',
+'1. ביום 01/01/2027 התקיימה פגישה במסגרת דוח הביקורת בנושא ניהול צי הרכב, כלהלן:','',
+'מקום הפגישה: משרדי החברה',
+'משתתפים מטעם החברה: מנהל הלוגיסטיקה',
+'משתתפים מטעם המשרד: צוות הביקורת','',
+'2. רקע ומבנה האחריות',
+'פעילות ההפצה מתבצעת ממחסן החברה, והצי כולל משאיות ומלגזות. האחריות לטיפול בצי מוטלת על מנהל הלוגיסטיקה, יחד עם מנהלי ההפצה.','',
+'3. צי המשאיות והמלגזות',
+'בצי קיימות משאיות בבעלות החברה ומשאיות שכורות. כ־60% מהמלגזות שכורות, והיתר, כ־40%, בבעלות החברה.','',
+'**ביטוח המלגזות**',
+'לכל מלגזה קיים ביטוח, ו++מועדי החידוש אינם אחידים++. נמסר, כי הנושא נמצא בבדיקה.','',
+'4. תחזוקה וביקורת',
+'קצין התעבורה בודק כל משאית אחת לחודש ומוסר ==דוח ליקויים==, הכולל:',
+'\t- טיפולים עתידיים;',
+'\t- תקלות שאותרו בבדיקה;',
+'\t- החלפת צמיגים וטסטים עתידיים.','',
+'5. דרישת חומרים',
+'\t- קובץ האקסל לניהול הצי, עדכני למועד הפגישה;',
+'\t- דוחות הליקויים של קצין התעבורה;',
+'\t- פוליסות הביטוח של המלגזות.'
+].join('\n');
+function hlHtml(t){
+  // nested markers -> marks, escaped
+  let out='',i=0;const st={b:false,hl:false,gr:false};const s=String(t||'');
+  const open=()=> (st.gr?'<mark style="background:#b9f6a5">':'')+(st.hl?'<mark style="background:#fff176">':'')+(st.b?'<b>':'');
+  const close=()=> (st.b?'</b>':'')+(st.hl?'</mark>':'')+(st.gr?'</mark>':'');
+  while(i<s.length){
+    const two=s.slice(i,i+2);
+    if(two==='**'||two==='=='||two==='++'){
+      out+=close();
+      if(two==='**')st.b=!st.b; if(two==='==')st.hl=!st.hl; if(two==='++')st.gr=!st.gr;
+      out+=open();i+=2;continue;
+    }
+    let j=i+1;while(j<s.length&&!['**','==','++'].includes(s.slice(j,j+2)))j++;
+    out+=esc(s.slice(i,j));i=j;
+  }
+  out+=close();return out;
+}
+function renderDocPage(el,text){
+  const lines=String(text||'').split('\n');let html='';
+  for(let i=0;i<lines.length;i++){
+    const raw=lines[i];
+    const line=raw.replace(/\*\*/g,'').replace(/==/g,'').replace(/\+\+/g,'').trim();
+    if(!line)continue;
+    if(i===0){html+='<div class="t">'+esc(line)+'</div>';continue}
+    if(/^(מקום הפגישה|משתתפים מטעם החברה|משתתפים מטעם המשרד):/.test(line)){
+      const rows=[];let j=i;
+      while(j<lines.length&&/^(מקום הפגישה|משתתפים מטעם החברה|משתתפים מטעם המשרד):/.test(lines[j].trim())){
+        const m=lines[j].trim().match(/^([^:]+):\s*(.*)$/);rows.push(m);j++;
+      }
+      html+='<table>'+rows.map(m=>'<tr><td>'+esc(m[1]+':')+'</td><td>'+esc(m[2])+'</td></tr>').join('')+'</table>';
+      i=j-1;continue;
+    }
+    if(/^\*\*.+\*\*$/.test(raw.trim())){html+='<div class="sub2">'+esc(line)+'</div>';continue}
+    if(raw.startsWith('\t')||raw.startsWith('    ')){html+='<p class="item">'+hlHtml(raw.trim().replace(/^[-•]\s*/,''))+'</p>';continue}
+    if(/^\d+\.\s/.test(line)&&line.length<90&&!/[.:]$/.test(line)&&i>1){html+='<div class="h">'+esc(line)+'</div>';continue}
+    html+='<p>'+hlHtml(raw.trim())+'</p>';
+  }
+  el.innerHTML=html||'<p class="small">אין עדיין תרשומת לתצוגה.</p>';
+}
+function renderMemoPreview(){renderDocPage($('memoPreview'),$('memoText').value);const s=cur();if(s)renderQuality($('memoText').value,s)}
+function exportExampleDocx(){
+  const bytes=docxBytes(EXAMPLE_MEMO);
+  const saved=AndroidBridge.saveSharedFile('תרשומת פגישה בנושא ניהול צי הרכב מיום 1.1.2027 -מנהל הלוגיסטיקה- חברה לדוגמה בע״מ.docx',b64Of(bytes));
+  if(String(saved).startsWith('err:')){toast('יצירת הקובץ נכשלה');return}
+  AndroidBridge.shareFile(saved,'application/vnd.openxmlformats-officedocument.wordprocessingml.document','דוגמת תרשומת');
+}
+function useExampleAsStyle(){
+  const cur=$('styleSamples').value.trim();
+  $('styleSamples').value=(cur?cur+'\n\n---\n\n':'')+EXAMPLE_MEMO;
+  saveStyle();go('settings');
+}
+function styleStatus(){
+  const v=localStorage.getItem('tar_style')||'';
+  $('styleStatus').textContent=v?('נשמרו דוגמאות סגנון במכשיר ('+v.length.toLocaleString('he-IL')+' תווים). הן ישמשו בשיפור בסגנון שלי.'):'עדיין לא נשמרו דוגמאות סגנון. הדבק או ייבא תרשומת שלך.';
+}
+function importStyleFile(){if(window.AndroidBridge&&AndroidBridge.pickStyleFile)AndroidBridge.pickStyleFile();else toast('ייבוא קובץ אינו זמין בגרסה זו')}
+window.__styleFile=function(text,name){
+  if(!text){toast('לא ניתן לקרוא את הקובץ. נסה DOCX או TXT');return}
+  if(styleTarget==='auditFormat'){styleTarget='style';$('auditFormat').value=text.trim();saveAuditFormat();toast('פורמט דוח הביקורת יובא ונשמר במכשיר: '+name);return}
+  const cur=$('styleSamples').value.trim();
+  $('styleSamples').value=(cur?cur+'\n\n---\n\n':'')+text.trim();
+  saveStyle();toast('הדוגמה יובאה ונשמרה במכשיר: '+name);
+};
+function clearStyle(){
+  if(!confirm('למחוק את דוגמאות הסגנון מהמכשיר?'))return;
+  $('styleSamples').value='';localStorage.removeItem('tar_style');styleStatus();toast('הדוגמאות נמחקו');
+}
+/* ---- updates ---- */
+let pendingUpdate=null;
+async function checkUpdate(manual){
+  try{
+    const res=await fetch(VERSION_URL+'?t='+Date.now(),{cache:'no-store'});
+    const v=await res.json();
+    localStorage.setItem('tar_lastcheck',new Date().toLocaleString('he-IL')+' · גרסה בחנות '+v.versionName);
+    $('verLine').textContent='גרסה '+APP_VN+' · בדיקת עדכון אחרונה: '+localStorage.getItem('tar_lastcheck');
+    if(v.versionCode>APP_VC){pendingUpdate=v;$('updateText').textContent='גרסה '+v.versionName+': '+(v.changelog||'');$('updateModal').classList.add('on')}
+    else if(manual)toast('זו הגרסה העדכנית');
+  }catch(e){if(manual)toast('בדיקת העדכון נכשלה, נסה שוב עם אינטרנט')}
+}
+function closeUpdate(){$('updateModal').classList.remove('on')}
+async function doUpdate(){
+  if(!pendingUpdate)return;
+  closeUpdate();toast('מוריד עדכון…');
+  try{
+    const urls=pendingUpdate.apkBase64Parts||[pendingUpdate.apkBase64Url];
+    let b64='';
+    for(const u of urls){const r=await fetch(u+'?t='+Date.now(),{cache:'no-store'});b64+=(await r.text()).trim()}
+    const bin=atob(b64);const bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    const hash=await crypto.subtle.digest('SHA-256',bytes);
+    const hex=[...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,'0')).join('');
+    if(pendingUpdate.sha256&&hex!==pendingUpdate.sha256){toast('העדכון לא עבר אימות, לא הותקן');return}
+    AndroidBridge.beginApk('update.apk');
+    for(let i=0;i<b64.length;i+=393216)AndroidBridge.appendApkChunk('update.apk',b64.slice(i,i+393216));
+    if(!AndroidBridge.canInstall()){AndroidBridge.openInstallSettings();toast('אשר התקנה מהאפליקציה ולחץ עדכן שוב');return}
+    AndroidBridge.installSavedApk('update.apk');
+  }catch(e){toast('העדכון נכשל: '+e.message)}
+}
+window.__onAppResume=function(){checkUpdate(false)};
+/* init */
+renderSpeakers();renderList();refreshKeyStatus();['paste','live','imp'].forEach(pfx=>{const e=$(pfx+'Date');if(e&&!e.value)e.value=new Date().toISOString().slice(0,10);titlePreview(pfx)});pasteCount();renderDocPage($('examplePage'),EXAMPLE_MEMO);renderMemoPreview();
+$('styleSamples').value=localStorage.getItem('tar_style')||'';styleStatus();
+$('auditFormat').value=localStorage.getItem('tar_audit_format')||'';auditFormatStatus();renderAuditSources();renderAuditPreview();
+$('geminiKey').value=localStorage.getItem('tar_gemini')||'';
+$('openaiKey').value=localStorage.getItem('tar_openai')||'';
+$('verLine').textContent='גרסה '+APP_VN+(localStorage.getItem('tar_lastcheck')?' · בדיקת עדכון אחרונה: '+localStorage.getItem('tar_lastcheck'):'');
+if(window.AndroidBridge&&AndroidBridge.requestNotifyPermission)setTimeout(()=>AndroidBridge.requestNotifyPermission(),1500);
+checkUpdate(false);
+</script>
+</body>
+</html>
