@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='1.2.4',APP_VERSION_CODE=13;
+const APP_VERSION='1.2.5',APP_VERSION_CODE=14;
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/avira/version.json';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -514,7 +514,8 @@ function sendEvent(){
  shareText('🎉 פניית אירוע — אווירא צפת\n'+what+'\n'+who);
 }
 function shareApp(){
- shareText('🍕 אווירא צפת — פיצה מהטאבון בעיר העתיקה. הזמנות, תפריט והזמנת שולחן באפליקציה. '+RESTAURANT.address+' · '+RESTAURANT.phone);
+ if(window.AndroidBridge&&AndroidBridge.shareApk)AndroidBridge.shareApk();
+ else shareText('אווירא צפת — להתקנה');
 }
 
 /* ---------- ניהול ---------- */

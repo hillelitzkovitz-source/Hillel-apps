@@ -40,7 +40,7 @@ echo "== zipalign =="
 echo "== debug keystore + sign =="
 if [ ! -f debug.keystore ]; then
   keytool -genkeypair -v -keystore debug.keystore -storepass "$KS_PASS" -keypass "$KS_PASS" \
-    -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+    -alias "$KS_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
     -dname "CN=Android Debug,O=AviraPizza,C=IL" >/dev/null
 fi
 "$BT/apksigner" sign --ks debug.keystore --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" \
