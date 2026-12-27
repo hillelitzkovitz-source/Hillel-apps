@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מס־חכם</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1><img class="brand-logo" src="logo.png" alt="">מס־<span class="gold">חכם</span></h1>
+  <small>טופס 135 · הערכה בלבד</small>
+</header>
+<main id="app"></main>
+<nav class="tabs" id="tabs">
+  <button data-tab="clients"><span class="ic">👥</span>לקוחות</button>
+  <button data-tab="calc"><span class="ic">🧮</span>מחשבון</button>
+  <button data-tab="docs"><span class="ic">🗂️</span>מסמכים</button>
+  <button data-tab="report"><span class="ic">📄</span>דוח</button>
+  <button data-tab="settings"><span class="ic">⚙️</span>הגדרות</button>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modalRoot"></div>
+<script src="taxdata.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

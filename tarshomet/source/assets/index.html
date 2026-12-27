@@ -85,33 +85,33 @@ nav button.on{color:#ffe9b0;background:#ffffff1e}
 <body>
 <header>
   <div class="logo" aria-label="לוגו מבקר"><svg width="44" height="44" viewBox="0 0 64 64"><path d="M32 4 54 12v18c0 15-9 25-22 30C19 55 10 45 10 30V12Z" fill="#102034" stroke="#e8c87a" stroke-width="3"/><circle cx="28" cy="28" r="11" fill="none" stroke="#e8c87a" stroke-width="4"/><path d="m36 36 10 10" stroke="#e8c87a" stroke-width="5" stroke-linecap="round"/><path d="m22 28 4 4 8-9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  <div><h1>מְבַקֵּר</h1><div class="sub">ביקורת פנימית · תמלול · תרשומת · דוח ביקורת</div></div><div class="verchip">v3.0.0</div>
+  <div><h1>מְבַקֵּר</h1><div class="sub">ביקורת פנימית</div></div><div class="verchip">v3.0.1</div>
 </header>
 <main>
 <!-- HOME -->
 <section id="scr-home" class="screen on">
   <div class="card hero">
-    <div class="eyebrow">מהקלטה לתרשומת מוכנה לחתימה</div>
-    <h2>שיחה אחת. שני קבצים מסודרים.</h2>
-    <p class="lede">האפליקציה מתמללת, מסנתזת לתרשומת בפורמט המדויק שלך — כותרת, טבלת משתתפים, כותרות ממוספרות, ממצאים בירוק בהיר, מסמכים בצהוב בפעם הראשונה ודרישת חומרים בסוף — ומשתפת תמלול + תרשומת יחד.</p>
+    <div class="eyebrow">מהקלטה לתרשומת</div>
+    <h2>שיחה אחת. שני קבצים.</h2>
+    <p class="lede">תמלול + תרשומת, מוכנים לשיתוף.</p>
     <div class="steps">
-      <div class="step"><b>1</b><span>מקליטים או מעלים</span><small>חי, קובץ, או תמלול מוכן</small></div>
-      <div class="step"><b>2</b><span>התרשומת נכתבת</span><small>ניסוח פורמלי, לא דיבורי</small></div>
-      <div class="step"><b>3</b><span>בודקים ומשתפים</span><small>שני DOCX בלחיצה אחת</small></div>
+      <div class="step"><b>1</b><span>מקליטים / מעלים</span></div>
+      <div class="step"><b>2</b><span>נכתבת תרשומת</span></div>
+      <div class="step"><b>3</b><span>בודקים ומשתפים</span></div>
     </div>
     <div class="tiles">
-      <button class="tile primary" onclick="go('live')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e8c87a" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><b>תמלול חי</b><small>מדברים, והטקסט נכתב בעברית בזמן אמת</small></button>
-      <button class="tile goldtile" onclick="go('import')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e8c87a" stroke-width="2" stroke-linecap="round"><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3M12 4v11M7 10l5 5 5-5"/></svg></span><b>קובץ הקלטה</b><small>מעלים הקלטה קיימת — תמלול ותרשומת לבד</small></button>
-      <button class="tile" onclick="go('paste')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e8c87a" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg></span><b>תמלול מוכן</b><small>מדביקים תמלול מכל מקום, מקבלים רק תרשומת</small></button>
-      <button class="tile" onclick="go('audit')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e8c87a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><b>דוח ביקורת</b><small>מהתרשומות: ממצאים, המלצות ודרישת חומרים</small></button>
+      <button class="tile primary" onclick="go('live')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e8c87a" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><b>תמלול חי</b><small>עברית, בזמן אמת</small></button>
+      <button class="tile goldtile" onclick="go('import')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e8c87a" stroke-width="2" stroke-linecap="round"><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3M12 4v11M7 10l5 5 5-5"/></svg></span><b>קובץ הקלטה</b><small>תמלול + תרשומת</small></button>
+      <button class="tile" onclick="go('paste')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e8c87a" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg></span><b>תמלול מוכן</b><small>תרשומת בלבד</small></button>
+      <button class="tile" onclick="go('audit')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e8c87a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><b>דוח ביקורת</b><small>מהתרשומות</small></button>
     </div>
     <div class="big" style="margin-top:11px">
       <button class="btn ghost" onclick="quickPaste()">הדבק תמלול מהלוח</button>
-      <button class="btn ghost" onclick="go('example')">דוגמת תרשומת בפורמט שלי</button>
+      <button class="btn ghost" onclick="go('example')">דוגמת תרשומת</button>
     </div>
     <p class="small" id="homeStatus" style="margin-top:12px"></p>
   </div>
-  <div class="card"><h2>השיחות והתרשומות שלי</h2><div id="sessList"></div></div>
+  <div class="card"><h2>השיחות שלי</h2><div id="sessList"></div></div>
 </section>
 
 <!-- LIVE -->
@@ -382,7 +382,7 @@ nav button.on{color:#ffe9b0;background:#ffffff1e}
 <div class="toast" id="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VC=19, APP_VN='3.0.0';
+const APP_VC=20, APP_VN='3.0.1';
 const VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/version.json';
 let sessions=[]; try{sessions=JSON.parse(localStorage.getItem('tar_sessions')||'[]')}catch(e){sessions=[]}
 let currentId=null, stack=['home'];

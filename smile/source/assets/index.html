@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>חיוך — צחצוח נכון</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="logo">🦷</div>
+  <div class="grow"><div class="app-name">חיוך</div><div class="app-sub">צחצוח נכון</div></div>
+  <button class="icon-btn" onclick="toggleTheme()" aria-label="מצב כהה/בהיר">◐</button>
+</header>
+<main>
+  <section class="screen active" id="scr-home"></section>
+  <section class="screen" id="scr-timer"></section>
+  <section class="screen" id="scr-learn"></section>
+  <section class="screen" id="scr-rules"></section>
+  <section class="screen" id="scr-progress"></section>
+</main>
+<nav id="tabbar">
+  <button class="tab active" data-scr="home" onclick="go('home')"><span class="tab-ic">⌂</span>בית</button>
+  <button class="tab" data-scr="timer" onclick="go('timer')"><span class="tab-ic">◷</span>טיימר</button>
+  <button class="tab" data-scr="learn" onclick="go('learn')"><span class="tab-ic">▶</span>סרטונים</button>
+  <button class="tab" data-scr="rules" onclick="go('rules')"><span class="tab-ic">✦</span>כללים</button>
+  <button class="tab" data-scr="progress" onclick="go('progress')"><span class="tab-ic">★</span>התקדמות</button>
+</nav>
+<div id="modal" class="hidden"><div id="modalCard"></div></div>
+<div id="toast" class="hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>
