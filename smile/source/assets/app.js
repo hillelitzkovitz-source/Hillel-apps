@@ -1,6 +1,6 @@
 'use strict';
 /* חיוך 1.1.0 — צחצוח נכון לפי הנחיות משרד הבריאות, ADA ו-NHS */
-const APP_VERSION='1.1.2', APP_VERSION_CODE=4;
+const APP_VERSION='1.1.3', APP_VERSION_CODE=5;
 const VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/smile/version.json';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -466,7 +466,7 @@ function renderProgress(){
   '<button class="btn small" style="margin-top:12px" onclick="saveCareDates()">שמור תאריכים</button></div>'+
   '<div class="card"><h2>אודות</h2><p class="note">חיוך גרסה '+APP_VERSION+' · כל הנתונים נשמרים במכשיר בלבד.<br>'+
   'ההנחיות לפי משרד הבריאות, ADA ו־NHS. אינו תחליף לרופא שיניים.</p>'+
-  '<div class="row"><button class="btn small ghost" onclick="checkUpdate(true)">בדוק עדכון</button></div>'+
+  '<div class="row"><button class="btn small ghost" onclick="checkUpdate(true)">בדוק עדכון</button>'+'<button class="btn small" onclick="shareApk()">שתף את האפליקציה</button></div>'+
   '<p class="note" id="updateStatus"></p></div>';
 }
 function toggleReminders(){S.remindersOn=!S.remindersOn;save();applyReminders();render();}
@@ -563,3 +563,5 @@ window.__onAppResume=function(){checkUpdate(false);};
 applyTheme();
 render();
 setTimeout(()=>checkUpdate(false),1200);
+
+function shareApk(){if(window.AndroidBridge&&AndroidBridge.shareApk)AndroidBridge.shareApk();else toast('השיתוף אינו זמין בגרסה זו');}
