@@ -1541,8 +1541,8 @@ function wipeAll(){try{localStorage.removeItem(LS);}catch(e){}
  pendingUpdate=null;closeSheet();go("diary");toast("כל הנתונים נמחקו");}
 function ensureSync(){/* replaced by sync script below if present */}
 /* ================= אודות ועדכונים מ־GitHub ================= */
-const APP_VERSION="1.4.2";
-const APP_VERSION_CODE=12;
+const APP_VERSION="1.4.3";
+const APP_VERSION_CODE=13;
 const DEFAULT_VERSION_URL="https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/version.json";
 let pendingUpdate=null;
 /* אבחון בדיקת עדכון: נשמר במכשיר ומוצג בכרטיס האודות, כדי שאפשר יהיה
@@ -1576,11 +1576,13 @@ async function fetchVersionJson(){
  const r=await fetchT(DEFAULT_VERSION_URL+"?t="+Date.now(),10000,{cache:"no-store"});
  if(!r.ok)throw new Error("HTTP "+r.status);
  return await r.json();}
+function shareApp(){try{if(window.AndroidBridge&&AndroidBridge.shareApk){AndroidBridge.shareApk();return}}catch(e){}toast("השיתוף לא זמין בגרסה זו");}
 function updateCardHTML(){
  return `<div class="card"><h3>ℹ️ אודות ועדכונים</h3>
   <p class="muted small">פולס <span class="num">${APP_VERSION}</span></p>
   <p class="muted small"></p>
   <button class="btn block" onclick="checkUpdate()">בדיקת עדכון</button>
+  <button class="btn ghost block" style="margin-top:10px" onclick="shareApp()">שתף את האפליקציה</button>
   <p class="muted small" id="updateDiag" style="margin-top:8px">${esc(updateDiagText())}</p>
   <div id="updateStatus" style="margin-top:10px"></div>
 </div>`;
