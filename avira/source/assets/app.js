@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='1.2.5',APP_VERSION_CODE=14;
+const APP_VERSION='1.3.0',APP_VERSION_CODE=15;
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/avira/version.json';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -49,7 +49,11 @@ let curCat='הכל',adminUnlocked=false,appliedCoupon=state.appliedCoupon||null,
 let cartForm={};let adminFails=0,adminLockUntil=0;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add('hidden'),2600);
  if(window.AndroidBridge&&AndroidBridge.vibrate)AndroidBridge.vibrate(25);}
-function go(scr){if(scr!=='more'&&adminUnlocked)adminUnlocked=false;curScr=scr;document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+function setManager(on){adminUnlocked=!!on;document.body.classList.toggle('manager',adminUnlocked);
+ const tab=document.querySelector('[data-scr="station"]');if(tab)tab.classList.toggle('hidden',!adminUnlocked);}
+function go(scr){
+ if(scr==='station'&&!adminUnlocked){toast('עמדת ההזמנות והמדפסות למנהל בלבד — הכניסו קוד ניהול');scr='more';}
+ if(['home','menu','cart'].includes(scr)&&adminUnlocked)setManager(false);curScr=scr;document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
  $('#scr-'+scr).classList.add('active');
  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.scr===scr));
  window.scrollTo(0,0);
@@ -68,7 +72,9 @@ function appBack(){
  const modal=$('#modal');
  if(modal&&!modal.classList.contains('hidden')){closeModal();return true;}
  // 3. ניהול מסעדה פתוח במסך ״עוד״ — ננעל לפני יציאה מהמסך
- if(curScr==='more'&&adminUnlocked){adminUnlocked=false;renderAdmin();return true;}
+ if(window.__promoOpen){closePromo();return true;}
+ if(curScr==='station'){go('more');return true;}
+ if(curScr==='more'&&adminUnlocked){setManager(false);renderAdmin();return true;}
  // 4. כל מסך אחר (תפריט / הזמנה וקופה / עוד) — חזרה לבית. תוכן הסל נשמר.
  if(curScr!=='home'){go('home');return true;}
  // 5. שורש (בית) — לא מטופל כאן, האפליקציה נסגרת
@@ -112,7 +118,7 @@ function itemCard(it){
  const fav=state.favorites.includes(it.id);
  return '<div class="item" role="button" tabindex="0" aria-label="'+esc(it.name)+'" onclick="openItem(\''+it.id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openItem(\''+it.id+'\')}"><div class="item-img-wrap">'+
  (it.img?'<img src="'+esc(it.img)+'" alt="'+esc(it.name)+'" loading="lazy" onerror="this.style.display=\'none\'">':'<div class="noimg">🍷</div>')+
- ((it.available===false)?'<span class="pop-tag" style="background:#c0392b">אזלה</span>':it.pop?'<span class="pop-tag">אהוב במיוחד</span>':'')+'</div><div class="item-body">'+
+ (it.pop?'<span class="pop-tag">אהוב במיוחד</span>':'')+'</div><div class="item-body">'+
  '<div class="item-name">'+esc(it.name)+'</div><div class="item-desc">'+esc(it.desc||'')+'</div>'+
   '<div class="item-foot"><span class="price">'+(it.info?'שאל את המלצר/ית':money(it.price))+'</span>'+
  '<span><button class="fav-btn'+(fav?' on':'')+'" onclick="event.stopPropagation();toggleFav(\''+it.id+'\')" aria-label="מועדף: '+esc(it.name)+'">♥</button>'+
@@ -125,10 +131,10 @@ function renderHome(){
  renderOpenBadge();
  const pop=state.menu.filter(i=>i.pop&&i.available!==false);
  const favs=state.menu.filter(i=>state.favorites.includes(i.id)&&i.available!==false);
- $('#scr-home').innerHTML=(window.closureBannerHtml?closureBannerHtml():'')+
+ $('#scr-home').innerHTML=(window.closureBannerHtml?closureBannerHtml():'')+(window.promoBannerHtml?promoBannerHtml():'')+
  '<div class="hero"><img src="img/hero.jpg" alt="פיצות אווירא"><div class="hero-grad"></div>'+
  '<div class="hero-txt"><h1>אווירא · צפת</h1><p>'+esc(RESTAURANT.tagline)+'</p></div></div>'+
- '<div class="badges"><span class="badge">🕎 <b>בד״צ צפת</b></span><span class="badge">🍕 טאבון אבן מסורתי</span>'+
+ '<h2 class="sec" style="margin:16px 2px 4px">מה בא לך היום</h2><div class="badges"><span class="badge">🕎 <b>בד״צ צפת</b></span><span class="badge">🍕 טאבון אבן מסורתי</span>'+
  '<span class="badge">⏳ תפיחה 24–48 שעות</span></div>'+
  '<div class="savta"><img src="img/atmosphere.jpg" alt="המרפסת של סבתא"><div><h3>המרפסת של סבתא</h3>'+
  '<p>קפה ותה חינם, להרגיש בבית.<br><span class="quote">״אף אחד לא זר״</span> — סבתא אסתר</p></div></div>'+
@@ -159,7 +165,7 @@ function hoursCard(){
 /* ---------- תפריט ---------- */
 function renderMenu(){
  const cats=['הכל','מועדפים'].concat(CATEGORIES);
- let items=state.menu.slice();
+ let items=state.menu.filter(i=>i.available!==false);
  if(curCat==='מועדפים')items=items.filter(i=>state.favorites.includes(i.id));
  else if(curCat!=='הכל')items=items.filter(i=>i.cat===curCat);
  $('#scr-menu').innerHTML=(window.closureBannerHtml?closureBannerHtml():'')+'<h2 class="sec" style="margin-top:4px">התפריט</h2>'+
@@ -522,13 +528,13 @@ function shareApp(){
 function renderAdmin(){
  const el=$('#adminCard');if(!el)return;
  if(!adminUnlocked){
-  el.innerHTML='<h3>🔐 ניהול מסעדה</h3><p class="note">עריכת תפריט, מחירים, שעות ודמי משלוח (נשמר במכשיר זה).</p>'+
+  el.innerHTML='<h3>🔐 מצב מנהל</h3><p class="note">לקוחות לא רואים את עמדת ההזמנות והמדפסות. כניסה בקוד פותחת ניהול, מלאי, מבצעים ועמדה.</p>'+
   '<div class="row"><input id="adminPin" dir="ltr" type="password" inputmode="numeric" placeholder="קוד ניהול">'+
   '<button class="btn small" style="flex:0 0 auto" onclick="unlockAdmin()">כניסה</button></div>';
   return;
  }
  const s=state.settings;
- el.innerHTML='<h3>🔐 ניהול מסעדה</h3>'+(window.closureAdminHtml?closureAdminHtml():'')+
+ el.innerHTML='<h3>🔐 עמדת מנהל</h3><p class="note">הזמנות ומדפסות בלשונית ״עמדה״ · מלאי ומבצעים כאן. מעבר למסך לקוח נועל את הניהול.</p><div class="row"><button class="btn small" onclick="go(\'station\')">🧾 לעמדת ההזמנות והמדפסות</button></div>'+(window.closureAdminHtml?closureAdminHtml():'')+
  '<div class="row"><div><label class="f">דמי משלוח ₪</label><input id="admFee" type="number" value="'+s.deliveryFee+'"></div>'+
  '<div><label class="f">מינימום משלוח ₪</label><input id="admMin" type="number" value="'+s.minOrder+'"></div>'+
  '<div><label class="f">קוד ניהול חדש</label><input id="admPin" dir="ltr" inputmode="numeric" placeholder="השאר ריק בלי שינוי"></div></div>'+
@@ -548,11 +554,11 @@ function renderAdmin(){
  '<button class="btn ghost" onclick="exportBackup()">ייצוא גיבוי</button>'+
  '<button class="btn ghost" onclick="document.getElementById(\'importInput\').click()">ייבוא גיבוי</button></div>'+
  '<div class="row" style="margin-top:10px"><button class="btn ghost" onclick="if(confirm(\'לאפס תפריט ושעות לברירת המחדל?\')){state.menu=JSON.parse(JSON.stringify(DEFAULT_MENU));state.hours=JSON.parse(JSON.stringify(DEFAULT_HOURS));save();renderAdmin();toast(\'אופס\')}">איפוס תפריט ושעות</button>'+
- '<button class="btn ghost" onclick="adminUnlocked=false;renderAdmin()">יציאה מניהול</button></div>';
+ '<button class="btn ghost" onclick="setManager(false);renderAdmin()">יציאה מניהול (חזרה למצב לקוח)</button></div>';
 }
 function unlockAdmin(){
  if(Date.now()<adminLockUntil){toast('יותר מדי ניסיונות — נסו שוב בעוד דקה');return;}
- if($('#adminPin').value===state.settings.adminPin){adminFails=0;adminUnlocked=true;renderAdmin();toast('ברוך הבא לניהול ✓');}
+ if($('#adminPin').value===state.settings.adminPin){adminFails=0;setManager(true);renderAdmin();toast('ברוך הבא לניהול ✓ העמדה והמדפסות פתוחות עכשיו');if(window.__pendingStation){window.__pendingStation=false;go('station');}}
  else{if(++adminFails>=5){adminFails=0;adminLockUntil=Date.now()+60000;toast('יותר מדי ניסיונות — הניהול ננעל לדקה');}
   else toast('קוד שגוי');}
 }
@@ -573,7 +579,7 @@ function saveAdmin(){
   it.name=$('#admName'+i).value.trim()||it.name;
   it.price=Math.max(0,+$('#admPrice'+i).value||0);
   it.available=$('#admAvail'+i).checked;});
- save();renderOpenBadge();toast('השינויים נשמרו ✓');
+ save();if(window.syncSoldOut)syncSoldOut();renderOpenBadge();toast('השינויים נשמרו ✓ מוצר שנסגר נעלם אצל לקוחות במכשיר זה; לפרסום לכולם לחצו ״פרסם מצב לכל הלקוחות״');
 }
 function exportBackup(){
  const copy=JSON.parse(JSON.stringify(state));delete copy.settings.adminPin;
@@ -783,5 +789,5 @@ async function downloadUpdate(){
 /* ---------- אתחול ---------- */
 renderHome();
 setInterval(()=>{if(!document.hidden)renderOpenBadge();},60000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&adminUnlocked){adminUnlocked=false;if(curScr==='more')renderAdmin();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&adminUnlocked){setManager(false);if(curScr==='more')renderAdmin();if(curScr==='station')go('home');}});
 setTimeout(autoCheckUpdate,900); /* בכל פתיחה קרה */

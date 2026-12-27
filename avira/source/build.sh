@@ -39,11 +39,11 @@ echo "== zipalign =="
 
 echo "== debug keystore + sign =="
 if [ ! -f debug.keystore ]; then
-  keytool -genkeypair -v -keystore debug.keystore -storepass "$KS_PASS" -keypass "$KS_PASS" \
-    -alias "$KS_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
+  keytool -genkeypair -v -keystore debug.keystore -storepass "$KEYSTORE_PASS" -keypass "$KEYSTORE_PASS" \
+    -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
     -dname "CN=Android Debug,O=AviraPizza,C=IL" >/dev/null
 fi
-"$BT/apksigner" sign --ks debug.keystore --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" \
+"$BT/apksigner" sign --ks debug.keystore --ks-pass "pass:$KEYSTORE_PASS" --key-pass "pass:$KEYSTORE_PASS" \
   --out build/avira-pizza.apk build/app-aligned.apk
 
 echo "== verify =="

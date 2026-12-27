@@ -50,7 +50,7 @@ function pollOrderInbox(){
   }
  }catch(e){}
 }
-window.__onSharedText=function(){pollOrderInbox();if(curScr!=='station')go('station');};
+window.__onSharedText=function(){pollOrderInbox();if(adminUnlocked){if(curScr!=='station')go('station');}else{window.__pendingStation=true;go('more');toast('התקבלה הזמנה — הכניסו קוד מנהל כדי לפתוח את העמדה');}};
 setInterval(()=>{if(curScr==='station'&&!document.hidden)pollOrderInbox();},5000);
 function setOrderStatus(id,status){
  const o=station.orders.find(x=>x.id===id);if(!o)return;
@@ -249,7 +249,7 @@ function renderStation(){
   '<button class="btn small" onclick="printOrder(\''+o.id+'\',\'pizza\')">🖨️ פיצה</button>'+
   '<button class="btn small tomato" onclick="printOrderBoth(\''+o.id+'\')">🖨️ הדפס לשניהם</button>'+
   (o.phone?'<button class="btn small ghost" onclick="openUrl(\'tel:'+esc(o.phone.replace(/[^0-9+]/g,''))+'\')">☎ לקוח</button>'+
-   '<button class="btn small ghost" onclick="openUrl(\'https://wa.me/'+esc(o.phone.replace(/\D/g,'').replace(/^0/,'972'))+'\')">💬 לקוח</button>':'')+
+   '' :'')+
   '<button class="btn small ghost" onclick="deleteStationOrder(\''+o.id+'\')">מחק</button></div></div>';
  el.innerHTML='<h2 class="sec" style="margin-top:4px">🧾 עמדת הזמנות</h2>'+
  '<p class="note">לטלפון ייעודי במסעדה: ההזמנות מגיעות לכאן, העובדים לא נוגעים בטלפונים שלהם, והבון מודפס במטבח ובעמדת הפיצה.</p>'+
@@ -290,7 +290,7 @@ pollOrderInbox();
 /* ===== סגירת הזמנות על ידי מנהל + מצב מרוחק ===== */
 let closure={closed:false,deliveryClosed:false,pickupClosed:false,
  message:'ההזמנות סגורות כרגע עקב עומס / נגמר המלאי. נשמח לקבל אתכם בהמשך!',
- reopenAt:'',updatedAt:0,githubToken:''};
+ reopenAt:'',updatedAt:0,githubToken:'',soldOut:[],promo:{active:false,title:'מבצע היום',text:'',button:'להזמנה מהתפריט',from:'',until:'',updatedAt:0}};
 try{const c=JSON.parse(localStorage.getItem('avira_closure'));
  if(c&&typeof c==='object')closure=Object.assign(closure,c);}catch(e){}
 function saveClosure(){try{localStorage.setItem('avira_closure',JSON.stringify(closure));}catch(e){}}
@@ -300,13 +300,82 @@ async function fetchRemoteClosure(){
   const r=await fetchTimeout(STATUS_URL+'?t='+Date.now(),{cache:'no-store'},8000);
   if(!r.ok)return;
   const s=await r.json();
-  if(s&&typeof s==='object'&&(+s.updatedAt||0)>=(+closure.updatedAt||0)){
+  if(s&&typeof s==='object'&&(+s.updatedAt||0)>(+closure.updatedAt||0)){
    const keepToken=closure.githubToken;
-   closure=Object.assign(closure,s);closure.githubToken=keepToken;saveClosure();
-   if(curScr==='home')renderHome();if(curScr==='cart')renderCart();if(curScr==='menu')renderMenu();
+   closure=Object.assign(closure,s);closure.githubToken=keepToken;
+   if(!Array.isArray(closure.soldOut))closure.soldOut=[];
+   if(!closure.promo||typeof closure.promo!=='object')closure.promo={active:false,title:'',text:'',button:'',from:'',until:'',updatedAt:0};
+   applyRemoteMenuState();saveClosure();
+   if(curScr==='home')renderHome();if(curScr==='cart')renderCart();if(curScr==='menu')renderMenu();maybeShowPromo();
   }
  }catch(e){}
 }
+
+function applyRemoteMenuState(){
+  const sold=new Set(closure.soldOut||[]);
+  let changed=false;
+  state.menu.forEach(it=>{const av=!sold.has(it.id);if(it.available!==av){it.available=av;changed=true;}});
+  const before=state.cart.length;
+  state.cart=state.cart.filter(l=>{const it=state.menu.find(i=>i.id===l.itemId);return it&&it.available!==false;});
+  if(changed||state.cart.length!==before)save();
+}
+function syncSoldOut(){closure.soldOut=state.menu.filter(i=>i.available===false).map(i=>i.id);
+  closure.soldOut=state.menu.filter(i=>i.available===false).map(i=>i.id);
+ if($('#promoTitle')){const prev=closure.promo||{};
+  closure.promo={active:$('#promoActive').checked,title:$('#promoTitle').value.trim(),
+   text:$('#promoText').value.trim(),button:$('#promoButton').value.trim()||'להזמנה מהתפריט',
+   from:$('#promoFrom').value,until:$('#promoUntil').value,
+   updatedAt:(prev.title!==$('#promoTitle').value.trim()||prev.text!==$('#promoText').value.trim()||prev.active!==$('#promoActive').checked)?Date.now():(prev.updatedAt||Date.now())};}
+ closure.updatedAt=Date.now();saveClosure();}
+function toggleSoldOut(id){
+  const it=state.menu.find(i=>i.id===id);if(!it)return;
+  it.available=it.available===false;save();syncSoldOut();renderAdmin();
+  toast(it.available?('״'+it.name+'״ חזר לתפריט הלקוחות ✓'):('״'+it.name+'״ נסגר ונעלם מתפריט הלקוחות במכשיר זה. לכולם: ״פרסם מצב לכל הלקוחות״'));
+}
+function promoLive(){
+  const p=closure.promo||{};if(!p.active||!(p.title||p.text))return false;
+  const today=new Date().toISOString().slice(0,10);
+  if(p.from&&today<p.from)return false;
+  if(p.until&&today>p.until)return false;
+  return true;
+}
+function promoBannerHtml(){
+  if(!promoLive())return '';
+  const p=closure.promo;
+  return '<div class="promo-banner" role="button" tabindex="0" onclick="go(\'menu\')"><div><b>'+esc(p.title||'מבצע היום')+'</b>'+
+   (p.text?'<span>'+esc(p.text)+'</span>':'')+'</div><span class="promo-cta">'+esc(p.button||'להזמנה')+' ‹</span></div>';
+}
+window.__promoOpen=false;
+function closePromo(){window.__promoOpen=false;const m=$('#modal');if(m){m.classList.add('hidden');$('#modalCard').innerHTML='';}}
+function maybeShowPromo(){
+  if(!promoLive()||adminUnlocked||curScr!=='home')return;
+  const p=closure.promo, key=String(p.updatedAt||closure.updatedAt||'')+'|'+(p.title||'')+'|'+(p.text||'');
+  try{if(localStorage.getItem('avira_promo_seen')===key)return;localStorage.setItem('avira_promo_seen',key);}catch(e){}
+  window.__promoOpen=true;
+  const m=$('#modal');m.classList.remove('hidden');
+  $('#modalCard').innerHTML='<div class="promo-pop"><div class="promo-fire">🔥</div><h2>'+esc(p.title||'מבצע היום')+'</h2>'+
+   (p.text?'<p>'+esc(p.text)+'</p>':'')+
+   '<div class="row"><button class="btn tomato" onclick="closePromo();go(\'menu\')">'+esc(p.button||'להזמנה מהתפריט')+'</button>'+
+   '<button class="btn ghost" onclick="closePromo()">אחר כך</button></div></div>';
+}
+function promoAdminHtml(){
+  const p=closure.promo||{};
+  return '<div style="border:2px solid var(--tomato);border-radius:14px;padding:14px;margin:14px 0">'+
+  '<h3>🔥 באנר מבצעים ללקוחות</h3><p class="note">קופץ פעם אחת לכל גרסת מבצע בכניסת לקוח, וגם מופיע כבאנר בבית. עריכה כאן; לפרסום לכולם לחצו ״פרסם מצב לכל הלקוחות״ למטה.</p>'+
+  '<label class="f"><input type="checkbox" id="promoActive" style="width:auto" '+(p.active?'checked':'')+'> המבצע פעיל ללקוחות</label>'+
+  '<label class="f">כותרת</label><input id="promoTitle" value="'+esc(p.title||'')+'" placeholder="מבצע היום">'+
+  '<label class="f">טקסט</label><textarea id="promoText" placeholder="מה המבצע, בלי להבטיח מה שלא קיים">'+esc(p.text||'')+'</textarea>'+
+  '<label class="f">טקסט כפתור</label><input id="promoButton" value="'+esc(p.button||'להזמנה מהתפריט')+'">'+
+  '<div class="row"><div><label class="f">מתאריך</label><input id="promoFrom" type="date" value="'+esc(p.from||'')+'"></div>'+
+  '<div><label class="f">עד תאריך</label><input id="promoUntil" type="date" value="'+esc(p.until||'')+'"></div></div></div>'+
+  '<div style="border:2px solid var(--blue);border-radius:14px;padding:14px;margin:14px 0">'+
+  '<h3>📦 מלאי — מוצר שנגמר סוגרים בלחיצה</h3><p class="note">מוצר סגור נעלם מיד מתפריט הלקוחות במכשיר זה. כדי שייעלם אצל כל הלקוחות, פרסמו את המצב (כפתור הפרסום למטה) — כל אפליקציה קוראת אותו בפתיחה, בלי שרת חדש.</p>'+
+  state.menu.map(it=>'<div class="admin-item"><b style="flex:1">'+esc(it.name)+'</b>'+
+   '<span class="note">'+(it.available===false?'סגור · לא נראה ללקוחות':'פתוח')+'</span>'+
+   '<button class="btn small '+(it.available===false?'green':'tomato')+'" style="flex:0 0 auto" onclick="toggleSoldOut(\''+it.id+'\')">'+(it.available===false?'פתח מוצר':'סגור — נגמר')+'</button></div>').join('')+
+  '</div>';
+}
+
 function closureBlocks(type){
  if(closure.closed)return true;
  if(type==='delivery'&&closure.deliveryClosed)return true;
@@ -324,7 +393,7 @@ function closureBannerHtml(){
   '<div class="row"><button class="btn small ghost" onclick="callRestaurant()">☎ התקשרו למסעדה</button></div></div>';
 }
 function closureAdminHtml(){
- return '<div style="border:2px solid #c0392b;border-radius:14px;padding:14px;margin:14px 0">'+
+ return promoAdminHtml()+'<div style="border:2px solid #c0392b;border-radius:14px;padding:14px;margin:14px 0">'+
  '<h3>⛔ סגירת הזמנות (מנהל)</h3>'+
  '<p class="note">כשנגמר המלאי או עמוס מדי. שימו לב: סגירה במכשיר הזה בלבד לא סוגרת מיד אצל כל הלקוחות. כדי לסגור לכולם, פרסמו את המצב ל־GitHub עם טוקן מנהל, וכל אפליקציה תקרא אותו בפתיחה.</p>'+
  '<label class="f"><input type="checkbox" id="clClosed" style="width:auto" '+(closure.closed?'checked':'')+'> סגור להזמנות לגמרי</label>'+
@@ -362,15 +431,15 @@ async function publishClosureRemote(){
   if(g.ok){const j=await g.json();sha=j.sha;}
   const payload={closed:closure.closed,deliveryClosed:closure.deliveryClosed,
    pickupClosed:closure.pickupClosed,message:closure.message,
-   reopenAt:closure.reopenAt,updatedAt:closure.updatedAt};
+   reopenAt:closure.reopenAt,updatedAt:closure.updatedAt,soldOut:closure.soldOut||[],promo:closure.promo||{active:false}};
   const body={message:'אווירא מצב הזמנות',branch:'main',
    content:btoa(unescape(encodeURIComponent(JSON.stringify(payload,null,1))))};
   if(sha)body.sha=sha;
   const r=await fetchTimeout(api,{method:'PUT',headers,
    body:JSON.stringify(body)},15000);
-  if(r.ok)el.textContent='פורסם ✓ כל אפליקציה שתיפתח תקרא את המצב החדש.';
+  if(r.ok)el.textContent='פורסם ✓ סגירות, מוצרים שנגמרו והמבצע ייקראו בכל אפליקציה שתיפתח.';
   else{const j=await r.json().catch(()=>({}));
    el.textContent='הפרסום נכשל: '+((j&&j.message)||('HTTP '+r.status))+' — בדקו שהטוקן תקף ויש לו הרשאת כתיבה למאגר.';}
  }catch(e){el.textContent='הפרסום נכשל: '+e.message;}
 }
-setTimeout(fetchRemoteClosure,1500);
+setTimeout(fetchRemoteClosure,1500);setTimeout(maybeShowPromo,2200);
