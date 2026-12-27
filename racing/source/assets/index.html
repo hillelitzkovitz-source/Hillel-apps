@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>דריפט — מרוץ לילה</title>
+<style>
+:root{--cyan:#00e5ff;--pink:#ff2ea6;--violet:#b537f2;--gold:#ffb300;--ink:#000;--glass:rgba(0,0,0,.74);--line:rgba(0,229,255,.38);--txt:#f2f7ff;--mut:#a9bde0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--ink);font-family:"Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;color:var(--txt);touch-action:none}
+#gl{position:fixed;inset:0}
+canvas{display:block}
+/* ---------- מסכים ומעברים ---------- */
+.screen{position:fixed;inset:0;display:none;flex-direction:column;z-index:20}
+.screen.on{display:flex}
+.screen.enter{animation:scrIn .38s cubic-bezier(.2,.9,.25,1)}
+@keyframes scrIn{from{opacity:0;transform:translateY(14px) scale(.995)}to{opacity:1;transform:none}}
+.panel{background:radial-gradient(90% 70% at 88% 0%,rgba(255,46,166,.16),transparent 55%),radial-gradient(90% 70% at 8% 100%,rgba(0,229,255,.14),transparent 55%),linear-gradient(160deg,rgba(0,0,0,.96),rgba(10,2,14,.96));backdrop-filter:blur(10px)}
+.btn{border:0;border-radius:14px;padding:13px 20px;font-size:18px;font-weight:800;color:#fff;background:linear-gradient(120deg,var(--pink),var(--violet) 52%,#0099c9);box-shadow:0 8px 26px rgba(255,46,166,.45),0 4px 18px rgba(0,229,255,.28),inset 0 1px 0 rgba(255,255,255,.35);cursor:pointer;font-family:inherit;transition:transform .12s,filter .12s}
+.btn:active{transform:scale(.96);filter:brightness(1.15)}
+.btn.alt{background:linear-gradient(160deg,rgba(8,8,16,.94),rgba(0,0,0,.94));box-shadow:0 6px 18px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14);border:1px solid var(--line)}
+.btn.gold{background:linear-gradient(120deg,#0099c9,var(--violet) 48%,var(--pink));box-shadow:0 8px 26px rgba(0,229,255,.35),0 6px 22px rgba(255,46,166,.4),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn.small{padding:9px 15px;font-size:15.5px;border-radius:11px}
+.btn:disabled{opacity:.42;filter:grayscale(.5)}
+.btn.selBtn{outline:3px solid var(--cyan);box-shadow:0 0 18px rgba(0,229,255,.65)}
+h1.logo{font-size:min(11vw,76px);margin:0;line-height:1.02;font-weight:900;font-style:italic;letter-spacing:-.5px;background:linear-gradient(92deg,var(--pink) 4%,var(--violet) 48%,var(--cyan) 96%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 18px rgba(255,46,166,.55)) drop-shadow(0 0 26px rgba(0,229,255,.3))}
+.logoImg{display:block;filter:drop-shadow(0 10px 34px rgba(255,46,166,.35)) drop-shadow(0 6px 30px rgba(0,229,255,.3))}
+.brandRow{display:flex;align-items:center;gap:14px}
+.brandRow .logoImg{width:min(24vw,168px);height:auto}
+.sub{font-size:min(4vw,20px);color:#d6e9ff;font-weight:700;text-shadow:0 2px 10px #000}
+.topbar{display:flex;align-items:center;gap:10px;padding:12px 16px}
+.topbar .title{font-size:25px;font-weight:900;flex:1;text-shadow:0 2px 12px #000}
+.chip{background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800;font-size:15.5px;backdrop-filter:blur(6px)}
+.scroll{overflow-y:auto;flex:1;padding:6px 16px 22px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.card{background:linear-gradient(165deg,rgba(255,46,166,.08),rgba(0,0,0,.55) 45%,rgba(0,229,255,.07));border:1px solid rgba(0,229,255,.28);border-radius:18px;padding:15px;margin:10px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card h3{margin:0 0 7px;font-size:20px}
+.card p{margin:4px 0;color:#c9d6f2;font-size:15px;line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}
+.modecard{cursor:pointer;text-align:right;font-family:inherit;color:#fff;width:100%;transition:transform .15s,border-color .15s}
+.modecard:active{transform:scale(.97)}
+.modecard .ic{font-size:32px;filter:drop-shadow(0 4px 12px rgba(0,229,255,.5))}
+.bar{height:10px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;margin:3px 0 9px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--pink));border-radius:99px;transition:width .6s cubic-bezier(.2,.9,.25,1)}
+.statlbl{display:flex;justify-content:space-between;font-size:14px;color:#c9d6f2;font-weight:700}
+.swatch{width:40px;height:40px;border-radius:50%;border:3px solid rgba(255,255,255,.35);cursor:pointer;display:inline-block;margin:4px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.swatch.sel{border-color:#fff;box-shadow:0 0 16px #fff}
+input[type=text],textarea,select{width:100%;background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(0,229,255,.5);border-radius:12px;padding:12px;font-size:15px;font-family:inherit;direction:ltr;text-align:left}
+textarea{height:80px;resize:none;word-break:break-all}
+label{font-weight:800;display:block;margin:12px 0 6px}
+input[type=range]{width:100%;accent-color:var(--pink);height:34px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+.row .btn{white-space:nowrap}
+.small-note{font-size:13.5px;color:#9db4dd;line-height:1.55}
+table{width:100%;border-collapse:collapse;font-size:16.5px}
+td,th{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.14);text-align:right}
+/* ---------- טעינה ---------- */
+#loading{position:fixed;inset:0;z-index:90;background:radial-gradient(80% 90% at 85% 30%,rgba(0,229,255,.16),transparent 55%),radial-gradient(80% 90% at 12% 70%,rgba(255,46,166,.18),transparent 55%),#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .6s}
+#loading .logoImg{width:min(76vw,560px);height:auto;max-height:46vh;object-fit:contain}
+#loading.done{opacity:0;pointer-events:none}
+#loading .spin{width:52px;height:52px;border-radius:50%;border:6px solid rgba(255,46,166,.25);border-top-color:var(--cyan);border-bottom-color:var(--pink);animation:spin 0.9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* ---------- תפריט ראשי קולנועי ---------- */
+#scrMenu{background:linear-gradient(180deg,rgba(0,0,0,.78) 0%,transparent 34%,transparent 50%,rgba(0,0,0,.92) 100%)}
+.menuTop{padding:20px 26px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.profileCard{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:12px 16px;min-width:210px;backdrop-filter:blur(8px);box-shadow:0 12px 34px rgba(0,0,0,.45)}
+.profileCard .pname{font-size:19px;font-weight:900}
+.profileCard .pcar{color:#9fd8ff;font-weight:800;font-size:14.5px;margin-top:2px}
+.xpBar{height:8px;background:rgba(255,255,255,.16);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.xpBar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--cyan));transition:width .7s}
+.profileCard .xpTxt{font-size:12px;color:var(--mut);font-weight:700}
+.menuSpacer{flex:1}
+.dailyBanner{margin:0 26px 14px;background:linear-gradient(90deg,rgba(255,46,166,.24),rgba(0,0,0,.6) 55%,rgba(0,229,255,.2));border:1px solid rgba(255,46,166,.55);border-radius:16px;padding:11px 18px;font-weight:800;font-size:16.5px;backdrop-filter:blur(6px);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.bottomNav{display:flex;gap:10px;padding:0 22px 20px;align-items:stretch}
+.navBtn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:13px 6px 11px;border-radius:18px;border:1px solid var(--line);background:var(--glass);color:#fff;font-family:inherit;font-weight:900;font-size:16.5px;cursor:pointer;backdrop-filter:blur(8px);transition:transform .13s,border-color .13s}
+.navBtn:active{transform:scale(.95);border-color:var(--cyan)}
+.navBtn .nic{font-size:25px;line-height:1}
+.navBtn.hero{flex:1.7;background:linear-gradient(120deg,var(--pink),var(--violet) 52%,#0099c9);border:0;font-size:23px;box-shadow:0 12px 36px rgba(255,46,166,.55),0 6px 24px rgba(0,229,255,.3),inset 0 1px 0 rgba(255,255,255,.4)}
+/* ---------- מוסך ---------- */
+#scrGarage{background:radial-gradient(60% 80% at 18% 45%,rgba(0,229,255,.13),transparent 60%),radial-gradient(60% 80% at 82% 45%,rgba(255,46,166,.13),transparent 60%),linear-gradient(270deg,rgba(0,0,0,.94) 0%,rgba(0,0,0,.62) 44%,transparent 70%),linear-gradient(180deg,rgba(0,0,0,.6),transparent 30%,transparent 70%,rgba(0,0,0,.9))}
+.garageLayout{flex:1;display:flex;min-height:0}
+.garagePanel{width:min(46vw,430px);overflow-y:auto;padding:4px 16px 20px;scrollbar-width:thin}
+.garageStage{flex:1;position:relative}
+#carName{font-size:min(6vw,38px);font-weight:900;text-shadow:0 3px 18px #000;line-height:1.15}
+#carClass{color:#bfe6ff;font-weight:800;text-shadow:0 2px 10px #000;font-size:16px}
+.gradeBadge{display:inline-block;min-width:34px;text-align:center;padding:2px 9px;border-radius:9px;font-size:19px;font-style:italic;vertical-align:middle;color:#0a0d20;background:linear-gradient(135deg,#cfd8e8,#8fa3c4);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.grade-ס{background:linear-gradient(120deg,var(--pink),var(--cyan));color:#fff;box-shadow:0 0 22px rgba(255,46,166,.7),0 0 14px rgba(0,229,255,.55)}
+.grade-א{background:linear-gradient(135deg,#ff7ac8,var(--pink));color:#fff;box-shadow:0 0 16px rgba(255,46,166,.6)}
+.grade-ב{background:linear-gradient(135deg,#7df3ff,#0099c9);color:#fff;box-shadow:0 0 16px rgba(0,229,255,.55)}
+.carArrow{position:absolute;top:46%;width:58px;height:58px;border-radius:50%;border:1px solid var(--line);background:var(--glass);color:#fff;font-size:24px;cursor:pointer;backdrop-filter:blur(6px);z-index:5}
+.carArrow:active{transform:scale(.93)}
+#carPrev{right:14px}#carNext{left:14px}
+#carDots{position:absolute;bottom:18px;left:0;right:0;display:flex;gap:7px;justify-content:center}
+.carDot{width:9px;height:9px;border-radius:99px;background:rgba(255,255,255,.35);transition:all .25s}
+.carDot.on{width:26px;background:linear-gradient(90deg,var(--pink),var(--cyan));box-shadow:0 0 12px rgba(255,46,166,.8)}
+#carLock{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none}
+#carLockTxt{background:rgba(0,0,0,.78);border:1px solid rgba(255,46,166,.65);box-shadow:0 0 24px rgba(255,46,166,.35);border-radius:16px;padding:13px 26px;font-size:21px;font-weight:900;backdrop-filter:blur(5px)}
+/* ---------- קריירה ---------- */
+.careerPath{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:14px 4px;scrollbar-width:thin}
+.careerNode{flex:0 0 196px;display:flex;flex-direction:column;gap:3px;text-align:right;font-family:inherit;color:#fff;background:linear-gradient(165deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border:1.5px solid var(--line);border-radius:18px;padding:14px;cursor:pointer;transition:transform .15s}
+.careerNode:active{transform:scale(.96)}
+.careerNode.open{border-color:var(--pink);box-shadow:0 0 24px rgba(255,46,166,.4)}
+.careerNode.done{border-color:rgba(0,230,118,.65)}
+.careerNode.locked{opacity:.5;cursor:default}
+.careerNum{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;background:linear-gradient(135deg,var(--pink),var(--cyan));box-shadow:0 6px 18px rgba(255,46,166,.45)}
+.careerNode.done .careerNum{background:linear-gradient(135deg,#00e676,#00b248)}
+.careerLbl{font-weight:900;font-size:16.5px;margin-top:5px}
+.careerStars{color:var(--gold);letter-spacing:3px;font-size:16px;text-shadow:0 0 10px rgba(255,179,0,.7)}
+.careerReward{font-weight:800;color:#ffe082;font-size:14.5px}
+.careerDesc{color:var(--mut);font-size:13px;line-height:1.45}
+.careerLink{flex:0 0 34px;align-self:center;height:5px;border-radius:99px;background:rgba(255,255,255,.18)}
+.careerLink.open{background:linear-gradient(90deg,var(--pink),var(--cyan));box-shadow:0 0 12px rgba(255,46,166,.65)}
+/* ---------- בדיקת הטיה ---------- */
+.tiltTestWrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;padding:14px}
+#tiltTestWheel{width:min(38vh,190px);height:min(38vh,190px);filter:drop-shadow(0 10px 30px rgba(0,0,0,.7));transition:transform .05s linear}
+#tiltTestLbl{font-size:27px;font-weight:900;text-shadow:0 2px 14px #000}
+.tiltTrack{position:relative;width:min(72vw,560px);height:20px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid var(--line);overflow:hidden}
+.tiltTrack::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:3px;background:#fff;opacity:.85}
+#tiltTestBar{position:absolute;top:0;bottom:0;left:50%;width:0;background:linear-gradient(90deg,var(--cyan),var(--pink));box-shadow:0 0 16px rgba(0,229,255,.8)}
+.tiltSides{display:flex;justify-content:space-between;width:min(72vw,560px);font-weight:900;color:#bfe6ff;font-size:16px}
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;z-index:15;display:none;pointer-events:none}
+#hud.on{display:block}
+#speedbox{position:absolute;bottom:14px;left:246px;text-align:center;background:rgba(0,0,0,.66);border:1px solid rgba(0,229,255,.6);box-shadow:0 0 22px rgba(255,46,166,.28),inset 0 0 18px rgba(0,229,255,.08);border-radius:18px;padding:8px 18px;min-width:152px;backdrop-filter:blur(5px)}
+#speed{font-size:54px;font-weight:900;font-style:italic;line-height:1;text-shadow:0 0 16px rgba(0,229,255,.85)}
+#speedunit{font-size:13.5px;color:#9fd8ff;font-weight:800}
+#rpmbar{height:8px;background:rgba(255,255,255,.18);border-radius:99px;margin-top:6px;overflow:hidden}
+#rpmfill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink))}
+#nitrobar{height:12px;background:rgba(255,255,255,.14);border-radius:99px;margin-top:7px;overflow:hidden;border:1px solid rgba(255,46,166,.7)}
+#nitrofill{height:100%;width:50%;background:linear-gradient(90deg,var(--pink),var(--violet),var(--cyan));box-shadow:0 0 14px rgba(255,46,166,.8),0 0 8px rgba(0,229,255,.7)}
+#raceinfo{position:absolute;top:12px;right:14px;background:rgba(0,0,0,.66);border:1px solid rgba(255,46,166,.55);box-shadow:0 0 20px rgba(0,229,255,.18);border-radius:16px;padding:9px 16px;font-weight:900;font-size:18px;line-height:1.42;text-align:right;backdrop-filter:blur(5px)}
+#raceinfo .big{font-size:31px;color:var(--cyan);text-shadow:0 0 16px rgba(0,229,255,.8)}
+#minimap{position:absolute;top:12px;left:14px;width:128px;height:128px;background:rgba(0,0,0,.66);border:1px solid rgba(255,46,166,.6);box-shadow:0 0 20px rgba(0,229,255,.2);border-radius:16px}
+#popup{position:absolute;top:25%;left:0;right:0;text-align:center;font-size:min(8.5vw,52px);font-weight:900;font-style:italic;color:#fff;text-shadow:0 0 22px rgba(255,46,166,.95),0 0 34px rgba(0,229,255,.65),0 3px 10px #000;opacity:0;transition:opacity .25s}
+#countdown{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:min(30vw,190px);font-weight:900;font-style:italic;color:#fff;text-shadow:0 0 40px var(--pink),0 0 70px rgba(0,229,255,.75)}
+#wanted{position:absolute;top:146px;left:14px;font-size:23px;color:#ffd54f;text-shadow:0 0 10px #ff9100;letter-spacing:3px}
+.ctrl{position:absolute;pointer-events:auto;border:2px solid rgba(0,229,255,.5);background:rgba(0,0,0,.55);color:#fff;border-radius:50%;font-weight:900;font-family:inherit;backdrop-filter:blur(3px)}
+.ctrl:active,.ctrl.held{background:rgba(255,46,166,.68);box-shadow:0 0 26px rgba(255,46,166,.75)}
+.pedal{border-radius:22px 22px 14px 14px;transform:perspective(300px) rotateX(18deg);font-size:18px;letter-spacing:.5px;box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.35)}
+#btnGas{bottom:16px;left:16px;width:102px;height:136px;border-color:rgba(0,229,255,.95);background:linear-gradient(180deg,rgba(0,90,110,.55),rgba(0,20,30,.68));color:#d6fbff;box-shadow:0 0 22px rgba(0,229,255,.35)}
+#btnBrake{bottom:16px;left:134px;width:86px;height:102px;border-color:rgba(255,46,166,.95);background:linear-gradient(180deg,rgba(110,8,66,.58),rgba(35,3,22,.68));color:#ffd9f0;box-shadow:0 0 22px rgba(255,46,166,.35)}
+#btnNitro{bottom:170px;left:28px;width:78px;height:78px;border-radius:50%;font-size:15.5px;border-color:rgba(0,229,255,.95);color:#fff;background:radial-gradient(circle at 32% 28%,rgba(0,229,255,.75),rgba(181,55,242,.55) 55%,rgba(255,46,166,.65));box-shadow:0 0 28px rgba(255,46,166,.55),0 0 18px rgba(0,229,255,.5)}
+#btnDrift{bottom:16px;right:16px;width:94px;height:116px;border-color:rgba(255,46,166,.95);background:linear-gradient(180deg,rgba(120,10,80,.58),rgba(30,2,24,.7));color:#ffd9f0;box-shadow:0 0 24px rgba(255,46,166,.45)}
+#wheelBox{position:absolute;bottom:14px;right:128px;width:100px;height:100px;pointer-events:none;opacity:.94;filter:drop-shadow(0 4px 14px rgba(0,0,0,.7))}
+#wheelSvg{width:100%;height:100%}
+#tiltState{position:absolute;bottom:120px;right:124px;width:108px;text-align:center;font-size:12.5px;font-weight:800;color:#aee9ff;text-shadow:0 1px 6px #000;pointer-events:none}
+#btnCalib{top:12px;left:212px;height:46px;padding:0 15px;font-size:14.5px;border-radius:14px;width:auto}
+#touchSteerL,#touchSteerR{position:absolute;top:0;bottom:0;width:34%;pointer-events:auto;display:none}
+#touchSteerL{left:0}#touchSteerR{right:0}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:12;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,10,.5) 100%)}
+#speedlines{position:fixed;inset:-12%;pointer-events:none;z-index:13;opacity:0;background:repeating-conic-gradient(from 0deg at 50% 50%,transparent 0deg 7deg,rgba(255,46,166,.17) 7.4deg 7.9deg,transparent 8.3deg 11deg,rgba(0,229,255,.17) 11.4deg 11.9deg,transparent 12.3deg 15deg);-webkit-mask-image:radial-gradient(ellipse at center,transparent 46%,#000 78%);mask-image:radial-gradient(ellipse at center,transparent 46%,#000 78%)}
+#speedArc{position:absolute;inset:-6px;pointer-events:none}
+#btnPause{top:12px;left:154px;width:46px;height:46px;font-size:19px;border-radius:14px}
+#btnCam{top:66px;left:154px;width:46px;height:46px;font-size:19px;border-radius:14px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.96);border:1px solid var(--pink);box-shadow:0 0 24px rgba(0,229,255,.3);color:#fff;padding:13px 24px;border-radius:14px;font-weight:800;font-size:16.5px;z-index:60;display:none;max-width:92vw;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+#rotateHint{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(4,5,16,.93);text-align:center;font-size:25px;font-weight:900;padding:30px;line-height:1.6}
+@media (orientation:portrait) and (max-width:700px){#rotateHint.show{display:flex}}
+/* ---------- חלונית עדכון אוטומטית ---------- */
+#updatePopup{position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;background:rgba(3,4,14,.72);backdrop-filter:blur(4px);padding:20px}
+#updatePopup.on{display:flex}
+.updateCard{width:min(92vw,460px);background:linear-gradient(165deg,rgba(14,2,18,.98),rgba(0,10,16,.98));border:1px solid rgba(255,46,166,.6);border-radius:22px;padding:24px 24px 20px;box-shadow:0 24px 70px rgba(0,0,0,.7),0 0 34px rgba(255,46,166,.35),0 0 22px rgba(0,229,255,.25);text-align:center;animation:scrIn .38s cubic-bezier(.2,.9,.25,1)}
+.updateCard .uic{font-size:44px;line-height:1;filter:drop-shadow(0 4px 16px rgba(0,229,255,.7))}
+.updateCard h2{margin:8px 0 4px;font-size:29px;font-weight:900}
+.updateCard .uver{color:#9fd8ff;font-weight:900;font-size:17px}
+.updateCard .uchange{color:#d6e2f8;font-size:15.5px;line-height:1.6;margin:12px 0 4px;max-height:32vh;overflow-y:auto}
+.updateCard .ubtns{display:flex;gap:11px;margin-top:18px}
+.updateCard .ubtns .btn{flex:1;font-size:19px;padding:15px 10px}
+#updatePopupProgress{margin-top:14px;text-align:right}
+.menuwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;padding:18px;text-align:center}
+.menubtns{display:flex;flex-direction:column;gap:11px;width:min(88vw,380px)}
+.menubtns .btn{font-size:22px;padding:16px}
+/* ---------- תוצאות ---------- */
+#resStars{font-size:54px;letter-spacing:12px;line-height:1}
+.resStar{color:rgba(255,255,255,.18);display:inline-block}
+.resStar.lit{color:var(--gold);text-shadow:0 0 26px rgba(255,179,0,.95);animation:starPop .55s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes starPop{from{transform:scale(0) rotate(-40deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+#resCoins{font-size:30px;font-weight:900;color:#ffe082;text-shadow:0 0 18px rgba(255,179,0,.7)}
+@media (max-height:430px){
+ .profileCard{min-width:180px;padding:9px 13px}
+ .bottomNav{padding-bottom:13px}.navBtn{padding:9px 5px 8px;font-size:15px}.navBtn .nic{font-size:21px}
+ .dailyBanner{margin-bottom:9px;padding:8px 15px;font-size:15px}
+ .menuTop{padding-top:13px}
+}
+</style>
+</head>
+<body>
+<div id="gl"></div>
+<div id="vignette"></div>
+<div id="speedlines"></div>
+
+<div id="loading">
+  <img class="logoImg" src="logo.png" alt="דריפט">
+  <h1 class="logo">דריפט</h1>
+  <div class="spin"></div>
+  <div class="sub">טוען…</div>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  <canvas id="minimap" width="256" height="256"></canvas>
+  <div id="wanted"></div>
+  <button class="ctrl" id="btnPause">❚❚</button>
+  <button class="ctrl" id="btnCam">🎥</button>
+  <div id="raceinfo"></div>
+  <div id="popup"></div>
+  <div id="countdown"></div>
+  <div id="speedbox">
+    <svg id="speedArc" viewBox="0 0 170 120"><path d="M14 104 A74 74 0 0 1 156 104" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="7" stroke-linecap="round"/><path id="speedArcFill" d="M14 104 A74 74 0 0 1 156 104" fill="none" stroke="#00e5ff" stroke-width="7" stroke-linecap="round" stroke-dasharray="233" stroke-dashoffset="233"/></svg>
+    <div id="speed">0</div><div id="speedunit">קמ״ש · הילוך <span id="gear">N</span></div>
+    <div id="rpmbar"><div id="rpmfill"></div></div>
+    <div id="nitrobar"><div id="nitrofill"></div></div>
+  </div>
+  <div id="touchSteerR"></div><div id="touchSteerL"></div>
+  <button class="ctrl" id="btnCalib">🎯 כיול הגה</button>
+  <div id="tiltState">הטה את הטלפון להיגוי</div>
+  <div id="wheelBox"><svg id="wheelSvg" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="44" fill="none" stroke="#dfe9ff" stroke-width="7"/>
+    <circle cx="50" cy="50" r="44" fill="none" stroke="#ff2ea6" stroke-width="7" stroke-dasharray="26 250" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+    <path d="M50 50 L14 62 M50 50 L86 62 M50 50 L50 88" stroke="#dfe9ff" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="50" cy="50" r="12" fill="#141a33" stroke="#00e5ff" stroke-width="3"/>
+  </svg></div>
+  <button class="ctrl pedal" id="btnDrift">דריפט</button>
+  <button class="ctrl" id="btnNitro">🔥<br>ניטרו</button>
+  <button class="ctrl pedal" id="btnGas">גז</button>
+  <button class="ctrl pedal" id="btnBrake">בלם</button>
+</div>
+
+<!-- תפריט ראשי -->
+<div class="screen on" id="scrMenu">
+  <div class="menuTop">
+    <div>
+      <div class="brandRow"><img class="logoImg" src="logo.png" alt=""><h1 class="logo">דריפט</h1></div>
+    </div>
+    <div class="profileCard">
+      <div class="pname">⭐ רמה <span id="menuLevel">1</span> · 🪙 <span id="menuCoins">0</span></div>
+      <div class="pcar"><span id="profileCar">—</span> · <span id="profileGrade">דרגה ד</span></div>
+      <div class="xpBar"><i id="xpFill"></i></div>
+      <div class="xpTxt" id="xpTxt">0 / 500 לדרגה הבאה</div>
+      <div style="display:none" id="menuCar">—</div>
+    </div>
+  </div>
+  <div class="menuSpacer"></div>
+  <div class="dailyBanner" id="dailyNote">📅 אתגר היום</div>
+  <nav class="bottomNav">
+    <button class="navBtn hero" id="mRace"><span class="nic">🏁</span>מרוץ</button>
+    <button class="navBtn" id="mGarage"><span class="nic">🚗</span>מוסך</button>
+    <button class="navBtn" id="mMulti"><span class="nic">👥</span>חבר</button>
+    <button class="navBtn" id="mTiltTest"><span class="nic">🎯</span>בדיקת הטיה</button>
+    <button class="navBtn" id="mSettings"><span class="nic">⚙️</span>הגדרות</button>
+    <button class="navBtn" id="mHelp"><span class="nic">❓</span>עזרה</button>
+  </nav>
+</div>
+
+<!-- בחירת מצב -->
+<div class="screen panel" id="scrModes">
+  <div class="topbar"><button class="btn alt small" data-back>→ חזרה</button><div class="title">בחירת מרוץ</div><span class="chip">🪙 <span class="coinsLbl">0</span></span></div>
+  <div class="scroll">
+    <div class="grid">
+      <button class="card modecard" data-mode="circuit"><div class="ic">🏆</div><h3>מרוץ מסלול</h3><p>3 הקפות · 5 יריבים</p></button>
+      <button class="card modecard" data-mode="sprint"><div class="ic">⚡</div><h3>ספרינט נקודות</h3><p>כל נקודות הבקרה, כמה שיותר מהר</p></button>
+      <button class="card modecard" data-mode="police"><div class="ic">🚓</div><h3>בריחה מהמשטרה</h3><p>שרד והגע לנקודות הבקרה</p></button>
+      <button class="card modecard" data-mode="timetrial"><div class="ic">⏱️</div><h3>נגד השעון</h3><p>הקפה מול השיא שלך</p></button>
+      <button class="card modecard" data-mode="free"><div class="ic">🌃</div><h3>נהיגה חופשית</h3><p>בלי לחץ, בלי יריבים</p></button>
+      <button class="card modecard" data-mode="daily"><div class="ic">📅</div><h3>אתגר יומי</h3><p id="dailyDesc">פרס כפול</p></button>
+    </div>
+    <div class="card"><h3>🏆 קריירה</h3><div id="careerList"></div></div>
+    <div class="card"><h3>🌍 סביבת מרוץ</h3>
+      <div class="row" id="envRow">
+        <button class="btn alt small" data-env="city">🌃 עיר לילה גשומה</button>
+        <button class="btn alt small" data-env="coast">🌅 חוף בשקיעה</button>
+        <button class="btn alt small" data-env="canyon">🏜️ קניון מדברי</button>
+      </div>
+    </div>
+    <div class="card"><h3>קושי היריבים</h3>
+      <div class="row" id="diffRow">
+        <button class="btn alt small" data-diff="0.82">קל</button>
+        <button class="btn alt small" data-diff="0.93">רגיל</button>
+        <button class="btn alt small" data-diff="1.04">קשה</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- מוסך -->
+<div class="screen" id="scrGarage">
+  <div class="topbar"><button class="btn alt small" data-back>→ חזרה</button><div class="title">המוסך</div><span class="chip">🪙 <span class="coinsLbl">0</span></span></div>
+  <div class="garageLayout">
+    <div class="garagePanel">
+      <div id="carName"></div>
+      <div id="carClass"></div>
+      <div class="card" id="carStats"></div>
+      <div class="card"><h3>צבע וזוהר תחתון</h3><div id="paints"></div><div id="glows" style="margin-top:6px"></div></div>
+      <div class="card"><h3>מדבקות וחישוקים</h3>
+        <div class="row" id="liveries"></div>
+        <div id="wheelColors" style="margin-top:10px"></div>
+      </div>
+      <div class="card"><h3>שדרוגים</h3><div id="upgrades"></div></div>
+      <button class="btn gold" id="carAction" style="width:100%;font-size:21px;padding:16px"></button>
+      <p class="small-note">דגמים מקוריים, בלי מותגים.</p>
+    </div>
+    <div class="garageStage">
+      <button class="carArrow" id="carPrev">▶</button>
+      <button class="carArrow" id="carNext">◀</button>
+      <div id="carLock"><div id="carLockTxt">🔒 נעולה</div></div>
+      <div id="carDots"></div>
+    </div>
+  </div>
+</div>
+
+<!-- בדיקת הטיה -->
+<div class="screen panel" id="scrTiltTest" style="background:linear-gradient(180deg,rgba(4,5,18,.55),rgba(4,5,18,.9))">
+  <div class="topbar"><button class="btn alt small" id="tiltTestBack">→ חזרה</button><div class="title">🎯 בדיקת הטיה</div></div>
+  <div class="tiltTestWrap">
+    <svg id="tiltTestWheel" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="44" fill="none" stroke="#dfe9ff" stroke-width="7"/>
+      <circle cx="50" cy="50" r="44" fill="none" stroke="#ff2ea6" stroke-width="7" stroke-dasharray="26 250" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+      <path d="M50 50 L14 62 M50 50 L86 62 M50 50 L50 88" stroke="#dfe9ff" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="50" cy="50" r="12" fill="#141a33" stroke="#00e5ff" stroke-width="3"/>
+    </svg>
+    <div id="tiltTestLbl">הטה את הטלפון שמאלה וימינה</div>
+    <div class="tiltSides"><span>◀ שמאלה</span><span>ימינה ▶</span></div>
+    <div class="tiltTrack"><div id="tiltTestBar"></div></div>
+    <div class="row" style="width:min(72vw,560px);flex:none">
+      <button class="btn alt" id="tiltTestCalib">🎯 כייל למרכז</button>
+      <button class="btn alt" id="tiltTestInvert">↔ הפוך כיוון</button>
+    </div>
+    <p class="small-note" id="tiltTestDiag" style="text-align:center"></p>
+    <p class="small-note" style="text-align:center">הטיה ימינה פונה ימינה.</p>
+  </div>
+</div>
+
+<!-- חבר -->
+<div class="screen panel" id="scrMulti">
+  <div class="topbar"><button class="btn alt small" data-back>→ חזרה</button><div class="title">מרוץ מול חבר (1 על 1)</div></div>
+  <div class="scroll">
+    <div class="card">
+      <h3>👻 אתגר רוח</h3>
+      <p>שלח קוד לחבר, והוא יתחרה מול הרוח שלך.</p>
+      <div class="row">
+        <button class="btn" id="ghostStart">צור אתגר חדש</button>
+        <button class="btn alt" id="ghostPaste">הדבק קוד של חבר</button>
+      </div>
+      <label>הקוד שלך (אחרי מרוץ) / קוד שקיבלת:</label>
+      <textarea id="ghostCode" placeholder="הקוד יופיע כאן..."></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn alt small" id="ghostCopy">📋 העתק קוד</button>
+        <button class="btn alt small" id="ghostShare">📤 שתף בוואטסאפ</button>
+        <button class="btn gold small" id="ghostRace">🏁 התחרה מול הרוח</button>
+      </div>
+      <p class="small-note" id="ghostInfo"></p>
+    </div>
+    <div class="card">
+      <h3>🔴 מרוץ חי מול חבר</h3>
+      <p>החליפו קודי חיבור — והמרוץ מתחיל.</p>
+      <div class="row">
+        <button class="btn" id="rtcHost">אני המארח — צור הזמנה</button>
+        <button class="btn alt" id="rtcJoin">קיבלתי הזמנה — הצטרף</button>
+      </div>
+      <label>קוד חיבור:</label>
+      <textarea id="rtcCode" placeholder="הקוד יופיע כאן / הדבק כאן קוד מהחבר..."></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn alt small" id="rtcCopy">📋 העתק</button>
+        <button class="btn alt small" id="rtcShare">📤 שתף</button>
+        <button class="btn gold small" id="rtcApply">✔ אשר קוד מהחבר</button>
+      </div>
+      <p class="small-note" id="rtcStatus">מצב: לא מחובר</p>
+    </div>
+  </div>
+</div>
+
+<!-- הגדרות -->
+<div class="screen panel" id="scrSettings">
+  <div class="topbar"><button class="btn alt small" data-back>→ חזרה</button><div class="title">הגדרות</div></div>
+  <div class="scroll">
+    <div class="card"><h3>🎯 שליטה והיגוי</h3>
+      <p class="small-note"><b>היגוי בהטיה</b>, כמו הגה. כיול אוטומטי בתחילת מרוץ.</p>
+      <div class="row"><button class="btn gold" id="tiltTestOpen">🎯 פתח בדיקת הטיה חיה</button></div>
+      <label>שיטת היגוי</label>
+      <div class="row"><button class="btn alt small" id="tiltOn">📱 הטיית טלפון</button><button class="btn alt small" id="tiltOff">👆 מגע (צדדי מסך)</button></div>
+      <label>רגישות הטיה</label><input type="range" id="tiltSens" min="1" max="10">
+      <div class="row">
+        <button class="btn alt small" id="tiltCalibBtn">🎯 כייל עכשיו</button>
+        <button class="btn alt small" id="tiltInvertBtn">↔ הפוך כיוון</button>
+      </div>
+      <p class="small-note" id="tiltDiag">מצב חיישן: בודק...</p>
+      <label>רטט</label>
+      <div class="row"><button class="btn alt small" id="vibOn">מופעל</button><button class="btn alt small" id="vibOff">כבוי</button></div>
+    </div>
+    <div class="card"><h3>איכות גרפיקה</h3>
+      <div class="row" id="qualityRow">
+        <button class="btn alt small" data-q="auto">אוטומטית</button>
+        <button class="btn alt small" data-q="low">נמוכה</button>
+        <button class="btn alt small" data-q="med">בינונית</button>
+        <button class="btn alt small" data-q="high">גבוהה</button>
+      </div>
+      <p class="small-note">מקרטע? בחר איכות נמוכה.</p>
+    </div>
+    <div class="card"><h3>צלילים</h3>
+      <label>מוזיקה</label><input type="range" id="volMusic" min="0" max="100">
+      <label>אפקטים ומנוע</label><input type="range" id="volSfx" min="0" max="100">
+    </div>
+    <div class="card"><h3>אודות ועדכונים</h3>
+      <p>דריפט — מרוץ לילה · גרסה <b id="appVersion">5.2.3</b></p>
+      <div class="row" style="margin-top:10px">
+        <button class="btn alt small" id="checkUpdate">בדוק עדכון</button>
+        <button class="btn gold small" id="dlUpdate" style="display:none">הורד והתקן</button>
+        <button class="btn alt small" id="shareApp">שתף את המשחק</button>
+      </div>
+      <p class="small-note" id="updateInfo"></p>
+      <p class="small-note" id="updateDiag"></p>
+      <div id="updateProgress"></div>
+      <details style="margin-top:10px"><summary class="small-note" style="cursor:pointer">מתקדם: כתובת עדכונים</summary>
+      <label>כתובת עדכונים:</label>
+      <input type="text" id="updateUrl" readonly dir="ltr" aria-label="כתובת עדכונים (קבועה)">
+      <div class="row" style="margin-top:8px"><button class="btn alt small" id="resetUpdateUrl">אפס לברירת מחדל</button></div>
+      </details>
+    </div>
+    <div class="card"><h3>התקדמות</h3><div id="records"></div>
+      <button class="btn alt small" id="resetSave" style="margin-top:10px">איפוס התקדמות</button>
+    </div>
+  </div>
+</div>
+
+<!-- עזרה -->
+<div class="screen panel" id="scrHelp">
+  <div class="topbar"><button class="btn alt small" data-back>→ חזרה</button><div class="title">איך משחקים</div></div>
+  <div class="scroll">
+    <div class="card"><h3>🎮 שליטה</h3>
+      <p>📱 <b>הטה את הטלפון</b> כמו הגה. הטיה ימינה פונה ימינה.</p>
+      <p><b>גז</b> האצה · <b>בלם</b> בלימה ורוורס · <b>דריפט</b> בלם־יד להחלקה בפניות · <b>ניטרו</b> תאוצה מטורפת.</p>
+      <p>ההיגוי עקום? החזק ישר ולחץ ״🎯 כיול הגה״.</p>
+    </div>
+    <div class="card"><h3>🔥 ניטרו ונקודות</h3>
+      <p>דריפטים ארוכים, עקיפות קרובות (כמעט־תאונה) ומהירות גבוהה ממלאים את מד הניטרו ונותנים מטבעות. תאונות מאטות ופוגעות במכונית — אבל לא מסיימות את המרוץ.</p>
+    </div>
+    <div class="card"><h3>🚓 משטרה</h3>
+      <p>במצב בריחה, כוכבי המבוקש עולים עם הזמן והמשטרה מתרבה ומתחזקת. אם שוטר צמוד אליך יותר מדי זמן במהירות נמוכה — נתפסת.</p>
+    </div>
+    <div class="card"><h3>👥 מול חבר</h3>
+      <p>במסך ״מרוץ מול חבר״: אתגר רוח בקוד ששולחים בוואטסאפ, או מרוץ חי בחיבור ישיר עם החלפת קודים. רק אתה וחבר אחד — בלי שחקנים זרים.</p>
+    </div>
+    <div class="card"><h3>🚗 מוסך</h3>
+      <p>צבור מטבעות במרוצים, קנה מכוניות־על חדשות בדרגות ד עד ס, צבע, מדבקות, חישוקים, זוהר תחתון ושדרג מנוע, צמיגים וניטרו.</p>
+    </div>
+    <div class="card"><h3>🏎️ דגמי רכב</h3>
+      <p>12 דגמים מקוריים, בלי מותגים.</p>
+      <p>קרדיטים: דגמי הרכב מספריית Mint (mint.gg), רישיון CC0 1.0 — נחלת הכלל. טקסטורת אספלט: Poly Haven, CC0. מנוע תלת־ממד: Three.js, רישיון MIT.</p>
+    </div>
+  </div>
+</div>
+
+<!-- השהיה -->
+<div class="screen panel" id="scrPause" style="background:rgba(0,0,0,.88)">
+  <div class="menuwrap">
+    <h1 class="logo" style="font-size:52px">השהיה</h1>
+    <div class="menubtns">
+      <button class="btn" id="pauseResume">▶ המשך</button>
+      <button class="btn alt" id="pauseRestart">↻ התחל מחדש</button>
+      <button class="btn alt" id="pauseQuit">🏠 תפריט ראשי</button>
+    </div>
+  </div>
+</div>
+
+<!-- תוצאות -->
+<div class="screen panel" id="scrResults" style="background:radial-gradient(70% 80% at 85% 10%,rgba(0,229,255,.16),transparent 55%),radial-gradient(70% 80% at 12% 90%,rgba(255,46,166,.18),transparent 55%),linear-gradient(180deg,rgba(0,0,0,.62),rgba(0,0,0,.94))">
+  <div class="menuwrap">
+    <div id="resStars"></div>
+    <h1 class="logo" id="resTitle" style="font-size:52px">סיום!</h1>
+    <div id="resCoins">🪙 +0</div>
+    <div class="card" id="resBody" style="width:min(92vw,480px);text-align:right;margin:2px 0"></div>
+    <div class="menubtns" style="flex-direction:row;width:min(94vw,560px)">
+      <button class="btn gold" id="resAgain" style="flex:1.3">↻ עוד מרוץ</button>
+      <button class="btn alt" id="resGarage" style="flex:1">🚗 למוסך</button>
+      <button class="btn alt" id="resMenu" style="flex:1">🏠 תפריט</button>
+    </div>
+  </div>
+</div>
+
+<!-- חלונית עדכון אוטומטית (בפתיחה, בתפריט הראשי) -->
+<div id="updatePopup" role="dialog" aria-modal="true" aria-labelledby="updatePopupTitle">
+  <div class="updateCard">
+    <div class="uic">⬆️</div>
+    <h2 id="updatePopupTitle">יש עדכון זמין</h2>
+    <div class="uver" id="updatePopupVersion"></div>
+    <p class="uchange" id="updatePopupChangelog"></p>
+    <p class="small-note" id="updatePopupNote">ההורדה תאומת בחתימת SHA-256, ואנדרואיד יבקש את אישורך להתקנה מעל הקיים. ההתקדמות נשמרת.</p>
+    <div id="updatePopupProgress"></div>
+    <div class="ubtns">
+      <button class="btn gold" id="updatePopupNow">עדכן עכשיו</button>
+      <button class="btn alt" id="updatePopupLater">אחר כך</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="rotateHint">🔄<br>סובב את הטלפון לרוחב<br>לחוויית מרוץ מלאה</div>
+
+<script src="three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
