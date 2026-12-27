@@ -1,5 +1,8 @@
 # שניים מקרא — CHANGELOG
 
+## 2.8.2 (versionCode 14) — il.shnayimmikra.app
+- שיפור ממשק ותיקוני יציבות.
+
 ## 2.8.1 (versionCode 13) — il.shnayimmikra.app
 - שיפור ממשק ותיקוני יציבות.
 
