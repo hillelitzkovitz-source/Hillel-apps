@@ -1,8 +1,8 @@
 {
- "versionCode": 11,
- "versionName": "1.4.1",
- "changelog": "פולס 1.4.1: התראת עדכון בשורת המשימות גם בלי לפתוח את האפליקציה — בדיקה חסכונית בסוללה פעם בכמה שעות, פעם אחת לכל גרסה.",
+ "versionCode": 12,
+ "versionName": "1.4.2",
+ "changelog": "שיפור ממשק ותיקוני יציבות.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64",
- "sha256": "b001f23c3ab44ea8cf4219f507f21ecd694ad91367d8e3775eefd9d61e9cd8fa",
+ "sha256": "caa4849a14725aea8ec1b1d69ea8fbb9a41bf4f84873db626f71bfdb9e65c6eb",
  "mandatory": false
 }
