@@ -24,7 +24,7 @@ main{padding:16px 14px 110px;max-width:880px;margin:0 auto}
 .btn:active{transform:scale(.98)}
 .bar{height:9px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin-top:12px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));width:0;transition:width .4s;border-radius:99px}
-input[type=search],input[type=date],select{width:100%;padding:13px;border:1px solid var(--line);border-radius:14px;font-size:1.05rem;background:rgba(255,255,255,.07);color:var(--ink);font-family:inherit}
+input[type=search],input[type=date],input[type=time],select{width:100%;padding:13px;border:1px solid var(--line);border-radius:14px;font-size:1.05rem;background:rgba(255,255,255,.07);color:var(--ink);font-family:inherit}
 select option{color:#111}
 input[type=range]{accent-color:var(--gold);width:104px}
 .book{font-weight:900;color:var(--gold);margin:18px 4px 8px;font-size:1.05rem}
@@ -138,6 +138,13 @@ main{padding-top:12px}.hero{position:relative;overflow:hidden;border-radius:22px
 .readctl{padding:9px 12px!important;gap:8px}.readctl .btn{padding:8px 14px;font-size:.92rem}
 .readctl input[type=range]{width:64px}#spdLbl{display:none}.aliyah{padding:6px 11px;font-size:.9rem}
 .tabs .tab{padding:7px 5px}
+.rashi{margin-top:12px;background:rgba(232,194,104,.07);border-inline-start:3px solid var(--gold);border-radius:10px;padding:10px 13px;line-height:1.85;text-align:right;font-family:"NotoSerifHebrew",Georgia,serif}
+.rashi .lbl{color:var(--gold2);font-weight:900;font-size:.8rem}
+.rashi .rv{color:var(--gold);font-weight:900;font-size:.82rem;margin-top:9px}
+.rashi p{margin:5px 0}
+.chip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:99px;padding:7px 14px;font-weight:900;font-family:inherit;cursor:pointer}
+.chip.on{background:var(--gold);color:#1a1205}
+input[type=time]{width:auto;padding:9px 11px}
 </style>
 </head>
 <body>
@@ -153,7 +160,7 @@ main{padding-top:12px}.hero{position:relative;overflow:hidden;border-radius:22px
       <div class="name" id="weekName">טוען…</div>
       <div class="date" id="weekDate"></div>
       <div class="times">
-        <div class="time"><span>הדלקת נרות · פתח תקווה</span><b id="candleT">—</b></div>
+        <div class="time"><span id="candleLbl">הדלקת נרות</span><b id="candleT">—</b></div>
         <div class="time"><span>צאת השבת</span><b id="motzeiT">—</b></div>
       </div>
       <div class="haft" id="weekRange"></div>
@@ -193,7 +200,7 @@ main{padding-top:12px}.hero{position:relative;overflow:hidden;border-radius:22px
       <button class="tab on" data-scope="aliyah">עלייה</button>
       <button class="tab" data-scope="full">פרשה</button>
     </div>
-    <div class="scopeNow" id="scopeNow"></div><div class="aliyot" id="aliyot"></div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="chip on" id="rashiToggle">רש״י</button></div><div class="scopeNow" id="scopeNow"></div><div class="aliyot" id="aliyot"></div>
     <div class="card scrollctl readctl" style="padding:12px 16px">
       <button class="btn" id="scrollBtn">▶ קריאה</button>
       <button class="btn sec" id="scrollStop">⏮</button>
@@ -227,13 +234,33 @@ main{padding-top:12px}.hero{position:relative;overflow:hidden;border-radius:22px
       <div class="row"><span>התראת התקדמות</span><input type="checkbox" id="progressNotify" checked></div>
     </div>
     <div class="card">
+      <h2>מיקום וזמני שבת</h2>
+      <div class="row"><span>עיר</span><select id="citySel" style="width:58%"></select></div>
+      <div class="row"><span id="locName">פתח תקווה</span><button class="btn sec" id="gpsBtn">מיקום נוכחי</button></div>
+      <div class="row"><span>הדלקת נרות לפני שקיעה</span>
+        <select id="candleMins" style="width:auto"><option value="18">18 דק׳</option><option value="20">20 דק׳</option><option value="30">30 דק׳</option><option value="40">40 דק׳</option></select></div>
+    </div>
+    <div class="card">
+      <h2>תזכורות</h2>
+      <div class="row"><span>תזכורת יומית</span><span style="display:flex;gap:8px;align-items:center"><input type="time" id="dailyTime" value="20:00"><input type="checkbox" id="dailyRemind" checked></span></div>
+      <div class="row"><span>לפני שבת · סטטוס קריאה</span><span style="display:flex;gap:8px;align-items:center"><select id="preDay" style="width:auto"><option value="5">חמישי</option><option value="6">שישי</option></select><input type="time" id="preTime" value="20:00"><input type="checkbox" id="preRemind" checked></span></div>
+      <div class="row"><small>לא בשבת. התזכורת מציגה כמה הושלם ומה נשאר.</small></div>
+    </div>
+    <div class="card">
+      <h2>רש״י</h2>
+      <div class="row"><span>הצגת רש״י</span><input type="checkbox" id="showRashi" checked></div>
+      <div class="row"><span>אופן הצגה</span>
+        <select id="rashiMode" style="width:auto"><option value="aliyah">לפי עלייה</option><option value="verse">לפי פסוק</option></select></div>
+      <div class="row"><small>מקור: ספריא, נטען פעם אחת ונשמר במכשיר.</small></div>
+    </div>
+    <div class="card">
       <h2>גיבוי</h2>
       <button class="btn" id="exportBtn" style="width:100%">ייצוא</button>
       <button class="btn sec" id="importBtn" style="width:100%;margin-top:8px">ייבוא</button>
     </div>
     <div class="card">
       <h2>אודות</h2>
-      <div class="row"><span>גרסה</span><b>2.7.0</b></div>
+      <div class="row"><span>גרסה</span><b>2.8.0</b></div>
       <div class="row"><span id="upd">עדכון</span><button class="btn sec" id="updBtn">בדיקה</button></div>
       <button class="btn" id="shareApkBtn" style="width:100%">שתף את האפליקציה</button>
       <div class="row"><small>מקרא על פי המסורה · אונקלוס · גופני סת״ם: פרויקט קולמוס</small></div>
@@ -261,7 +288,7 @@ const BOOK_HE=Object.fromEntries(BOOKS);
 const ALIYAH_NAMES=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שביעי","מפטיר"];
 let TORAH=null,PARSHIYOT=[],SCHEDULE={},curPar=null,curAliyah="1",mode="shnayim",scope="aliyah",verseIdx=0,viewStack=["home"];
 let prog={}; try{prog=JSON.parse(localStorage.getItem("sm2-prog")||"{}")}catch(e){}
-let set={fontSize:"1.3",fontFam:"serif",showOnk:true,tikkunNiqqud:false,diaspora:"on",progressNotify:true,tikkunScale:1,tikkunMenukad:true,stamFont:"ashkenaz"};
+let set={fontSize:"1.3",fontFam:"serif",showOnk:true,tikkunNiqqud:false,diaspora:"on",progressNotify:true,tikkunScale:1,tikkunMenukad:true,stamFont:"ashkenaz",showRashi:true,rashiMode:"aliyah",city:"פתח תקווה",lat:32.0878,lon:34.886,candleMins:40,dailyRemind:true,dailyTime:"20:00",preRemind:true,preDay:"5",preTime:"20:00"};
 try{Object.assign(set,JSON.parse(localStorage.getItem("sm2-set")||"{}"))}catch(e){}
 let lastPos=null; try{lastPos=JSON.parse(localStorage.getItem("sm2-last")||"null")}catch(e){}
 const saveProg=()=>{try{localStorage.setItem("sm2-prog",JSON.stringify(prog))}catch(e){}};
@@ -415,7 +442,9 @@ function weeklyParsha(){
   return hol?{it:hol,iso:localISO(shab),holiday:true,shabIso:localISO(shab)}:null;
 }
 
-function sunsetPT(iso){const d=new Date(iso+"T12:00:00");const lat=32.084,lon=34.887;
+const CITIES=[["אבן יהודה", 32.27, 34.887, 20], ["אום אל-פחם", 32.5158, 35.1525, 20], ["אופקים", 31.3126, 34.6209, 20], ["אור יהודה", 32.027, 34.863, 20], ["אור עקיבא", 32.509, 34.9196, 20], ["אילת", 29.5569, 34.9498, 20], ["אלעד", 32.0501, 34.9522, 20], ["אלפי מנשה", 32.17, 34.966, 20], ["אפרת", 31.655, 35.15, 40], ["אריאל", 32.105, 35.185, 20], ["אשדוד", 31.7977, 34.653, 20], ["אשקלון", 31.6653, 34.565, 20], ["באקה אל-גרבייה", 32.4197, 35.0428, 20], ["באר שבע", 31.2457, 34.7925, 20], ["בוקעתא", 33.2008, 35.778, 20], ["בית אל", 31.945, 35.222, 40], ["בית שאן", 32.4968, 35.4973, 20], ["בית שמש", 31.7462, 34.9887, 20], ["ביתר עילית", 31.7163, 35.1201, 40], ["בני ברק", 32.0874, 34.8324, 20], ["בנימינה-גבעת עדה", 32.5203, 34.9436, 20], ["בת ים", 32.0155, 34.7505, 20], ["גבעת זאב", 31.826, 35.2606, 40], ["גבעת שמואל", 32.0769, 34.8525, 20], ["גבעתיים", 32.0701, 34.8099, 20], ["גדרה", 31.8118, 34.7804, 20], ["גוש עציון (אלון שבות)", 31.66, 35.117, 20], ["גן יבנה", 31.7871, 34.7097, 20], ["דימונה", 31.0687, 35.0366, 20], ["הוד השרון", 32.1562, 34.893, 20], ["הרצליה", 32.1656, 34.8469, 20], ["זכרון יעקב", 32.5712, 34.953, 20], ["חברון", 31.53, 35.095, 20], ["חדרה", 32.4407, 34.9401, 20], ["חולון", 32.0193, 34.7804, 20], ["חיפה", 32.8191, 34.9984, 30], ["חצור הגלילית", 32.9792, 35.5433, 20], ["חריש", 32.464, 35.045, 20], ["טבריה", 32.7939, 35.5329, 20], ["טירה", 32.2347, 34.9545, 20], ["טירת כרמל", 32.7614, 34.9716, 30], ["טמרה", 32.8535, 35.1979, 20], ["יבנה", 31.8769, 34.7383, 20], ["יהוד-מונוסון", 32.0332, 34.8908, 20], ["יקנעם עילית", 32.6481, 35.0944, 20], ["ירוחם", 30.9888, 34.9251, 20], ["ירושלים", 31.7788, 35.2258, 40], ["כוכב יאיר", 32.2202, 34.994, 20], ["כפר ורדים", 32.9973, 35.2725, 20], ["כפר יונה", 32.3145, 34.9321, 20], ["כפר סבא", 32.1773, 34.9075, 20], ["כרמיאל", 32.9159, 35.2934, 20], ["להבים", 31.3703, 34.8137, 20], ["לוד", 31.9489, 34.8885, 20], ["מבשרת ציון", 31.8057, 35.1527, 40], ["מג'דל שמס", 33.2684, 35.7694, 20], ["מגדל העמק", 32.6766, 35.2413, 20], ["מודיעין עילית", 31.931, 35.04, 20], ["מודיעין-מכבים-רעות", 31.9086, 35.0069, 20], ["מזכרת בתיה", 31.8422, 34.856, 20], ["מטולה", 33.28, 35.5779, 20], ["מיתר", 31.3271, 34.9384, 20], ["מסעדה", 33.2312, 35.7575, 20], ["מעלה אדומים", 31.8029, 35.2526, 40], ["מעלות-תרשיחא", 33.0157, 35.276, 20], ["מצפה רמון", 30.612, 34.8012, 20], ["נהריה", 33.0066, 35.0984, 20], ["נוף הגליל", 32.7023, 35.3183, 20], ["נס ציונה", 31.9296, 34.7991, 20], ["נצרת", 32.7066, 35.3048, 20], ["נשר", 32.7709, 35.0381, 30], ["נתיבות", 31.4214, 34.5884, 20], ["נתניה", 32.3286, 34.8566, 20], ["סח'נין", 32.8638, 35.3023, 20], ["עומר", 31.2659, 34.8476, 20], ["עין קנייא", 33.236, 35.7311, 20], ["עכו", 32.9282, 35.0756, 20], ["עמנואל", 32.16, 35.09, 20], ["עפולה", 32.6076, 35.2891, 20], ["עפרה", 31.96, 35.26, 40], ["עראבה", 32.8486, 35.3358, 20], ["ערד", 31.26, 35.1951, 20], ["עתלית", 32.6907, 34.9423, 30], ["פרדס חנה-כרכור", 32.475, 34.9751, 20], ["פתח תקווה", 32.0878, 34.886, 20], ["צור יצחק", 32.2412, 34.9984, 20], ["צפת", 32.9646, 35.5025, 20], ["קדומים", 32.21, 35.155, 20], ["קדימה-צורן", 32.28, 34.91, 20], ["קיסריה", 32.5131, 34.9058, 20], ["קלנסווה", 32.2849, 34.9802, 20], ["קצרין", 32.992, 35.6877, 20], ["קריית אונו", 32.0592, 34.8594, 20], ["קריית אתא", 32.8073, 35.1171, 30], ["קריית ביאליק", 32.8367, 35.0893, 30], ["קריית גת", 31.6031, 34.7779, 20], ["קריית ים", 32.8467, 35.0702, 30], ["קריית מוצקין", 32.8391, 35.0804, 30], ["קריית מלאכי", 31.7469, 34.8225, 20], ["קריית שמונה", 33.2075, 35.5708, 20], ["קרית ארבע", 31.53, 35.115, 40], ["קרני שומרון", 32.176, 35.097, 20], ["ראש העין", 32.0953, 34.9533, 20], ["ראש פינה", 32.9682, 35.5438, 20], ["ראשון לציון", 31.9636, 34.8101, 20], ["רהט", 31.3934, 34.7547, 20], ["רחובות", 31.8953, 34.8106, 20], ["רמלה", 31.928, 34.8623, 20], ["רמת גן", 32.0687, 34.8247, 20], ["רמת השרון", 32.1431, 34.8381, 20], ["רעננה", 32.186, 34.8678, 20], ["שדרות", 31.5265, 34.597, 20], ["שוהם", 32.0, 34.945, 20], ["שילה", 32.055, 35.29, 40], ["שלומי", 33.0667, 35.1452, 20], ["שפרעם", 32.8046, 35.1724, 20], ["תל אביב-יפו", 32.0853, 34.7818, 20], ["תל מונד", 32.253, 34.918, 20]];
+function israelOffset(d){const y=d.getFullYear();const lastFri=new Date(y,2,31);lastFri.setDate(31-((lastFri.getDay()+2)%7));const lastSun=new Date(y,9,31);lastSun.setDate(31-lastSun.getDay());return (d>=lastFri&&d<lastSun)?3:2}
+function sunsetPT(iso){const d=new Date(iso+"T12:00:00");const lat=+set.lat||32.0878,lon=+set.lon||34.886;
  const N=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);
  const lngHour=lon/15,t=N+((18-lngHour)/24),M=(0.9856*t)-3.289;
  let L=M+(1.916*Math.sin(M*Math.PI/180))+(0.020*Math.sin(2*M*Math.PI/180))+282.634;L=((L%360)+360)%360;
@@ -425,7 +454,7 @@ function sunsetPT(iso){const d=new Date(iso+"T12:00:00");const lat=32.084,lon=34
  const cosH=(Math.cos(90.833*Math.PI/180)-sinDec*Math.sin(lat*Math.PI/180))/(cosDec*Math.cos(lat*Math.PI/180));
  const H=Math.acos(Math.max(-1,Math.min(1,cosH)))*180/Math.PI/15;
  const T=H+RA-(0.06571*t)-6.622;let UT=T-lngHour;UT=((UT%24)+24)%24;
- const off=-d.getTimezoneOffset()/60;let local=UT+off;local=((local%24)+24)%24;
+ const off=israelOffset(d);let local=UT+off;local=((local%24)+24)%24;
  return local*60}
 const fmtMin=m=>{m=Math.round(m);return Math.floor(m/60)+":"+String(m%60).padStart(2,"0")};
 let weekPar=null;
@@ -441,7 +470,7 @@ function renderWeek(){
   const fmt=iso=>{const d=new Date(iso+"T12:00:00");return d.getDate()+" ב"+MONTHS_HE[d.getMonth()]};
   $("weekMeta").textContent=w.holiday?"שבת חג · פרשת השבוע הבאה":"השבת הקרובה";
   $("weekDate").textContent="שבת "+fmt(w.iso);
-  const ss=sunsetPT(w.iso);$("candleT").textContent=fmtMin(ss-40);$("motzeiT").textContent=fmtMin(ss+42);
+  const ss=sunsetPT(w.iso);$("candleLbl").textContent="הדלקת נרות · "+(set.city||"פתח תקווה");$("candleT").textContent=fmtMin(ss-(+set.candleMins||40));$("motzeiT").textContent=fmtMin(ss+((set.city==="ירושלים")?50:42));window.__shabbatWin={start:new Date(w.iso+"T00:00:00").getTime()+(ss-(+set.candleMins||40))*60000,end:new Date(w.iso+"T00:00:00").getTime()+(ss+((set.city==="ירושלים")?50:42))*60000};
   $("weekName").textContent="פרשת "+stripMarks(w.it.name.he);
   $("weekRange").textContent=w.it.haftara?"הפטרה: "+(()=>{const m=w.it.haftara.match(/^(.+?)\s+(\d+):/);return m?(TANAKH_HE[m[1]]||m[1])+" פרק "+heNum(+m[2]):refHe(w.it.haftara)})():"";
   const pct=weekPar?parPct(weekPar):0;
@@ -460,6 +489,7 @@ function renderWeek(){
     : "<div class='big'>עליית "+target+"</div><div class='meta'>"+doneAliyot+" מתוך 7 עליות</div>";
   if(window.AndroidBridge&&AndroidBridge.setWeeklyProgress)
     AndroidBridge.setWeeklyProgress(stripMarks(w.it.name.he),pct,w.iso);
+  syncReminders();
 }
 function aliyahKeysOf(par){return Object.keys(par.aliyot).sort((a,b)=>(a==="M"?9:+a)-(b==="M"?9:+b))}
 $("weekGo").onclick=()=>{if(weekPar)openParObj(weekPar)};
@@ -516,7 +546,7 @@ function renderReader(){
     try{localStorage.setItem("sm2-last",JSON.stringify(lastPos))}catch(e){}
     renderReader();
   });
-  renderVerses();
+  renderVerses(); fillRashi();
 }
 function fontStyle(){return "font-size:"+set.fontSize+"rem;"+(set.fontFam==="sans"?"font-family:system-ui,Arial,sans-serif":"")}
 function tikkunStyle(){const fs=Math.min(1.35,parseFloat(set.fontSize)*0.72*(set.tikkunScale||1));return "font-size:"+fs+"rem"}
@@ -626,7 +656,7 @@ function renderVerses(){
       '<div class="mikra" style="'+fontStyle()+'">'+list.map(v=>
         '<span class="vnum">'+heNum(v.v)+"</span>"+esc(v.mikra).replace(/\{(פ|ס)\}/g,'')).join(" ")+"</div>"+
       (set.showOnk?'<div class="onkFlow" style="'+fontStyle()+'"><span style="color:var(--accent);font-weight:800;font-size:.78rem">אונקלוס</span><br>'+
-        list.map(v=>esc(v.onk||"")).join(" ")+"</div>":"")+compBtns(list);
+        list.map(v=>esc(v.onk||"")).join(" ")+"</div>":"")+rashiBox(list)+compBtns(list);
     if(scope==="full"){
       const seen=new Set(); let html="";
       for(const k of aliyahKeys()){
@@ -658,7 +688,7 @@ function renderVerses(){
       '<div class="vref"><span>'+BOOK_HE[v.book]+" פרק "+heNum(v.ch)+" פסוק "+heNum(v.v)+"</span></div>"+
       '<div class="mikra" style="'+fontStyle()+'">'+esc(v.mikra).replace(/\{(פ|ס)\}/g,'')+"</div>"+
       (set.showOnk&&v.onk?'<div class="onk"><span class="lbl">אונקלוס</span><br>'+esc(v.onk)+"</div>":"")+
-      marks+"</div>";
+      rashiBox([v])+marks+"</div>";
   }).join("")+verseNavHtml();
   document.querySelectorAll(".mark[data-i]").forEach(b=>b.onclick=()=>{
     const k=b.dataset.key,i=+b.dataset.i;
@@ -736,11 +766,81 @@ $("spdUp").onclick=()=>{set.scrollSpeed=Math.min(90,+set.scrollSpeed+6);saveSet(
 ["touchstart","wheel"].forEach(ev=>$("versesWrap").addEventListener(ev,()=>{if(scrolling&&scope!=="verse")stopScroll()},{passive:true}));
 function stopPlay(){stopScroll()}
 
+
+// ---- Rashi (Sefaria, public domain; fetched once per chapter, cached) ----
+let rashiCache={}; try{rashiCache=JSON.parse(localStorage.getItem("sm2-rashi")||"{}")}catch(e){}
+const rashiInflight={};
+function saveRashiCache(){try{const ks=Object.keys(rashiCache);while(ks.length>48)delete rashiCache[ks.shift()];
+  localStorage.setItem("sm2-rashi",JSON.stringify(rashiCache))}catch(e){}}
+async function rashiChapter(book,ch){
+  const key=book+":"+ch;
+  if(rashiCache[key])return rashiCache[key];
+  if(rashiInflight[key])return rashiInflight[key];
+  const bi=bookIdx(book); const n=(TORAH.books[bi].chapters[ch-1]||[]).length;
+  const url="https://www.sefaria.org/api/texts/"+encodeURIComponent("Rashi on "+book+" "+ch+".1-"+n)+"?lang=he&commentary=0&context=0";
+  rashiInflight[key]=(async()=>{
+    const d=await(await fetch(url)).json();
+    const he=Array.isArray(d.he)?d.he:[];
+    rashiCache[key]=he; saveRashiCache(); return he;
+  })();
+  try{return await rashiInflight[key]}finally{delete rashiInflight[key]}
+}
+const rashiClean=t=>esc(String(t||"")).replace(/&lt;b&gt;/g,"<b>").replace(/&lt;\/b&gt;/g,"</b>")
+  .replace(/&lt;i&gt;/g,"<i>").replace(/&lt;\/i&gt;/g,"</i>").replace(/&lt;br\s*\/?&gt;/g,"<br>");
+let rashiSeq=0;
+function rashiBox(list){
+  if(!set.showRashi||mode==="tikkun")return "";
+  return '<div class="rashi" data-rashi="'+(++rashiSeq)+'" data-keys="'+list.map(v=>v.key).join(",")+'"><span class="lbl">רש״י</span><p><small>טוען…</small></p></div>';
+}
+async function fillRashi(){
+  if(!set.showRashi)return;
+  for(const box of document.querySelectorAll("[data-rashi]")){
+    const keys=box.dataset.keys.split(",").filter(Boolean);
+    const vs=keys.map(k=>{const[bi,ch,v]=k.split(":").map(Number);
+      return{book:BOOKS[bi][0],ch,v}}).filter(x=>x.book);
+    try{
+      const chapters={};
+      for(const v of vs)chapters[v.book+":"+v.ch]=await rashiChapter(v.book,v.ch);
+      let html='<span class="lbl">רש״י</span>',any=false;
+      for(const v of vs){
+        const comments=(chapters[v.book+":"+v.ch]||[])[v.v-1]||[];
+        const arr=(Array.isArray(comments)?comments:[comments]).filter(Boolean);
+        if(!arr.length)continue; any=true;
+        if(set.rashiMode==="verse"||scope==="verse")
+          html+='<div class="rv">פסוק '+heNum(v.v)+"</div>";
+        html+=arr.map(c=>"<p>"+rashiClean(c)+"</p>").join("");
+      }
+      box.innerHTML=any?html:'<span class="lbl">רש״י</span><p><small>אין רש״י לפסוקים אלו</small></p>';
+    }catch(e){box.innerHTML='<span class="lbl">רש״י</span><p><small>ייטען כשיהיה חיבור לאינטרנט</small></p>'}
+  }
+}
+function syncReminders(){
+  const B=window.AndroidBridge; if(!B)return;
+  if(B.setReminders)B.setReminders(!!set.dailyRemind,set.dailyTime||"20:00",!!set.preRemind,+set.preDay||5,set.preTime||"20:00");
+  if(B.setShabbatWindow&&window.__shabbatWin)B.setShabbatWindow(window.__shabbatWin.start,window.__shabbatWin.end);
+}
+window.__locationResult=function(lat,lon,err){
+  if(err||lat==null){toast("לא אושר מיקום");return}
+  let best=null,bd=1e9;
+  for(const c of CITIES){const d=(c[1]-lat)**2+(c[2]-lon)**2;if(d<bd){bd=d;best=c}}
+  set.lat=lat;set.lon=lon;set.city=best?best[0]:"המיקום שלי";
+  if(best)set.candleMins=best[3];
+  saveSet();applySettings();renderWeek();toast("המיקום עודכן: "+set.city);
+};
+
 // ---- settings ----
 function applySettings(){
   $("fontSize").value=set.fontSize; $("fontFam").value=set.fontFam;
   $("showOnk").checked=set.showOnk; $("tikkunMenukad").checked=set.tikkunMenukad!==false;
   $("stamFont").value=set.stamFont||"ashkenaz"; $("diaspora").value=set.diaspora; $("progressNotify").checked=set.progressNotify!==false; $("tikkunSize").value=Math.round((set.tikkunScale||1)*100); spdLabel();
+  const cs=$("citySel"); if(cs&&!cs.options.length)cs.innerHTML=CITIES.map(c=>'<option value="'+esc(c[0])+'">'+esc(c[0])+"</option>").join("");
+  if(cs)cs.value=set.city||"פתח תקווה";
+  $("locName").textContent=set.city||"פתח תקווה";
+  $("candleMins").value=String(set.candleMins||40);
+  $("dailyRemind").checked=set.dailyRemind!==false; $("dailyTime").value=set.dailyTime||"20:00";
+  $("preRemind").checked=set.preRemind!==false; $("preDay").value=String(set.preDay||5); $("preTime").value=set.preTime||"20:00";
+  $("showRashi").checked=set.showRashi!==false; $("rashiMode").value=set.rashiMode||"aliyah";
+  $("rashiToggle").classList.toggle("on",set.showRashi!==false);
 }
 $("fontSize").onchange=e=>{set.fontSize=e.target.value;saveSet();if(curPar)renderVerses()};
 $("fontFam").onchange=e=>{set.fontFam=e.target.value;saveSet();if(curPar)renderVerses()};
@@ -752,6 +852,21 @@ $("progressNotify").onchange=e=>{set.progressNotify=e.target.checked;saveSet();
   if(window.AndroidBridge&&AndroidBridge.setProgressNotifyEnabled)AndroidBridge.setProgressNotifyEnabled(e.target.checked);
   if(e.target.checked&&window.AndroidBridge&&AndroidBridge.requestNotifyPermission)AndroidBridge.requestNotifyPermission();
   renderWeek()};
+
+$("citySel").onchange=e=>{const c=CITIES.find(x=>x[0]===e.target.value);if(!c)return;
+  set.city=c[0];set.lat=c[1];set.lon=c[2];set.candleMins=c[3];saveSet();applySettings();renderWeek()};
+$("gpsBtn").onclick=()=>{if(window.AndroidBridge&&AndroidBridge.requestLocation)AndroidBridge.requestLocation();else toast("מיקום זמין באפליקציה המותקנת")};
+$("candleMins").onchange=e=>{set.candleMins=+e.target.value;saveSet();renderWeek()};
+const remindChanged=()=>{saveSet();syncReminders();
+  if((set.dailyRemind||set.preRemind)&&window.AndroidBridge&&AndroidBridge.requestNotifyPermission)AndroidBridge.requestNotifyPermission()};
+$("dailyRemind").onchange=e=>{set.dailyRemind=e.target.checked;remindChanged()};
+$("dailyTime").onchange=e=>{set.dailyTime=e.target.value||"20:00";remindChanged()};
+$("preRemind").onchange=e=>{set.preRemind=e.target.checked;remindChanged()};
+$("preDay").onchange=e=>{set.preDay=e.target.value;remindChanged()};
+$("preTime").onchange=e=>{set.preTime=e.target.value||"20:00";remindChanged()};
+$("showRashi").onchange=e=>{set.showRashi=e.target.checked;saveSet();applySettings();if(curPar){renderVerses();fillRashi()}};
+$("rashiMode").onchange=e=>{set.rashiMode=e.target.value;saveSet();if(curPar){renderVerses();fillRashi()}};
+$("rashiToggle").onclick=()=>{set.showRashi=set.showRashi===false;saveSet();applySettings();if(curPar){renderVerses();fillRashi()}};
 $("tikkunSize").oninput=e=>{set.tikkunScale=+e.target.value/100;saveSet();if(curPar&&mode==="tikkun")renderVerses()};
 
 // ---- backup export/import (incl. old tracker format) ----
@@ -803,7 +918,7 @@ function importOld(d){
 }
 
 // ---- updates (own version.json only, SHA-256 verified) ----
-const VC=11; let pending=null;
+const VC=12; let pending=null;
 async function sha256(buf){const h=await crypto.subtle.digest("SHA-256",buf);
   return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function checkUpdate(manual){

@@ -1,7 +1,7 @@
 {
- "versionCode": 11,
- "versionName": "2.7.0",
+ "versionCode": 12,
+ "versionName": "2.8.0",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/shnayim-mikra/shnayim-mikra-app.apk.b64",
- "sha256": "421f2def3aaba1d9d24028049c55c992c3bcbb7631e60446188f50f8e20f10cc",
- "changelog": "כפתור שיתוף האפליקציה בהגדרות; מראה מקום ההפטרה מקוצר לספר ופרק באותיות עבריות; פקדי קריאה קומפקטיים. הנתונים נשמרים בעדכון."
+ "sha256": "2416debc3cf2bcc8eb9ffbd4ccb9fc2c32c1f8ac7595e725be664203a76ae332",
+ "changelog": "מיקום וזמני שבת בכל הארץ, תזכורות קריאה, ורש״י לפי עלייה או פסוק."
 }

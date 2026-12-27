@@ -9,6 +9,11 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
 import android.provider.Settings;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Base64;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -78,6 +83,29 @@ public class MainActivity extends Activity {
             getSharedPreferences("weekly_progress", MODE_PRIVATE).edit().putBoolean("enabled", on).apply();
             UpdateCheckJobService.showProgress(MainActivity.this);
         }
+
+        @JavascriptInterface public void setReminders(boolean dailyOn, String dailyTime,
+                boolean preOn, int preDay, String preTime) {
+            getSharedPreferences(ReminderReceiver.PREFS, MODE_PRIVATE).edit()
+                .putBoolean("daily_on", dailyOn).putString("daily_time", dailyTime)
+                .putBoolean("pre_on", preOn).putInt("pre_day", preDay)
+                .putString("pre_time", preTime).apply();
+            ReminderReceiver.scheduleAll(MainActivity.this);
+        }
+        @JavascriptInterface public void setShabbatWindow(double startMs, double endMs) {
+            getSharedPreferences(ReminderReceiver.PREFS, MODE_PRIVATE).edit()
+                .putLong("shabbat_start", (long) startMs)
+                .putLong("shabbat_end", (long) endMs).apply();
+        }
+        @JavascriptInterface public void requestLocation() {
+            runOnUiThread(() -> {
+                if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
+                        != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION,
+                            Manifest.permission.ACCESS_FINE_LOCATION}, 8);
+                } else fetchLocation();
+            });
+        }
         @JavascriptInterface public String legacyData() { return legacyJson; }
         @JavascriptInterface public void saveLegacy(String json) {
             legacyJson = json == null ? "" : json;
@@ -128,6 +156,57 @@ public class MainActivity extends Activity {
         }
     }
 
+
+    private void fetchLocation() {
+        try {
+            LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
+            if (lm == null) { js("window.__locationResult&&__locationResult(null,null,'no')"); return; }
+            Location best = null;
+            for (String prov : new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER}) {
+                try {
+                    Location l = lm.getLastKnownLocation(prov);
+                    if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+                } catch (Exception ignored) {}
+            }
+            if (best != null && System.currentTimeMillis() - best.getTime() < 30L * 60 * 1000) {
+                js("window.__locationResult&&__locationResult(" + best.getLatitude() + "," + best.getLongitude() + ",null)");
+                return;
+            }
+            final boolean[] done = {false};
+            LocationListener listener = new LocationListener() {
+                public void onLocationChanged(Location l) {
+                    if (done[0]) return; done[0] = true;
+                    try { lm.removeUpdates(this); } catch (Exception ignored) {}
+                    js("window.__locationResult&&__locationResult(" + l.getLatitude() + "," + l.getLongitude() + ",null)");
+                }
+                public void onProviderDisabled(String p) {}
+                public void onProviderEnabled(String p) {}
+                public void onStatusChanged(String p, int st, Bundle ex) {}
+            };
+            boolean asked = false;
+            for (String prov : new String[]{LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER}) {
+                try { if (lm.isProviderEnabled(prov)) {
+                    lm.requestLocationUpdates(prov, 0, 0, listener, Looper.getMainLooper()); asked = true;
+                } } catch (Exception ignored) {}
+            }
+            if (!asked) { js("window.__locationResult&&__locationResult(null,null,'off')"); return; }
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                if (!done[0]) { done[0] = true;
+                    try { lm.removeUpdates(listener); } catch (Exception ignored) {}
+                    js("window.__locationResult&&__locationResult(null,null,'timeout')"); }
+            }, 15000);
+        } catch (Exception e) {
+            js("window.__locationResult&&__locationResult(null,null,'err')");
+        }
+    }
+    @Override public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(req, perms, res);
+        if (req == 8) {
+            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) fetchLocation();
+            else js("window.__locationResult&&__locationResult(null,null,'denied')");
+        }
+    }
+
     @Override protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
         if (req == 31) {
@@ -163,6 +242,7 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         UpdateCheckJobService.schedule(this);
+        ReminderReceiver.scheduleAll(this);
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
