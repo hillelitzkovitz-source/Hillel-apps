@@ -68,6 +68,16 @@ public class MainActivity extends Activity {
                     requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7);
             });
         }
+        @JavascriptInterface public void setWeeklyProgress(String parsha, int pct, String week) {
+            getSharedPreferences("weekly_progress", MODE_PRIVATE).edit()
+                .putString("parsha", parsha == null ? "" : parsha)
+                .putInt("pct", pct).putString("week", week == null ? "" : week).apply();
+            UpdateCheckJobService.showProgress(MainActivity.this);
+        }
+        @JavascriptInterface public void setProgressNotifyEnabled(boolean on) {
+            getSharedPreferences("weekly_progress", MODE_PRIVATE).edit().putBoolean("enabled", on).apply();
+            UpdateCheckJobService.showProgress(MainActivity.this);
+        }
         @JavascriptInterface public String legacyData() { return legacyJson; }
         @JavascriptInterface public void saveLegacy(String json) {
             legacyJson = json == null ? "" : json;
