@@ -242,3 +242,23 @@ body[data-theme="dark"] .bestPrice{background:linear-gradient(140deg,#1d3a2a,#3a
 .pill.ns-a{background:#1e7a3c;color:#fff}.pill.ns-b{background:#7ab648;color:#fff}
 .pill.ns-c{background:#e8b93d;color:#3a2418}.pill.ns-d{background:#e07b2e;color:#fff}
 .pill.ns-e{background:#c0392b;color:#fff}
+
+/* ===== מראה חדש 2.4.0: שזיף־טרקוטה, גג־קשת־דלת זהב, פחות עומס ===== */
+:root{--bg:#f6ecdc;--bg2:#efe0c9;--card:#fffaf1;--card2:#f7ead2;--ink:#2b1626;--muted:#8a6a5e;--line:#ecd9bd;--amber:#c96a3a;--amber2:#a44a2e;--gold:#f2b544;--shadow:0 12px 32px rgba(90,45,35,.14)}
+body{background:linear-gradient(180deg,#f8efdf 0%,#f1e2c9 100%)}
+.brandRow{display:flex;align-items:center;gap:12px;margin:2px 2px 14px}
+.brandMark{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(150deg,#2b1626,#7a342c 62%,#c46a3a);box-shadow:var(--shadow);flex:none}
+.brandMark svg{width:40px;height:40px}
+.brandTx{display:flex;flex-direction:column;line-height:1.15}
+.brandTx b{font-size:26px;font-weight:900;color:var(--ink)}
+.brandTx small{font-size:13.5px;color:var(--amber2);font-weight:700}
+.hero{background:linear-gradient(155deg,#2b1626 0%,#5e2430 48%,#a44a2e 92%,#c46a3a 130%);border-radius:32px;padding:26px 22px 20px}
+.hero .greet{font-size:33px;font-weight:900}
+.moment{background:var(--card);color:var(--ink);border:1px solid var(--line);min-height:104px;box-shadow:0 8px 24px rgba(90,45,35,.10)}
+.moment .ic{font-size:24px;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--card2)}
+.moment .tt{font-size:18px}.moment .ds{color:var(--muted);opacity:1}
+.m-boker .ic{background:#f3e3f0}.m-super .ic{background:#dff0e2}.m-shabbat .ic{background:#fdeecb}.m-avoda .ic{background:#e2e9f5}.m-ishto .ic{background:#fbe3ec}.m-erev .ic{background:#fde7d3}
+.scanHero{background:linear-gradient(140deg,#2b1626,#3d1a2e 70%,#7a342c 140%);border-radius:26px}
+.scanHeroIc{font-size:30px;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(145deg,#f2b544,#e08a2e);flex:none}
+.card{border-radius:26px}
+#tabbar button.on{color:var(--amber2);background:#f7ead2}
