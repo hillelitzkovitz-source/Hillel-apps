@@ -1,7 +1,8 @@
 {
- "versionCode": 3,
- "versionName": "3.0.2",
+ "versionCode": 4,
+ "versionName": "3.0.3",
+ "changelog": "BoilerNode 3.0.3: נוסף כפתור ״שתף APK״ בהגדרות/אודות — שיתוף קובץ ההתקנה הנוכחי בלחיצה אחת.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/boilernode/boilernode-app.apk.b64",
- "sha256": "79fd08a2b7d7363f93084d36e5a32e088c06a95f094da34f56062811811a759d",
- "changelog": "שיפור ממשק ותיקוני יציבות."
+ "sha256": "baae84baf1798f0dd90497f96ace4ef2c30c216b387e92026a14be57d5969dd2",
+ "mandatory": false
 }

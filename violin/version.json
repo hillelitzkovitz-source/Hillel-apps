@@ -1,8 +1,8 @@
 {
- "versionCode": 6,
- "versionName": "1.2.2",
- "changelog": "שיפור ממשק ותיקוני יציבות.",
+ "versionCode": 7,
+ "versionName": "1.2.3",
+ "changelog": "לירה של חנה 1.2.3: נוסף כפתור ״שתף APK״ בהגדרות/אודות — שיתוף קובץ ההתקנה הנוכחי בלחיצה אחת.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/kinor-app.apk.b64",
- "sha256": "162ecc692bf730e79f32f79fc3fe6d41b7de282d411df79a8b39cf8da66ed4dc",
+ "sha256": "c0e090c7fb31f33f053360417261706e9a61a8d4b3410f7c7468e97c3d2e8fa5",
  "mandatory": false
 }
