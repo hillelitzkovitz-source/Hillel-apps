@@ -1,7 +1,7 @@
 {
- "versionCode": 2,
- "versionName": "3.0.1",
+ "versionCode": 3,
+ "versionName": "3.0.2",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/boilernode/boilernode-app.apk.b64",
- "sha256": "53d5d72e1634e036982b13e1156c4881a4e8c6797753c2d3b03941f01ffe0cf6",
+ "sha256": "79fd08a2b7d7363f93084d36e5a32e088c06a95f094da34f56062811811a759d",
  "changelog": "שיפור ממשק ותיקוני יציבות."
 }

@@ -40,6 +40,14 @@ public class MainActivity extends Activity {
             try{
                 JSONObject o=new JSONObject();
                 o.put("sendSms",perm(Manifest.permission.SEND_SMS));
+                o.put("sendAsked",Store.getB(MainActivity.this,"sendAsked",false));
+                o.put("sendRationale",shouldShowRequestPermissionRationale(Manifest.permission.SEND_SMS));
+                try{
+                    android.telephony.TelephonyManager tm=(android.telephony.TelephonyManager)getSystemService(TELEPHONY_SERVICE);
+                    o.put("simState",tm==null?-1:tm.getSimState());
+                    o.put("operator",tm==null?"":tm.getNetworkOperatorName());
+                    o.put("defaultSub",android.telephony.SubscriptionManager.getDefaultSmsSubscriptionId());
+                }catch(Exception ignored){}
                 o.put("notify",Build.VERSION.SDK_INT<33||perm(Manifest.permission.POST_NOTIFICATIONS));
                 o.put("exactAlarm",Scheduler.canExact(MainActivity.this));
                 PowerManager pm=(PowerManager)getSystemService(POWER_SERVICE);
@@ -60,7 +68,10 @@ public class MainActivity extends Activity {
                 String p=null; int code=0;
                 if("send".equals(name)){ p=Manifest.permission.SEND_SMS; code=31; }
                 else if("notify".equals(name)){ p=Manifest.permission.POST_NOTIFICATIONS; code=33; }
-                if(p!=null&&!perm(p)) requestPermissions(new String[]{p},code);
+                if(p!=null&&!perm(p)){
+                    if("send".equals(name)) Store.p(MainActivity.this).edit().putBoolean("sendAsked",true).apply();
+                    requestPermissions(new String[]{p},code);
+                }
                 else js("window.__perm&&__perm("+q(name)+",true)");
             });
         }

@@ -244,7 +244,7 @@ nav button.on{color:var(--org2);background:rgba(255,122,26,.1)}
 "use strict";
 const B=window.AndroidBridge||null;
 const $=id=>document.getElementById(id);
-const VN="3.0.0"; let VC=1;
+const VN="3.0.2"; let VC=1;
 const DAY_HE=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","שבת"];
 const DAY_FULL=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 let S=load();
@@ -281,10 +281,21 @@ function askPerm(name){
   const p=PERMS[name];
   showModal(p.title,p.body,p.ok,()=>B.requestPerm(name));
 }
+function restrictedModal(){
+  showModal("ההרשאה חסומה בהגדרות",
+   "במכשירי Samsung, אפליקציה שהותקנה מקישור לא יכולה לקבל הרשאת SMS עד שמאשרים זאת ידנית:<br><br>"+
+   "1. לחץ ״פתח הגדרות אפליקציה״ למטה.<br>"+
+   "2. לחץ על <b>⋮</b> למעלה ובחר <b>״אפשר הגדרות מוגבלות״</b> (Allow restricted settings) ואשר בטביעת אצבע/קוד.<br>"+
+   "3. חזור, כנס ל<b>הרשאות ← SMS</b> ובחר <b>אפשר</b>.<br>"+
+   "4. חזור ל־BoilerNode ולחץ שוב על ההדלקה.",
+   "פתח הגדרות אפליקציה",()=>{if(B)B.openSettings("app")});
+}
 window.__perm=(name,ok)=>{
-  toast(ok?"ההרשאה אושרה ✓":"ההרשאה לא אושרה — אפשר לנסות שוב ב״עוד״");
   refreshNative();
-  if(ok&&name==="send"&&pendingSend){const a=pendingSend;pendingSend=null;doSend(a.action,a.source)}
+  if(ok){toast("ההרשאה אושרה ✓");
+    if(name==="send"&&pendingSend){const a=pendingSend;pendingSend=null;doSend(a.action,a.source)}
+  } else if(name==="send"){pendingSend=null;restrictedModal()}
+  else toast("ההרשאה לא אושרה — אפשר לנסות שוב ב״עוד״");
 };
 
 /* ---------- sending ---------- */
@@ -294,7 +305,9 @@ function ensureReady(action,source){
     showModal("חסר מספר","הגדר קודם את מספר ה־"+(S.mode==="router"?"שלט":"A06 בבית")+" בלשונית ״עוד״.","פתח הגדרות",()=>switchTab("more"));
     return false;
   }
-  if(B&&!nativeState.sendSms){pendingSend={action,source};askPerm("send");return false}
+  if(B&&!nativeState.sendSms){
+    if(nativeState.sendAsked&&!nativeState.sendRationale){restrictedModal();return false}
+    pendingSend={action,source};askPerm("send");return false}
   return true;
 }
 function doSend(action,source){
@@ -309,7 +322,9 @@ function doSend(action,source){
       awaitingAck=Date.now();
       banner("warnb","📶 נשלחה בדיקה… ממתין לאישור מסירה מהרשת");
     } else toast(action==="on"?"🔥 נשלחה הדלקה":"❄️ נשלח כיבוי");
-  } else toast("השליחה נכשלה — ראה היסטוריה");
+  } else if(r==="err:no-permission"){restrictedModal()}
+  else if(r==="err:no-number"){toast("לא הוגדר מספר תקין — בדוק ב״עוד״")}
+  else toast("השליחה נכשלה: "+String(r||"").replace(/^err:/,""));
   refreshNative();
 }
 function banner(cls,txt){const b=$("ackBanner");b.className="banner "+cls;b.textContent=txt}
@@ -473,8 +488,9 @@ function renderPerms(){
     const r=document.createElement("div");r.className="perm";
     r.innerHTML='<div class="meta"><b>'+t+'</b><span>'+d+"</span></div>";
     const b=document.createElement("button");b.className="btn"+(ok?" teal":" primary");
-    b.textContent=ok?"✓ מאושר":"אשר";
-    b.onclick=()=>{if(!ok)askPerm(name)};
+    const restricted=name==="send"&&!ok&&nativeState.sendAsked&&!nativeState.sendRationale;
+    b.textContent=ok?"✓ מאושר":restricted?"פתח הגדרות":"אשר";
+    b.onclick=()=>{if(restricted)restrictedModal();else if(!ok)askPerm(name)};
     r.appendChild(b);el.appendChild(r);
   });
 }

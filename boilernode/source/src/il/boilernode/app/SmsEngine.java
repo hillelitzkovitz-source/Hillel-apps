@@ -17,7 +17,7 @@ public class SmsEngine {
     // Returns "ok:<historyId>" or "err:<reason>".
     static String send(Context c,String action,String source){ return sendTo(c,action,source,null); }
     static String sendTo(Context c,String action,String source,String destOverride){
-        String number=destOverride!=null?destOverride:Store.get(c,"number","");
+        String number=normalize(destOverride!=null?destOverride:Store.get(c,"number",""));
         String text=Store.trigger(c,action);
         if(number==null||Store.digits(number).length()<7){
             Store.addHistory(c,action,source,"לא נשלח","לא הוגדר מספר");
@@ -43,10 +43,17 @@ public class SmsEngine {
             PendingIntent delPi=PendingIntent.getBroadcast(c,code+100000,del,
                 PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
             SmsManager sm;
-            if(android.os.Build.VERSION.SDK_INT>=31)
+            int subId=android.telephony.SubscriptionManager.getDefaultSmsSubscriptionId();
+            if(android.os.Build.VERSION.SDK_INT>=31){
                 sm=c.getSystemService(SmsManager.class);
-            else
+                if(sm!=null&&subId!=android.telephony.SubscriptionManager.INVALID_SUBSCRIPTION_ID)
+                    sm=sm.createForSubscriptionId(subId);
+            } else if(subId!=android.telephony.SubscriptionManager.INVALID_SUBSCRIPTION_ID){
+                sm=SmsManager.getSmsManagerForSubscriptionId(subId);
+            } else {
                 sm=SmsManager.getDefault();
+            }
+            if(sm==null) throw new IllegalStateException("אין שירות SMS במכשיר (אין SIM פעיל?)");
             sm.sendTextMessage(number,null,text,sentPi,delPi);
             // Safety cap: any ON arms an automatic OFF (unless a shorter timer runs).
             if("on".equals(action)){
@@ -66,10 +73,21 @@ public class SmsEngine {
                 Scheduler.cancelTimer(c);
             }
             return "ok:"+id;
+        }catch(SecurityException e){
+            Store.updateHistory(c,id,"נכשל: הרשאת SMS חסומה");
+            return "err:no-permission";
         }catch(Exception e){
-            Store.updateHistory(c,id,"נכשל: "+e.getMessage());
-            return "err:"+e.getMessage();
+            String m=e.getMessage()==null?e.getClass().getSimpleName():e.getMessage();
+            Store.updateHistory(c,id,"נכשל: "+m);
+            return "err:"+m;
         }
+    }
+    static String normalize(String n){
+        if(n==null) return "";
+        String t=n.trim().replaceAll("[\\s\\-()]+","");
+        if(t.startsWith("00972")) t="+"+t.substring(2);
+        else if(t.startsWith("972")&&t.length()>=12) t="+"+t;
+        return t;
     }
     static String resultHe(int code,boolean delivered){
         if(delivered) return code==Activity.RESULT_OK?"נמסר למכשיר ✓":"נשלח (אין אישור מסירה)";
@@ -80,7 +98,12 @@ public class SmsEngine {
             case SmsManager.RESULT_ERROR_NULL_PDU: return "נכשל: שגיאת רשת";
             case SmsManager.RESULT_ERROR_GENERIC_FAILURE: return "נכשל: שגיאה כללית (בדוק יתרה/חבילה)";
             case SmsManager.RESULT_ERROR_LIMIT_EXCEEDED: return "נכשל: חרג ממגבלת SMS";
-            default: return "נכשל (קוד "+code+")";
+            case 6: return "נכשל: אין כיסוי רשת";
+            case 7: return "נכשל: ה־SIM לא מוכן";
+            case 8: return "נכשל: שגיאת SIM";
+            case 9: return "נכשל: חסימת חיוג קבוע (FDN)";
+            case 10: return "נכשל: שירות SMS לא זמין בחבילה";
+            default: return "נכשל בשליחה (קוד "+code+") — בדוק קליטה, SIM ויתרת SMS";
         }
     }
 }
