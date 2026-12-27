@@ -1,9 +1,9 @@
 {
- "versionCode": 26,
- "versionName": "1.11.1",
+ "versionCode": 27,
+ "versionName": "1.11.2",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
  "apkBase64": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
- "sha256": "6838341990db5638893a45b9d73ce9b9ba07a882a7255a44fe9f7992d6ca0ecd",
+ "sha256": "ff6106562da12f52730d34702fe4e013310d335cf2ba9c34352d3e89caaa0cc6",
  "mandatory": false,
- "changelog": "המשך ביקורת עמוקה: קדיש יתום ואין כאלוהינו ועלינו אחרי שיר של יום לא נאכלים; הוראת יום מיוחד לא מוחקת קדיש/ברכו; יעלה ויבוא בערבית לפי היום העברי אחרי שקיעה; הלל חנוכה/רגלים ובמקום הנכון לפני קריאת התורה; בחירת עיר בזמנים עובדת; מראה לתפילין לא נשארת דולקת ברקע; לחיצה על התראת עדכון פותחת חלונית; שיתוף בלי קישור JSON."
+ "changelog": "שיפור ממשק ותיקוני יציבות."
 }
