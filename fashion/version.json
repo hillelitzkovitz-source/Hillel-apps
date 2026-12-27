@@ -1,7 +1,7 @@
 {
- "versionCode": 6,
- "versionName": "1.4.0",
+ "versionCode": 7,
+ "versionName": "1.5.0",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/fashion/adina-app.apk.b64",
- "sha256": "0b234cf69d5c401b0ffb73ca9ee0959bdcadce1db5dbc423461f2e15cc4dc792",
- "changelog": "וֵלָה VELE 1.4.0: תיקון מיפוי קטגוריות וקישורי שגיאה, שאילתות קצרות ומדויקות, והוספת גברים — חולצות לבנות מכופתרות, צ׳ינו כותנה סקיני וחליפות מלאות"
+ "sha256": "5374177da5f7fbb0dff26dd08023997192f1cd107ddc45bb459c9439b8293f39",
+ "changelog": "וֵלָה VELE 1.5.0: סריקה עמוקה חיה של כל האתרים. כל קישור נפתח במחלקה נעולת־מין וקטגוריה מאומתת — מכנסי גברים לא מביאים נשים, חולצת נשים לא מביאה הלבשה תחתונה. רבולב הוסר כי לא נפתח. נוסף Sandro גברים, וטומי/פולו/לקוסט/BOSS דרך פקטורי 54 הרשמית בישראל"
 }

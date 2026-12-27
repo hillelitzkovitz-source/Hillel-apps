@@ -2,6 +2,25 @@
 
 Package: `il.adina.app`
 
+## 1.5.0 (versionCode 7) — 2026-12-27
+- Deep live scan of every store/category/audience (page titles and products
+  opened, not just HTTP 200). Root cause of mixed results: free-text search
+  without gender in the URL, plus generic "tops" departments that include
+  bodysuits/camis/bralettes. Every link is now a gender-locked category
+  department verified live; free-text search remains only where the URL
+  itself locks audience and returned correct results (Farfetch IL
+  women/men/girls, Jacadi girls, Tartine, Childrensalon).
+- Men's chinos/shirt/suit and women's skirt/dress/blouse/knit/coat verified
+  per store; stores without a verified department for a category are
+  omitted for that category instead of linking wrong (SSENSE/Luisaviaroma/
+  Moda knit-coat-top gaps, STORY men suit, Sandro men chinos).
+- Revolve removed: its search does not open and no verifiable category URL
+  exists. Added Sandro Men (shirts, suits, en-il). Tommy Hilfiger, Polo
+  Ralph Lauren, Lacoste, BOSS, Calvin Klein, Diesel: no standalone
+  official Israeli site, Ralph Lauren does not ship to Israel directly —
+  official in Israel through Factory 54, now stated in the app.
+- No signing file, alias or password in this tree, ever.
+
 ## 1.4.0 (versionCode 6) — 2026-12-27
 - Fixed category→options→query mapping for women and girls: a skirt shows
   length only (no sleeve/neckline), a coat shows coat-length only (no

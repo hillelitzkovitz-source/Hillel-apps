@@ -76,7 +76,7 @@ a{color:#96703c}
       </div>
       <div class="chips"><button class="chip" id="saleChip" onclick="toggleSale()">רק סייל ומבצעים</button></div>
       <button class="btn gold" style="width:100%" onclick="doSearch()">חיפוש בכל האתרים</button>
-      <p class="note">כל קטגוריה מציגה רק את האופציות ששייכות לה: לחצאית אין שרוול, למעיל אין אורך מידי, לחולצת גברים אין מחשוף. החיפוש קצר ומדויק בשפת האתר, או נפתח ישירות במחלקת הקטגוריה. רק אתרי מותגים ששולחים ישירות לישראל, בלי חברת שליחויות. התמונות והמחירים באתר עצמו.</p>
+      <p class="note">כל קטגוריה מציגה רק את האופציות ששייכות לה: לחצאית אין שרוול, למעיל אין אורך מידי, לחולצת גברים אין מחשוף. כל קישור נפתח ישירות במחלקה הנכונה לפי מין וקטגוריה, מאומת חי, כדי שלא יתערבבו נשים, גברים והלבשה תחתונה. צבע, מותג ומידה מסננים בתוך האתר. רק אתרי מותגים ששולחים ישירות לישראל, בלי חברת שליחויות. התמונות והמחירים באתר עצמו.</p>
       <div id="results"></div>
     </div>
     <div class="card">
@@ -92,7 +92,7 @@ a{color:#96703c}
   <section id="scr-stores" class="screen">
     <div class="card">
       <h2>אתרי מותגים: ישראל וחו״ל</h2>
-      <p class="note">קישורים נבדקו חיים ב־27.12.2026. רק מותגים טופ, בלי פוקס, רנואר ורשתות מהירות. אתרים שהחיפוש שלהם שבור או לא נמצאה להם מחלקה מתאימה הוסרו במקום להשאיר קישור שגיאה. קרולינה הררה: אין חנות אונליין רשמית בישראל, מופיעה כמותג לחיפוש באתרי המותגים. תמיד לבדוק מסים ומשלוח בקופה, ובאתרים בינלאומיים לוודא שישראל נבחרה כמדינת משלוח.</p>
+      <p class="note">קישורים נבדקו חיים ב־27.12.2026. רק מותגים טופ, בלי פוקס, רנואר ורשתות מהירות. אתרים שהחיפוש שלהם שבור או לא נמצאה להם מחלקה מתאימה הוסרו במקום להשאיר קישור שגיאה. טומי הילפיגר, פולו ראלף לורן, לקוסט, BOSS, קלווין קליין ודיזל: אין להם אתר ישראלי רשמי עצמאי וראלף לורן לא שולח ישירות לישראל — בישראל הם רשמית דרך פקטורי 54. רבולב הוסר כי החיפוש שלו לא נפתח. קרולינה הררה: אין חנות אונליין רשמית בישראל. תמיד לבדוק מסים ומשלוח בקופה, ובאתרים בינלאומיים לוודא שישראל נבחרה כמדינת משלוח.</p>
       <div id="storeList"></div>
     </div>
   </section>
@@ -157,7 +157,7 @@ a{color:#96703c}
 </nav>
 <div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
 <script>
-const APP_VERSION='1.4.0',APP_VERSION_CODE=6;
+const APP_VERSION='1.5.0',APP_VERSION_CODE=7;
 const VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/fashion/version.json';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -234,52 +234,55 @@ function buildQueries(aud,cat,opts,color,brand,free){
 }
 /*PURE-END*/
 
-/* Stores: only top brands, direct shipping to Israel verified earlier;
-   links re-checked live 2026-12-27. mode 'cat' = no working free-text
-   search, open the direct category department instead of an error page.
-   Removed 2026-12-27: Shopbop (search lands on home page / 404),
-   Luisaviaroma+SSENSE kids (no verifiable girls category URL),
-   MR PORTER + Sandro men (no verifiable men's category URL). */
+/* Stores: only top brands, direct shipping to Israel. Deep live scan
+   2026-12-27 (page titles/products opened, not just HTTP 200) proved:
+   free-text search without gender in the URL mixes departments (men's
+   chinos -> women's, women's blouse -> lingerie via generic "tops"), and
+   Sandro/Maje/Mytheresa/SSENSE search ignores or mixes the query. So every
+   link is now a gender-locked category department verified live; free-text
+   search remains ONLY where the URL itself locks gender/audience and was
+   verified returning correct results (Farfetch IL women/men/girls, Jacadi
+   girls, Tartine, Childrensalon). Revolve REMOVED: search does not open
+   and no verifiable category URL exists. Tommy Hilfiger, Polo Ralph
+   Lauren, Lacoste, BOSS, Calvin Klein and Diesel have no standalone
+   official Israeli site and Ralph Lauren does not ship to Israel directly;
+   in Israel they are official through Factory 54. */
 const STORES=[
- {id:'sandro',aud:'women',region:'חו״ל',name:'Sandro Paris',ship:'אתר בינלאומי עם עמוד ישראל (en-il), משלוח ישיר',tax:'לבדוק מסים בקופה',search:q=>'https://global.sandro-paris.com/en-il/search?q='+q,sale:'https://global.sandro-paris.com/en-il/woman/sale/'},
- {id:'maje',aud:'women',region:'חו״ל',name:'Maje Paris',ship:'אתר בינלאומי עם עמוד ישראל (en-il), נשלח מצרפת',tax:'לבדוק מסים בקופה',search:q=>'https://global.maje.com/en-il/search?q='+q,sale:'https://global.maje.com/en-il/woman/sale/'},
- {id:'farfetch',aud:'women',region:'חו״ל',name:'Farfetch',ship:'שולח לישראל, DDU',tax:'מסים ודמי טיפול עלולים להתווסף במסירה',search:q=>'https://www.farfetch.com/il/shopping/women/search/items.aspx?q='+q,sale:'https://www.farfetch.com/il/shopping/women/sale/items.aspx'},
- {id:'mytheresa',aud:'women',region:'חו״ל',name:'Mytheresa',ship:'משלוח בינלאומי לישראל, DHL/UPS',tax:'לבדוק מסים בקופה',search:q=>'https://www.mytheresa.com/int/en/women/search?q='+q,sale:'https://www.mytheresa.com/int/en/women/sale',catUrls:{skirt:'https://www.mytheresa.com/int/en/women/clothing/skirts',dress:'https://www.mytheresa.com/int/en/women/clothing/dresses',top:'https://www.mytheresa.com/int/en/women/clothing/tops',knit:'https://www.mytheresa.com/int/en/women/clothing/knitwear',coat:'https://www.mytheresa.com/int/en/women/clothing/coats'}},
- {id:'netaporter',aud:'women',region:'חו״ל',mode:'cat',name:'Net-a-Porter',ship:'משלוח אקספרס ליותר מ־170 מדינות, עמוד ישראל',tax:'מסים מחושבים בקופה לפי מדינה',sale:'https://www.net-a-porter.com/en-il/shop/sale',catUrls:{skirt:'https://www.net-a-porter.com/en-il/shop/clothing/skirts',dress:'https://www.net-a-porter.com/en-il/shop/clothing/dresses',top:'https://www.net-a-porter.com/en-il/shop/clothing/tops',knit:'https://www.net-a-porter.com/en-il/shop/clothing/knitwear',coat:'https://www.net-a-porter.com/en-il/shop/clothing/coats'}},
- {id:'luisaviaroma',aud:'women',region:'חו״ל',mode:'cat',name:'Luisaviaroma',ship:'משלוח עולמי DHL/UPS מאיטליה — לבחור ישראל כמדינת משלוח',tax:'לבדוק מסים בקופה',sale:'https://www.luisaviaroma.com/en/women/clothing/',catUrls:{skirt:'https://www.luisaviaroma.com/en/women/clothing/skirts/',dress:'https://www.luisaviaroma.com/en/women/clothing/dresses/',top:'https://www.luisaviaroma.com/en/women/clothing/tops/',knit:'https://www.luisaviaroma.com/en/women/clothing/knitwear/',coat:'https://www.luisaviaroma.com/en/women/clothing/jackets/'}},
- {id:'ssense',aud:'women',region:'חו״ל',mode:'cat',name:'SSENSE',ship:'ישראל מפורשת: אקספרס 5–7 ימים, משלוח $77, חינם מעל $500',tax:'לבדוק אם מסים כלולים בקופה',sale:'https://www.ssense.com/en-il/women/sale',catUrls:{skirt:'https://www.ssense.com/en-il/women/skirts',dress:'https://www.ssense.com/en-il/women/dresses',top:'https://www.ssense.com/en-il/women/tops',knit:'https://www.ssense.com/en-il/women/knitwear',coat:'https://www.ssense.com/en-il/women/coats'}},
- {id:'revolve',aud:'women',region:'חו״ל',name:'Revolve',ship:'שולח לישראל, החזרות מקומיות בישראל',tax:'לבדוק מסים בקופה',search:q=>'https://www.revolve.com/r/Search.jsp?search='+q,sale:'https://www.revolve.com/sale/br/da28c7/'},
- {id:'modaoperandi',aud:'women',region:'חו״ל',name:'Moda Operandi',ship:'ישראל מפורשת ברשימת DDP הרשמית',tax:'מסים מחושבים בקופה לישראל',search:q=>'https://www.modaoperandi.com/search?q='+q,sale:'https://www.modaoperandi.com/women/sale'},
- {id:'factory54',aud:'women',region:'ישראל',lang:'he',name:'Factory 54 · פקטורי 54',ship:'יבואן רשמי בישראל, משלוח והחזרה בישראל',tax:'מחירים בשקלים, כולל מע״מ',search:q=>'https://factory54.co.il/search?q='+q+'&type=product',sale:'https://factory54.co.il/collections/all-sale-women',catUrls:{skirt:'https://factory54.co.il/collections/skirts',dress:'https://factory54.co.il/collections/dresses'}},
- {id:'story',aud:'women',region:'ישראל',lang:'he',name:'STORY · סטורי',ship:'מותגי פרימיום בישראל, משלוח עד הבית ואיסוף מסניף',tax:'מחירים בשקלים',search:q=>'https://storyonline.co.il/search?q='+q+'&type=product',sale:'https://storyonline.co.il/collections/sale',catUrls:{skirt:'https://storyonline.co.il/collections/%D7%A0%D7%A9%D7%99%D7%9D-%D7%91%D7%99%D7%92%D7%95%D7%93-%D7%97%D7%A6%D7%90%D7%99%D7%95%D7%AA',dress:'https://storyonline.co.il/collections/%D7%A0%D7%A9%D7%99%D7%9D-%D7%91%D7%99%D7%92%D7%95%D7%93-%D7%A9%D7%9E%D7%9C%D7%95%D7%AA',knit:'https://storyonline.co.il/collections/%D7%A0%D7%A9%D7%99%D7%9D-%D7%91%D7%99%D7%92%D7%95%D7%93-%D7%A1%D7%A8%D7%99%D7%92%D7%99%D7%9D'}},
- {id:'razili',aud:'women',region:'ישראל',lang:'he',name:'Razili · רזילי',ship:'מעצבים ישראלים פרימיום, משלוח חינם מעל ₪299',tax:'מחירים בשקלים',search:q=>'https://www.razili.co.il/search?q='+q+'&type=product',sale:'https://www.razili.co.il/search?q=%D7%90%D7%95%D7%98%D7%9C%D7%98&type=product',catUrls:{skirt:'https://www.razili.co.il/collections/%D7%97%D7%A6%D7%90%D7%99%D7%95%D7%AA',top:'https://www.razili.co.il/collections/%D7%97%D7%95%D7%9C%D7%A6%D7%95%D7%AA'}},
- {id:'jacadi-il',aud:'girls',region:'ישראל',lang:'short',name:'Jacadi ישראל · ג׳קאדי',ship:'אתר ישראלי רשמי, מחירים בשקלים, משלוח חינם מעל ₪500',tax:'משלוח בישראל',search:q=>'https://www.jacadi.co.il/en/search?controller=search&s='+q,sale:'https://www.jacadi.co.il/en/search?controller=search&s=girl+dress'},
- {id:'story-girls',aud:'girls',region:'ישראל',lang:'he',name:'STORY Kids · סטורי ילדים',ship:'מותגי פרימיום לילדים בישראל, משלוח עד הבית',tax:'מחירים בשקלים',search:q=>'https://storyonline.co.il/search?q='+q+'&type=product',sale:'https://storyonline.co.il/collections/kids-sale'},
- {id:'tartine',aud:'girls',region:'חו״ל',lang:'fr',name:'Tartine et Chocolat',ship:'ישראל מפורשת במדיניות המשלוח הרשמית',tax:'לבדוק מסים בקופה',search:q=>'https://www.tartine-et-chocolat.com/search?q='+q,sale:'https://www.tartine-et-chocolat.com/collections/sale'},
- {id:'childrensalon',aud:'girls',region:'חו״ל',name:'Childrensalon',ship:'מותגי ילדים יוקרתיים, משלוח ל־190 מדינות',tax:'לבדוק מסים ומשלוח לישראל בקופה',search:q=>'https://www.childrensalon.com/search?q='+q,sale:'https://www.childrensalon.com/sale'},
- {id:'farfetch-kids',aud:'girls',region:'חו״ל',name:'Farfetch Kids',ship:'שולח לישראל, DDU',tax:'מסים עלולים להתווסף במסירה',search:q=>'https://www.farfetch.com/il/shopping/kids/girls/search/items.aspx?q='+q,sale:'https://www.farfetch.com/il/shopping/kids/girls/sale/items.aspx'},
- {id:'mytheresa-kids',aud:'girls',region:'חו״ל',name:'Mytheresa Kids',ship:'מחלקת ילדים של Mytheresa, משלוח בינלאומי לישראל',tax:'לבדוק מסים בקופה',search:q=>'https://www.mytheresa.com/int/en/kids/search?q='+q,sale:'https://www.mytheresa.com/int/en/kids/sale',catUrls:{skirt:'https://www.mytheresa.com/int/en/kids/clothing/skirts',dress:'https://www.mytheresa.com/int/en/kids/clothing/dresses',top:'https://www.mytheresa.com/int/en/kids/clothing/tops',knit:'https://www.mytheresa.com/int/en/kids/clothing/knitwear',coat:'https://www.mytheresa.com/int/en/kids/clothing/coats'}},
- {id:'factory54-men',aud:'men',region:'ישראל',lang:'he',name:'Factory 54 גברים · פקטורי 54',ship:'יבואן רשמי בישראל (BOSS, Ralph Lauren ועוד), משלוח והחזרה בישראל',tax:'מחירים בשקלים, כולל מע״מ',search:q=>'https://factory54.co.il/search?q='+q+'&type=product',sale:'https://factory54.co.il/collections/all-sale-men'},
- {id:'story-men',aud:'men',region:'ישראל',lang:'he',name:'STORY גברים · סטורי',ship:'מותגי פרימיום בישראל, משלוח עד הבית ואיסוף מסניף',tax:'מחירים בשקלים',search:q=>'https://storyonline.co.il/search?q='+q+'&type=product',sale:'https://storyonline.co.il/collections/sale'},
- {id:'farfetch-men',aud:'men',region:'חו״ל',name:'Farfetch Men',ship:'שולח לישראל, DDU',tax:'מסים ודמי טיפול עלולים להתווסף במסירה',search:q=>'https://www.farfetch.com/il/shopping/men/search/items.aspx?q='+q,sale:'https://www.farfetch.com/il/shopping/men/sale/items.aspx'},
- {id:'mytheresa-men',aud:'men',region:'חו״ל',name:'Mytheresa Men',ship:'משלוח בינלאומי לישראל, DHL/UPS',tax:'לבדוק מסים בקופה',search:q=>'https://www.mytheresa.com/int/en/men/search?q='+q,sale:'https://www.mytheresa.com/int/en/men/sale',catUrls:{shirt:'https://www.mytheresa.com/int/en/men/clothing/shirts'}},
- {id:'ssense-men',aud:'men',region:'חו״ל',mode:'cat',name:'SSENSE Men',ship:'ישראל מפורשת: אקספרס 5–7 ימים, משלוח $77, חינם מעל $500',tax:'לבדוק אם מסים כלולים בקופה',sale:'https://www.ssense.com/en-il/men/sale',catUrls:{shirt:'https://www.ssense.com/en-il/men/shirts',chinos:'https://www.ssense.com/en-il/men/trousers',suit:'https://www.ssense.com/en-il/men/suits'}},
- {id:'moda-men',aud:'men',region:'חו״ל',name:'Moda Operandi Men',ship:'ישראל מפורשת ברשימת DDP הרשמית',tax:'מסים מחושבים בקופה לישראל',search:q=>'https://www.modaoperandi.com/search?q='+q,sale:'https://www.modaoperandi.com/men/sale'},
- {id:'luisa-men',aud:'men',region:'חו״ל',mode:'cat',cats:['shirt'],name:'Luisaviaroma Men',ship:'משלוח עולמי DHL/UPS מאיטליה — לבחור ישראל כמדינת משלוח',tax:'לבדוק מסים בקופה',sale:'https://www.luisaviaroma.com/en/men/clothing/',catUrls:{shirt:'https://www.luisaviaroma.com/en/men/clothing/shirts/'}}
+ {id:'sandro',aud:'women',region:'חו״ל',name:'Sandro Paris',ship:'אתר בינלאומי עם עמוד ישראל (en-il), משלוח ישיר, מחירים בשקלים',tax:'לבדוק מסים בקופה',sale:'https://global.sandro-paris.com/en-il/woman/sale/',catUrls:{skirt:'https://global.sandro-paris.com/en-il/woman/skirts-shorts/',dress:'https://global.sandro-paris.com/en-il/woman/dresses/',top:'https://global.sandro-paris.com/en-il/woman/tops-shirts/',knit:'https://global.sandro-paris.com/en-il/woman/sweaters-cardigans/',coat:'https://global.sandro-paris.com/en-il/woman/coats/'}},
+ {id:'maje',aud:'women',region:'חו״ל',name:'Maje Paris',ship:'אתר בינלאומי עם עמוד ישראל (en-il), נשלח מצרפת, מחירים בשקלים',tax:'לבדוק מסים בקופה',sale:'https://global.maje.com/en-il/woman/sale/',catUrls:{skirt:'https://global.maje.com/en-il/ready-to-wear/collection/skirts-and-shorts/',dress:'https://global.maje.com/en-il/ready-to-wear/collection/dresses/',top:'https://global.maje.com/en-il/ready-to-wear/collection/tops-and-shirts/',knit:'https://global.maje.com/en-il/ready-to-wear/collection/pullovers-and-cardigans/',coat:'https://global.maje.com/en-il/ready-to-wear/collection/coats/'}},
+ {id:'farfetch',aud:'women',region:'חו״ל',searchOk:true,name:'Farfetch',ship:'שולח לישראל, DDU. החיפוש נעול למחלקת נשים בכתובת עצמה',tax:'מסים ודמי טיפול עלולים להתווסף במסירה',search:q=>'https://www.farfetch.com/il/shopping/women/search/items.aspx?q='+q,sale:'https://www.farfetch.com/il/shopping/women/sale/items.aspx'},
+ {id:'mytheresa',aud:'women',region:'חו״ל',name:'Mytheresa',ship:'משלוח בינלאומי לישראל, DHL/UPS',tax:'לבדוק מסים בקופה',sale:'https://www.mytheresa.com/int/en/women/sale',catUrls:{skirt:'https://www.mytheresa.com/int/en/women/clothing/skirts',dress:'https://www.mytheresa.com/int/en/women/clothing/dresses',top:'https://www.mytheresa.com/int/en/women/clothing/tops',knit:'https://www.mytheresa.com/int/en/women/clothing/knitwear',coat:'https://www.mytheresa.com/int/en/women/clothing/coats'}},
+ {id:'netaporter',aud:'women',region:'חו״ל',name:'Net-a-Porter',ship:'משלוח אקספרס ליותר מ־170 מדינות, עמוד ישראל',tax:'מסים מחושבים בקופה לפי מדינה',sale:'https://www.net-a-porter.com/en-il/shop/sale',catUrls:{skirt:'https://www.net-a-porter.com/en-il/shop/clothing/skirts',dress:'https://www.net-a-porter.com/en-il/shop/clothing/dresses',top:'https://www.net-a-porter.com/en-il/shop/clothing/tops/blouses',knit:'https://www.net-a-porter.com/en-il/shop/clothing/knitwear',coat:'https://www.net-a-porter.com/en-il/shop/clothing/coats'}},
+ {id:'luisaviaroma',aud:'women',region:'חו״ל',cats:['skirt','dress','top'],name:'Luisaviaroma',ship:'משלוח עולמי DHL/UPS מאיטליה — לבחור ישראל כמדינת משלוח באתר',tax:'לבדוק מסים בקופה',sale:'https://www.luisaviaroma.com/en-us/women/clothing/',catUrls:{skirt:'https://www.luisaviaroma.com/en-us/women/clothing/skirts',dress:'https://www.luisaviaroma.com/en-us/women/clothing/dresses',top:'https://www.luisaviaroma.com/en-us/women/clothing/shirts'}},
+ {id:'ssense',aud:'women',region:'חו״ל',cats:['skirt','dress','top'],name:'SSENSE',ship:'ישראל מפורשת: אקספרס 5–7 ימים, משלוח $77, חינם מעל $500',tax:'לבדוק אם מסים כלולים בקופה',sale:'https://www.ssense.com/en-il/women/sale',catUrls:{skirt:'https://www.ssense.com/en-il/women/skirts',dress:'https://www.ssense.com/en-il/women/dresses',top:'https://www.ssense.com/en-il/women/shirts'}},
+ {id:'modaoperandi',aud:'women',region:'חו״ל',cats:['skirt','dress','coat'],name:'Moda Operandi',ship:'ישראל מפורשת ברשימת DDP הרשמית',tax:'מסים מחושבים בקופה לישראל',sale:'https://www.modaoperandi.com/women/sale',catUrls:{skirt:'https://www.modaoperandi.com/women/products/clothing/skirts',dress:'https://www.modaoperandi.com/women/products/clothing/dresses',coat:'https://www.modaoperandi.com/women/products/clothing/coats'}},
+ {id:'factory54',aud:'women',region:'ישראל',name:'Factory 54 · פקטורי 54',ship:'הנציגה הרשמית בישראל של Tommy Hilfiger, Polo Ralph Lauren, Lacoste, BOSS, Calvin Klein, Diesel ועוד. משלוח והחזרה בישראל',tax:'מחירים בשקלים, כולל מע״מ',sale:'https://factory54.co.il/collections/all-sale-women',catUrls:{skirt:'https://factory54.co.il/collections/skirts',dress:'https://factory54.co.il/collections/dresses',top:'https://factory54.co.il/collections/tops-shirts',knit:'https://factory54.co.il/collections/knitwear',coat:'https://factory54.co.il/collections/coats'}},
+ {id:'story',aud:'women',region:'ישראל',name:'STORY · סטורי',ship:'מותגי פרימיום בישראל, משלוח עד הבית ואיסוף מסניף',tax:'מחירים בשקלים',sale:'https://storyonline.co.il/collections/sale',catUrls:{skirt:'https://storyonline.co.il/collections/נשים-ביגוד-חצאיות',dress:'https://storyonline.co.il/collections/נשים-ביגוד-שמלות',top:'https://storyonline.co.il/collections/נשים-ביגוד-חולצות-וטופים-old-754c97',knit:'https://storyonline.co.il/collections/נשים-ביגוד-סריגים',coat:'https://storyonline.co.il/collections/נשים-ביגוד-מעילים-גקטים'}},
+ {id:'razili',aud:'women',region:'ישראל',name:'Razili · רזילי',ship:'מעצבים ישראלים פרימיום, משלוח חינם מעל ₪299',tax:'מחירים בשקלים',sale:'https://www.razili.co.il/collections/חצאיות',catUrls:{skirt:'https://www.razili.co.il/collections/חצאיות',dress:'https://www.razili.co.il/collections/שמלות',top:'https://www.razili.co.il/collections/חולצות',knit:'https://www.razili.co.il/collections/סריגים-2',coat:'https://www.razili.co.il/collections/razili-studio-jackets'}},
+ {id:'jacadi-il',aud:'girls',region:'ישראל',lang:'short',searchOk:true,name:'Jacadi ישראל · ג׳קאדי',ship:'אתר ישראלי רשמי, מחירים בשקלים, משלוח חינם מעל ₪500',tax:'משלוח בישראל',search:q=>'https://www.jacadi.co.il/en/search?controller=search&s='+q,sale:'https://www.jacadi.co.il/en/search?controller=search&s=girl+dress'},
+ {id:'story-girls',aud:'girls',region:'ישראל',cats:['top','coat'],name:'STORY Kids · סטורי ילדים',ship:'מותגי פרימיום לילדים בישראל (מחלקת ילדים כללית), משלוח עד הבית',tax:'מחירים בשקלים',sale:'https://storyonline.co.il/collections/kids-sale',catUrls:{top:'https://storyonline.co.il/collections/ילדים-ביגוד-חולצות-וטופים',coat:'https://storyonline.co.il/collections/ילדים-ביגוד-מעילים-גקטים'}},
+ {id:'tartine',aud:'girls',region:'חו״ל',lang:'fr',searchOk:true,name:'Tartine et Chocolat',ship:'ישראל מפורשת במדיניות המשלוח הרשמית',tax:'לבדוק מסים בקופה',search:q=>'https://www.tartine-et-chocolat.com/search?q='+q,sale:'https://www.tartine-et-chocolat.com/collections/sale'},
+ {id:'childrensalon',aud:'girls',region:'חו״ל',searchOk:true,name:'Childrensalon',ship:'מותגי ילדים יוקרתיים, משלוח ל־190 מדינות',tax:'לבדוק מסים ומשלוח לישראל בקופה',search:q=>'https://www.childrensalon.com/search?q='+q,sale:'https://www.childrensalon.com/sale'},
+ {id:'farfetch-kids',aud:'girls',region:'חו״ל',searchOk:true,name:'Farfetch Kids',ship:'שולח לישראל, DDU. החיפוש נעול למחלקת ילדות בכתובת עצמה',tax:'מסים עלולים להתווסף במסירה',search:q=>'https://www.farfetch.com/il/shopping/kids/girls/search/items.aspx?q='+q,sale:'https://www.farfetch.com/il/shopping/kids/girls/sale/items.aspx'},
+ {id:'mytheresa-kids',aud:'girls',region:'חו״ל',name:'Mytheresa Kids',ship:'מחלקת ילדים של Mytheresa, משלוח בינלאומי לישראל',tax:'לבדוק מסים בקופה',sale:'https://www.mytheresa.com/int/en/kids/sale',catUrls:{skirt:'https://www.mytheresa.com/int/en/kids/clothing/skirts',dress:'https://www.mytheresa.com/int/en/kids/clothing/dresses',top:'https://www.mytheresa.com/int/en/kids/clothing/tops',knit:'https://www.mytheresa.com/int/en/kids/clothing/knitwear',coat:'https://www.mytheresa.com/int/en/kids/clothing/coats'}},
+ {id:'factory54-men',aud:'men',region:'ישראל',name:'Factory 54 גברים · פקטורי 54',ship:'הנציגה הרשמית בישראל של Tommy Hilfiger, Polo Ralph Lauren, Lacoste, BOSS, Calvin Klein, Diesel ועוד. משלוח והחזרה בישראל',tax:'מחירים בשקלים, כולל מע״מ',sale:'https://factory54.co.il/collections/all-sale-men',catUrls:{shirt:'https://factory54.co.il/collections/חולצות-מכופתרות-1',chinos:'https://factory54.co.il/collections/מכנסיים-גברים',suit:'https://factory54.co.il/collections/חליפות'}},
+ {id:'story-men',aud:'men',region:'ישראל',cats:['shirt','chinos'],name:'STORY גברים · סטורי',ship:'מותגי פרימיום בישראל, משלוח עד הבית ואיסוף מסניף',tax:'מחירים בשקלים',sale:'https://storyonline.co.il/collections/sale',catUrls:{shirt:'https://storyonline.co.il/collections/גברים-ביגוד-חולצות-מכופתרות',chinos:'https://storyonline.co.il/collections/גברים-ביגוד-מכנסיים'}},
+ {id:'sandro-men',aud:'men',region:'חו״ל',cats:['shirt','suit'],name:'Sandro Men',ship:'אתר בינלאומי עם עמוד ישראל (en-il), מחלקת גברים, מחירים בשקלים',tax:'לבדוק מסים בקופה',sale:'https://global.sandro-paris.com/en-il/man/all-ready-to-wear/',catUrls:{shirt:'https://global.sandro-paris.com/en-il/man/shirts/',suit:'https://global.sandro-paris.com/en-il/man/suits-tuxedos/'}},
+ {id:'farfetch-men',aud:'men',region:'חו״ל',searchOk:true,name:'Farfetch Men',ship:'שולח לישראל, DDU. החיפוש נעול למחלקת גברים בכתובת עצמה',tax:'מסים ודמי טיפול עלולים להתווסף במסירה',search:q=>'https://www.farfetch.com/il/shopping/men/search/items.aspx?q='+q,sale:'https://www.farfetch.com/il/shopping/men/sale/items.aspx'},
+ {id:'mytheresa-men',aud:'men',region:'חו״ל',cats:['shirt','chinos'],name:'Mytheresa Men',ship:'משלוח בינלאומי לישראל, DHL/UPS',tax:'לבדוק מסים בקופה',sale:'https://www.mytheresa.com/int/en/men/sale',catUrls:{shirt:'https://www.mytheresa.com/int/en/men/clothing/shirts',chinos:'https://www.mytheresa.com/int/en/men/clothing/pants'}},
+ {id:'ssense-men',aud:'men',region:'חו״ל',cats:['shirt','chinos'],name:'SSENSE Men',ship:'ישראל מפורשת: אקספרס 5–7 ימים, משלוח $77, חינם מעל $500',tax:'לבדוק אם מסים כלולים בקופה',sale:'https://www.ssense.com/en-il/men/sale',catUrls:{shirt:'https://www.ssense.com/en-il/men/shirts',chinos:'https://www.ssense.com/en-il/men/pants'}},
+ {id:'luisa-men',aud:'men',region:'חו״ל',cats:['shirt','chinos'],name:'Luisaviaroma Men',ship:'משלוח עולמי DHL/UPS מאיטליה — לבחור ישראל כמדינת משלוח באתר',tax:'לבדוק מסים בקופה',sale:'https://www.luisaviaroma.com/en-us/men/clothing/',catUrls:{shirt:'https://www.luisaviaroma.com/en-us/men/clothing/shirts',chinos:'https://www.luisaviaroma.com/en-us/men/clothing/pants'}}
 ];
 function storesFor(aud,cat){return STORES.filter(s=>s.aud===aud&&(!s.cats||!cat||s.cats.indexOf(cat)>=0));}
 let sel={aud:'women',cat:'skirt',opts:defaultOpts('skirt'),mods:{closedneck:true,opaque:true,notight:false},sale:false};
 function currentQueries(){return buildQueries(sel.aud,sel.cat,sel.opts,$('color').value,$('brand').value,$('q').value);}
 function storeQuery(s,queries){return s.lang==='he'?queries.he:(s.lang==='fr'?queries.fr:(s.lang==='short'?queries.short:queries.en));}
-function optsAreDefault(){const d=defaultOpts(sel.cat);return Object.keys(d).every(k=>sel.opts[k]===d[k]);}
-function storeLink(s,queries,aud,cat,useSale){
+function storeLink(s,queries,cat,useSale){
   if(useSale)return s.sale;
   const catUrl=s.catUrls&&s.catUrls[cat];
-  const extra=($('color').value||$('brand').value||$('q').value||'').trim();
-  if(s.mode==='cat'&&catUrl)return catUrl;
-  if(catUrl&&!extra&&optsAreDefault())return catUrl;
-  if(s.search)return s.search(encodeURIComponent(storeQuery(s,queries)));
-  return catUrl||s.sale;
+  if(catUrl)return catUrl;
+  if(s.searchOk&&s.search)return s.search(encodeURIComponent(storeQuery(s,queries)));
+  return s.sale;
 }
 function renderChips(){
   $('audChips').innerHTML=[['women','ליעל'],['girls','לילדות'],['men','לגברים']].map(a=>'<button class="chip'+(sel.aud===a[0]?' on':'')+'" onclick="pickAud(\''+a[0]+'\')">'+a[1]+'</button>').join('');
@@ -315,7 +318,7 @@ function toggleSale(){sel.sale=!sel.sale;$('saleChip').classList.toggle('on',sel
 function openUrl(u){if(window.AndroidBridge&&AndroidBridge.openExternal)AndroidBridge.openExternal(u);else window.open(u,'_blank');}
 function resultsHtml(aud,cat,queries,useSale){
   return storesFor(aud,cat).map(s=>{
-    const link=useSale?s.sale:storeLink(s,queries,aud,cat,false);
+    const link=storeLink(s,queries,cat,useSale);
     const kind=useSale?'סייל':((s.catUrls&&s.catUrls[cat]&&link===s.catUrls[cat])?'מחלקת '+CAT_DEF[cat].he:'חיפוש: '+storeQuery(s,queries));
     return '<div class="store"><div class="avatar">'+esc(s.name[0])+'</div><div class="grow"><b>'+esc(s.name)+'</b>'+(useSale?'<span class="badge sale">סייל</span>':'')+
     '<div class="note">'+esc(s.region)+' · '+esc(s.ship)+'</div><div class="note">'+esc(kind)+'</div></div><button class="btn small gold" onclick="openUrl(\''+esc(link)+'\')">פתיחה</button></div>';
@@ -351,7 +354,7 @@ function runSaved(id){
   const queries=s.queries||{en:s.query||'',he:s.query||'',fr:'',short:'',mods:[]};
   go('home');
   $('results').innerHTML='<p class="note">'+esc(s.name||'')+' · <span dir="ltr">'+esc(queries.en)+'</span></p>'+storesFor(aud,cat).map(st=>{
-    const link=s.sale?st.sale:((st.mode==='cat'&&st.catUrls&&st.catUrls[cat])?st.catUrls[cat]:(st.search?st.search(encodeURIComponent(storeQuery(st,queries))):st.sale));
+    const link=storeLink(st,queries,cat,s.sale);
     return '<div class="store"><div class="avatar">'+esc(st.name[0])+'</div><div class="grow"><b>'+esc(st.name)+'</b></div><button class="btn small gold" onclick="openUrl(\''+esc(link)+'\')">פתיחה</button></div>';
   }).join('');
 }
@@ -364,8 +367,8 @@ function syncWatch(){
   state.saved.slice(0,6).forEach(s=>{
     const aud=s.aud||'women',cat=s.cat&&CAT_DEF[s.cat]?s.cat:CATS_BY_AUD[aud][0];
     const queries=s.queries||{en:s.query||'',he:s.query||'',fr:'',short:''};
-    const st=storesFor(aud,cat).find(x=>x.search)||storesFor(aud,cat)[0];
-    if(st)urls.push({name:s.name||'חיפוש שמור',url:s.sale?st.sale:(st.search?st.search(encodeURIComponent(storeQuery(st,queries))):st.sale)});
+    const st=storesFor(aud,cat)[0];
+    if(st)urls.push({name:s.name||'חיפוש שמור',url:storeLink(st,queries,cat,s.sale)});
   });
   ['women','girls','men'].forEach(aud=>{storesFor(aud).slice(0,2).forEach(s=>urls.push({name:s.name+' סייל',url:s.sale}));});
   if(window.AndroidBridge&&AndroidBridge.setWatchUrls)AndroidBridge.setWatchUrls(JSON.stringify(urls.slice(0,12)));
