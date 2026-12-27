@@ -1,8 +1,8 @@
 {
- "versionCode": 5,
- "versionName": "1.2.1",
- "changelog": "כפתור ״אחר כך״ בבאנר העדכון; בדיקה פעם אחת בפתיחה והשתקה ליום.",
+ "versionCode": 6,
+ "versionName": "1.3.0",
+ "changelog": "שיפור ממשק ותיקוני יציבות.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/atim/atim-app.apk.b64",
- "sha256": "baeefe5d650ce218f62cc29875a54c9f410fd17258cd5b3b3611f380c8aefc9b",
+ "sha256": "c001191bdf215a62bf6a03ae351e167110098ae6fd411b912ce2d563ab8a6088",
  "mandatory": false
 }

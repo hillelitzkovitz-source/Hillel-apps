@@ -106,7 +106,7 @@ public class MainActivity extends Activity {
                 i.setType("application/vnd.android.package-archive");
                 i.putExtra(Intent.EXTRA_STREAM, uri);
                 i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                runOnUiThread(() -> startActivity(Intent.createChooser(i, "שיתוף עתים")));
+                runOnUiThread(() -> startActivity(Intent.createChooser(i, "שיתוף מים טהורים")));
                 return "ok";
             } catch (Exception e) { return "err:" + e.getMessage(); }
         }

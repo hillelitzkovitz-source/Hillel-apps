@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#183458" />
+  <meta name="theme-color" content="#074f5c" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>עתים | ניהול טהרת המשפחה וביוץ</title>
+  <title>מים טהורים</title>
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <style>
@@ -14,8 +14,8 @@
       --bg: #FAF8F5;
       --surface: #FFFFFF;
       --surface-soft: #F4EFE8;
-      --primary: #183458;
-      --primary-mid: #274D7E;
+      --primary: #074f5c;
+      --primary-mid: #0a6b7a;
       --accent: #B98332;
       --accent-soft: #F8EFE0;
       --ovulation: #0F766E;
@@ -30,7 +30,7 @@
       --text-muted: #5A6577;
       --border: #E5DEC9;
       --radius: 18px;
-      --shadow: 0 8px 28px rgba(24, 52, 88, 0.08);
+      --shadow: 0 8px 28px rgba(7, 79, 92, 0.10);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -75,7 +75,7 @@
 
     /* Header */
     header {
-      background: linear-gradient(145deg, var(--primary) 0%, #10233D 100%);
+      background: linear-gradient(145deg, #0a6474 0%, #04333d 100%);
       color: #fff;
       padding: calc(16px + env(safe-area-inset-top)) 16px 22px;
       border-bottom-left-radius: 26px;
@@ -454,10 +454,10 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
   <header>
     <div class="header-top">
       <div class="brand-wrap">
-        <div class="brand-logo" id="brandLogoBox" aria-label="לוגו עתים">
-          <img id="brandLogoImg" src="./icon-192.png" alt="לוגו עתים" style="width:100%;height:100%;object-fit:cover;border-radius:11px;display:block;" />
+        <div class="brand-logo" id="brandLogoBox" aria-label="לוגו מים טהורים">
+          <img id="brandLogoImg" src="./icon-192.png" alt="לוגו מים טהורים" style="width:100%;height:100%;object-fit:cover;border-radius:11px;display:block;" />
           <svg id="brandLogoSvg" viewBox="0 0 64 64" width="44" height="44" style="display:none;width:100%;height:100%;border-radius:11px;" xmlns="http://www.w3.org/2000/svg">
-            <rect width="64" height="64" rx="14" fill="#142E52"/>
+            <rect width="64" height="64" rx="14" fill="#074f5c"/>
             <rect x="5" y="5" width="54" height="54" rx="11" fill="none" stroke="#D6AA60" stroke-width="1.5" stroke-opacity="0.75"/>
             <path d="M36 16A17 17 0 1 0 47 43 14 14 0 1 1 36 16Z" fill="#EBC47A"/>
             <path d="M40 24C40 24 33.5 32.5 33.5 37.5A6.5 6.5 0 0 0 46.5 37.5C46.5 32.5 40 24 40 24Z" fill="#FAF8F5"/>
@@ -465,7 +465,7 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
           </svg>
         </div>
         <div>
-          <div class="app-title serif">עתים</div>
+          <div class="app-title serif">מים טהורים</div>
           <span class="badge-custom" id="headerCustomBadge">מנהג אשכנז</span>
         </div>
       </div>
@@ -754,7 +754,7 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
           <input type="file" id="restoreFile" accept=".json" style="display:none" />
           <button class="btn btn-sm" style="background:var(--danger-soft); color:var(--danger);" id="resetBtn">🗑 איפוס נתונים</button>
         </div>
-        <small style="color:var(--text-muted);display:block;margin-top:8px">שיתוף ה־APK שולח רק את קובץ ההתקנה — בלי הנתונים שלך. גרסה <span id="verLabel">1.2.1</span></small>
+        <small style="color:var(--text-muted);display:block;margin-top:8px">שיתוף ה־APK שולח רק את קובץ ההתקנה — בלי הנתונים שלך. גרסה <span id="verLabel">1.3.0</span></small>
       </div>
 
       <div class="card">
@@ -1944,7 +1944,7 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
       }
       const q=document.getElementById('qText').value.trim();
       lines.push('השאלה: '+(q||'(למלא)'));
-      lines.push('(חישובי אפליקציית עתים בלבד — לא פסק הלכה)');
+      lines.push('(חישובי אפליקציית מים טהורים בלבד — לא פסק הלכה)');
       const out=document.getElementById('qOut'); out.value=lines.join('\n'); out.style.display='block';
       return out.value;
     }
@@ -2019,8 +2019,8 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
     document.getElementById('shareApkBtn').addEventListener('click', () => {
       if (window.AndroidBridge && AndroidBridge.shareApk && AndroidBridge.shareApk() === 'ok') return;
       const link='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/atim/version.json';
-      if (window.AndroidBridge && AndroidBridge.shareText) AndroidBridge.shareText('עתים — קישור עדכון: '+link);
-      else if (navigator.share) navigator.share({title:'עתים',text:'עתים — קישור עדכון: '+link});
+      if (window.AndroidBridge && AndroidBridge.shareText) AndroidBridge.shareText('מים טהורים — קישור עדכון: '+link);
+      else if (navigator.share) navigator.share({title:'מים טהורים',text:'מים טהורים — קישור עדכון: '+link});
       else showToast('שיתוף APK זמין באפליקציה המותקנת');
     });
     document.getElementById('remindOnBtn').addEventListener('click', () => { appState.reminders=true; persistState(); scheduleReminders(true); });
@@ -2240,7 +2240,7 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
     try {
       renderAll();
     } catch (err) {
-      document.getElementById('todayHebrew').textContent = 'עתים';
+      document.getElementById('todayHebrew').textContent = 'מים טהורים';
     }
   </script>
   <script>
