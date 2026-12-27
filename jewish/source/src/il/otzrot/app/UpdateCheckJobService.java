@@ -109,6 +109,7 @@ public class UpdateCheckJobService extends JobService {
         Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
         if (open == null) open = new Intent(this, MainActivity.class);
         open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        open.putExtra("open_update", true); // tap opens the in-app update popup, never a browser
         PendingIntent tap = PendingIntent.getActivity(this, 9910, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification n = new Notification.Builder(this, channel)

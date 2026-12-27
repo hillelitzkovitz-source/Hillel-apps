@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('otzrot.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('otzrot.'+k,JSON.stringify(v));return true}catch(e){return false}}};
-let S=Object.assign({theme:'dark',font:21,nikud:true,nusach:'Siddur Edot HaMizrach',city:0,lat:32.091,lon:34.863,tz:'Asia/Jerusalem',candleMin:20,alot:'deg16.1',tzeit:'deg8.5',layout:'daf',dafZoom:1,segula:true,showNotes:true,sickNames:'',personalText:'',personalPlace:'refaenu',nameVersesName:'',nameVerses:true,nameVersesSource:'tanakh',nameVersesCustom:''},store.get('settings',{}));
+let S=Object.assign({theme:'dark',font:21,nikud:true,nusach:'Siddur Edot HaMizrach',city:0,lat:32.091,lon:34.863,tz:'Asia/Jerusalem',candleMin:20,alot:'deg16.1',tzeit:'deg8.5',layout:'daf',dafZoom:1,segula:true,showNotes:true,notesMode:'short',sickNames:'',personalText:'',personalPlace:'refaenu',nameVersesName:'',nameVerses:true,nameVersesSource:'tanakh',nameVersesCustom:''},store.get('settings',{}));
 const saveS=()=>store.set('settings',S);
 function cacheSet(k,v){if(store.set(k,v))return;
   /* מטמון מלא: מפנים טקסטים ישנים (לא הגדרות/מועדפים) ומנסים שוב */
@@ -245,6 +245,14 @@ const SIDDUR_ANCHORS=[
   [/^הללויה/,'הללויה'],
   [/^מודה אני/,'מודה אני'],
   [/^אלהי נשמה/,'אלהי נשמה']];
+/* הערה כתומה: קצרה מוצגת, ארוכה מקופלת כברירת מחדל (notesMode='short')
+   כדי לא לקטוע את התפילה; 'full' מציג הכול, כיבוי בהגדרות מסתיר. */
+function rubricHTML(text){
+  const long=text.length>240;
+  if(long&&S.notesMode!=='full')
+    return `<details class="rubric-details"><summary>הערה הלכתית ארוכה — הקש להצגה</summary><p class="rubric long">${esc(text)}</p></details>`;
+  return `<p class="rubric${long?' long':''}">${esc(text)}</p>`;
+}
 function readerHTML(t,opts){
   opts=opts||{};currentText=t;
   const bk=bookKindOf(t,opts);
@@ -252,6 +260,7 @@ function readerHTML(t,opts){
   let rawSegs=t.segments,addBar='';
   if(isSiddur){
     const ctx=additionsContext(null,opts.serviceKey||inferServiceKey(t.ref));
+    ctx.assembled=!!opts.serviceKey;
     const filtered=filterConditionalSegments(rawSegs,ctx);
     rawSegs=filtered.segs;
     addBar=additionsBarHTML(ctx,filtered.found);
@@ -267,7 +276,7 @@ function readerHTML(t,opts){
       navItems.push({id:anchorN,label});
       return `<h3 class="svc-head" data-head="${headN++}" data-anchor="${anchorN++}"><span>${esc(label)}</span></h3>`;
     }
-    if(s.startsWith('¶'))return `<p class="rubric${s.length>110?' long':''}">${esc(s.slice(1))}</p>`;
+    if(s.startsWith('¶'))return rubricHTML(s.slice(1));
     if(s.startsWith('¤'))return `<p class="inline-head">${esc(s.slice(1))}</p>`;
     segN++;
     let anchorAttr='';
@@ -418,7 +427,7 @@ window.findInText=q=>{const el=$('#readerBody')||$('.daf-main');if(!el||!current
   let n=0,h=0;
   const inSiddur=!!el.closest('.siddur-page');
   el.innerHTML=segs.map(s=>s.startsWith('§')?`<h3 class="svc-head" data-head="${h++}"><span>${esc(s.slice(1))}</span></h3>`
-    :s.startsWith('¶')?`<p class="rubric${s.length>110?' long':''}">${esc(s.slice(1))}</p>`
+    :s.startsWith('¶')?rubricHTML(s.slice(1))
     :s.startsWith('¤')?`<p class="inline-head">${esc(s.slice(1))}</p>`
     :inSiddur?`<p>${q&&q.length>1?highlightNikudAware(s,q):renderPrayerText(s)}</p>`
     :`<p><span class="seg-num">${gematria(++n)}</span>${q&&q.length>1?highlightNikudAware(s,q):esc(s)}</p>`).join('')};
@@ -525,7 +534,7 @@ const SID_SECTIONS=[['שחרית','Shacharit'],['מנחה','Mincha'],['ערבי�
  ['קריאת שמע על המיטה','Bedtime Shema'],['תיקון חצות','Tikkun Chatzot'],['ברכת המזון','Birkat Hamazon'],
  ['מעין שלוש','Al Hamichya'],['שבע ברכות','Sheva Brachot'],['ברית מילה','Brit Milah'],
  ['בורא נפשות','Borei Nefashot'],['אשר יצר','Asher Yatzar'],['תפילת הדרך','Traveler'],
- ['קידוש לבנה','Kiddush Levanah'],['קבלת שבת','Kabbalat Shabbat'],['מוסף','Musaf']];
+ ['קידוש לבנה','Kiddush Levanah'],['קבלת שבת','Kabbalat Shabbat'],['מוסף','Musaf'],['מראה לתפילין','Tefillin Mirror']];
 /* ---------- התפילה של עכשיו: יום + זמנים + לוח עברי ---------- */
 const DOW_HE=['יום ראשון','יום שני','יום שלישי','יום רביעי','יום חמישי','יום שישי','שבת'];
 function hebrewDayKind(date){
@@ -629,6 +638,20 @@ function additionsContext(now,serviceKey){
     if(!tachSvc||isMaariv||isMusaf||isNeilah||shabbatSvc||ctx.shabbat)ctx.tachanun=false;
   }
   ctx.noTachanun=!ctx.tachanun;
+  /* שדות יום לביקורת הסידור: שיר של יום, הלל, קריאת התורה, ברכי נפשי,
+     לדוד ה׳ אורי (אלול–הושענא רבא), ספירת העומר, שבת מברכין */
+  const hm=h.month,hd=h.day;
+  ctx.elulSeason=hm==='Elul'||(hm==='Tishri'&&hd<=21);
+  ctx.omer=(hm==='Nisan'&&hd>=16)||hm==='Iyar'||(hm==='Sivan'&&hd<=5);
+  ctx.torahDay=dow===1||dow===4||dow===6||ctx.roshChodesh||ctx.cholHaMoed||ctx.yomTov||ctx.fast;
+  ctx.hallelDay=ctx.roshChodesh||ctx.chanukah||ctx.cholHaMoed||ctx.yomTov;
+  ctx.musafDay=ctx.shabbat||ctx.roshChodesh||ctx.cholHaMoed||ctx.yomTov;
+  ctx.mevarchim=false;ctx.fastSoon=false;
+  for(let k=1;k<=7;k++){
+    const kd=hebrewDayKind(new Date(now.getTime()+k*864e5));
+    if(dow===6&&kd.roshChodesh&&!ctx.roshChodesh)ctx.mevarchim=true;
+    if(kd.fast)ctx.fastSoon=true;
+  }
   return ctx;
 }
 function condActive(key,ctx){
@@ -644,11 +667,20 @@ function condActive(key,ctx){
   if(key==='birkatKohanim')return ctx.birkatKohanim!==false;
   if(key==='simShalom')return ctx.simShalom!==false;
   if(key==='shalomRav')return ctx.simShalom===false;
+  if(key==='motzei')return !!ctx.motzeiShabbat;
+  if(key==='elul')return !!ctx.elulSeason;
+  if(key==='omer')return !!ctx.omer;
+  if(key==='outsideIsrael')return false; /* האפליקציה מכוונת לארץ; ברוך ה׳ לעולם לא נאמר בארץ */
+  if(key==='occasion')return false; /* בית האבל וכדומה: לא ברירת מחדל */
   return !!ctx[key];
 }
 /* הוראה קטנה שמקדימה תוספת מותנית */
 function rubricCondition(t){
   if(t.length>130)return null;
+  if(/^ב(ראשון|שני|שלישי|רביעי|חמישי|שישי|ששי) בשבת/.test(t))return null; /* שיר של יום */
+  if(/^היום יום (ראשון|שני|שלישי|רביעי|חמישי|ששי|שישי)/.test(t))return null;
+  if(/^מזמור ליום (ראשון|שני|שלישי|רביעי|חמישי|ששי|שישי)/.test(t))return null;
+  if(/^בחול/.test(t))return'weekday';
   const has=(...ws)=>ws.some(w=>t.includes(w));
   if(/ברכת כהנים/.test(t)&&/שחרית|מוסף|תענית|צום|נעילה/.test(t))return'birkatKohanim';
   if(/אין ברכת כהנים|לאו ברכת כהנים/.test(t))return'birkatKohanim';
@@ -664,9 +696,14 @@ function rubricCondition(t){
   if(has('בימות החמה','בקיץ'))return'summer';
   if(has('בימות הגשמים'))return'rain';
   if(has('בחורף'))return'winter';
+  if(/^(במוצאי שבת|למוצאי שבת)/.test(t))return'motzei';
+  if(/מחוץ לארץ|בחוץ לארץ|outside of israel/i.test(t))return'outsideIsrael';
+  if(/מר"ח אלול|מראש חודש אלול|מראש חדש אלול|באלול/.test(t))return'elul';
+  if(/ספירת העומר|לספור העומר/.test(t))return'omer';
+  if(/^בבית האבל/.test(t))return'occasion';
   if(has('בחנוכה','לחנוכה'))return'chanukah';
   if(has('בפורים','לפורים'))return'purim';
-  if(has('בראש חודש','בראש חדש','בר"ח','בראש החדש'))return'roshChodesh';
+  if(has('בראש חודש','בראש חדש','בר"ח','בראש החדש','בליל ראש חודש','בליל ראש חדש','ראש חודש אומרים','בראש חודש אומרים'))return'roshChodesh';
   if(has('בחול המועד'))return'cholHaMoed';
   if(has('בראש השנה','ברה"ש','בראש השנה:'))return'roshHashana';
   if(has('בסוכות','בסכות'))return'sukkot';
@@ -846,8 +883,8 @@ function transformInline(seg,ctx){
   /* אבינו מלכנו בתענית ציבור בסוגריים מרובעים */
   s=s.replace(/\[\s*בתענית ציבור\s+([^\]]+)\]/g,(m,inner)=>ctx.fast?inner:'');
   /* סוגריי קיצור לא קשורים: (את צמח וגו') וכדומה אינם נוסח */
-  s=s.replace(/\([^)]*וגו['׳]?[^)]*\)/g,'');
-  s=s.replace(/\[\s*[^\]]*וגו['׳]?[^\]]*\]/g,'');
+  s=s.replace(/\([^)]*(וגו|וכו)['׳]?[^)]*\)/g,'');
+  s=s.replace(/\[\s*[^\]]*(וגו|וכו)['׳]?[^\]]*\]/g,'');
   /* תוספת יום בסוגריים: רק ביום השייך */
   const dayParen=[[/\(\s*בשבת\s+([^)]+)\)/g,ctx.shabbat],[/\(\s*בחול\s+([^)]+)\)/g,!ctx.shabbat&&!ctx.yomTov],
     [/\(\s*בראש חודש\s+([^)]+)\)/g,ctx.roshChodesh],[/\(\s*בראש חדש\s+([^)]+)\)/g,ctx.roshChodesh],
@@ -1093,7 +1130,96 @@ function classifySegment(raw,ctx){
   if(isHeadingSeg(t,transformed))return['¤'+transformed];
   return[transformed];
 }
+
+/* ===== שיר של יום: רק המזמור של היום =====
+   בכל הנוסחים העלה מכיל את כל ששת הימים (ובעדות המזרח גם מזמורי
+   מועדים/צומות, ובספרד/חב״ד הושיענו וקדיש יתום אחרי כל יום — מכאן
+   החזרה חמש פעמים). מציגים רק את היום הנוכחי + תוספת ששייכת להיום,
+   וסיום הושיענו/קדיש פעם אחת. */
+function filterShirShelYom(segments,ctx){
+  const DAYS={'ראשון':0,'שני':1,'שלישי':2,'רביעי':3,'חמישי':4,'ששי':5,'שישי':5};
+  const dayStart=t=>{
+    let m=t.match(/^מזמור ליום (ראשון|שני|שלישי|רביעי|חמישי|ששי|שישי)/);
+    if(m)return DAYS[m[1]];
+    m=t.match(/^ב(ראשון|שני|שלישי|רביעי|חמישי|שישי|ששי) בשבת/);
+    if(m)return DAYS[m[1]];
+    return -1;
+  };
+  const fastName=(ctx.kind&&ctx.kind.fast&&ctx.kind.fast.name)||'';
+  const specialGate=t=>{
+    if(/^בצום גדליה|^בעשרה בטבת|^בצום עשרה בטבת/.test(t))
+      return /גדליה|עשרה בטבת/.test(fastName);
+    if(/^למחרת יום הכיפורים/.test(t))
+      return !!(ctx.h&&ctx.h.month==='Tishri'&&ctx.h.day===11);
+    if(/^בחנוכה/.test(t))return !!ctx.chanukah;
+    if(/^בתענית אסתר ובפורים|^בפורים/.test(t))return !!ctx.purim||/אסתר/.test(fastName);
+    if(/^בשבעה עשר בתמוז/.test(t))return /שבעה עשר בתמוז/.test(fastName);
+    if(/^בבית האבל/.test(t))return false; /* לא ברירת מחדל */
+    if(/^בראש חדש אחר שיר|^בראש חודש אחר שיר/.test(t))return !!ctx.roshChodesh;
+    if(/^מר"ח אלול|^מראש חדש אלול|^מראש חודש אלול/.test(t))return !!ctx.elulSeason;
+    if(/^ויש שמוסיפים/.test(t))return true;
+    if(/^ואומרים קדיש/.test(t))return true;
+    return null;
+  };
+  const out=[];let inShir=false,keep=true,seenHoshienu=false,shabbatNote=false;
+  for(const raw of segments){
+    const t=stripNikud(raw).trim();
+    if(raw.startsWith('§')){
+      inShir=/שיר של יום/.test(raw);keep=true;seenHoshienu=false;
+      out.push(raw);continue;
+    }
+    if(!inShir&&t==='שיר של יום'){inShir=true;keep=true;seenHoshienu=false;out.push(raw);continue}
+    if(!inShir){out.push(raw);continue}
+    const d=dayStart(t);
+    if(d>=0){
+      keep=(d===ctx.dow);
+      if(ctx.dow===6&&!shabbatNote){shabbatNote=true;
+        out.push('¶בשבת אומרים מזמור שיר ליום השבת במוסף, לא את שיר של יום של חול.')}
+      if(keep)out.push(raw);
+      continue;
+    }
+    const sg=specialGate(t);
+    if(sg!==null){keep=sg;if(keep)out.push(raw);continue}
+    if(/^הושיענו/.test(t)){
+      if(seenHoshienu){keep=false;continue}
+      seenHoshienu=true;out.push(raw);continue;
+    }
+    if(/^\(?הושיענו וכו/.test(t)){ /* סיום ספרד: פעם אחת בלבד */
+      if(seenHoshienu){keep=false;continue}
+      seenHoshienu=true;out.push('¶הושיענו וגו׳, וקדיש יתום.');continue;
+    }
+    if(/^קדיש יתום/.test(t)){
+      if(!keep&&seenHoshienu)continue;
+      out.push(raw);continue;
+    }
+    if(keep)out.push(raw);
+  }
+  return out;
+}
+/* חלק שלם ששייך רק ליום/אירוע מסוים — בתפילה מורכבת בלבד, לא כשפותחים
+   את החלק עצמו מתוכן העניינים. */
+function sectionSkip(head,ctx){
+  if(!ctx.assembled)return false;
+  const h=cleanText(head);
+  if(/ברכי נפשי/.test(h))return !ctx.roshChodesh;
+  if(/^לדוד/.test(h))return !ctx.elulSeason;
+  if(/קריאת התורה|קריאה לתורה/.test(h)&&ctx.service==='shacharit')return !ctx.torahDay;
+  if(/ערבית למוצאי שבת|תוספות למוצאי שבת|^ויהי נעם|^ויתן לך/.test(h))return !ctx.motzeiShabbat;
+  if(/ברוך ה׳ לעולם|ברוך יהוה לעולם|ברוך ה' לעולם/.test(h))return true;
+  if(/ברכת הלבנה|קידוש לבנה/.test(h)&&/maariv/.test(ctx.service||''))return true;
+  if(/קריאת שמע על המיטה/.test(h)&&/maariv/.test(ctx.service||''))return true;
+  if(/ספירת העומר/.test(h))return !ctx.omer;
+  if(/מי שברך (לחולים|ליולדת|לנער|לבת|לעולה)|^לחולים|^יולדת|בר מצוה|בת מצוה|זבד הבת|לשבת חתן|ברכת הגומל/.test(h))return true;
+  if(/הכרזת ראש חדש|הכרזת ראש חודש|ברכת החודש/.test(h))return !ctx.mevarchim;
+  if(/הכרזת תענית/.test(h))return !ctx.fastSoon;
+  if(/^אב הרחמים/.test(h))return !!(ctx.mevarchim||ctx.roshChodesh||ctx.yomTov||ctx.cholHaMoed);
+  if(/^וידוי/.test(h))return !ctx.tachanun&&!ctx.yomKippur;
+  if(h==='לשבת ראש חודש'||h==='לשבת ראש חדש')return !ctx.roshChodesh;
+  if(h==='לשבת'&&(ctx.service==='musaf'||ctx.service==='shabbat-shacharit'))return !!ctx.roshChodesh;
+  return false;
+}
 function filterConditionalSegments(segments,ctx){
+  segments=filterShirShelYom(segments,ctx);
   const out=[],found=new Set();
   let skipSection=false,seenAvinu=false,personalDone=false,versesDone=false,skipKohanim=false,skipTachanun=false;
   const plainAll=segments.map(x=>stripNikud(x).trim());
@@ -1108,6 +1234,7 @@ function filterConditionalSegments(segments,ctx){
     if(raw.startsWith('§')){
       const head=raw.slice(1).trim();
       skipSection=false;
+      if(sectionSkip(head,ctx)){skipSection=true;continue}
       if(/^תחנון/.test(head)){found.add('tachanun');if(!ctx.tachanun){skipSection=true;continue}}
       /* חלקי תענית שלמים בסידור (קריאה לתענית ציבור, אבינו מלכנו, סליחות)
          מוצגים רק ביום צום בפועל — י״א בטבת אינו צום, רק י׳ בטבת.
@@ -1129,7 +1256,7 @@ function filterConditionalSegments(segments,ctx){
       out.push(raw);continue;
     }
     if(skipSection)continue;
-    if(!t||/^\(?[^)]*וגו['׳]?[^)]*\)?$/.test(t))continue;
+    if(!t||/^\([^)]*(וגו|וכו)['׳][^)]*\)\.?$/.test(t)||/^(וגו|וכו)['׳]\.?$/.test(t))continue;
     /* תחנון שלא אומרים היום: מדלגים על ההערה ועל גוף התחנון עד קדיש/עלינו */
     if(skipTachanun){
       if(/^(יתגדל|קדיש|עלינו לשבח|אבינו מלכנו)/.test(t))skipTachanun=false;
@@ -1185,7 +1312,7 @@ function filterConditionalSegments(segments,ctx){
     const dn=dayNameLineKey(t);
     if(dn){found.add(dn==='roshChodesh'?'roshChodesh':'yomTov');
       if(ctx[dn])out.push(transformInline(raw,ctx));continue}
-    const rc=(splitByNikudRuns(raw)||splitPlainPrefix(raw))?null:rubricCondition(t);
+    const rc=((splitByNikudRuns(raw)||splitPlainPrefix(raw))||PRAYER_START.test(t))?null:rubricCondition(t);
     if(rc&&t.length<90){
       const key=rc==='yaaleh'?'roshChodesh':rc==='alHanissim'?'chanukah':
         rc==='summer'?'winter':rc==='dry'?'rain':rc;
@@ -1223,7 +1350,24 @@ function filterConditionalSegments(segments,ctx){
     if(hasAmidah&&S.personalPlace==='shomea'&&/שומע תפלה|שומע תפילה/.test(t))pushPersonal();
   }
   if(hasAmidah){pushPersonal();pushVerses()}
-  return{segs:out,found};
+  /* בלי כפילויות: אותה הערה כתומה פעם אחת בלבד, קטע זהה ברצף פעם אחת,
+     והושיענו/קדיש־יתום של שיר של יום פעם אחת. תוויות קצרות (חזן:/קהל:)
+     חוזרות כדין ואינן מסוננות. */
+  const seenNotes=new Set();let seenHoshienu=false;const deduped=[];
+  for(const seg of out){
+    const plain=stripNikud(seg).trim();
+    if(seg.startsWith('¶')&&seg.length>16){
+      if(seenNotes.has(plain))continue;
+      seenNotes.add(plain);
+    }
+    if(/^הושיענו/.test(plain)){
+      if(seenHoshienu)continue;
+      seenHoshienu=true;
+    }
+    if(deduped.length&&deduped[deduped.length-1]===seg&&!seg.startsWith('§'))continue;
+    deduped.push(seg);
+  }
+  return{segs:deduped,found};
 }
 function additionsBarHTML(ctx,found){
   found=found||new Set();
@@ -1249,7 +1393,7 @@ function additionsBarHTML(ctx,found){
     <div class="additions-note">המתגים לשינוי ידני בלבד; ברירת המחדל לפי היום והשעה. ההערות ההלכתיות תמיד בגופן קטן כתום, מובחן מהתפילה.</div>
   </div>`;
 }
-window.toggleNotes=()=>{S.showNotes=S.showNotes===false?true:false;saveS();rerenderCurrent()};
+window.toggleNotes=()=>{S.showNotes=S.showNotes===false?true:false;if(S.showNotes&&S.notesMode==='hidden')S.notesMode='short';saveS();rerenderCurrent()};
 window.toggleAddition=k=>{
   const ctx=additionsContext();
   addOverrides[k]=!ctx[k];
@@ -1468,7 +1612,7 @@ function leavesUnder(patterns){
 }
 function musafLeaves(ctx){
   const pats=[];
-  if(ctx.kind.roshChodesh)pats.push(/rosh (chodesh|hodesh) > mussaf/,/musaf.*rosh/);
+  if(ctx.kind.roshChodesh)pats.push(/rosh (chodesh|hodesh) > mus+af/,/^rosh chodesh$/, /musaf.*rosh/);
   if(ctx.kind.yomTov||ctx.kind.cholHaMoed)
     pats.push(/(three festivals|holidays|shalosh regalim) > [^>]*mus+af/,/musaf for festivals/,/yom tov musaf/);
   pats.push(/shabbat mussaf/,/musaf leshabbat/,/^musaf$/);
@@ -1487,17 +1631,53 @@ function serviceLeaves(key,info){
   }else if(key==='musaf'){
     leaves=musafLeaves(ctx);
   }else if(key==='motzei'){
+    /* ויהי נעם ויתן לך בתוך התפילה במוצאי שבת, לא ככפתור */
     leaves=split(leavesUnder(SVC_PATTERNS.maariv),/sefirat|omer/);
     chips.push(...leavesUnder([/havdala/]).slice(0,2));
     banner='ערבית למוצאי שבת: ויהי נעם ויתן לך בהמשך התפילה, והבדלה בכפתור למטה.';
   }else if(SVC_PATTERNS[key]){
     leaves=leavesUnder(SVC_PATTERNS[key]);
     if(key==='mincha'||key==='shabbat-mincha')anchor='אשרי יושבי';
-    if(key==='maariv')leaves=split(leaves,/motza|sefirat|omer/);
+    if(key==='maariv')leaves=split(leaves,/sefirat|omer/); /* מוצאי שבת/ספירה מסוננים לפי יום ב־sectionSkip */
     if(key==='erev-shabbat-mincha'){leaves=split(leaves,/song of songs/);anchor='אשרי יושבי';
       if(!leaves.length)return serviceLeaves('mincha',ctx)}
     if(key==='shabbat-mincha')leaves=split(leaves,/pirkei avot/);
-    if(key==='shacharit')leaves=split(leaves,/post service/);
+    if(key==='shacharit'||key==='shabbat-shacharit'){
+      /* הלל ביום ששייך לו, לפני קריאת התורה */
+      if(ctx.kind.roshChodesh||ctx.kind.chanukah||ctx.kind.cholHaMoed||ctx.kind.yomTov){
+        const hallel=leavesUnder([/rosh (chodesh|hodesh) > hallel/,/^hallel$/]);
+        if(hallel.length&&!leaves.some(l=>/hallel/i.test(l.path.join(' > ')))){
+          let at=leaves.findIndex(l=>/קריאת התורה|אל ארך אפים/.test(cleanText(l.he)));
+          if(at<0)at=leaves.length;
+          leaves.splice(at,0,...hallel);
+        }
+      }
+      /* מוסף ביום ששייך לו, לפני חלקי הסיום (שיר של יום/אין כאלוהינו/קוה) */
+      if(ctx.dow===6||ctx.kind.roshChodesh||ctx.kind.cholHaMoed||ctx.kind.yomTov){
+        const musaf=musafLeaves(ctx).filter(l=>!leaves.includes(l));
+        if(musaf.length){
+          let at=leaves.findIndex(l=>/שיר של יום|אין כאלוהינו|^קוה|^עלינו$/.test(cleanText(l.he)));
+          if(at<0)at=leaves.length;
+          leaves.splice(at,0,...musaf);
+        }
+      }
+    }
+    if(key==='shacharit'){
+      /* שש/עשר זכירות וי״ג עיקרים בתוך זרם השחרית, אחרי עלינו —
+         לא ככפתורים בתחתית ולא חסרים. שאר תוספות אחרי התפילה ככפתורים. */
+      const extra=leavesUnder([/post service/,/additions for shacharit/,/additional prayers/]);
+      const inFlow=extra.filter(l=>/זכירות|עיקר/.test(cleanText(l.he)))
+        .sort((a,b)=>(/זכירות/.test(cleanText(a.he))?0:1)-(/זכירות/.test(cleanText(b.he))?0:1));
+      extra.filter(l=>!inFlow.includes(l)).forEach(l=>chips.push(l));
+      leaves=leaves.filter(l=>!extra.includes(l));
+      inFlow.forEach(l=>leaves.push(l));
+      if(!leaves.some(l=>/עיקר/.test(cleanText(l.he)))){
+        /* חב״ד: אין עלה עיקרים בסידור החול של ספריא — מביאים את נוסח אני מאמין */
+        leaves.push({path:['Additional Prayers','Thirteen Principles'],
+          hePath:['תוספות אחרי שחרית','שלשה עשר עיקרים'],he:'שלשה עשר עיקרים',
+          ref:'Siddur Sefard, Additional Prayers , Thirteen Principles'});
+      }
+    }
   }
   if(!leaves.length)return null;
   if(key==='mincha'&&ctx.kind.fast)
@@ -1506,7 +1686,7 @@ function serviceLeaves(key,info){
     banner='מנחה לפי הסדר: אשרי וחצי קדיש, עמידה, תחנון, קדיש שלם ועלינו. קרבנות לפני אשרי למי שנוהג.';
   const nusachHe=(NUSACHIM.find(n=>n[0]===S.nusach)||[])[1]||'';
   const title='סידור '+nusachHe+', '+(ctx.he||key);
-  const jumpWords=['ברכות השחר','פסוקי דזמרה','אשרי','קריאה לתענית','ק"ש','קריאת שמע','עמידה','תחנון','אבינו מלכנו','עלינו','הלל','מוסף'];
+  const jumpWords=['ברכות השחר','פסוקי דזמרה','אשרי','קריאה לתענית','ק"ש','קריאת שמע','עמידה','תחנון','אבינו מלכנו','עלינו','הלל','מוסף','שיר של יום','זכירות','עיקרים','אין כאלוהינו'];
   const jumps=[];const seen=new Set();
   leaves.forEach((l,i)=>{const he=cleanText(l.he);
     if(!ctx.kind.fast&&/קריאה לתענית|אבינו מלכנו/.test(he))return;
@@ -1561,6 +1741,7 @@ const SERVICE_KEYS=['shacharit','mincha','maariv','erev-shabbat-mincha','kabbala
 const SECTION_KEY={'שחרית':'shacharit','מנחה':'mincha','ערבית':'maariv','מוסף':'musaf',
  'קריאת שמע על המיטה':'shema-bed','תיקון חצות':'tikkun','קבלת שבת':'kabbalat'};
 window.openSiddurSection=he=>{
+  if(he==='מראה לתפילין'){openMirror();return}
   const key=SECTION_KEY[he];
   if(key&&sidLeaves.length){
     if(SERVICE_KEYS.includes(key)){
@@ -1597,6 +1778,67 @@ window.openCurrentPrayer=()=>{
   go();
 };
 const NUSACHIM=[['Siddur Edot HaMizrach','עדות המזרח'],['Siddur Ashkenaz','אשכנז'],['Siddur Sefard','ספרד'],['Weekday Siddur Chabad','חב״ד / האר״י (חול)']];
+
+/* ===== מראה לתפילין =====
+   מצלמה קדמית בתוך האפליקציה, כמו מראה אמיתית: רקע אפור־כסף, מסגרת
+   מעוצבת, תמונה הפוכה כמו במראה. בלי הקלטה ובלי שמירה — אין כפתור
+   צילום, והמצלמה נכבית ביציאה מהמסך. הרשאה מתבקשת רק בלחיצה. */
+let mirrorStream=null;
+function stopMirrorCamera(){
+  if(mirrorStream){mirrorStream.getTracks().forEach(t=>t.stop());mirrorStream=null}
+  const v=$('#mirrorVideo');if(v)v.srcObject=null;
+}
+window.stopMirrorCamera=stopMirrorCamera;
+window.openMirror=()=>{
+  beginInPlaceScreen('reader');
+  app.innerHTML=`<h1 class="section-title" style="margin-top:4px">מראה לתפילין</h1>
+  <div class="mirror-wrap">
+    <div class="mirror-frame" id="mirrorFrame">
+      <div class="mirror-corner tl"></div><div class="mirror-corner tr"></div>
+      <div class="mirror-corner bl"></div><div class="mirror-corner br"></div>
+      <video id="mirrorVideo" autoplay playsinline muted></video>
+      <div class="mirror-guide" id="mirrorGuide">
+        <div class="mirror-guide-v"></div><div class="mirror-guide-h"></div>
+        <div class="mirror-guide-box"></div>
+      </div>
+      <div class="mirror-placeholder" id="mirrorPlaceholder">
+        <div class="mirror-placeholder-orn">✦</div>
+        <p>המראה כבויה.<br>לחץ ״פתח מצלמה״ כדי לראות את עצמך ולכוון את התפילין של ראש למרכז.</p>
+        <p class="mirror-privacy">בלי הקלטה ובלי שמירה — התמונה מוצגת רק על המסך ונעלמת בסגירה.</p>
+      </div>
+    </div>
+  </div>
+  <div class="toolbar" style="justify-content:center;margin-top:14px">
+    <button class="btn primary" id="mirrorToggle" onclick="toggleMirrorCamera()">פתח מצלמה</button>
+    <button class="btn" onclick="toggleMirrorGuide()">קווי הכוונה</button>
+  </div>
+  <p class="muted center small">הקו האנכי הוא מרכז המצח, והמסגרת המקווקוות מסמנת את מקום הבית של ראש. אפשר לכבות את הקווים בכל רגע.</p>`;
+  window.scrollTo(0,0);
+};
+window.toggleMirrorGuide=()=>{
+  const g=$('#mirrorGuide');if(g)g.style.display=g.style.display==='none'?'':'none';
+};
+window.toggleMirrorCamera=async()=>{
+  const btn=$('#mirrorToggle'),ph=$('#mirrorPlaceholder'),v=$('#mirrorVideo');
+  if(mirrorStream){stopMirrorCamera();
+    if(ph)ph.style.display='';if(btn)btn.textContent='פתח מצלמה';return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    toast('המצלמה לא זמינה במכשיר זה');return}
+  if(btn){btn.disabled=true;btn.textContent='פותח מצלמה…'}
+  try{
+    mirrorStream=await navigator.mediaDevices.getUserMedia(
+      {video:{facingMode:'user'},audio:false});
+    if(v){v.srcObject=mirrorStream;await v.play().catch(()=>{})}
+    if(ph)ph.style.display='none';
+    if(btn){btn.disabled=false;btn.textContent='סגור מצלמה'}
+  }catch(e){
+    mirrorStream=null;
+    if(btn){btn.disabled=false;btn.textContent='פתח מצלמה'}
+    toast('לא ניתנה הרשאת מצלמה — אפשר לאשר בהגדרות האפליקציה');
+  }
+};
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden')stopMirrorCamera()});
 function viewSiddur(){
   app.innerHTML=`<h1 class="section-title" style="margin-top:4px">סידור</h1>
   <div class="chips">${NUSACHIM.map(([t,he])=>`<button class="chip ${S.nusach===t?'active':''}" onclick="setNusach('${t}')">${he}</button>`).join('')}</div>
@@ -2534,8 +2776,10 @@ function viewSettings(){
    <div class="field"><label>פסוקים אישיים (פסוק בכל שורה, כשנבחר מקור אישי)</label>
     <textarea class="input" rows="3" placeholder="הדבק כאן את הפסוקים שלך" onchange="S.nameVersesCustom=this.value;saveS();toast('הפסוקים האישיים נשמרו')">${esc(S.nameVersesCustom||'')}</textarea></div>
    <div class="form-grid">
-    <div class="field"><label>הערות הלכתיות בסידור</label><select class="input" onchange="S.showNotes=this.value==='1';saveS()">
-      <option value="1" ${S.showNotes!==false?'selected':''}>מוצגות בכתום קטן</option><option value="0" ${S.showNotes===false?'selected':''}>מוסתרות</option></select></div>
+    <div class="field"><label>הערות הלכתיות בסידור</label><select class="input" onchange="S.notesMode=this.value;S.showNotes=this.value!=='hidden';saveS()">
+      <option value="short" ${(S.notesMode||'short')==='short'&&S.showNotes!==false?'selected':''}>כתום קטן ומיושר, ארוכות מקופלות</option>
+      <option value="full" ${S.notesMode==='full'&&S.showNotes!==false?'selected':''}>מוצגות במלואן בכתום קטן</option>
+      <option value="hidden" ${S.showNotes===false?'selected':''}>מוסתרות</option></select></div>
    </div>
   </div>
   <h2 class="section-title">גיבוי וייבוא</h2>
@@ -2578,7 +2822,7 @@ window.clearCache=async()=>{if(window.caches){await caches.delete('otzrot-texts-
   toast('מטמון הטקסטים נוקה')};
 
 /* About / update / share */
-const APP_VERSION={name:'1.10.3',code:21};
+const APP_VERSION={name:'1.10.5',code:23};
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/version.json';
 let pendingUpdate=null;
 /* אבחון בדיקת עדכון: נשמר במכשיר ומוצג במסך האודות. */
@@ -2741,6 +2985,27 @@ window.downloadUpdate=async()=>{
     const d=$('#updateModal .dismiss-update-btn');if(d)d.disabled=false;
     const b=$('#updateModal .dl-update-btn')||$('#dlUpdateBtn');if(b)b.disabled=false;}
 };
+/* Normalize every manifest shape version.json has ever used. Root cause
+   of the 27.12 bug: the manifest field was apkBase64 (and apkUrl pointed
+   at the .b64 file) while the code only read apkBase64Url, fell through
+   to window.open(apkUrl) and showed base64 text in the browser. Now:
+   apkBase64Parts / apkBase64Url / apkBase64 / apkUrl(.b64 or .apk) /
+   downloadUrl are all downloaded natively and installed; a payload URL
+   is NEVER opened in a browser. */
+const UPDATE_PREFIX='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/';
+function normalizeUpdate(v){
+  v=v||{};
+  let urls=[],base64=false;
+  if(Array.isArray(v.apkBase64Parts)&&v.apkBase64Parts.length){urls=v.apkBase64Parts.slice();base64=true}
+  else if(v.apkBase64Url){urls=[v.apkBase64Url];base64=true}
+  else if(v.apkBase64){urls=[v.apkBase64];base64=true}
+  else if(v.apkUrl||v.downloadUrl){const u=v.apkUrl||v.downloadUrl;urls=[u];
+    base64=/\.b64(\?|$)/i.test(u)}
+  urls=urls.filter(u=>typeof u==='string'&&u);
+  if(urls.some(u=>!u.startsWith(UPDATE_PREFIX)))
+    throw new Error('קישור העדכון אינו מהמקור הרשמי של האפליקציה');
+  return{urls,base64};
+}
 async function downloadUpdateInner(){
   const v=pendingUpdate;
   if(!v){toast('קודם לחץ ״בדוק עדכון״');return}
@@ -2755,40 +3020,50 @@ async function downloadUpdateInner(){
       if(btn)btn.disabled=false;
       return;
     }
-    let bytes=null;
-    if(v.apkBase64Url&&!String(v.apkBase64Url).startsWith('https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/'))
-      throw new Error('קישור העדכון אינו מהמקור הרשמי של האפליקציה');
-    if(v.apkBase64Url){
+    const norm=normalizeUpdate(v);
+    if(!norm.urls.length)throw new Error('אין קישור הורדה בקובץ הגרסה');
+    /* Preferred: native download + base64 decode + SHA-256 + installer,
+       all in Java. No browser, no .b64 URL ever opened. */
+    if(window.AndroidBridge&&AndroidBridge.downloadAndInstallUpdate){
       setProg(5,'מוריד את העדכון…');
-      const r=await fetch(v.apkBase64Url+(v.apkBase64Url.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});
-      if(!r.ok)throw new Error('הורדה נכשלה (HTTP '+r.status+')');
-      const total=+r.headers.get('content-length')||0;
-      if(r.body&&r.body.getReader){
-        const reader=r.body.getReader();const chunks=[];let got=0;
-        for(;;){const{done,value}=await reader.read();if(done)break;chunks.push(value);got+=value.length;
-          if(total)setProg(5+Math.round(70*got/total),'מוריד את העדכון… '+Math.round(100*got/total)+'%');}
-        const all=new Uint8Array(got);let off=0;for(const c of chunks){all.set(c,off);off+=c.length}
-        bytes=b64ToBytes(new TextDecoder().decode(all));
-      }else{
-        bytes=b64ToBytes(await r.text());
-      }
-    }else if(v.apkUrl){
-      setProg(10,'פותח קישור הורדה…');
-      window.open(v.apkUrl,'_blank');
-      setProg(100,'ההורדה נפתחה בדפדפן. פתח את הקובץ שהורד כדי להתקין מעל הקיים.');
-      if(btn)btn.disabled=false;
+      await new Promise((resolve,reject)=>{
+        window.__updateProgress=(pct,msg)=>setProg(pct,msg);
+        window.__updateDone=(ok,msg)=>{window.__updateProgress=null;window.__updateDone=null;
+          ok?resolve():reject(new Error(msg||'העדכון נכשל'))};
+        AndroidBridge.downloadAndInstallUpdate(JSON.stringify(v));
+      });
       return;
-    }else{
-      throw new Error('אין קישור הורדה בקובץ הגרסה');
     }
+    /* Fallback (older shell / web): fetch + decode here, verify SHA,
+       then hand bytes to the native installer in chunks. Still never
+       opens the payload URL. */
+    let bytes=null;
+    const chunks=[];
+    for(let i=0;i<norm.urls.length;i++){
+      setProg(5+Math.round(60*i/norm.urls.length),'מוריד את העדכון…');
+      const r=await fetch(norm.urls[i]+(norm.urls[i].includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});
+      if(!r.ok)throw new Error('הורדה נכשלה (HTTP '+r.status+')');
+      chunks.push(norm.base64?await r.text():new Uint8Array(await r.arrayBuffer()));
+    }
+    if(norm.base64)bytes=b64ToBytes(chunks.join(''));
+    else{const total=chunks.reduce((a,c)=>a+c.length,0);bytes=new Uint8Array(total);
+      let off=0;for(const c of chunks){bytes.set(c,off);off+=c.length}}
     setProg(80,'מאמת את הקובץ…');
     if(v.sha256){
       const hex=await sha256Hex(bytes);
       if(hex.toLowerCase()!==String(v.sha256).toLowerCase())
         throw new Error('אימות הקובץ נכשל — ההורדה פגומה. נסה שוב.');
     }
-    if(!window.AndroidBridge||!AndroidBridge.beginApk)
-      throw new Error('התקנה מתוך האפליקציה זמינה רק באפליקציית האנדרואיד');
+    if(!window.AndroidBridge||!AndroidBridge.beginApk){
+      /* Web only: save the decoded APK as a file download. */
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));
+      a.download='otzrot-'+(v.versionName||'update')+'.apk';a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      setProg(100,'קובץ ההתקנה הורד — פתח אותו כדי להתקין מעל הקיים.');
+      if(btn)btn.disabled=false;
+      return;
+    }
     const name='otzrot-'+(v.versionName||'update')+'.apk';
     let res=AndroidBridge.beginApk(name);
     if(res!=='ok')throw new Error('לא ניתן לשמור את הקובץ במכשיר');
@@ -2806,7 +3081,7 @@ async function downloadUpdateInner(){
     toast('העדכון נכשל');
     if(btn)btn.disabled=false;
   }
-};
+}
 window.shareApp=async()=>{
   const upd=store.get('update',{url:''});
   const text='אוצרות — סידור בכל הנוסחים, תנ״ך, ש״ס בצורת הדף, משניות, הלכה, זמני היום ובתי כנסת קרובים. חינם ועובד גם לא מקוון.';
@@ -2887,6 +3162,7 @@ function rerenderCurrent(){
 }
 /* Called from Android onBackPressed. True = handled here, false = exit app. */
 window.appBack=function(){
+  stopMirrorCamera();
   if(navDrawerOpen){closeNavDrawer();return true}
   const modal=$('#updateModal');
   if(modal){dismissUpdatePopup();return true}
@@ -2954,6 +3230,7 @@ function onAppResumeUpdateCheck(){
   if(shouldRecheckUpdate())autoCheckUpdateOnLaunch();
 }
 window.__onAppResume=onAppResumeUpdateCheck;
+window.__openUpdate=()=>{checkUpdate(false)}; /* התראת רקע / קישור חסום: פופאפ עדכון בתוך האפליקציה */
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible')onAppResumeUpdateCheck()});
 addEventListener('online',()=>{

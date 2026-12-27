@@ -174,7 +174,7 @@ body[data-theme="dark"] .reader.siddur-page{
   border-top:2px solid var(--page-rule);border-bottom:1px solid var(--page-rule)}
 .siddur-page .text-body .svc-head:first-child{margin-top:8px}
 .siddur-page .rubric{color:var(--page-rubric);font-family:var(--font-ui);font-weight:700;
-  font-size:.66em;line-height:1.7;text-align:center;margin:0 0 12px}
+  font-size:.66em;line-height:1.7;text-align:justify;text-justify:inter-word;margin:0 0 12px}
 .siddur-page .page-foot{text-align:center;color:var(--page-rule);font-size:18px;margin-top:22px;
   border-top:1px solid var(--page-rule);padding-top:12px}
 .siddur-page .notice{background:rgba(176,141,69,.12);color:var(--page-ink)}
@@ -249,5 +249,37 @@ body[data-theme="dark"] .book-page .seg-num{color:#eda15f}
   color:var(--page-rubric);text-align:center;margin:18px 0 8px;line-height:1.5}
 .inline-head{font-weight:800;font-size:.8em;color:#b3541e;text-align:center;margin:14px 0 6px}
 body[data-theme="dark"] .inline-head{color:#e8a15c}
-.siddur-page .rubric.long{text-align:start;line-height:1.75}
+.siddur-page .rubric.long{text-align:justify;text-justify:inter-word;line-height:1.75}
+.rubric{ text-align:justify;text-justify:inter-word}
+.siddur-page .rubric-details{margin:0 0 12px}
+.siddur-page .rubric-details summary{color:var(--page-rubric);font-family:var(--font-ui);font-weight:700;font-size:.66em;cursor:pointer;text-align:justify}
 .inline-note{color:var(--page-rubric,#b3541e);font-family:var(--font-ui);font-weight:700;font-size:.68em}
+
+/* ===== מראה לתפילין: כסף אפור, מסגרת מעוצבת ===== */
+.mirror-wrap{background:linear-gradient(160deg,#d7dbe0,#aeb6bf 45%,#8f979f 70%,#c3c9d1);
+  border-radius:22px;padding:18px 14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),var(--shadow)}
+.mirror-frame{position:relative;aspect-ratio:3/4;max-height:68vh;margin:0 auto;width:min(100%,460px);
+  border-radius:18px;overflow:hidden;background:linear-gradient(165deg,#e8ebee,#c9ced6 55%,#a7aeb8);
+  border:6px solid #7d858f;outline:2px solid #e6eaef;outline-offset:-12px;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),inset 0 0 60px rgba(70,80,95,.35),0 14px 34px rgba(0,0,0,.35)}
+.mirror-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  transform:scaleX(-1);background:transparent}
+.mirror-corner{position:absolute;width:34px;height:34px;z-index:3;pointer-events:none;
+  border-color:#f2e3b3;border-style:solid;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.mirror-corner.tl{top:8px;inset-inline-start:8px;border-width:3px 0 0 3px;border-start-start-radius:12px}
+.mirror-corner.tr{top:8px;inset-inline-end:8px;border-width:3px 3px 0 0;border-start-end-radius:12px}
+.mirror-corner.bl{bottom:8px;inset-inline-start:8px;border-width:0 0 3px 3px;border-end-start-radius:12px}
+.mirror-corner.br{bottom:8px;inset-inline-end:8px;border-width:0 3px 3px 0;border-end-end-radius:12px}
+.mirror-guide{position:absolute;inset:0;z-index:2;pointer-events:none}
+.mirror-guide-v{position:absolute;top:6%;bottom:6%;left:50%;width:0;
+  border-inline-start:2px dashed rgba(212,175,55,.85)}
+.mirror-guide-h{position:absolute;left:14%;right:14%;top:30%;height:0;
+  border-top:2px dashed rgba(212,175,55,.65)}
+.mirror-guide-box{position:absolute;left:50%;top:12%;width:34%;height:20%;
+  transform:translateX(-50%);border:2px dashed rgba(255,255,255,.85);border-radius:10px;
+  box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.mirror-placeholder{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:26px;color:#39424d;
+  font-family:var(--font-text);font-size:19px;line-height:1.7}
+.mirror-placeholder-orn{font-size:34px;color:#8a6d35;margin-bottom:8px}
+.mirror-privacy{font-size:14px;color:#5b6572;font-family:var(--font-ui)}

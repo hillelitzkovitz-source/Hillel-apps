@@ -1,9 +1,9 @@
 {
- "versionCode": 22,
- "versionName": "1.10.4",
+ "versionCode": 23,
+ "versionName": "1.10.5",
+ "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
  "apkBase64": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
- "apkUrl": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
- "sha256": "044de463b42b2855ceab5c8204ee3b68ecaba48c2eee468f1794a25e0259fb03",
+ "sha256": "f9b077dedd09101c91c0ea56549c019dd8658bf1ed507af33303f114865b49b9",
  "mandatory": false,
- "changelog": "תיקון רוחבי: כותרות קטנות מובחנות, הערות הלכה כתומות קטנות, ברכת כהנים ותחנון רק בתפילה וביום השייכים, הסרת סוגריי וגו׳"
+ "changelog": "תיקון עדכון: ההורדה וההתקנה מתוך האפליקציה (לא נפתח דפדפן עם base64), הערות הלכה כתומות מיושרות לשני הצדדים וארוכות מקופלות, שיר של יום רק של היום, שש/עשר זכירות וי״ג עיקרים בתוך שחרית, הלל ומוסף ביום ששייך, בלי כפילויות, מראה לתפילין עם מצלמה קדמית בתוך האפליקציה."
 }

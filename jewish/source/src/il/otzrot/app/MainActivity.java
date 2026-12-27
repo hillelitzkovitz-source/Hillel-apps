@@ -16,6 +16,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import android.view.Window;
 import android.webkit.GeolocationPermissions;
+import android.webkit.PermissionRequest;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -29,7 +30,11 @@ import java.io.InputStream;
 import java.io.ByteArrayOutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import org.json.JSONArray;
 import org.json.JSONObject;
+import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.List;
 import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
@@ -39,6 +44,9 @@ public class MainActivity extends Activity {
     private static final int LOC_REQ = 1002;
     private String pendingGeoOrigin;
     private GeolocationPermissions.Callback pendingGeoCallback;
+    private boolean pendingOpenUpdate;
+    private PermissionRequest pendingCameraRequest;
+    private static final int CAMERA_REQ = 1003;
 
     public class Bridge {
         @JavascriptInterface
@@ -142,6 +150,105 @@ public class MainActivity extends Activity {
         }
 
 
+
+        private void updateCallback(final String js) {
+            runOnUiThread(() -> { if (webView != null) webView.evaluateJavascript(js, null); });
+        }
+        private void updateProgress(int pct, String msg) {
+            updateCallback("window.__updateProgress&&window.__updateProgress(" + pct + "," + JSONObject.quote(msg) + ")");
+        }
+        private void updateDone(boolean ok, String msg) {
+            updateCallback("window.__updateDone&&window.__updateDone(" + ok + "," + JSONObject.quote(msg) + ")");
+        }
+
+        /* Native update download: the ONLY update path. Downloads the
+           base64 (or binary) payload from this app's own GitHub folder,
+           decodes it in Java, verifies SHA-256 and opens the installer.
+           A .b64 URL is never handed to a browser. Accepts every field
+           name version.json has ever used: apkBase64Parts, apkBase64Url,
+           apkBase64, apkUrl, downloadUrl. */
+        @JavascriptInterface
+        public void downloadAndInstallUpdate(final String manifestJson) {
+            new Thread(() -> {
+                try {
+                    JSONObject v = new JSONObject(manifestJson);
+                    List<String> urls = new ArrayList<>();
+                    boolean base64 = false;
+                    JSONArray parts = v.optJSONArray("apkBase64Parts");
+                    if (parts != null && parts.length() > 0) {
+                        base64 = true;
+                        for (int i = 0; i < parts.length(); i++) urls.add(parts.getString(i));
+                    } else {
+                        String u = v.optString("apkBase64Url", "");
+                        if (u.isEmpty()) u = v.optString("apkBase64", "");
+                        if (!u.isEmpty()) { base64 = true; urls.add(u); }
+                        else {
+                            u = v.optString("apkUrl", "");
+                            if (u.isEmpty()) u = v.optString("downloadUrl", "");
+                            if (!u.isEmpty()) {
+                                String clean = u.split("\\?")[0].toLowerCase();
+                                base64 = clean.endsWith(".b64");
+                                urls.add(u);
+                            }
+                        }
+                    }
+                    if (urls.isEmpty()) throw new Exception("אין קישור הורדה בקובץ הגרסה");
+                    String prefix = "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/";
+                    for (String u : urls)
+                        if (!u.startsWith(prefix))
+                            throw new Exception("קישור העדכון אינו מהמקור הרשמי של האפליקציה");
+                    String name = "otzrot-" + v.optString("versionName", "update") + ".apk";
+                    File out = apkFile(name);
+                    MessageDigest digest = MessageDigest.getInstance("SHA-256");
+                    long written = 0;
+                    try (FileOutputStream fos = new FileOutputStream(out, false)) {
+                        for (int idx = 0; idx < urls.size(); idx++) {
+                            String u = urls.get(idx);
+                            HttpURLConnection c = (HttpURLConnection) new URL(
+                                u + (u.contains("?") ? "&" : "?") + "t=" + System.currentTimeMillis()).openConnection();
+                            c.setConnectTimeout(20000); c.setReadTimeout(60000);
+                            c.setRequestProperty("Cache-Control", "no-cache");
+                            int code = c.getResponseCode();
+                            if (code < 200 || code >= 300) throw new Exception("הורדה נכשלה (HTTP " + code + ")");
+                            long total = c.getContentLengthLong();
+                            InputStream raw = c.getInputStream();
+                            InputStream in = base64
+                                ? new android.util.Base64InputStream(raw, Base64.DEFAULT) : raw;
+                            byte[] buf = new byte[16384]; int n; long gotRaw = 0;
+                            // Progress is approximate for base64 (decoded ~= 3/4 of encoded).
+                            while ((n = in.read(buf)) > 0) {
+                                fos.write(buf, 0, n); digest.update(buf, 0, n); written += n;
+                                gotRaw += base64 ? (n * 4L / 3L) : n;
+                                if (total > 0) {
+                                    int pct = 5 + (int) Math.min(70,
+                                        (idx * 70L + 70L * Math.min(1.0, (double) gotRaw / total)) / urls.size());
+                                    updateProgress(pct, "מוריד את העדכון…");
+                                }
+                            }
+                            in.close(); c.disconnect();
+                        }
+                    }
+                    if (written == 0) throw new Exception("הקובץ שהורד ריק");
+                    updateProgress(82, "מאמת את הקובץ…");
+                    String expected = v.optString("sha256", "").trim().toLowerCase();
+                    if (!expected.isEmpty()) {
+                        StringBuilder hex = new StringBuilder();
+                        for (byte b : digest.digest()) hex.append(String.format("%02x", b));
+                        if (!hex.toString().equals(expected)) {
+                            out.delete();
+                            throw new Exception("אימות הקובץ נכשל — ההורדה פגומה. נסה שוב.");
+                        }
+                    }
+                    updateProgress(100, "פותח את ההתקנה — אשר כדי לעדכן מעל הקיים. הנתונים נשמרים.");
+                    String res = installSavedApk(name);
+                    if (!"ok".equals(res)) throw new Exception("לא ניתן לפתוח את ההתקנה");
+                    updateDone(true, "ההתקנה נפתחה");
+                } catch (Exception e) {
+                    updateDone(false, String.valueOf(e.getMessage()));
+                }
+            }).start();
+        }
+
         /* Live prayer-times + place geocoding fetch (kipa / amud.cloud / Nominatim).
            Host allowlist only; result returned via window.__nativeFetchResult. */
         @JavascriptInterface
@@ -193,6 +300,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        pendingOpenUpdate = getIntent() != null
+            && getIntent().getBooleanExtra("open_update", false);
         UpdateCheckJobService.schedule(this);
         maybeAskUpdateNotifications();
         requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -218,6 +327,19 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 if (url == null || url.startsWith("file:///android_asset/")
                         || url.startsWith("about:") || url.startsWith("data:")) return false;
+                // Update payloads are NEVER opened in a browser: a raw
+                // .b64/.apk/version.json link would show base64 text
+                // instead of installing. Route back into the in-app
+                // native update flow.
+                String low = url.toLowerCase();
+                if (low.contains("raw.githubusercontent.com/hillelitzkovitz-source/hillel-apps/main/jewish/")
+                        || low.split("\\?")[0].endsWith(".b64")) {
+                    Toast.makeText(MainActivity.this,
+                        "העדכון מתבצע מתוך האפליקציה", Toast.LENGTH_LONG).show();
+                    view.evaluateJavascript(
+                        "window.__openUpdate&&window.__openUpdate()", null);
+                    return true;
+                }
                 // כל קישור חיצוני (ספריא, Waze, Moovit, מפות, חיוג) נפתח מחוץ
                 // ל־WebView: כך לא נתקעים באתר חיצוני בלי ניווט חזרה, וגשר
                 // ה־JS (שמירת קבצים/התקנת עדכון) לא חשוף לדפי אינטרנט.
@@ -230,7 +352,29 @@ public class MainActivity extends Activity {
             }
         });
 
+        // (onPageFinished handled via pendingOpenUpdate check in onResume/load below)
         webView.setWebChromeClient(new WebChromeClient() {
+            // Tefillin mirror: camera permission is requested only when the
+            // user taps "open camera" in the page (getUserMedia). Video
+            // only, never audio, nothing recorded or saved by the app.
+            @Override
+            public void onPermissionRequest(final PermissionRequest request) {
+                boolean wantsVideo = false;
+                for (String r : request.getResources())
+                    if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)) wantsVideo = true;
+                if (!wantsVideo) { request.deny(); return; }
+                if (checkSelfPermission(Manifest.permission.CAMERA)
+                        == PackageManager.PERMISSION_GRANTED) {
+                    request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                } else {
+                    pendingCameraRequest = request;
+                    requestPermissions(new String[]{Manifest.permission.CAMERA}, CAMERA_REQ);
+                }
+            }
+            @Override
+            public void onPermissionRequestCanceled(PermissionRequest request) {
+                if (pendingCameraRequest == request) pendingCameraRequest = null;
+            }
             @Override
             public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
                 if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
@@ -273,8 +417,26 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent != null && intent.getBooleanExtra("open_update", false)
+                && webView != null)
+            webView.evaluateJavascript("window.__openUpdate&&window.__openUpdate()", null);
+    }
+
+    @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == CAMERA_REQ && pendingCameraRequest != null) {
+            boolean granted = results.length > 0
+                && results[0] == PackageManager.PERMISSION_GRANTED;
+            if (granted) pendingCameraRequest.grant(
+                new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+            else pendingCameraRequest.deny();
+            pendingCameraRequest = null;
+            return;
+        }
         if (requestCode == LOC_REQ && pendingGeoCallback != null) {
             boolean granted = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
             pendingGeoCallback.invoke(pendingGeoOrigin, granted, false);
@@ -328,6 +490,11 @@ public class MainActivity extends Activity {
             webView.onResume();
             webView.evaluateJavascript(
                     "window.__onAppResume&&window.__onAppResume()", null);
+            if (pendingOpenUpdate) {
+                pendingOpenUpdate = false;
+                webView.postDelayed(() -> webView.evaluateJavascript(
+                    "window.__openUpdate&&window.__openUpdate()", null), 2200);
+            }
         }
     }
 
