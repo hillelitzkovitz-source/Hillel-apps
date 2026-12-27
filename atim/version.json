@@ -1,8 +1,8 @@
 {
- "versionCode": 4,
- "versionName": "1.2.0",
- "changelog": "שיתוף APK, גיבוי מוצפן, תזכורות דיסקרטיות, לוח חודשי, צ׳קליסט הכנות וסיכום שאלה. הכול על המכשיר.",
+ "versionCode": 5,
+ "versionName": "1.2.1",
+ "changelog": "כפתור ״אחר כך״ בבאנר העדכון; בדיקה פעם אחת בפתיחה והשתקה ליום.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/atim/atim-app.apk.b64",
- "sha256": "3aa8b0cf9cc40685c8c83cb26b8107a1515efdeccd73dadd6b42533e97d06e91",
+ "sha256": "baeefe5d650ce218f62cc29875a54c9f410fd17258cd5b3b3611f380c8aefc9b",
  "mandatory": false
 }

@@ -88,7 +88,7 @@ public class MainActivity extends Activity {
         // Legacy bridge expected by the original Atim web app.
         @JavascriptInterface public int versionCode() {
             try { return (int) getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode(); }
-            catch (Exception e) { return 4; }
+            catch (Exception e) { return 5; }
         }
         // Share the installed APK itself (no user data): copy sourceDir to cache, share via provider.
         @JavascriptInterface public String shareApk() {

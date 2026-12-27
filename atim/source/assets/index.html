@@ -448,6 +448,7 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
   <div id="updateBanner">
     <span>גרסה חדשה זמינה לאפליקציה</span>
     <button id="reloadBtn">עדכן עכשיו</button>
+    <button id="updateLaterBtn">אחר כך</button>
   </div>
 
   <header>
@@ -753,7 +754,7 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
           <input type="file" id="restoreFile" accept=".json" style="display:none" />
           <button class="btn btn-sm" style="background:var(--danger-soft); color:var(--danger);" id="resetBtn">🗑 איפוס נתונים</button>
         </div>
-        <small style="color:var(--text-muted);display:block;margin-top:8px">שיתוף ה־APK שולח רק את קובץ ההתקנה — בלי הנתונים שלך. גרסה <span id="verLabel">1.2.0</span></small>
+        <small style="color:var(--text-muted);display:block;margin-top:8px">שיתוף ה־APK שולח רק את קובץ ההתקנה — בלי הנתונים שלך. גרסה <span id="verLabel">1.2.1</span></small>
       </div>
 
       <div class="card">
@@ -2185,10 +2186,23 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
       HTMLAnchorElement.prototype.click=function(){const b=B[this.href];if(this.download&&b){const n=this.download,f=new FileReader();f.onload=()=>Android.saveFile(n,b.type||'application/octet-stream',String(f.result).split(',')[1]);f.readAsDataURL(b);return}return ck.call(this)};
       ['installAppBtn','shareAppBtn'].forEach(i=>{const e=document.getElementById(i);if(e)e.style.setProperty('display','none','important')});
       window.appBack=()=>{const lk=window.__atimLock;if(lk&&lk.isLocked()){return false}const c=document.getElementById('newCycleCard');if(c&&c.style.display==='block'){c.style.display='none';return true}const v=document.querySelector('.view.active');if(v&&v.id!=='view-dashboard'){switchView('dashboard');return true}return false};
+      let autoUpdateChecked=false,pendingVc=0;
+      const laterBtn=document.getElementById('updateLaterBtn');
+      if(laterBtn)laterBtn.onclick=function(){
+        document.getElementById('updateBanner').style.display='none';
+        if(pendingVc)try{localStorage.setItem('atim-upd-snooze',JSON.stringify({vc:pendingVc,at:Date.now()}))}catch(e){}
+      };
       window.apkCheck=async function(manual){
+        if(!manual){if(autoUpdateChecked)return;autoUpdateChecked=true;}
         try{
           const v=await (await fetch('https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/atim/version.json?t='+Date.now(),{cache:'no-store'})).json();
-          if(v.versionCode>4){
+          const installedVc=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||5;
+          if(v.versionCode>installedVc){
+            let snoozed=false;
+            try{const s=JSON.parse(localStorage.getItem('atim-upd-snooze')||'null');
+              snoozed=!!(s&&s.vc===v.versionCode&&Date.now()-s.at<864e5)}catch(e){}
+            if(!manual&&snoozed)return;
+            pendingVc=v.versionCode;
             const bn=document.getElementById('updateBanner');
             bn.querySelector('span').textContent='יש עדכון זמין: גרסה '+v.versionName;
             document.getElementById('reloadBtn').textContent='עדכן עכשיו';
@@ -2242,7 +2256,7 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
         if(active&&active.id!=='view-dashboard'){switchView('dashboard');return true}
         return false;
       };
-      window.__onAppResume=function(){ if(window.apkCheck) window.apkCheck(false); };
+      window.__onAppResume=function(){}; // auto update check runs once per launch only
     })();
   </script>
 </body>
