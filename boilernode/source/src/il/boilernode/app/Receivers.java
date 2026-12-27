@@ -11,11 +11,12 @@ class AlarmReceiver extends BroadcastReceiver {
         String kind=i.getStringExtra("kind");
         if("timer".equals(kind)){
             String label=Store.get(c,"timerLabel","טיימר");
-            Store.p(c).edit().putLong("timerEnd",0).apply();
+            Store.p(c).edit().putLong("timerEnd",0).putLong("onStart",0).apply();
             String r=SmsEngine.send(c,"off",label);
-            Store.notify(c,6100,"BoilerNode · "+label,
+            Store.notify(c,6100,"מקלחת חמה · "+label,
                 r.startsWith("ok")?"נשלחה פקודת כיבוי אוטומטית.":"כיבוי אוטומטי לא נשלח — בדוק הרשאת SMS ומספר.");
         } else {
+            if(Store.getB(c,"vacation",false)){ Scheduler.rescheduleAll(c); return; }
             String id=i.getStringExtra("schedId");
             try{
                 JSONArray arr=new JSONArray(Store.get(c,"schedules","[]"));
@@ -25,7 +26,7 @@ class AlarmReceiver extends BroadcastReceiver {
                         String action=s.optString("action","on");
                         String label=s.optString("label","תזמון");
                         String r=SmsEngine.send(c,action,"תזמון · "+label);
-                        Store.notify(c,6101,"BoilerNode · "+label,
+                        Store.notify(c,6101,"מקלחת חמה · "+label,
                             r.startsWith("ok")?("נשלחה פקודת "+Store.actionHe(action)+" אוטומטית.")
                                               :"הפקודה לא נשלחה — בדוק הרשאת SMS ומספר.");
                         break;
@@ -44,7 +45,7 @@ class ActionReceiver extends BroadcastReceiver {
         if(action==null) return;
         String r=SmsEngine.send(c,action,source==null?"פעולה מהירה":source);
         if(r.startsWith("ok")){
-            Store.notify(c,6200,"BoilerNode","נשלחה פקודת "+Store.actionHe(action)+".");
+            Store.notify(c,6200,"מקלחת חמה","נשלחה פקודת "+Store.actionHe(action)+".");
         } else {
             Intent open=new Intent(c,MainActivity.class);
             open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -60,7 +61,7 @@ class SmsStatusReceiver extends BroadcastReceiver {
         String status=SmsEngine.resultHe(getResultCode(),delivered);
         if(id!=0) Store.updateHistory(c,id,status);
         if(!delivered&&getResultCode()!=android.app.Activity.RESULT_OK){
-            Store.notify(c,6300,"BoilerNode — שליחה נכשלה",status);
+            Store.notify(c,6300,"מקלחת חמה — שליחה נכשלה",status);
         }
     }
 }

@@ -88,7 +88,7 @@ public class Store {
             PendingIntent tap=PendingIntent.getActivity(c,5550,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
             Notification.Builder b=new Notification.Builder(c,"boiler_quick")
                 .setSmallIcon(c.getApplicationInfo().icon)
-                .setContentTitle("BoilerNode · דוד")
+                .setContentTitle("מקלחת חמה · דוד")
                 .setContentText("הדלקה, כיבוי ובדיקה — בלי לפתוח את האפליקציה")
                 .setContentIntent(tap).setOngoing(true).setShowWhen(false);
             String[][] acts={{"on","הדלק"},{"off","כבה"},{"ping","בדוק"}};

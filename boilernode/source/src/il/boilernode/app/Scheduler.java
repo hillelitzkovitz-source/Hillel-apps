@@ -30,10 +30,48 @@ public class Scheduler {
         if(canExact(c)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,p);
         else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,p);
     }
+    // Sunset (epoch ms), NOAA approximation, Petah Tikva area.
+    static long sunsetMs(Calendar day){
+        double lat=32.09, lon=34.89;
+        int n=day.get(Calendar.DAY_OF_YEAR);
+        double lngHour=lon/15.0;
+        double t=n+((18.0-lngHour)/24.0);
+        double m=(0.9856*t)-3.289;
+        double l=m+(1.916*Math.sin(Math.toRadians(m)))+(0.020*Math.sin(Math.toRadians(2*m)))+282.634;
+        l=((l%360)+360)%360;
+        double ra=Math.toDegrees(Math.atan(0.91764*Math.tan(Math.toRadians(l))));
+        ra=((ra%360)+360)%360; ra+=(Math.floor(l/90)*90-Math.floor(ra/90)*90); ra/=15.0;
+        double sinDec=0.39782*Math.sin(Math.toRadians(l));
+        double cosDec=Math.cos(Math.asin(sinDec));
+        double cosH=(Math.cos(Math.toRadians(90.833))-(sinDec*Math.sin(Math.toRadians(lat))))
+                   /(cosDec*Math.cos(Math.toRadians(lat)));
+        if(cosH<-1||cosH>1) return 0;
+        double h=Math.toDegrees(Math.acos(cosH))/15.0;
+        double ut=h+ra-(0.06571*t)-6.622-lngHour;
+        Calendar cal=(Calendar)day.clone();
+        cal.set(Calendar.HOUR_OF_DAY,0); cal.set(Calendar.MINUTE,0);
+        cal.set(Calendar.SECOND,0); cal.set(Calendar.MILLISECOND,0);
+        long tzOff=cal.getTimeZone().getOffset(cal.getTimeInMillis());
+        return cal.getTimeInMillis()+(long)(ut*3600000.0)+tzOff;
+    }
+    // Motzei Shabbat: Saturday tzeit (sunset + ~42 min) + user offset.
+    static long motzashMs(JSONObject s,long from){
+        int off=s.optInt("offsetMin",0);
+        for(int add=0;add<10;add++){
+            Calendar cal=Calendar.getInstance();
+            cal.setTimeInMillis(from); cal.add(Calendar.DAY_OF_YEAR,add);
+            if(cal.get(Calendar.DAY_OF_WEEK)!=Calendar.SATURDAY) continue;
+            long ss=sunsetMs(cal); if(ss==0) continue;
+            long at=ss+(42L+off)*60000L;
+            if(at>from+15000) return at;
+        }
+        return 0;
+    }
     // Next occurrence (epoch ms) for a schedule, or 0. days: 0=Sunday..6=Saturday.
     static long nextOccurrence(JSONObject s,long from){
         try{
             if(!s.optBoolean("enabled",true)) return 0;
+            if("motzash".equals(s.optString("kind",""))) return motzashMs(s,from);
             String time=s.optString("time","19:30");
             int hh=Integer.parseInt(time.substring(0,2)), mm=Integer.parseInt(time.substring(3,5));
             JSONArray days=s.optJSONArray("days");
@@ -61,7 +99,8 @@ public class Scheduler {
                 int code=old.optInt(i);
                 if(am!=null) am.cancel(pi(c,code,"sched",null));
             }
-            JSONArray arr=new JSONArray(Store.get(c,"schedules","[]"));
+            boolean vacation=Store.getB(c,"vacation",false);
+            JSONArray arr=vacation?new JSONArray():new JSONArray(Store.get(c,"schedules","[]"));
             JSONArray codes=new JSONArray();
             long now=System.currentTimeMillis();
             for(int i=0;i<arr.length();i++){

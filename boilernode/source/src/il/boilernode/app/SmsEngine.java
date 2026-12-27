@@ -21,12 +21,12 @@ public class SmsEngine {
         String text=Store.trigger(c,action);
         if(number==null||Store.digits(number).length()<7){
             Store.addHistory(c,action,source,"לא נשלח","לא הוגדר מספר");
-            Store.notify(c,6001,"BoilerNode — לא נשלח","לא הוגדר מספר טלפון. פתח את האפליקציה והגדר מספר.");
+            Store.notify(c,6001,"מקלחת חמה — לא נשלח","לא הוגדר מספר טלפון. פתח את האפליקציה והגדר מספר.");
             return "err:no-number";
         }
         if(!hasSendPerm(c)){
             Store.addHistory(c,action,source,"לא נשלח","חסרה הרשאת SMS");
-            Store.notify(c,6002,"BoilerNode — לא נשלח","חסרה הרשאת שליחת SMS. פתח את האפליקציה ואשר אותה.");
+            Store.notify(c,6002,"מקלחת חמה — לא נשלח","חסרה הרשאת שליחת SMS. פתח את האפליקציה ואשר אותה.");
             return "err:no-permission";
         }
         long id=Store.addHistory(c,action,source,"שולח…",text);
@@ -57,6 +57,9 @@ public class SmsEngine {
             sm.sendTextMessage(number,null,text,sentPi,delPi);
             // Safety cap: any ON arms an automatic OFF (unless a shorter timer runs).
             if("on".equals(action)){
+                long prevStart=Store.getL(c,"onStart",0);
+                if(prevStart==0||System.currentTimeMillis()-prevStart>12L*3600000)
+                    Store.p(c).edit().putLong("onStart",System.currentTimeMillis()).apply();
                 int maxOn=Store.getI(c,"maxOnMin",120);
                 if(maxOn>0){
                     long cap=System.currentTimeMillis()+maxOn*60000L;
@@ -69,7 +72,7 @@ public class SmsEngine {
                 }
             }
             if("off".equals(action)){
-                Store.p(c).edit().putLong("timerEnd",0).apply();
+                Store.p(c).edit().putLong("timerEnd",0).putLong("onStart",0).apply();
                 Scheduler.cancelTimer(c);
             }
             return "ok:"+id;

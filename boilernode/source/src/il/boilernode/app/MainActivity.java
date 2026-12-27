@@ -59,6 +59,9 @@ public class MainActivity extends Activity {
                 o.put("wakeStart",Store.getL(MainActivity.this,"wakeStart",0));
                 o.put("timerEnd",Store.getL(MainActivity.this,"timerEnd",0));
                 o.put("timerLabel",Store.get(MainActivity.this,"timerLabel",""));
+                o.put("timerStart",Store.getL(MainActivity.this,"timerStart",0));
+                o.put("onStart",Store.getL(MainActivity.this,"onStart",0));
+                o.put("vacation",Store.getB(MainActivity.this,"vacation",false));
                 o.put("canInstall",Build.VERSION.SDK_INT<26||getPackageManager().canRequestPackageInstalls());
                 return o.toString();
             }catch(Exception e){ return "{}"; }
@@ -84,7 +87,9 @@ public class MainActivity extends Activity {
                 if(o.has("autoReply")) e.putBoolean("autoReply",o.optBoolean("autoReply"));
                 if(o.has("quickNotify")) e.putBoolean("quickNotify",o.optBoolean("quickNotify"));
                 if(o.has("maxOnMin")) e.putInt("maxOnMin",o.optInt("maxOnMin",120));
+                if(o.has("vacation")) e.putBoolean("vacation",o.optBoolean("vacation"));
                 e.apply();
+                Scheduler.rescheduleAll(MainActivity.this);
             }catch(Exception ignored){}
         }
         @JavascriptInterface public String setSchedules(String json){
@@ -98,16 +103,35 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String startTimer(int minutes){
             long end=System.currentTimeMillis()+minutes*60000L;
             Store.p(MainActivity.this).edit().putLong("timerEnd",end)
+                .putLong("timerStart",System.currentTimeMillis())
                 .putString("timerLabel","טיימר "+minutes+" דק׳").apply();
             Scheduler.armTimer(MainActivity.this);
             return SmsEngine.send(MainActivity.this,"on","טיימר "+minutes+" דק׳");
         }
         @JavascriptInterface public String cancelTimer(boolean sendOff){
-            Store.p(MainActivity.this).edit().putLong("timerEnd",0).apply();
+            Store.p(MainActivity.this).edit().putLong("timerEnd",0).putLong("onStart",0).apply();
             Scheduler.cancelTimer(MainActivity.this);
             if(sendOff) return SmsEngine.send(MainActivity.this,"off","ביטול טיימר");
             Store.addHistory(MainActivity.this,"off","טיימר","הטיימר בוטל","בלי שליחת כיבוי");
             return "ok:0";
+        }
+        // Extend running timer; never beyond safety cap from first ON.
+        @JavascriptInterface public String extendTimer(int minutes){
+            long now=System.currentTimeMillis();
+            long end=Store.getL(MainActivity.this,"timerEnd",0);
+            long onStart=Store.getL(MainActivity.this,"onStart",0);
+            int maxOn=Store.getI(MainActivity.this,"maxOnMin",120);
+            if(end<=now) end=now;
+            if(onStart==0) onStart=now;
+            long cap=maxOn>0?onStart+maxOn*60000L:Long.MAX_VALUE;
+            long next=Math.min(end+minutes*60000L,cap);
+            if(next<=Store.getL(MainActivity.this,"timerEnd",0)) return "err:cap";
+            Store.p(MainActivity.this).edit().putLong("timerEnd",next)
+                .putLong("onStart",onStart)
+                .putString("timerLabel","הוארך ב־"+minutes+" דק׳").apply();
+            Scheduler.armTimer(MainActivity.this);
+            Store.addHistory(MainActivity.this,"on","הארכה","הטיימר הוארך ב־"+minutes+" דק׳","");
+            return "ok:"+next;
         }
         @JavascriptInterface public String getHistory(){ return Store.get(MainActivity.this,"history","[]"); }
         @JavascriptInterface public void clearHistory(){ Store.put(MainActivity.this,"history","[]"); }
@@ -219,7 +243,7 @@ public class MainActivity extends Activity {
                     if (dst.exists()) dst.delete();
                     if (!tmp.renameTo(dst)) throw new java.io.IOException("rename failed");
                     final Uri uri = Uri.parse("content://il.boilernode.app.apkprovider/share/" + dst.getName());
-                    final String label = "BoilerNode" + (version == null || version.isEmpty() ? "" : " " + version);
+                    final String label = "מקלחת חמה" + (version == null || version.isEmpty() ? "" : " " + version);
                     runOnUiThread(() -> {
                         try {
                             Intent i = new Intent(Intent.ACTION_SEND);
@@ -241,7 +265,7 @@ public class MainActivity extends Activity {
             try {
                 Intent i = new Intent(Intent.ACTION_SEND);
                 i.setType("text/plain");
-                i.putExtra(Intent.EXTRA_TEXT, "BoilerNode\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/boilernode/version.json");
+                i.putExtra(Intent.EXTRA_TEXT, "מקלחת חמה\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/boilernode/version.json");
                 startActivity(Intent.createChooser(i, "שתף APK"));
             } catch (Exception ignored) {}
         }
@@ -255,7 +279,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void copyText(String text){
             ClipboardManager cm=(ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
-            if(cm!=null) cm.setPrimaryClip(ClipData.newPlainText("BoilerNode",text));
+            if(cm!=null) cm.setPrimaryClip(ClipData.newPlainText("מקלחת חמה",text));
         }
         // ---- in-app update install ----
         private File apkFile(String name){
