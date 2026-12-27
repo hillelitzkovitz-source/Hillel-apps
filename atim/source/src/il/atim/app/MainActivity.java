@@ -86,7 +86,7 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) {}
         }
         // Legacy bridge expected by the original Atim web app.
-        @JavascriptInterface public int versionCode() { return 2; }
+        @JavascriptInterface public int versionCode() { return 3; }
         @JavascriptInterface public String updateUrl() { return ""; }
         @JavascriptInterface public void setSecure(boolean on) {
             runOnUiThread(() -> {

@@ -15,12 +15,13 @@ javac -encoding UTF-8 -source 8 -target 8 -classpath "$PLATFORM" -d build/classe
 "$BT/d8" --release --lib "$PLATFORM" --output build/dex $(find build/classes -name '*.class')
 (cd build/dex && zip -q ../app-unsigned.apk classes.dex)
 "$BT/zipalign" -f -p 4 build/app-unsigned.apk build/app-aligned.apk
-if [ ! -f debug.keystore ]; then
-  keytool -genkeypair -v -keystore debug.keystore -storepass android -keypass android \
-    -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
-    -dname "CN=Android Debug,O=עתים,C=IL" >/dev/null
-fi
-"$BT/apksigner" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android \
+# Signing: original key only, supplied via environment (never in this repo).
+# Required: ATIM_KEYSTORE (path), ATIM_KEY_ALIAS, ATIM_KS_PASS.
+: "${ATIM_KEYSTORE:?set ATIM_KEYSTORE to the original signing key file}"
+: "${ATIM_KEY_ALIAS:?set ATIM_KEY_ALIAS}"
+: "${ATIM_KS_PASS:?set ATIM_KS_PASS}"
+"$BT/apksigner" sign --ks "$ATIM_KEYSTORE" --ks-key-alias "$ATIM_KEY_ALIAS" \
+  --ks-pass "pass:$ATIM_KS_PASS" --key-pass "pass:$ATIM_KS_PASS" \
   --out build/atim-app.apk build/app-aligned.apk
 "$BT/apksigner" verify --verbose build/atim-app.apk
 "$BT/aapt2" dump badging build/atim-app.apk | grep "^package:"

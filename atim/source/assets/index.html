@@ -473,10 +473,10 @@
       <div class="card status-card" id="statusCard">
         <span class="status-pill pill-pure" id="statusPill">מצב נוכחי</span>
         <h2 class="serif" id="statusHeadline" style="font-size:1.45rem; margin-bottom:6px;">טרם הוזנה ראייה</h2>
-        <p id="statusSubtext" style="color:var(--text-muted); font-size:0.94rem;">הזיני את מועד תחילת הראייה (או הוסיפי ראיות קודמות) כדי לחשב אוטומטית את ימי ההמתנה, הפסק טהרה, שבעה נקיים, ליל המקווה, עונות פרישה (יום ל' ול"א) וחלונות הביוץ.</p>
+        <p id="statusSubtext" style="color:var(--text-muted); font-size:0.94rem;">הזיני ראייה כדי לחשב את המחזור.</p>
         <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-primary btn-sm" id="openCycleBtn">+ הזנת ראייה (נוכחית / קודמת)</button>
-          <button class="btn btn-outline btn-sm" id="syncAllBtn">📅 ייצוא תזכורות ליומן (קובץ מקומי)</button>
+          <button class="btn btn-primary btn-sm" id="openCycleBtn">+ הזנת ראייה</button>
+          <button class="btn btn-outline btn-sm" id="syncAllBtn">📅 ייצוא ליומן</button>
         </div>
       </div>
 
@@ -499,7 +499,7 @@
       <!-- Quick Entry Form (Current or Historical) -->
       <div class="card" id="newCycleCard" style="display:none;">
         <div class="card-header">
-          <h3 class="card-title">הזנת ראייה (נוכחית או היסטורית)</h3>
+          <h3 class="card-title">הזנת ראייה</h3>
           <button class="btn btn-sm btn-outline" id="closeCycleBtn">סגור</button>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
@@ -518,7 +518,7 @@
           </div>
         </div>
         <div class="form-group">
-          <label>או בחירה ישירה בתאריך עברי (מסונכרן אוטומטית עם התאריך הלועזי)</label>
+          <label>תאריך עברי</label>
           <div style="display:grid; grid-template-columns: 1fr 1.4fr 1.1fr; gap:8px;">
             <select id="hebDaySelect" aria-label="יום עברי"></select>
             <select id="hebMonthSelect" aria-label="חודש עברי"></select>
@@ -527,7 +527,7 @@
           <small id="hebSyncedPreview" style="color:var(--text-muted); display:block; margin-top:4px;"></small>
         </div>
         <div class="form-group">
-          <label for="sightingOnah">עונה הלכתית (מזוהה אוטומטית לפי השקיעה)</label>
+          <label for="sightingOnah">עונה</label>
           <select id="sightingOnah">
             <option value="day">עונת יום (מהזריחה עד השקיעה)</option>
             <option value="night">עונת לילה (אחרי השקיעה עד הזריחה)</option>
@@ -535,15 +535,15 @@
         </div>
         <div class="form-group">
           <label for="sightingNotes">הערה אישית (אופציונלי)</label>
-          <input type="text" id="sightingNotes" placeholder="למשל: ראייה רגילה / אחרי לידה / וסת קודמת" />
+          <input type="text" id="sightingNotes" placeholder="הערה" />
         </div>
-        <button class="btn btn-primary" id="saveCycleBtn">שמור וחשב מחדש</button>
+        <button class="btn btn-primary" id="saveCycleBtn">שמור</button>
       </div>
 
       <!-- Milestones Card -->
       <div class="card" id="milestonesCard" style="display:none;">
         <div class="card-header">
-          <h3 class="card-title">לוח זמנים למחזור הנוכחי</h3>
+          <h3 class="card-title">המחזור הנוכחי</h3>
           <span id="customRuleTag" style="font-size:0.82rem; color:var(--accent); font-weight:700;"></span>
         </div>
         <div id="milestonesList"></div>
@@ -562,15 +562,15 @@
     <section id="view-checks" class="view">
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">מעקב הפסק טהרה ושבעה נקיים</h3>
+          <h3 class="card-title">הפסק טהרה ושבעה נקיים</h3>
         </div>
         <div class="form-group">
-          <label for="hefsekDateInput">תאריך ביצוע הפסק טהרה בפועל (לפני השקיעה)</label>
+          <label for="hefsekDateInput">תאריך הפסק טהרה</label>
           <div style="display:flex; gap:8px;">
             <input type="date" id="hefsekDateInput" />
             <button class="btn btn-primary btn-sm" id="updateHefsekBtn">עדכן</button>
           </div>
-          <small style="color:var(--text-muted); display:block; margin-top:4px;">אם ההפסק נדחה ביום או יותר, עדכני כאן והספירה וליל המקווה יתעדכנו אוטומטית.</small>
+          <small style="color:var(--text-muted); display:block; margin-top:4px;">דחייה תעדכן את הספירה וליל המקווה.</small>
         </div>
 
         <div id="mochAlert" class="info-box" style="margin-bottom:14px; border-right:4px solid var(--accent);"></div>
@@ -582,18 +582,18 @@
     <section id="view-prisha" class="view">
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">העונות האסורות (עונות פרישה)</h3>
+          <h3 class="card-title">עונות פרישה</h3>
         </div>
         <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:12px;" id="prishaExplanation"></p>
         <div id="prishaList"></div>
         <div style="margin-top:14px;">
-          <button class="btn btn-accent" id="syncPrishaBtn">📅 ייצוא עונות פרישה ליומן (קובץ מקומי)</button>
+          <button class="btn btn-accent" id="syncPrishaBtn">📅 ייצוא ליומן</button>
         </div>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">היסטוריית ראיות ומעקב וסתות</h3>
+          <h3 class="card-title">היסטוריה</h3>
           <button class="btn btn-outline btn-sm" id="addHistCycleBtn">+ הוסף ראייה קודמת</button>
         </div>
         <div id="historyList"></div>
@@ -604,18 +604,17 @@
     <section id="view-ovulation" class="view">
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">חישוב ימי ביוץ וחלונות פוריות</h3>
+          <h3 class="card-title">חלונות ביוץ</h3>
         </div>
         <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:12px;">
-          המערכת משקללת את היסטוריית המחזורים שהוזנו ומציגה את <strong>כל חלונות הביוץ האפשריים</strong> (הביוץ המשוער לפי ממוצע, החלון המוקדם ביותר, החלון המאוחר ביותר, והצלבה עם ליל הטבילה).
         </p>
         <div id="ovulationSummary"></div>
         <div id="ovulationWindowsList"></div>
         <div style="margin-top:14px;">
-          <button class="btn btn-ovulation" id="syncOvulationBtn">📅 ייצוא חלונות ביוץ ליומן (קובץ מקומי)</button>
+          <button class="btn btn-ovulation" id="syncOvulationBtn">📅 ייצוא ליומן</button>
         </div>
         <div class="info-box">
-          <strong>חשוב לדעת:</strong> חישוב הביוץ מבוסס על נוסחאות רפואיות סטטיסטיות (14 יום לפני הווסת הבאה המשוערת + טווח ביטחון לפי המחזור הקצר והארוך ביותר שלך) ואינו מהווה תחליף לייעוץ רפואי או אמצעי מניעה.
+          <strong>חשוב:</strong> הערכה סטטיסטית בלבד — לא ייעוץ רפואי ולא אמצעי מניעה.
         </div>
       </div>
     </section>
@@ -623,20 +622,17 @@
     <!-- TAB 5: SETTINGS -->
     <section id="view-settings" class="view">
       <div class="card" style="border:1.5px solid var(--accent-soft);background:var(--accent-soft);">
-        <h3 class="card-title">🔒 פרטיות והבהרה חשובה</h3>
+        <h3 class="card-title">🔒 פרטיות</h3>
         <p style="line-height:1.75;font-size:0.94rem;">
-          כל הנתונים נשמרים <b>על המכשיר הזה בלבד</b> ואינם נשלחים לשום שרת או גורם חיצוני.
-          האפליקציה רק מחשבת תאריכים לפי ההגדרות שבחרת — היא <b>אינה פוסקת הלכה</b> ואינה תחליף
-          לשאלת רב או מדריכת כלות. בכל ספק, שאלה או מצב מיוחד (כתמים, דימום לא צפוי, הנקה,
-          אמצעי מניעה, תרופות וכד׳) יש לפנות לרב או למדריכה.
-          חלונות הביוץ הם הערכה סטטיסטית בלבד — אינם ייעוץ רפואי ואינם אמצעי מניעה.
-          זמני השקיעה וצאת הכוכבים הם חישוב מקורב לפי העיר שנבחרה; בזמן גבולי יש להחמיר ולשאול.
+          כל הנתונים נשמרים <b>על המכשיר הזה בלבד</b>. האפליקציה מחשבת תאריכים בלבד —
+          <b>אינה פוסקת הלכה</b>. בכל ספק יש לפנות לרב או למדריכה.
+          הביוץ הוא הערכה סטטיסטית, לא ייעוץ רפואי. זמני השקיעה מקורבים.
         </p>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">הגדרות הלכה, מיקום, התקנה וסנכרון</h3>
+          <h3 class="card-title">הגדרות</h3>
         </div>
 
         <div class="form-group">
@@ -658,7 +654,7 @@
         </div>
 
         <div class="form-group">
-          <label for="settingCity">עיר לחישוב זמני שקיעה וצאת הכוכבים</label>
+          <label for="settingCity">עיר</label>
           <select id="settingCity">
             <option value="32.087,34.887">פתח תקווה</option>
             <option value="31.768,35.213">ירושלים</option>
@@ -684,12 +680,12 @@
         </div>
 
         <div class="form-group">
-          <label for="settingDefaultCycleLen">אורך מחזור משוער כברירת מחדל (כשיש רק ראייה אחת)</label>
+          <label for="settingDefaultCycleLen">אורך מחזור משוער</label>
           <input type="number" id="settingDefaultCycleLen" value="28" min="21" max="45" />
         </div>
 
         <div class="form-group">
-          <label for="settingDiscreet">מצב דיסקרטי בייצוא ליומן מקומי</label>
+          <label for="settingDiscreet">מצב דיסקרטי בייצוא</label>
           <select id="settingDiscreet">
             <option value="true">מופעל - כותרות ניטרליות ("תזכורת אישית" / "פגישה")</option>
             <option value="false">מלא - פירוט הלכתי/רפואי מלא באירועי היומן</option>
@@ -699,15 +695,11 @@
         <div class="form-group">
           <label>נעילת האפליקציה בקוד (4 ספרות)</label>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;"><button class="btn btn-outline btn-sm" id="pinSetBtn"></button><button class="btn btn-outline btn-sm" id="pinOffBtn" style="display:none">הסרת הנעילה</button></div>
-          <small style="color:var(--text-muted)">האפליקציה תינעל אוטומטית כשעוברים לאפליקציה אחרת ליותר מחצי דקה, והתוכן יוסתר בתצוגת האפליקציות האחרונות.</small>
-        </div>
-
-        <div class="info-box" style="margin-bottom:14px;">
-          <strong>התקנה כאפליקציה ועדכון גרסה:</strong> ניתן להתקין את האפליקציה למסך הבית דרך כפתור "התקן 📲" למעלה (או דרך תפריט הדפדפן -> הוספה למסך הבית), ולבדוק עדכונים בכל עת בלחיצה על "עדכון ↻".
+          <small style="color:var(--text-muted)">נעילה אוטומטית במעבר לאפליקציה אחרת.</small>
         </div>
 
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-outline btn-sm" id="manualUpdateBtn">🔄 בדוק עדכון גרסה</button>
+          <button class="btn btn-outline btn-sm" id="manualUpdateBtn">🔄 בדוק עדכון</button>
           <button class="btn btn-outline btn-sm" id="backupBtn">💾 ייצוא גיבוי</button>
           <button class="btn btn-outline btn-sm" id="restoreTriggerBtn">📂 שחזור גיבוי</button>
           <input type="file" id="restoreFile" accept=".json" style="display:none" />
@@ -966,7 +958,7 @@
       if ([...yearSel.options].some(o => o.value === String(heb.yearNum))) {
         yearSel.value = String(heb.yearNum);
       }
-      document.getElementById('hebSyncedPreview').textContent = `תאריך עברי: ${heb.fullStr}`;
+      document.getElementById('hebSyncedPreview').textContent = heb.fullStr;
     }
 
     function syncGregorianFromHebrewSelectors() {
@@ -1000,7 +992,7 @@
         const iso = `${bestMatch.getFullYear()}-${String(bestMatch.getMonth() + 1).padStart(2, '0')}-${String(bestMatch.getDate()).padStart(2, '0')}`;
         document.getElementById('sightingDate').value = iso;
         const h = getHebrewDateParts(bestMatch, false);
-        document.getElementById('hebSyncedPreview').textContent = `מסונכרן ללועזי: ${bestMatch.getDate()}/${bestMatch.getMonth() + 1}/${bestMatch.getFullYear()} (${h.fullStr})`;
+        document.getElementById('hebSyncedPreview').textContent = `${bestMatch.getDate()}.${bestMatch.getMonth() + 1}.${bestMatch.getFullYear()} · ${h.fullStr}`;
         autoDetectOnah();
       }
     }
@@ -1024,7 +1016,7 @@
       const dt = new Date(y, m - 1, d);
       const heb = getHebrewDateParts(dt, isNight);
       const weekday = dt.toLocaleDateString('he-IL', { weekday: 'long' });
-      return `${weekday}, ${heb.fullStr} (${d}/${m})`;
+      return `${weekday}, ${heb.fullStr} (${d}.${m}.${y})`;
     }
 
     function findNextHebrewMonthDay(startDateStr, isNightStart, targetHebDay) {
@@ -1879,7 +1871,7 @@
     function manualCheckUpdate() {
       if (window.Android && window.apkCheck) { window.apkCheck(true); return; }
       if (!swRegistration) {
-        showToast('האפליקציה פועלת בגרסה העדכנית (1.1.0)');
+        showToast('האפליקציה מעודכנת ✓');
         return;
       }
       showToast('בודק עדכוני גרסה...');
@@ -2001,7 +1993,7 @@
       window.apkCheck=async function(manual){
         try{
           const v=await (await fetch('https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/atim/version.json?t='+Date.now(),{cache:'no-store'})).json();
-          if(v.versionCode>2){
+          if(v.versionCode>3){
             const bn=document.getElementById('updateBanner');
             bn.querySelector('span').textContent='יש עדכון זמין: גרסה '+v.versionName;
             document.getElementById('reloadBtn').textContent='עדכן עכשיו';
@@ -2042,7 +2034,7 @@
       document.getElementById('todayHebrew').textContent = 'עתים';
     }
   </script>
-
+  <script>
     // --- suite standards: in-app Back, secure screen, update notifications ---
     (function(){
       try{ if(window.Android&&Android.setSecure) Android.setSecure(true); }catch(e){}
@@ -2057,5 +2049,6 @@
       };
       window.__onAppResume=function(){ if(window.apkCheck) window.apkCheck(false); };
     })();
+  </script>
 </body>
 </html>
