@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#183458" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>עתים | ניהול טהרת המשפחה וביוץ</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --surface-soft: #F4EFE8;
+      --primary: #183458;
+      --primary-mid: #274D7E;
+      --accent: #B98332;
+      --accent-soft: #F8EFE0;
+      --ovulation: #0F766E;
+      --ovulation-soft: #E6F7F5;
+      --danger: #9B2C2C;
+      --danger-soft: #FDECEC;
+      --warning: #9C4221;
+      --warning-soft: #FEF3C7;
+      --success: #1E563A;
+      --success-soft: #E6F5EC;
+      --text: #1E293B;
+      --text-muted: #5A6577;
+      --border: #E5DEC9;
+      --radius: 18px;
+      --shadow: 0 8px 28px rgba(24, 52, 88, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, 'Segoe UI', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: calc(88px + env(safe-area-inset-bottom));
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: Georgia, 'Times New Roman', serif;
+    }
+
+    /* Update Banner */
+    #updateBanner {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(90deg, var(--accent), #9E6D22);
+      color: #fff;
+      padding: 12px 16px;
+      z-index: 1200;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+    }
+    #updateBanner button {
+      background: #fff;
+      color: var(--primary);
+      border: none;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(145deg, var(--primary) 0%, #10233D 100%);
+      color: #fff;
+      padding: calc(16px + env(safe-area-inset-top)) 16px 22px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      box-shadow: var(--shadow);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(232, 193, 122, 0.55);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      flex-shrink: 0;
+    }
+    .app-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .badge-custom {
+      display: inline-block;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(232, 193, 122, 0.35);
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-top: 2px;
+      color: #F6E3BA;
+    }
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .icon-btn {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: #fff;
+      padding: 7px 11px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.24); }
+    .icon-btn:active { transform: scale(0.97); }
+    .icon-btn.install-highlight {
+      background: var(--accent);
+      border-color: #E8C17A;
+      color: #fff;
+    }
+
+    .date-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255,255,255,0.09);
+      padding: 9px 13px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    main {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .view { display: none; animation: fadeIn 0.25s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 1.2rem;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Status Card */
+    .status-card { border-right: 6px solid var(--primary); }
+    .status-card.niddah { border-right-color: var(--danger); background: linear-gradient(to left, #fff 55%, var(--danger-soft)); }
+    .status-card.clean { border-right-color: var(--accent); background: linear-gradient(to left, #fff 55%, var(--accent-soft)); }
+    .status-card.pure { border-right-color: var(--success); background: linear-gradient(to left, #fff 55%, var(--success-soft)); }
+    .status-card.prisha { border-right-color: var(--warning); background: linear-gradient(to left, #fff 55%, var(--warning-soft)); }
+    .status-card.ovulation { border-right-color: var(--ovulation); background: linear-gradient(to left, #fff 55%, var(--ovulation-soft)); }
+
+    .status-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .pill-niddah { background: var(--danger-soft); color: var(--danger); }
+    .pill-clean { background: var(--accent-soft); color: #8A5E1B; }
+    .pill-pure { background: var(--success-soft); color: var(--success); }
+    .pill-prisha { background: var(--warning-soft); color: var(--warning); }
+    .pill-ovulation { background: var(--ovulation-soft); color: var(--ovulation); }
+
+    /* Stats Strip */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.03);
+    }
+    .stat-val {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .stat-lbl {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Form Controls */
+    .form-group { margin-bottom: 13px; }
+    label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.93rem; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      background: #fff;
+      color: var(--text);
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.99); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-ovulation { background: var(--ovulation); color: #fff; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--primary); color: var(--primary); }
+    .btn-sm { padding: 7px 12px; font-size: 0.85rem; width: auto; border-radius: 10px; }
+
+    /* Checklist 7 Clean Days */
+    .day-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      margin-bottom: 8px;
+      border: 1px solid transparent;
+      gap: 8px;
+    }
+    .day-row.critical { border-color: var(--accent); background: #FBF5EA; }
+    .day-info strong { display: block; font-size: 0.96rem; }
+    .day-info span { font-size: 0.82rem; color: var(--text-muted); }
+    .checks-pair { display: flex; gap: 7px; flex-shrink: 0; }
+    .chk-btn {
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+    .chk-btn.done {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    /* Timeline & Prisha & Ovulation items */
+    .event-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+    .event-item:last-child { border-bottom: none; }
+    .event-meta { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.77rem;
+      font-weight: 700;
+    }
+    .tag-day { background: #FEF3C7; color: #92400E; }
+    .tag-night { background: #E0E7FF; color: #1E3A8A; }
+    .tag-both { background: #FCE7F3; color: #9D174D; }
+    .tag-ov-peak { background: var(--ovulation-soft); color: var(--ovulation); }
+    .tag-ov-window { background: #F0FDF4; color: #166534; }
+
+    /* Ovulation Visual Bar */
+    .ov-range-card {
+      background: var(--ovulation-soft);
+      border: 1px solid #B2DFDB;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .ov-title { color: var(--ovulation); font-weight: 700; font-size: 1.02rem; margin-bottom: 4px; }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 7px 4px calc(7px + env(safe-area-inset-bottom));
+      z-index: 900;
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.05);
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      padding: 5px 8px;
+      border-radius: 10px;
+    }
+    .nav-item.active { color: var(--primary); background: var(--surface-soft); font-weight: 700; }
+    .nav-icon { font-size: 1.2rem; }
+
+    .toast {
+      position: fixed;
+      bottom: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 1300;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    }
+    .toast.show { opacity: 1; }
+
+    .info-box {
+      background: var(--surface-soft);
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 0.87rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .view { animation: none; }
+    }
+  #lock{position:fixed;inset:0;z-index:9999;display:grid;align-content:center;justify-items:center;gap:14px;background:linear-gradient(160deg,#0E2242,#1E4272);color:#fff;padding:24px;text-align:center}
+#lock[hidden]{display:none}
+#lock img{width:84px;height:84px;border-radius:22px;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+#lockMsg{font-size:17px;min-height:26px}
+#lockDots{display:flex;gap:14px;margin:6px 0 12px}
+#lockDots i{width:16px;height:16px;border-radius:50%;border:2px solid #E6C27A}
+#lockDots i.on{background:#E6C27A}
+#lockPad{display:grid;grid-template-columns:repeat(3,76px);gap:14px}
+#lockPad button{height:76px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:28px;font-weight:600;font-family:inherit}
+#lockPad button:active{background:rgba(255,255,255,.3)}
+#lockPad button.t{font-size:15px;background:none}
+#lock.shake{animation:shk .4s}@keyframes shk{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+#lockForgot{background:none;border:0;color:#BFD0E8;text-decoration:underline;font-size:14px;margin-top:8px;font-family:inherit}
+</style>
+</head>
+<body>
+  <div id="lock" hidden><img src="./icon-192.png" alt=""><div id="lockMsg"></div><div id="lockDots"></div><div id="lockPad"></div><button id="lockForgot">שכחתי את הקוד</button></div>
+
+  <div id="updateBanner">
+    <span>גרסה חדשה זמינה לאפליקציה</span>
+    <button id="reloadBtn">עדכן עכשיו</button>
+  </div>
+
+  <header>
+    <div class="header-top">
+      <div class="brand-wrap">
+        <div class="brand-logo" id="brandLogoBox" aria-label="לוגו עתים">
+          <img id="brandLogoImg" src="./icon-192.png" alt="לוגו עתים" style="width:100%;height:100%;object-fit:cover;border-radius:11px;display:block;" />
+          <svg id="brandLogoSvg" viewBox="0 0 64 64" width="44" height="44" style="display:none;width:100%;height:100%;border-radius:11px;" xmlns="http://www.w3.org/2000/svg">
+            <rect width="64" height="64" rx="14" fill="#142E52"/>
+            <rect x="5" y="5" width="54" height="54" rx="11" fill="none" stroke="#D6AA60" stroke-width="1.5" stroke-opacity="0.75"/>
+            <path d="M36 16A17 17 0 1 0 47 43 14 14 0 1 1 36 16Z" fill="#EBC47A"/>
+            <path d="M40 24C40 24 33.5 32.5 33.5 37.5A6.5 6.5 0 0 0 46.5 37.5C46.5 32.5 40 24 40 24Z" fill="#FAF8F5"/>
+            <path d="M21 47Q32 51 43 47" fill="none" stroke="#A4D6EA" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="app-title serif">עתים</div>
+          <span class="badge-custom" id="headerCustomBadge">מנהג אשכנז</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        
+        <button class="icon-btn" id="checkUpdateBtn" title="בדיקת עדכון גרסה">עדכון ↻</button>
+        
+      </div>
+    </div>
+    <div class="date-bar">
+      <span id="todayHebrew">טוען תאריך עברי...</span>
+      <span id="todaySunset">שקיעה: --:--</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div class="card status-card" id="statusCard">
+        <span class="status-pill pill-pure" id="statusPill">מצב נוכחי</span>
+        <h2 class="serif" id="statusHeadline" style="font-size:1.45rem; margin-bottom:6px;">טרם הוזנה ראייה</h2>
+        <p id="statusSubtext" style="color:var(--text-muted); font-size:0.94rem;">הזיני את מועד תחילת הראייה (או הוסיפי ראיות קודמות) כדי לחשב אוטומטית את ימי ההמתנה, הפסק טהרה, שבעה נקיים, ליל המקווה, עונות פרישה (יום ל' ול"א) וחלונות הביוץ.</p>
+        <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" id="openCycleBtn">+ הזנת ראייה (נוכחית / קודמת)</button>
+          <button class="btn btn-outline btn-sm" id="syncAllBtn">📅 ייצוא תזכורות ליומן (קובץ מקומי)</button>
+        </div>
+      </div>
+
+      <!-- Cycle Analytics Strip -->
+      <div class="stats-grid" id="statsGrid" style="display:none;">
+        <div class="stat-box">
+          <div class="stat-val" id="statAvgCycle">--</div>
+          <div class="stat-lbl">ממוצע ימי מחזור</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statMinMax">--</div>
+          <div class="stat-lbl">טווח (קצר–ארוך)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statVesetStatus">משתנה</div>
+          <div class="stat-lbl">סטטוס וסת</div>
+        </div>
+      </div>
+
+      <!-- Quick Entry Form (Current or Historical) -->
+      <div class="card" id="newCycleCard" style="display:none;">
+        <div class="card-header">
+          <h3 class="card-title">הזנת ראייה (נוכחית או היסטורית)</h3>
+          <button class="btn btn-sm btn-outline" id="closeCycleBtn">סגור</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
+          <button type="button" class="btn btn-sm btn-outline" id="presetTodayBtn">היום</button>
+          <button type="button" class="btn btn-sm btn-outline" id="presetYesterdayBtn">אתמול</button>
+          <button type="button" class="btn btn-sm btn-outline" id="presetMinus28Btn">לפני 28 יום</button>
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label for="sightingDate">תאריך לועזי</label>
+            <input type="date" id="sightingDate" />
+          </div>
+          <div class="form-group">
+            <label for="sightingTime">שעה משוערת</label>
+            <input type="time" id="sightingTime" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>או בחירה ישירה בתאריך עברי (מסונכרן אוטומטית עם התאריך הלועזי)</label>
+          <div style="display:grid; grid-template-columns: 1fr 1.4fr 1.1fr; gap:8px;">
+            <select id="hebDaySelect" aria-label="יום עברי"></select>
+            <select id="hebMonthSelect" aria-label="חודש עברי"></select>
+            <select id="hebYearSelect" aria-label="שנה עברית"></select>
+          </div>
+          <small id="hebSyncedPreview" style="color:var(--text-muted); display:block; margin-top:4px;"></small>
+        </div>
+        <div class="form-group">
+          <label for="sightingOnah">עונה הלכתית (מזוהה אוטומטית לפי השקיעה)</label>
+          <select id="sightingOnah">
+            <option value="day">עונת יום (מהזריחה עד השקיעה)</option>
+            <option value="night">עונת לילה (אחרי השקיעה עד הזריחה)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="sightingNotes">הערה אישית (אופציונלי)</label>
+          <input type="text" id="sightingNotes" placeholder="למשל: ראייה רגילה / אחרי לידה / וסת קודמת" />
+        </div>
+        <button class="btn btn-primary" id="saveCycleBtn">שמור וחשב מחדש</button>
+      </div>
+
+      <!-- Milestones Card -->
+      <div class="card" id="milestonesCard" style="display:none;">
+        <div class="card-header">
+          <h3 class="card-title">לוח זמנים למחזור הנוכחי</h3>
+          <span id="customRuleTag" style="font-size:0.82rem; color:var(--accent); font-weight:700;"></span>
+        </div>
+        <div id="milestonesList"></div>
+      </div>
+
+      <!-- Mikvah Card -->
+      <div class="card" id="mikvahCard" style="display:none;">
+        <div class="card-header">
+          <h3 class="card-title">מועד הטבילה במקווה</h3>
+        </div>
+        <div id="mikvahDetails"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 7 CLEAN DAYS & CHECKS -->
+    <section id="view-checks" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">מעקב הפסק טהרה ושבעה נקיים</h3>
+        </div>
+        <div class="form-group">
+          <label for="hefsekDateInput">תאריך ביצוע הפסק טהרה בפועל (לפני השקיעה)</label>
+          <div style="display:flex; gap:8px;">
+            <input type="date" id="hefsekDateInput" />
+            <button class="btn btn-primary btn-sm" id="updateHefsekBtn">עדכן</button>
+          </div>
+          <small style="color:var(--text-muted); display:block; margin-top:4px;">אם ההפסק נדחה ביום או יותר, עדכני כאן והספירה וליל המקווה יתעדכנו אוטומטית.</small>
+        </div>
+
+        <div id="mochAlert" class="info-box" style="margin-bottom:14px; border-right:4px solid var(--accent);"></div>
+        <div id="sevenCleanList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PRISHA (FORBIDDEN SEASONS) -->
+    <section id="view-prisha" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">העונות האסורות (עונות פרישה)</h3>
+        </div>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:12px;" id="prishaExplanation"></p>
+        <div id="prishaList"></div>
+        <div style="margin-top:14px;">
+          <button class="btn btn-accent" id="syncPrishaBtn">📅 ייצוא עונות פרישה ליומן (קובץ מקומי)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">היסטוריית ראיות ומעקב וסתות</h3>
+          <button class="btn btn-outline btn-sm" id="addHistCycleBtn">+ הוסף ראייה קודמת</button>
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: OVULATION & FERTILITY WINDOWS -->
+    <section id="view-ovulation" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">חישוב ימי ביוץ וחלונות פוריות</h3>
+        </div>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:12px;">
+          המערכת משקללת את היסטוריית המחזורים שהוזנו ומציגה את <strong>כל חלונות הביוץ האפשריים</strong> (הביוץ המשוער לפי ממוצע, החלון המוקדם ביותר, החלון המאוחר ביותר, והצלבה עם ליל הטבילה).
+        </p>
+        <div id="ovulationSummary"></div>
+        <div id="ovulationWindowsList"></div>
+        <div style="margin-top:14px;">
+          <button class="btn btn-ovulation" id="syncOvulationBtn">📅 ייצוא חלונות ביוץ ליומן (קובץ מקומי)</button>
+        </div>
+        <div class="info-box">
+          <strong>חשוב לדעת:</strong> חישוב הביוץ מבוסס על נוסחאות רפואיות סטטיסטיות (14 יום לפני הווסת הבאה המשוערת + טווח ביטחון לפי המחזור הקצר והארוך ביותר שלך) ואינו מהווה תחליף לייעוץ רפואי או אמצעי מניעה.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SETTINGS -->
+    <section id="view-settings" class="view">
+      <div class="card" style="border:1.5px solid var(--accent-soft);background:var(--accent-soft);">
+        <h3 class="card-title">🔒 פרטיות והבהרה חשובה</h3>
+        <p style="line-height:1.75;font-size:0.94rem;">
+          כל הנתונים נשמרים <b>על המכשיר הזה בלבד</b> ואינם נשלחים לשום שרת או גורם חיצוני.
+          האפליקציה רק מחשבת תאריכים לפי ההגדרות שבחרת — היא <b>אינה פוסקת הלכה</b> ואינה תחליף
+          לשאלת רב או מדריכת כלות. בכל ספק, שאלה או מצב מיוחד (כתמים, דימום לא צפוי, הנקה,
+          אמצעי מניעה, תרופות וכד׳) יש לפנות לרב או למדריכה.
+          חלונות הביוץ הם הערכה סטטיסטית בלבד — אינם ייעוץ רפואי ואינם אמצעי מניעה.
+          זמני השקיעה וצאת הכוכבים הם חישוב מקורב לפי העיר שנבחרה; בזמן גבולי יש להחמיר ולשאול.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">הגדרות הלכה, מיקום, התקנה וסנכרון</h3>
+        </div>
+
+        <div class="form-group">
+          <label for="settingCustom">עדה ומנהג פסיקה</label>
+          <select id="settingCustom">
+            <option value="ashkenaz">אשכנזים (5 ימי המתנה, מוך דחוק, יום ל' + יום ל"א + אור זרוע)</option>
+            <option value="sephard">ספרדים - מרן הבית יוסף (4 ימי המתנה, עונה עצמה בלבד)</option>
+            <option value="chabad">חב"ד (5 ימי המתנה, מוך דחוק, עונה בינונית כל היממה)</option>
+            <option value="yemen">תימנים (4 ימי המתנה מעיקר הדין, עונה עצמה)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="settingAshkenaz31">פרישה ביום ל"א (חוות דעת / חומרת אשכנז)</label>
+          <select id="settingAshkenaz31">
+            <option value="yes">מופעל - פרישה גם ביום ה-30 וגם ביום ה-31 (ברירת מחדל לאשכנז)</option>
+            <option value="no">ללא יום ל"א (יום ה-30 בלבד)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="settingCity">עיר לחישוב זמני שקיעה וצאת הכוכבים</label>
+          <select id="settingCity">
+            <option value="32.087,34.887">פתח תקווה</option>
+            <option value="31.768,35.213">ירושלים</option>
+            <option value="32.084,34.833">בני ברק</option>
+            <option value="32.085,34.781">תל אביב - יפו</option>
+            <option value="32.794,34.989">חיפה</option>
+            <option value="31.804,34.655">אשדוד</option>
+            <option value="31.745,34.988">בית שמש</option>
+            <option value="32.964,35.496">צפת</option>
+            <option value="31.252,34.791">באר שבע</option>
+          </select>
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label for="settingMorningTime">שעת תזכורת בדיקת בוקר</label>
+            <input type="time" id="settingMorningTime" value="08:00" />
+          </div>
+          <div class="form-group">
+            <label for="settingSunsetOffset">דקות תזכורת לפני שקיעה</label>
+            <input type="number" id="settingSunsetOffset" value="35" min="10" max="90" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="settingDefaultCycleLen">אורך מחזור משוער כברירת מחדל (כשיש רק ראייה אחת)</label>
+          <input type="number" id="settingDefaultCycleLen" value="28" min="21" max="45" />
+        </div>
+
+        <div class="form-group">
+          <label for="settingDiscreet">מצב דיסקרטי בייצוא ליומן מקומי</label>
+          <select id="settingDiscreet">
+            <option value="true">מופעל - כותרות ניטרליות ("תזכורת אישית" / "פגישה")</option>
+            <option value="false">מלא - פירוט הלכתי/רפואי מלא באירועי היומן</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>נעילת האפליקציה בקוד (4 ספרות)</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;"><button class="btn btn-outline btn-sm" id="pinSetBtn"></button><button class="btn btn-outline btn-sm" id="pinOffBtn" style="display:none">הסרת הנעילה</button></div>
+          <small style="color:var(--text-muted)">האפליקציה תינעל אוטומטית כשעוברים לאפליקציה אחרת ליותר מחצי דקה, והתוכן יוסתר בתצוגת האפליקציות האחרונות.</small>
+        </div>
+
+        <div class="info-box" style="margin-bottom:14px;">
+          <strong>התקנה כאפליקציה ועדכון גרסה:</strong> ניתן להתקין את האפליקציה למסך הבית דרך כפתור "התקן 📲" למעלה (או דרך תפריט הדפדפן -> הוספה למסך הבית), ולבדוק עדכונים בכל עת בלחיצה על "עדכון ↻".
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" id="manualUpdateBtn">🔄 בדוק עדכון גרסה</button>
+          <button class="btn btn-outline btn-sm" id="backupBtn">💾 ייצוא גיבוי</button>
+          <button class="btn btn-outline btn-sm" id="restoreTriggerBtn">📂 שחזור גיבוי</button>
+          <input type="file" id="restoreFile" accept=".json" style="display:none" />
+          <button class="btn btn-sm" style="background:var(--danger-soft); color:var(--danger);" id="resetBtn">🗑 איפוס נתונים</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-target="dashboard">
+      <span class="nav-icon">🏠</span>
+      <span>ראשי</span>
+    </button>
+    <button class="nav-item" data-target="checks">
+      <span class="nav-icon">✓</span>
+      <span>בדיקות</span>
+    </button>
+    <button class="nav-item" data-target="prisha">
+      <span class="nav-icon">🗓</span>
+      <span>עונות אסורות</span>
+    </button>
+    <button class="nav-item" data-target="ovulation">
+      <span class="nav-icon">🌿</span>
+      <span>חלונות ביוץ</span>
+    </button>
+    <button class="nav-item" data-target="settings">
+      <span class="nav-icon">⚙</span>
+      <span>הגדרות</span>
+    </button>
+  </nav>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'tahara_zman_state_v2';
+    const defaultState = {
+      settings: {
+        custom: 'ashkenaz',
+        ashkenaz31: 'yes',
+        city: '32.087,34.887',
+        morningTime: '08:00',
+        sunsetOffset: 35,
+        defaultCycleLen: 28,
+        discreet: 'true'
+      },
+      cycles: []
+    };
+
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tahara_zman_state_v1');
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        return {
+          settings: { ...defaultState.settings, ...(parsed.settings || {}) },
+          cycles: Array.isArray(parsed.cycles) ? parsed.cycles : []
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    function getSunTimes(dateObj, lat, lng) {
+      const rad = Math.PI / 180;
+      const start = new Date(dateObj.getFullYear(), 0, 0);
+      const dayOfYear = Math.floor((dateObj - start) / 86400000);
+      const zenith = 90.833;
+      const lngHour = lng / 15;
+
+      function calc(isRise) {
+        const t = dayOfYear + ((isRise ? 6 : 18) - lngHour) / 24;
+        const M = (0.9856 * t) - 3.289;
+        let L = M + (1.916 * Math.sin(M * rad)) + (0.020 * Math.sin(2 * M * rad)) + 282.634;
+        L = ((L % 360) + 360) % 360;
+        let RA = Math.atan(0.91764 * Math.tan(L * rad)) / rad;
+        RA = ((RA % 360) + 360) % 360;
+        const Lquadrant = Math.floor(L / 90) * 90;
+        const RAquadrant = Math.floor(RA / 90) * 90;
+        RA = (RA + (Lquadrant - RAquadrant)) / 15;
+        const sinDec = 0.39782 * Math.sin(L * rad);
+        const cosDec = Math.cos(Math.asin(sinDec));
+        let cosH = (Math.cos(zenith * rad) - (sinDec * Math.sin(lat * rad))) / (cosDec * Math.cos(lat * rad));
+        cosH = Math.max(-1, Math.min(1, cosH));
+        const H = (isRise ? 360 - Math.acos(cosH) / rad : Math.acos(cosH) / rad) / 15;
+        const T = H + RA - (0.06571 * t) - 6.622;
+        let UT = (T - lngHour) % 24;
+        if (UT < 0) UT += 24;
+        const tzOffset = -dateObj.getTimezoneOffset() / 60;
+        let localT = (UT + tzOffset) % 24;
+        if (localT < 0) localT += 24;
+        const hrs = Math.floor(localT);
+        const mins = Math.round((localT - hrs) * 60) % 60;
+        return { hours: hrs, minutes: mins, formatted: `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}` };
+      }
+
+      const sunrise = calc(true);
+      const sunset = calc(false);
+      const tzMins = sunset.hours * 60 + sunset.minutes + 28;
+      const tzH = Math.floor(tzMins / 60) % 24;
+      const tzM = tzMins % 60;
+      const tzeit = { hours: tzH, minutes: tzM, formatted: `${String(tzH).padStart(2, '0')}:${String(tzM).padStart(2, '0')}` };
+      return { sunrise, sunset, tzeit };
+    }
+
+    function numberToGematriaDay(num) {
+      const n = Number(num);
+      if (!n || n < 1 || n > 30) return String(num);
+      if (n === 15) return 'ט״ו';
+      if (n === 16) return 'ט״ז';
+      const units = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט'];
+      const tens = ['', 'י', 'כ', 'ל'];
+      const t = Math.floor(n / 10);
+      const u = n % 10;
+      const tStr = tens[t] || '';
+      const uStr = units[u] || '';
+      const letters = tStr + uStr;
+      if (letters.length === 1) return letters + '׳';
+      return letters.slice(0, -1) + '״' + letters.slice(-1);
+    }
+
+    function numberToGematriaYear(yearNum) {
+      let y = Number(yearNum) % 1000;
+      if (!y || y < 1) return '';
+      const hundreds = ['', 'ק', 'ר', 'ש', 'ת', 'תק', 'תר', 'תש', 'תת', 'תתק'];
+      const tens = ['', 'י', 'כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ'];
+      const units = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט'];
+
+      let res = '';
+      const h = Math.floor(y / 100);
+      if (h > 0) {
+        res += hundreds[h] || '';
+        y = y % 100;
+      }
+      if (y === 15) {
+        res += 'טו';
+      } else if (y === 16) {
+        res += 'טז';
+      } else {
+        const t = Math.floor(y / 10);
+        const u = y % 10;
+        res += (tens[t] || '') + (units[u] || '');
+      }
+      if (!res) return '';
+      if (res.length === 1) return 'ה׳' + res + '׳';
+      return 'ה׳' + res.slice(0, -1) + '״' + res.slice(-1);
+    }
+
+    function normalizeHebMonthName(name) {
+      return String(name || '')
+        .replace(/[\u0591-\u05C7"']/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function getHebrewDateParts(dateObj, afterSunset = false) {
+      const d = new Date(dateObj);
+      if (afterSunset) d.setDate(d.getDate() + 1);
+      try {
+        // Use he-IL-u-ca-hebrew with numberingSystem latn for reliable day/year numbers
+        const fmtNum = new Intl.DateTimeFormat('he-IL-u-ca-hebrew-nu-latn', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+        const numParts = fmtNum.formatToParts(d);
+        let day = parseInt((numParts.find(p => p.type === 'day')?.value || '').replace(/[^0-9]/g, ''), 10);
+        let yearNum = parseInt((numParts.find(p => p.type === 'year')?.value || '').replace(/[^0-9]/g, ''), 10);
+
+        const fmtHeb = new Intl.DateTimeFormat('he-IL-u-ca-hebrew', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+        const hebParts = fmtHeb.formatToParts(d);
+        let month = (hebParts.find(p => p.type === 'month')?.value || '').trim();
+
+        if (!day || isNaN(day)) {
+          const dayPartHeb = (hebParts.find(p => p.type === 'day')?.value || '').trim();
+          day = parseInt(dayPartHeb, 10) || 1;
+        }
+        if (!yearNum || isNaN(yearNum)) {
+          yearNum = d.getFullYear() + 3760;
+        }
+
+        const gDay = numberToGematriaDay(day);
+        const gYear = numberToGematriaYear(yearNum);
+        const cleanMonth = month.startsWith('ב') && month.length > 3 ? month.slice(1) : month;
+        const fullStr = `${gDay} ב${cleanMonth} ${gYear}`.replace(/\s+/g, ' ').trim();
+        return { day, month: cleanMonth, year: gYear, yearNum, gDay, fullStr, effectiveDate: d };
+      } catch (e) {
+        return { day: d.getDate(), month: '', year: '', yearNum: d.getFullYear(), gDay: String(d.getDate()), fullStr: d.toLocaleDateString('he-IL'), effectiveDate: d };
+      }
+    }
+
+    const HEBREW_MONTHS_LIST = [
+      'תשרי', 'חשוון', 'כסלו', 'טבת', 'שבט', 'אדר',
+      'אדר א', 'אדר ב', 'ניסן', 'אייר', 'סיוון', 'תמוז', 'אב', 'אלול'
+    ];
+
+    function populateHebrewSelectors() {
+      const daySel = document.getElementById('hebDaySelect');
+      const monthSel = document.getElementById('hebMonthSelect');
+      const yearSel = document.getElementById('hebYearSelect');
+      if (!daySel || !monthSel || !yearSel || daySel.options.length > 0) return;
+
+      for (let i = 1; i <= 30; i++) {
+        const opt = document.createElement('option');
+        opt.value = String(i);
+        opt.textContent = numberToGematriaDay(i);
+        daySel.appendChild(opt);
+      }
+
+      HEBREW_MONTHS_LIST.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = m;
+        monthSel.appendChild(opt);
+      });
+
+      const nowHeb = getHebrewDateParts(new Date(), false);
+      const baseYear = nowHeb.yearNum || 5787;
+      for (let y = baseYear - 2; y <= baseYear + 2; y++) {
+        const opt = document.createElement('option');
+        opt.value = String(y);
+        opt.textContent = numberToGematriaYear(y);
+        yearSel.appendChild(opt);
+      }
+    }
+
+    function syncHebrewSelectorsFromGregorian() {
+      populateHebrewSelectors();
+      const dateStr = document.getElementById('sightingDate').value;
+      if (!dateStr) return;
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const heb = getHebrewDateParts(new Date(y, m - 1, d), false);
+
+      const daySel = document.getElementById('hebDaySelect');
+      const monthSel = document.getElementById('hebMonthSelect');
+      const yearSel = document.getElementById('hebYearSelect');
+
+      daySel.value = String(heb.day);
+      const normMonth = normalizeHebMonthName(heb.month);
+      const matchedOpt = [...monthSel.options].find(o => normalizeHebMonthName(o.value) === normMonth);
+      if (matchedOpt) {
+        monthSel.value = matchedOpt.value;
+      }
+      if ([...yearSel.options].some(o => o.value === String(heb.yearNum))) {
+        yearSel.value = String(heb.yearNum);
+      }
+      document.getElementById('hebSyncedPreview').textContent = `תאריך עברי: ${heb.fullStr}`;
+    }
+
+    function syncGregorianFromHebrewSelectors() {
+      const targetDay = parseInt(document.getElementById('hebDaySelect').value, 10);
+      const targetMonth = document.getElementById('hebMonthSelect').value;
+      const targetYear = parseInt(document.getElementById('hebYearSelect').value, 10);
+      const currentGreg = document.getElementById('sightingDate').value;
+
+      let centerDate = new Date();
+      if (currentGreg) {
+        const [gy, gm, gd] = currentGreg.split('-').map(Number);
+        centerDate = new Date(gy, gm - 1, gd);
+      }
+
+      // Search around centerDate within +/- 400 days for matching Hebrew date
+      let bestMatch = null;
+      let bestDiff = Infinity;
+      for (let offset = -400; offset <= 400; offset++) {
+        const candidate = new Date(centerDate.getFullYear(), centerDate.getMonth(), centerDate.getDate() + offset);
+        const h = getHebrewDateParts(candidate, false);
+        if (h.yearNum === targetYear && normalizeHebMonthName(h.month) === normalizeHebMonthName(targetMonth) && h.day === targetDay) {
+          const diff = Math.abs(offset);
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            bestMatch = candidate;
+          }
+        }
+      }
+
+      if (bestMatch) {
+        const iso = `${bestMatch.getFullYear()}-${String(bestMatch.getMonth() + 1).padStart(2, '0')}-${String(bestMatch.getDate()).padStart(2, '0')}`;
+        document.getElementById('sightingDate').value = iso;
+        const h = getHebrewDateParts(bestMatch, false);
+        document.getElementById('hebSyncedPreview').textContent = `מסונכרן ללועזי: ${bestMatch.getDate()}/${bestMatch.getMonth() + 1}/${bestMatch.getFullYear()} (${h.fullStr})`;
+        autoDetectOnah();
+      }
+    }
+
+    function addDays(dateStr, days) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + days);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function diffDays(dateStr1, dateStr2) {
+      const [y1, m1, d1] = dateStr1.split('-').map(Number);
+      const [y2, m2, d2] = dateStr2.split('-').map(Number);
+      const dt1 = new Date(y1, m1 - 1, d1);
+      const dt2 = new Date(y2, m2 - 1, d2);
+      return Math.round((dt2 - dt1) / 86400000);
+    }
+
+    function formatHebDateFromStr(dateStr, isNight = false) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const heb = getHebrewDateParts(dt, isNight);
+      const weekday = dt.toLocaleDateString('he-IL', { weekday: 'long' });
+      return `${weekday}, ${heb.fullStr} (${d}/${m})`;
+    }
+
+    function findNextHebrewMonthDay(startDateStr, isNightStart, targetHebDay) {
+      const [y, m, d] = startDateStr.split('-').map(Number);
+      const startDt = new Date(y, m - 1, d);
+      const startHeb = getHebrewDateParts(startDt, isNightStart);
+      for (let i = 25; i <= 35; i++) {
+        const testDt = new Date(y, m - 1, d + i);
+        const testHeb = getHebrewDateParts(testDt, isNightStart);
+        if (testHeb.month && startHeb.month && testHeb.month !== startHeb.month && testHeb.day === targetHebDay) {
+          return `${testDt.getFullYear()}-${String(testDt.getMonth() + 1).padStart(2, '0')}-${String(testDt.getDate()).padStart(2, '0')}`;
+        }
+      }
+      return addDays(startDateStr, 29);
+    }
+
+    function getCycleStatistics() {
+      const intervals = [];
+      for (let i = 0; i < appState.cycles.length - 1; i++) {
+        const diff = diffDays(appState.cycles[i + 1].startDate, appState.cycles[i].startDate);
+        if (diff >= 18 && diff <= 60) {
+          intervals.push(diff);
+        }
+      }
+      const defaultLen = parseInt(appState.settings.defaultCycleLen || '28', 10) || 28;
+      if (!intervals.length) {
+        return {
+          intervals: [],
+          avgLen: defaultLen,
+          minLen: Math.max(21, defaultLen - 2),
+          maxLen: Math.min(45, defaultLen + 2),
+          isKavuah: false,
+          kavuahType: 'לא נקבע'
+        };
+      }
+      const sum = intervals.reduce((a, b) => a + b, 0);
+      const avgLen = Math.round(sum / intervals.length);
+      const minLen = Math.min(...intervals);
+      const maxLen = Math.max(...intervals);
+
+      let isKavuah = false;
+      let kavuahType = 'וסת שאינו קבוע';
+      if (intervals.length >= 2 && intervals[0] === intervals[1]) {
+        isKavuah = true;
+        kavuahType = `וסת ההפלגה קבוע (${intervals[0] + 1} ימים)`;
+      }
+
+      return { intervals, avgLen, minLen, maxLen, isKavuah, kavuahType };
+    }
+
+    function computeOvulationWindows(latestCycle, mikvahDate) {
+      const stats = getCycleStatistics();
+      const peakDayOffset = Math.max(8, stats.avgLen - 14);
+      const earliestDayOffset = Math.max(7, stats.minLen - 16);
+      const latestDayOffset = Math.max(peakDayOffset + 2, stats.maxLen - 12);
+      const fertileStartOffset = Math.max(6, earliestDayOffset - 4);
+      const fertileEndOffset = latestDayOffset + 1;
+
+      const peakDate = addDays(latestCycle.startDate, peakDayOffset);
+      const earliestOvDate = addDays(latestCycle.startDate, earliestDayOffset);
+      const latestOvDate = addDays(latestCycle.startDate, latestDayOffset);
+      const windowStart = addDays(latestCycle.startDate, fertileStartOffset);
+      const windowEnd = addDays(latestCycle.startDate, fertileEndOffset);
+      const mikvahVsPeak = diffDays(peakDate, mikvahDate);
+
+      return {
+        stats,
+        peakDate,
+        earliestOvDate,
+        latestOvDate,
+        windowStart,
+        windowEnd,
+        peakDayNum: peakDayOffset + 1,
+        fertileStartDayNum: fertileStartOffset + 1,
+        fertileEndDayNum: fertileEndOffset + 1,
+        mikvahVsPeak
+      };
+    }
+
+    function computeCycleData(cycle, prevCycle) {
+      const custom = appState.settings.custom;
+      const waitDays = (custom === 'ashkenaz' || custom === 'chabad') ? 5 : 4;
+      const offsetForNight = cycle.onah === 'night' ? 0 : -1;
+      const earliestHefsek = addDays(cycle.startDate, waitDays + offsetForNight);
+      const activeHefsek = cycle.hefsekDate || earliestHefsek;
+
+      const cleanDays = [];
+      for (let i = 1; i <= 7; i++) {
+        const gDate = addDays(activeHefsek, i);
+        cleanDays.push({
+          dayNum: i,
+          date: gDate,
+          hebLabel: formatHebDateFromStr(gDate, false),
+          amDone: !!(cycle.checks && cycle.checks[`${i}_am`]),
+          pmDone: !!(cycle.checks && cycle.checks[`${i}_pm`])
+        });
+      }
+
+      const mikvahDate = addDays(activeHefsek, 7);
+      const mikvahHeb = formatHebDateFromStr(mikvahDate, true);
+
+      const [y, m, d] = cycle.startDate.split('-').map(Number);
+      const startHeb = getHebrewDateParts(new Date(y, m - 1, d), cycle.onah === 'night');
+      const prishot = [];
+
+      const yomHachodeshDate = findNextHebrewMonthDay(cycle.startDate, cycle.onah === 'night', startHeb.day);
+      if (yomHachodeshDate) {
+        prishot.push({
+          type: 'יום החודש',
+          date: yomHachodeshDate,
+          onah: cycle.onah,
+          desc: `${startHeb.day} לחודש הבא (${cycle.onah === 'day' ? 'עונת יום' : 'עונת לילה'})`
+        });
+      }
+
+      const day30Date = addDays(cycle.startDate, 29);
+      const day31Date = addDays(cycle.startDate, 30);
+
+      if (custom === 'chabad') {
+        prishot.push({
+          type: 'עונה בינונית (יום ל\' - כל היממה)',
+          date: day30Date,
+          onah: 'both',
+          desc: 'מנהג חב"ד: פרישה בלילה וביום של יום ה-30'
+        });
+      } else {
+        prishot.push({
+          type: 'עונה בינונית (יום ל\')',
+          date: day30Date,
+          onah: cycle.onah,
+          desc: `היום ה-30 לראייה (${cycle.onah === 'day' ? 'עונת יום' : 'עונת לילה'})`
+        });
+        if (custom === 'ashkenaz' && appState.settings.ashkenaz31 === 'yes') {
+          prishot.push({
+            type: 'יום ל"א (חומרת חוות דעת / אשכנז)',
+            date: day31Date,
+            onah: cycle.onah,
+            desc: `היום ה-31 לראייה (${cycle.onah === 'day' ? 'עונת יום' : 'עונת לילה'})`
+          });
+        }
+      }
+
+      if (prevCycle) {
+        const interval = diffDays(prevCycle.startDate, cycle.startDate) + 1;
+        if (interval >= 15 && interval <= 60) {
+          const haflagaDate = addDays(cycle.startDate, interval - 1);
+          prishot.push({
+            type: `וסת ההפלגה (${interval} ימים)`,
+            date: haflagaDate,
+            onah: cycle.onah,
+            desc: `הפרש של ${interval} ימים מהראייה הקודמת`
+          });
+        }
+      }
+
+      const expandedPrishot = [];
+      prishot.forEach(p => {
+        if (custom === 'ashkenaz' && p.onah !== 'both') {
+          if (p.onah === 'day') {
+            expandedPrishot.push({
+              type: `אור זרוע (${p.type})`,
+              date: p.date,
+              onah: 'night',
+              desc: 'הלילה שלפני עונת היום (חומרת אור זרוע לאשכנזים)'
+            });
+          } else {
+            expandedPrishot.push({
+              type: `אור זרוע (${p.type})`,
+              date: addDays(p.date, -1),
+              onah: 'day',
+              desc: 'היום שלפני עונת הלילה (חומרת אור זרוע לאשכנזים)'
+            });
+          }
+        }
+        expandedPrishot.push(p);
+      });
+
+      expandedPrishot.sort((a, b) => a.date.localeCompare(b.date));
+
+      return {
+        waitDays,
+        earliestHefsek,
+        activeHefsek,
+        cleanDays,
+        mikvahDate,
+        mikvahHeb,
+        prishot: expandedPrishot
+      };
+    }
+
+    function formatICSDateTime(dateStr, timeStr) {
+      return `${dateStr.replace(/-/g, '')}T${timeStr.replace(':', '')}00`;
+    }
+
+    function subtractMinutes(timeStr, minsToSub) {
+      const [h, m] = timeStr.split(':').map(Number);
+      let total = h * 60 + m - minsToSub;
+      if (total < 0) total += 1440;
+      return `${String(Math.floor(total / 60) % 24).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+    }
+
+    function buildGoogleCalendarUrl() { return '#'; } // הוסר: אין שליחת נתונים ל-Google
+
+    function generateICSEvents(mode = 'all') {
+      if (!appState.cycles.length) {
+        showToast('יש להזין קודם תאריך ראייה');
+        return;
+      }
+      const latest = appState.cycles[0];
+      const prev = appState.cycles[1] || null;
+      const calc = computeCycleData(latest, prev);
+      const ov = computeOvulationWindows(latest, calc.mikvahDate);
+      const [lat, lng] = appState.settings.city.split(',').map(Number);
+      const discreet = appState.settings.discreet === 'true';
+      const morningTime = appState.settings.morningTime || '08:00';
+      const sunsetOffset = parseInt(appState.settings.sunsetOffset || '35', 10) || 35;
+
+      const events = [];
+
+      function addEvent(summary, dateStr, timeStr, durationMins, desc) {
+        const startDT = formatICSDateTime(dateStr, timeStr);
+        const [h, m] = timeStr.split(':').map(Number);
+        const endTotal = h * 60 + m + durationMins;
+        const endTime = `${String(Math.floor(endTotal / 60) % 24).padStart(2, '0')}:${String(endTotal % 60).padStart(2, '0')}`;
+        const endDT = formatICSDateTime(dateStr, endTime);
+        const nowStr = new Date().toISOString().slice(0, 10);
+        events.push([
+          'BEGIN:VEVENT',
+          `UID:${Date.now()}-${Math.random().toString(36).slice(2)}@taharazman`,
+          `DTSTAMP:${formatICSDateTime(nowStr, '08:00')}`,
+          `DTSTART;TZID=Asia/Jerusalem:${startDT}`,
+          `DTEND;TZID=Asia/Jerusalem:${endDT}`,
+          `SUMMARY:${summary}`,
+          `DESCRIPTION:${desc}`,
+          'BEGIN:VALARM',
+          'TRIGGER:-PT15M',
+          'ACTION:DISPLAY',
+          `DESCRIPTION:${summary}`,
+          'END:VALARM',
+          'END:VEVENT'
+        ].join('\r\n'));
+      }
+
+      if (mode === 'all') {
+        const [hy, hm, hd] = calc.activeHefsek.split('-').map(Number);
+        const hSun = getSunTimes(new Date(hy, hm - 1, hd), lat, lng);
+        const hefsekReminderTime = subtractMinutes(hSun.sunset.formatted, sunsetOffset);
+        addEvent(
+          discreet ? 'תזכורת אישית (לפני השקיעה)' : 'הפסק טהרה + מוך דחוק (לפני השקיעה)',
+          calc.activeHefsek,
+          hefsekReminderTime,
+          30,
+          `שקיעה משוערת: ${hSun.sunset.formatted}`
+        );
+
+        calc.cleanDays.forEach(cd => {
+          const [cy, cm, cday] = cd.date.split('-').map(Number);
+          const cSun = getSunTimes(new Date(cy, cm - 1, cday), lat, lng);
+          const pmTime = subtractMinutes(cSun.sunset.formatted, sunsetOffset);
+          addEvent(
+            discreet ? `תזכורת בוקר (יום ${cd.dayNum})` : `בדיקת בוקר - יום ${cd.dayNum} לשבעה נקיים`,
+            cd.date,
+            morningTime,
+            15,
+            'בדיקת בוקר בעד נקי'
+          );
+          addEvent(
+            discreet ? `תזכורת ערב (יום ${cd.dayNum})` : `בדיקת ערב לפני שקיעה - יום ${cd.dayNum} לשבעה נקיים`,
+            cd.date,
+            pmTime,
+            15,
+            `שקיעה משוערת: ${cSun.sunset.formatted}`
+          );
+        });
+
+        const [my, mm, md] = calc.mikvahDate.split('-').map(Number);
+        const mSun = getSunTimes(new Date(my, mm - 1, md), lat, lng);
+        addEvent(
+          discreet ? 'יציאה בערב' : 'ליל טבילה במקווה (אחרי צאת הכוכבים)',
+          calc.mikvahDate,
+          mSun.tzeit.formatted,
+          60,
+          `צאת הכוכבים משוער: ${mSun.tzeit.formatted}`
+        );
+      }
+
+      if (mode === 'all' || mode === 'prisha') {
+        calc.prishot.forEach(p => {
+          const [py, pm, pd] = p.date.split('-').map(Number);
+          const pSun = getSunTimes(new Date(py, pm - 1, pd), lat, lng);
+          const remindT = p.onah === 'night' ? subtractMinutes(pSun.sunset.formatted, 30) : morningTime;
+          addEvent(
+            discreet ? 'תזכורת אישית - עונה' : `עונת פרישה: ${p.type}`,
+            p.date,
+            remindT,
+            30,
+            `${p.desc} | חובה לבצע בדיקה בעונה זו`
+          );
+        });
+      }
+
+      if (mode === 'all' || mode === 'ovulation') {
+        addEvent(
+          discreet ? 'תחילת חלון אישי' : 'תחילת חלון הפוריות האפשרי',
+          ov.windowStart,
+          morningTime,
+          30,
+          `טווח פוריות אפשרי: ${ov.windowStart} עד ${ov.windowEnd}`
+        );
+        addEvent(
+          discreet ? 'שיא חלון אישי' : 'יום הביוץ המשוער (שיא הפוריות)',
+          ov.peakDate,
+          morningTime,
+          30,
+          `יום ${ov.peakDayNum} למחזור (לפי ממוצע ${ov.stats.avgLen} ימים)`
+        );
+      }
+
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//TaharaVeZman//HE',
+        'CALSCALE:GREGORIAN',
+        ...events,
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const fileMap = { all: 'atim-reminders.ics', prisha: 'atim-prisha.ics', ovulation: 'atim-ovulation.ics' };
+      const fname = fileMap[mode] || 'atim-reminders.ics';
+      if (window.AndroidBridge && AndroidBridge.saveTextFile) {
+        AndroidBridge.saveTextFile(fname, icsContent);
+      } else {
+        const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = fname;
+        link.click();
+      }
+      showToast('קובץ היומן ירד! פתחי אותו לייבוא להיומן במכשיר');
+    }
+
+    const customNames = {
+      ashkenaz: 'מנהג אשכנז',
+      sephard: 'מנהג ספרדים (מרן)',
+      chabad: 'מנהג חב"ד',
+      yemen: 'מנהג תימן'
+    };
+
+    function renderAll() {
+      document.getElementById('settingCustom').value = appState.settings.custom;
+      document.getElementById('settingAshkenaz31').value = appState.settings.ashkenaz31;
+      document.getElementById('settingCity').value = appState.settings.city;
+      document.getElementById('settingMorningTime').value = appState.settings.morningTime;
+      document.getElementById('settingSunsetOffset').value = appState.settings.sunsetOffset;
+      document.getElementById('settingDefaultCycleLen').value = appState.settings.defaultCycleLen;
+      document.getElementById('settingDiscreet').value = appState.settings.discreet;
+      document.getElementById('headerCustomBadge').textContent = customNames[appState.settings.custom] || 'מנהג אשכנז';
+
+      const now = new Date();
+      const [lat, lng] = appState.settings.city.split(',').map(Number);
+      const sun = getSunTimes(now, lat, lng);
+      const afterSunset = (now.getHours() * 60 + now.getMinutes()) >= (sun.sunset.hours * 60 + sun.sunset.minutes);
+      const hebToday = getHebrewDateParts(now, afterSunset);
+      document.getElementById('todayHebrew').textContent = `היום: ${hebToday.fullStr}${afterSunset ? ' (אור ליום הבא)' : ''}`;
+      document.getElementById('todaySunset').textContent = `שקיעה: ${sun.sunset.formatted} | צאת: ${sun.tzeit.formatted}`;
+
+      const todayISO = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+
+      if (!appState.cycles.length) {
+        document.getElementById('statsGrid').style.display = 'none';
+        document.getElementById('milestonesCard').style.display = 'none';
+        document.getElementById('mikvahCard').style.display = 'none';
+        document.getElementById('sevenCleanList').innerHTML = '<p style="color:var(--text-muted);">הזיני ראייה במסך הראשי כדי להתחיל מעקב בדיקות.</p>';
+        document.getElementById('prishaList').innerHTML = '<p style="color:var(--text-muted);">אין עונות מחושבות עדיין.</p>';
+        document.getElementById('historyList').innerHTML = '<p style="color:var(--text-muted);">טרם נשמרו ראיות קודמות.</p>';
+        document.getElementById('ovulationSummary').innerHTML = '';
+        document.getElementById('ovulationWindowsList').innerHTML = '<p style="color:var(--text-muted);">הזיני לפחות תאריך ראייה אחד כדי לחשב חלונות ביוץ.</p>';
+        return;
+      }
+
+      const latest = appState.cycles[0];
+      const prev = appState.cycles[1] || null;
+      const calc = computeCycleData(latest, prev);
+      const ov = computeOvulationWindows(latest, calc.mikvahDate);
+
+      document.getElementById('statsGrid').style.display = 'grid';
+      document.getElementById('statAvgCycle').textContent = `${ov.stats.avgLen} יום`;
+      document.getElementById('statMinMax').textContent = `${ov.stats.minLen}–${ov.stats.maxLen}`;
+      document.getElementById('statVesetStatus').textContent = ov.stats.isKavuah ? 'קבוע' : (appState.cycles.length > 1 ? 'משתנה' : 'מחזור 1');
+
+      document.getElementById('milestonesCard').style.display = 'block';
+      document.getElementById('mikvahCard').style.display = 'block';
+      document.getElementById('hefsekDateInput').value = calc.activeHefsek;
+      document.getElementById('customRuleTag').textContent = `${calc.waitDays} ימי המתנה`;
+
+      const statusCard = document.getElementById('statusCard');
+      const statusPill = document.getElementById('statusPill');
+      const statusHeadline = document.getElementById('statusHeadline');
+      const statusSubtext = document.getElementById('statusSubtext');
+      statusCard.className = 'card status-card';
+
+      if (todayISO < calc.activeHefsek) {
+        statusCard.classList.add('niddah');
+        statusPill.className = 'status-pill pill-niddah';
+        statusPill.textContent = 'ימי המתנה';
+        const rem = diffDays(todayISO, calc.activeHefsek);
+        statusHeadline.textContent = `בעוד ${rem} ימים: הפסק טהרה`;
+        statusSubtext.textContent = `מועד הפסק טהרה מוקדם ביותר: ${formatHebDateFromStr(calc.earliestHefsek)} לפני השקיעה.`;
+      } else if (todayISO === calc.activeHefsek) {
+        statusCard.classList.add('niddah');
+        statusPill.className = 'status-pill pill-niddah';
+        statusPill.textContent = 'היום הפסק טהרה!';
+        statusHeadline.textContent = 'ביצוע הפסק טהרה לפני השקיעה';
+        statusSubtext.textContent = `יש לבצע בדיקת הפסק טהרה לפני השעה ${sun.sunset.formatted}${(appState.settings.custom === 'ashkenaz' || appState.settings.custom === 'chabad') ? ' ולהניח מוך דחוק עד צאת הכוכבים' : ''}.`;
+      } else if (todayISO <= calc.mikvahDate) {
+        const dayIdx = diffDays(calc.activeHefsek, todayISO);
+        statusCard.classList.add('clean');
+        statusPill.className = 'status-pill pill-clean';
+        statusPill.textContent = `יום ${dayIdx} לשבעה נקיים`;
+        statusHeadline.textContent = dayIdx === 7 ? 'היום השביעי! הערב טבילה במקווה' : `ספירת שבעה נקיים (יום ${dayIdx} מתוך 7)`;
+        statusSubtext.textContent = dayIdx === 7
+          ? `יש לבצע בדיקת בוקר ובדיקת ערב לפני השקיעה, ולטבול הערב אחרי צאת הכוכבים (${sun.tzeit.formatted}).`
+          : `זכרי לבצע בדיקה בבוקר (${appState.settings.morningTime}) ולפני השקיעה (${sun.sunset.formatted}).`;
+      } else {
+        const todayPrisha = calc.prishot.find(p => p.date === todayISO);
+        if (todayPrisha) {
+          statusCard.classList.add('prisha');
+          statusPill.className = 'status-pill pill-prisha';
+          statusPill.textContent = 'עונת פרישה היום!';
+          statusHeadline.textContent = todayPrisha.type;
+          statusSubtext.textContent = `${todayPrisha.desc}. יש לבצע בדיקה הלכתית במהלך העונה.`;
+        } else if (todayISO >= ov.windowStart && todayISO <= ov.windowEnd) {
+          statusCard.classList.add('ovulation');
+          statusPill.className = 'status-pill pill-ovulation';
+          statusPill.textContent = todayISO === ov.peakDate ? 'יום הביוץ המשוער!' : 'חלון פוריות פעיל';
+          statusHeadline.textContent = todayISO === ov.peakDate ? 'היום יום הביוץ המשוער' : 'הימים הפוריים של המחזור';
+          statusSubtext.textContent = `חלון הפוריות נמשך עד ${formatHebDateFromStr(ov.windowEnd, false)}.`;
+        } else {
+          statusCard.classList.add('pure');
+          statusPill.className = 'status-pill pill-pure';
+          statusPill.textContent = 'ימי טהרה';
+          const nextP = calc.prishot.find(p => p.date > todayISO);
+          statusHeadline.textContent = nextP ? `עונת הפרישה הבאה: ${nextP.type}` : 'ימי טהרה';
+          statusSubtext.textContent = nextP ? `${formatHebDateFromStr(nextP.date, nextP.onah === 'night')} (${nextP.desc})` : 'אין עונות פרישה קרובות בטווח המיידי.';
+        }
+      }
+
+      const [hy, hm, hd] = calc.activeHefsek.split('-').map(Number);
+      const hSun = getSunTimes(new Date(hy, hm - 1, hd), lat, lng);
+      const gCalHefsek = buildGoogleCalendarUrl(
+        appState.settings.discreet === 'true' ? 'תזכורת אישית' : 'הפסק טהרה לפני השקיעה',
+        calc.activeHefsek,
+        subtractMinutes(hSun.sunset.formatted, 35),
+        hSun.sunset.formatted,
+        `זמן שקיעה: ${hSun.sunset.formatted}`
+      );
+
+      document.getElementById('milestonesList').innerHTML = `
+        <div class="event-item">
+          <div>
+            <strong>תחילת ראייה אחרונה</strong>
+            <div class="event-meta">${formatHebDateFromStr(latest.startDate, latest.onah === 'night')} • ${latest.onah === 'day' ? 'עונת יום' : 'עונת לילה'}</div>
+          </div>
+        </div>
+        <div class="event-item">
+          <div>
+            <strong>הפסק טהרה (עד השקיעה ${hSun.sunset.formatted})</strong>
+            <div class="event-meta">${formatHebDateFromStr(calc.activeHefsek, false)}</div>
+          </div>
+          
+        </div>
+        <div class="event-item">
+          <div>
+            <strong>תחילת שבעה נקיים (יום 1)</strong>
+            <div class="event-meta">${formatHebDateFromStr(calc.cleanDays[0].date, false)}</div>
+          </div>
+        </div>
+      `;
+
+      const [my, mm, md] = calc.mikvahDate.split('-').map(Number);
+      const mSun = getSunTimes(new Date(my, mm - 1, md), lat, lng);
+      const gCalMikvah = buildGoogleCalendarUrl(
+        appState.settings.discreet === 'true' ? 'יציאה בערב' : 'ליל טבילה במקווה',
+        calc.mikvahDate,
+        mSun.tzeit.formatted,
+        '22:00',
+        `צאת הכוכבים: ${mSun.tzeit.formatted}`
+      );
+      const mikvahDayOfWeek = new Date(my, mm - 1, md).getDay();
+      const shabbatNote = mikvahDayOfWeek === 5
+        ? '<div class="info-box" style="color:var(--warning); font-weight:600;">שימי לב: ליל הטבילה חל בליל שבת! יש לבצע את החפיפה והסירוק מבעוד יום לפני כניסת שבת.</div>'
+        : '';
+
+      document.getElementById('mikvahDetails').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <div style="font-size:1.15rem; font-weight:700; color:var(--primary);">${calc.mikvahHeb}</div>
+            <div class="event-meta">טבילה החל מצאת הכוכבים: <strong>${mSun.tzeit.formatted}</strong></div>
+          </div>
+          
+        </div>
+        ${shabbatNote}
+      `;
+
+      const mochText = (appState.settings.custom === 'ashkenaz' || appState.settings.custom === 'chabad')
+        ? 'מנהג אשכנז/חב"ד: לאחר הפסק טהרה מוצלח לפני השקיעה, יש להניח מוך דחוק עד צאת הכוכבים.'
+        : 'מנהג ספרדים/תימן: מוך דחוק אינו מעכב מעיקר הדין, אך מומלץ להחמיר אם הדבר אינו גורם לגירוי.';
+      document.getElementById('mochAlert').textContent = mochText;
+
+      document.getElementById('sevenCleanList').innerHTML = calc.cleanDays.map(cd => {
+        const isCritical = cd.dayNum === 1 || cd.dayNum === 7;
+        return `
+          <div class="day-row ${isCritical ? 'critical' : ''}">
+            <div class="day-info">
+              <strong>יום ${cd.dayNum} ${isCritical ? '(בדיקה מעכבת!)' : ''}</strong>
+              <span>${cd.hebLabel}</span>
+            </div>
+            <div class="checks-pair">
+              <button class="chk-btn ${cd.amDone ? 'done' : ''}" data-day="${cd.dayNum}" data-period="am">
+                ${cd.amDone ? '✓ בוקר' : 'בוקר'}
+              </button>
+              <button class="chk-btn ${cd.pmDone ? 'done' : ''}" data-day="${cd.dayNum}" data-period="pm">
+                ${cd.pmDone ? '✓ ערב' : 'ערב'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('#sevenCleanList .chk-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          toggleCheck(Number(btn.dataset.day), btn.dataset.period);
+        });
+      });
+
+      const prishaDescMap = {
+        ashkenaz: 'מנהג אשכנז: יום החודש, עונה בינונית (יום 30), יום ל"א (חוות דעת), וסת ההפלגה + תוספת עונת אור זרוע (העונה שלפני).',
+        sephard: 'פסקי מרן הבית יוסף (ספרדים): פרישה בעונה עצמה בלבד (יום החודש, עונה בינונית יום 30, וסת ההפלגה).',
+        chabad: 'מנהג חב"ד: פרישה בעונה עצמה + כל היממה בעונה בינונית (יום ה-30).',
+        yemen: 'מנהג תימן: פרישה בעונה עצמה (יום החודש, עונה בינונית יום 30, וסת ההפלגה).'
+      };
+      document.getElementById('prishaExplanation').textContent = prishaDescMap[appState.settings.custom];
+
+      document.getElementById('prishaList').innerHTML = calc.prishot.map(p => {
+        const [py, pm, pd] = p.date.split('-').map(Number);
+        const pSun = getSunTimes(new Date(py, pm - 1, pd), lat, lng);
+        const gUrl = buildGoogleCalendarUrl(
+          appState.settings.discreet === 'true' ? 'תזכורת אישית - עונה' : `עונת פרישה: ${p.type}`,
+          p.date,
+          p.onah === 'night' ? pSun.sunset.formatted : appState.settings.morningTime,
+          p.onah === 'night' ? '23:30' : pSun.sunset.formatted,
+          p.desc
+        );
+        const tagClass = p.onah === 'both' ? 'tag-both' : (p.onah === 'day' ? 'tag-day' : 'tag-night');
+        const tagLabel = p.onah === 'both' ? 'כל היממה' : (p.onah === 'day' ? 'עונת יום' : 'עונת לילה');
+        return `
+          <div class="event-item">
+            <div>
+              <span class="tag ${tagClass}">${tagLabel}</span>
+              <strong style="margin-right:6px;">${p.type}</strong>
+              <div class="event-meta">${formatHebDateFromStr(p.date, p.onah === 'night')}</div>
+              <div class="event-meta">${p.desc}</div>
+            </div>
+            <a href="${gUrl}" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="text-decoration:none;">+ יומן</a>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('historyList').innerHTML = appState.cycles.map((c, idx) => {
+        const prevC = appState.cycles[idx + 1];
+        const intervalTxt = prevC ? ` • הפרש מהקודמת: ${diffDays(prevC.startDate, c.startDate)} ימים (הפלגה ${diffDays(prevC.startDate, c.startDate) + 1})` : '';
+        const notesTxt = c.notes ? ` • ${c.notes}` : '';
+        return `
+          <div class="event-item">
+            <div>
+              <strong>${formatHebDateFromStr(c.startDate, c.onah === 'night')}</strong>
+              <div class="event-meta">${c.onah === 'day' ? 'עונת יום' : 'עונת לילה'}${intervalTxt}${notesTxt}</div>
+            </div>
+            <button class="btn btn-sm del-cycle-btn" data-id="${c.id}" style="background:var(--danger-soft); color:var(--danger);">מחק</button>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.del-cycle-btn').forEach(btn => {
+        btn.addEventListener('click', () => deleteCycle(btn.dataset.id));
+      });
+
+      const mikvahOverlapAlert = ov.mikvahVsPeak >= 0
+        ? `<div class="info-box" style="border-right:4px solid var(--warning); color:var(--warning); margin-bottom:12px;">
+             <strong>שימי לב (ביוץ מוקדם):</strong> יום הביוץ המשוער (${formatHebDateFromStr(ov.peakDate, false)}) חל לפני או ביום ליל הטבילה (${calc.mikvahHeb}). במידה ויש קושי להרות, מומלץ להתייעץ עם רב או יועצת הלכה.
+           </div>`
+        : '';
+
+      document.getElementById('ovulationSummary').innerHTML = `
+        <div class="ov-range-card">
+          <div class="ov-title">חלון הפוריות המלא: יום ${ov.fertileStartDayNum} עד יום ${ov.fertileEndDayNum} למחזור</div>
+          <div style="font-size:0.92rem;">מ-<strong>${formatHebDateFromStr(ov.windowStart, false)}</strong> עד <strong>${formatHebDateFromStr(ov.windowEnd, false)}</strong></div>
+          <div class="event-meta" style="margin-top:4px;">מבוסס על ${appState.cycles.length > 1 ? `היסטוריה של ${appState.cycles.length} ראיות (ממוצע ${ov.stats.avgLen} ימים)` : `אורך מחזור ברירת מחדל (${ov.stats.avgLen} ימים)`}</div>
+        </div>
+        ${mikvahOverlapAlert}
+      `;
+
+      const gCalOvPeak = buildGoogleCalendarUrl(
+        appState.settings.discreet === 'true' ? 'תזכורת אישית - שיא' : 'יום הביוץ המשוער',
+        ov.peakDate,
+        appState.settings.morningTime,
+        '21:00',
+        `יום ${ov.peakDayNum} למחזור`
+      );
+
+      document.getElementById('ovulationWindowsList').innerHTML = `
+        <div class="event-item">
+          <div>
+            <span class="tag tag-ov-peak">שיא הפוריות</span>
+            <strong style="margin-right:6px;">יום הביוץ המשוער (יום ${ov.peakDayNum})</strong>
+            <div class="event-meta">${formatHebDateFromStr(ov.peakDate, false)}</div>
+          </div>
+          
+        </div>
+        <div class="event-item">
+          <div>
+            <span class="tag tag-ov-window">חלון מוקדם</span>
+            <strong style="margin-right:6px;">ביוץ מוקדם אפשרי (לפי המחזור הקצר: ${ov.stats.minLen} יום)</strong>
+            <div class="event-meta">${formatHebDateFromStr(ov.earliestOvDate, false)}</div>
+          </div>
+        </div>
+        <div class="event-item">
+          <div>
+            <span class="tag tag-ov-window">חלון מאוחר</span>
+            <strong style="margin-right:6px;">ביוץ מאוחר אפשרי (לפי המחזור הארוך: ${ov.stats.maxLen} יום)</strong>
+            <div class="event-meta">${formatHebDateFromStr(ov.latestOvDate, false)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchView(target) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const el = document.getElementById(`view-${target}`);
+      if (el) el.classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(b => {
+        b.classList.toggle('active', b.dataset.target === target);
+      });
+    }
+
+    function openNewCycleForm() {
+      const now = new Date();
+      const iso = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+      const time = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      document.getElementById('sightingDate').value = iso;
+      document.getElementById('sightingTime').value = time;
+      document.getElementById('sightingNotes').value = '';
+      syncHebrewSelectorsFromGregorian();
+      autoDetectOnah();
+      document.getElementById('newCycleCard').style.display = 'block';
+      document.getElementById('newCycleCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function autoDetectOnah() {
+      const dateStr = document.getElementById('sightingDate').value;
+      const timeStr = document.getElementById('sightingTime').value;
+      if (!dateStr || !timeStr) return;
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const [lat, lng] = appState.settings.city.split(',').map(Number);
+      const sun = getSunTimes(new Date(y, m - 1, d), lat, lng);
+      const [hh, mm] = timeStr.split(':').map(Number);
+      const isAfterSunset = (hh * 60 + mm) >= (sun.sunset.hours * 60 + sun.sunset.minutes);
+      document.getElementById('sightingOnah').value = isAfterSunset ? 'night' : 'day';
+    }
+
+    function saveNewSighting() {
+      const startDate = document.getElementById('sightingDate').value;
+      const startTime = document.getElementById('sightingTime').value || '12:00';
+      const onah = document.getElementById('sightingOnah').value;
+      const notes = document.getElementById('sightingNotes').value.trim();
+      if (!startDate) return showToast('נא לבחור תאריך');
+
+      appState.cycles.unshift({
+        id: String(Date.now()),
+        startDate,
+        startTime,
+        onah,
+        notes,
+        hefsekDate: null,
+        checks: {}
+      });
+      appState.cycles.sort((a, b) => b.startDate.localeCompare(a.startDate));
+      persistState();
+      document.getElementById('newCycleCard').style.display = 'none';
+      renderAll();
+      showToast('הנתונים נשמרו וחושבו מחדש');
+    }
+
+    function updateHefsekDate() {
+      if (!appState.cycles.length) return;
+      const val = document.getElementById('hefsekDateInput').value;
+      if (!val) return;
+      appState.cycles[0].hefsekDate = val;
+      persistState();
+      renderAll();
+      showToast('תאריך הפסק טהרה עודכן');
+    }
+
+    function toggleCheck(dayNum, period) {
+      if (!appState.cycles.length) return;
+      const key = `${dayNum}_${period}`;
+      const checks = appState.cycles[0].checks || {};
+      checks[key] = !checks[key];
+      appState.cycles[0].checks = checks;
+      persistState();
+      renderAll();
+    }
+
+    function deleteCycle(id) {
+      appState.cycles = appState.cycles.filter(c => c.id !== id);
+      persistState();
+      renderAll();
+      showToast('הרשומה נמחקה');
+    }
+
+    function saveSettings() {
+      appState.settings.custom = document.getElementById('settingCustom').value;
+      appState.settings.ashkenaz31 = document.getElementById('settingAshkenaz31').value;
+      appState.settings.city = document.getElementById('settingCity').value;
+      appState.settings.morningTime = document.getElementById('settingMorningTime').value;
+      appState.settings.sunsetOffset = document.getElementById('settingSunsetOffset').value;
+      appState.settings.defaultCycleLen = document.getElementById('settingDefaultCycleLen').value;
+      appState.settings.discreet = document.getElementById('settingDiscreet').value;
+      persistState();
+      renderAll();
+      showToast('ההגדרות נשמרו');
+    }
+
+    function backupData() {
+      const data = JSON.stringify(appState, null, 2);
+      const fname = `atim-backup-${new Date().toISOString().slice(0,10)}.json`;
+      if (window.AndroidBridge && AndroidBridge.saveTextFile) {
+        AndroidBridge.saveTextFile(fname, data);
+      } else {
+        const blob = new Blob([data], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = fname;
+        a.click();
+      }
+      showToast('הגיבוי נשמר במכשיר בלבד. שמרי אותו במקום פרטי.');
+    }
+    window.__fileSaved = function(ok) { if (ok) showToast('הקובץ נשמר במכשיר ✓'); };
+    window.__filePicked = function(text) {
+      if (!text) return;
+      try {
+        const parsed = JSON.parse(text);
+        if (parsed && parsed.settings && Array.isArray(parsed.cycles)) {
+          if (!confirm('לשחזר את הגיבוי? הנתונים הנוכחיים במכשיר יוחלפו.')) return;
+          appState = parsed;
+          persistState();
+          renderAll();
+          showToast('הגיבוי שוחזר בהצלחה ✓');
+        } else showToast('קובץ גיבוי לא תקין');
+      } catch (e) { showToast('קובץ גיבוי לא תקין'); }
+    };
+
+    function restoreData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.settings && Array.isArray(parsed.cycles)) {
+            appState = parsed;
+            persistState();
+            renderAll();
+            showToast('הגיבוי שוחזר בהצלחה');
+          }
+        } catch (err) {
+          showToast('קובץ גיבוי לא תקין');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      if (!confirm('האם למחוק את כל הנתונים השמורים במכשיר?')) return;
+      appState = JSON.parse(JSON.stringify(defaultState));
+      persistState();
+      renderAll();
+      showToast('הנתונים אופסו');
+    }
+
+    // Bind UI events cleanly
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.target));
+    });
+    document.getElementById('openCycleBtn').addEventListener('click', openNewCycleForm);
+    document.getElementById('closeCycleBtn').addEventListener('click', () => {
+      document.getElementById('newCycleCard').style.display = 'none';
+    });
+    document.getElementById('saveCycleBtn').addEventListener('click', saveNewSighting);
+    document.getElementById('sightingDate').addEventListener('change', () => {
+      syncHebrewSelectorsFromGregorian();
+      autoDetectOnah();
+    });
+    document.getElementById('hebDaySelect').addEventListener('change', syncGregorianFromHebrewSelectors);
+    document.getElementById('hebMonthSelect').addEventListener('change', syncGregorianFromHebrewSelectors);
+    document.getElementById('hebYearSelect').addEventListener('change', syncGregorianFromHebrewSelectors);
+    document.getElementById('sightingTime').addEventListener('change', autoDetectOnah);
+    document.getElementById('syncAllBtn').addEventListener('click', () => generateICSEvents('all'));
+    document.getElementById('syncPrishaBtn').addEventListener('click', () => generateICSEvents('prisha'));
+    document.getElementById('syncOvulationBtn').addEventListener('click', () => generateICSEvents('ovulation'));
+    document.getElementById('updateHefsekBtn').addEventListener('click', updateHefsekDate);
+    document.getElementById('addHistCycleBtn').addEventListener('click', () => {
+      switchView('dashboard');
+      openNewCycleForm();
+    });
+
+    ['settingCustom', 'settingAshkenaz31', 'settingCity', 'settingMorningTime', 'settingSunsetOffset', 'settingDefaultCycleLen', 'settingDiscreet']
+      .forEach(id => document.getElementById(id).addEventListener('change', saveSettings));
+
+    document.getElementById('backupBtn').addEventListener('click', backupData);
+    document.getElementById('restoreTriggerBtn').addEventListener('click', () => { if (window.AndroidBridge && AndroidBridge.pickTextFile) AndroidBridge.pickTextFile(); else document.getElementById('restoreFile').click(); });
+    document.getElementById('restoreFile').addEventListener('change', restoreData);
+    document.getElementById('resetBtn').addEventListener('click', resetAllData);
+
+    // Install prompt
+    let deferredInstallPrompt = null;
+    const installBtn = document.getElementById('installAppBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      installBtn.style.display = 'inline-flex';
+    });
+    installBtn.addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice.outcome === 'accepted') {
+          showToast('האפליקציה הותקנה בהצלחה!');
+          installBtn.style.display = 'none';
+        }
+        deferredInstallPrompt = null;
+      } else {
+        showToast('להתקנה: פתחי את תפריט הדפדפן ובחרי "הוספה למסך הבית"');
+      }
+    });
+
+    // Share app
+    
+
+    // Service Worker & Update check
+    let swRegistration = null;
+    function manualCheckUpdate() {
+      if (window.Android && window.apkCheck) { window.apkCheck(true); return; }
+      if (!swRegistration) {
+        showToast('האפליקציה פועלת בגרסה העדכנית (1.1.0)');
+        return;
+      }
+      showToast('בודק עדכוני גרסה...');
+      swRegistration.update().then(() => {
+        if (swRegistration.waiting) {
+          document.getElementById('updateBanner').style.display = 'flex';
+        } else {
+          setTimeout(() => showToast('האפליקציה מעודכנת לגרסה האחרונה ✓'), 700);
+        }
+      }).catch(() => {
+        showToast('האפליקציה מעודכנת לגרסה האחרונה ✓');
+      });
+    }
+
+    document.getElementById('checkUpdateBtn').addEventListener('click', manualCheckUpdate);
+    document.getElementById('manualUpdateBtn').addEventListener('click', manualCheckUpdate);
+
+    if ('serviceWorker' in navigator && !window.Android) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          swRegistration = reg;
+          if (reg.waiting) {
+            document.getElementById('updateBanner').style.display = 'flex';
+            document.getElementById('reloadBtn').onclick = () => {
+              reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+            };
+          }
+          reg.addEventListener('updatefound', () => {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                const banner = document.getElementById('updateBanner');
+                banner.style.display = 'flex';
+                document.getElementById('reloadBtn').onclick = () => {
+                  newWorker.postMessage({ type: 'SKIP_WAITING' });
+                };
+              }
+            });
+          });
+        }).catch(() => {});
+
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!refreshing) {
+            refreshing = true;
+            window.location.reload();
+          }
+        });
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+
+    const logoImgEl = document.getElementById('brandLogoImg');
+    const logoSvgEl = document.getElementById('brandLogoSvg');
+    if (logoImgEl && logoSvgEl) {
+      logoImgEl.addEventListener('error', () => {
+        logoImgEl.style.display = 'none';
+        logoSvgEl.style.display = 'block';
+      });
+    }
+
+    function applySightingPreset(dayOffset) {
+      const base = new Date();
+      base.setDate(base.getDate() + dayOffset);
+      const iso = `${base.getFullYear()}-${String(base.getMonth()+1).padStart(2,'0')}-${String(base.getDate()).padStart(2,'0')}`;
+      document.getElementById('sightingDate').value = iso;
+      syncHebrewSelectorsFromGregorian();
+      autoDetectOnah();
+    }
+
+    (function(){
+      const KEY='atim_pin_v1',g=id=>document.getElementById(id);
+      let H=localStorage.getItem(KEY),mode='unlock',buf='',tmp='',hiddenAt=0,covered=false;
+      const L=g('lock'),dots=g('lockDots'),msg=g('lockMsg'),pad=g('lockPad');
+      const TXT={unlock:'הקלידי קוד כדי להיכנס',set1:'בחרי קוד בן 4 ספרות',set2:'הקלידי שוב לאישור',off:'הקלידי את הקוד הנוכחי להסרת הנעילה',chg:'הקלידי את הקוד הנוכחי'};
+      async function hp(p){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('atim:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of 'atim:'+p)h=((h<<5)+h+c.charCodeAt(0))|0;return 'x'+h}}
+      function paint(){dots.textContent='';for(let i=0;i<4;i++){const s=document.createElement('i');if(i<buf.length)s.className='on';dots.appendChild(s)}}
+      function secure(){if(window.Android&&Android.setSecure)Android.setSecure(!!H)}
+      function show(m,t){mode=m;buf='';paint();msg.textContent=t||TXT[m];pad.querySelector('.t').style.visibility=m==='unlock'?'hidden':'visible';g('lockForgot').style.display=m==='unlock'?'':'none';L.hidden=false}
+      function hide(){L.hidden=true;buf=''}
+      function btns(){g('pinSetBtn').textContent=H?'🔒 שינוי קוד נעילה':'🔒 הגדרת קוד נעילה';g('pinOffBtn').style.display=H?'inline-flex':'none'}
+      function bad(t){msg.textContent=t;L.classList.add('shake');setTimeout(()=>L.classList.remove('shake'),400)}
+      async function done(){const b=buf;buf='';paint();
+        if(mode==='unlock'||mode==='off'||mode==='chg'){
+          if(await hp(b)!==H){bad('קוד שגוי, נסי שוב');return}
+          if(mode==='off'){H=null;localStorage.removeItem(KEY);secure();btns();hide();showToast('הנעילה הוסרה')}
+          else if(mode==='chg')show('set1');else hide();
+        }else if(mode==='set1'){tmp=b;mode='set2';msg.textContent=TXT.set2}
+        else if(mode==='set2'){if(b===tmp){H=await hp(b);localStorage.setItem(KEY,H);secure();btns();hide();showToast('נעילת האפליקציה הופעלה 🔒')}else{mode='set1';bad('הקודים לא תואמים, בחרי קוד מחדש')}}}
+      '123456789c0b'.split('').forEach(k=>{const e=document.createElement('button');e.type='button';
+        if(k==='c'){e.textContent='ביטול';e.className='t';e.onclick=hide}
+        else if(k==='b'){e.textContent='⌫';e.onclick=()=>{buf=buf.slice(0,-1);paint()}}
+        else{e.textContent=k;e.onclick=()=>{if(buf.length<4){buf+=k;paint();if(buf.length===4)setTimeout(done,120)}}}
+        pad.appendChild(e)});
+      g('pinSetBtn').onclick=()=>H?show('chg'):show('set1');
+      g('pinOffBtn').onclick=()=>show('off');
+      g('lockForgot').onclick=()=>{if(confirm('איפוס הקוד ימחק את כל הנתונים באפליקציה. להמשיך?')){localStorage.clear();location.reload()}};
+      document.addEventListener('visibilitychange',()=>{if(!H)return;
+        if(document.hidden){hiddenAt=Date.now();covered=L.hidden;show('unlock')}
+        else if(covered&&Date.now()-hiddenAt<30000){hide();covered=false}});
+      btns();secure();if(H)show('unlock');
+      window.__atimLock={show,hide,isLocked:()=>!L.hidden};
+    })();
+    (function(){
+      if(!window.Android)return;
+      const B={},cu=URL.createObjectURL;URL.createObjectURL=function(b){const u=cu.call(URL,b);B[u]=b;return u};
+      const ck=HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click=function(){const b=B[this.href];if(this.download&&b){const n=this.download,f=new FileReader();f.onload=()=>Android.saveFile(n,b.type||'application/octet-stream',String(f.result).split(',')[1]);f.readAsDataURL(b);return}return ck.call(this)};
+      ['installAppBtn','shareAppBtn'].forEach(i=>{const e=document.getElementById(i);if(e)e.style.setProperty('display','none','important')});
+      window.appBack=()=>{const lk=window.__atimLock;if(lk&&lk.isLocked()){return false}const c=document.getElementById('newCycleCard');if(c&&c.style.display==='block'){c.style.display='none';return true}const v=document.querySelector('.view.active');if(v&&v.id!=='view-dashboard'){switchView('dashboard');return true}return false};
+      window.apkCheck=async function(manual){
+        try{
+          const v=await (await fetch('https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/atim/version.json?t='+Date.now(),{cache:'no-store'})).json();
+          if(v.versionCode>2){
+            const bn=document.getElementById('updateBanner');
+            bn.querySelector('span').textContent='יש עדכון זמין: גרסה '+v.versionName;
+            document.getElementById('reloadBtn').textContent='עדכן עכשיו';
+            document.getElementById('reloadBtn').onclick=async()=>{
+              document.getElementById('reloadBtn').textContent='מוריד…';
+              try{
+                let txt=''; const parts=v.apkBase64Parts||[v.apkBase64Url];
+                for(const u of parts) txt+=await (await fetch(u+'?t='+Date.now())).text();
+                txt=txt.replace(/\s/g,'');
+                const bin=atob(txt); const bytes=new Uint8Array(bin.length);
+                for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+                const h=await crypto.subtle.digest('SHA-256',bytes.buffer);
+                const hex=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');
+                if(hex!==v.sha256){showToast('אימות העדכון נכשל — לא הותקן');return}
+                const B=window.AndroidBridge;
+                B.beginApk('atim-app.apk');
+                for(let i=0;i<txt.length;i+=200000)B.appendApkChunk('atim-app.apk',txt.slice(i,i+200000));
+                if(!B.canInstall())B.openInstallSettings();
+                B.installSavedApk('atim-app.apk');
+              }catch(e){showToast('הורדת העדכון נכשלה')}
+            };
+            bn.style.display='flex';
+          } else if(manual) showToast('האפליקציה מעודכנת ✓');
+        }catch(e){ if(manual) showToast('לא ניתן לבדוק עדכון כרגע'); }
+      };
+      setTimeout(()=>window.apkCheck(false),2000);
+    })();
+    const pToday = document.getElementById('presetTodayBtn');
+    const pYest = document.getElementById('presetYesterdayBtn');
+    const p28 = document.getElementById('presetMinus28Btn');
+    if (pToday) pToday.addEventListener('click', () => applySightingPreset(0));
+    if (pYest) pYest.addEventListener('click', () => applySightingPreset(-1));
+    if (p28) p28.addEventListener('click', () => applySightingPreset(-28));
+
+    try {
+      renderAll();
+    } catch (err) {
+      document.getElementById('todayHebrew').textContent = 'עתים';
+    }
+  </script>
+
+    // --- suite standards: in-app Back, secure screen, update notifications ---
+    (function(){
+      try{ if(window.Android&&Android.setSecure) Android.setSecure(true); }catch(e){}
+      window.__handleBack=function(){
+        const lock=document.getElementById('lock');
+        if(lock&&!lock.hidden) return true; // never bypass the PIN with Back
+        const form=document.getElementById('newCycleCard');
+        if(form&&form.style.display!=='none'&&form.style.display!==''){form.style.display='none';return true}
+        const active=document.querySelector('.view.active');
+        if(active&&active.id!=='view-dashboard'){switchView('dashboard');return true}
+        return false;
+      };
+      window.__onAppResume=function(){ if(window.apkCheck) window.apkCheck(false); };
+    })();
+</body>
+</html>
