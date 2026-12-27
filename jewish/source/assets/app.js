@@ -370,6 +370,10 @@ function readerHTML(t,opts){
       <div class="text-body" id="readerBody">${body}</div><div class="page-foot">✦</div></article>
     ${nav}`}${navDrawerHTML()}`;
   }
+  const mirrorBtn=opts.serviceKey==='shacharit'?`<button class="mirror-cta" onclick="openMirror(true)" aria-label="פתיחת מראה לתפילין עם מצלמה קדמית">
+    <span class="mirror-cta-ic" aria-hidden="true"></span>
+    <span class="mirror-cta-tx"><b>מראה לתפילין</b><small>לחץ — המצלמה הקדמית נפתחת מיד בתוך מסגרת כסף. בלי הקלטה ובלי שמירה.</small></span>
+    <span class="mirror-cta-go">פתח ›</span></button>`:'';
   const jumps=(opts.jumps||[]).length?`<div class="chips" style="margin:10px 0">${opts.jumps.map(j=>`<button class="chip" onclick="jumpToHead(${j.i})">${esc(j.he)}</button>`).join('')}</div>`:'';
   const banner=opts.banner?`<div class="notice" style="margin:10px 0">${esc(opts.banner)}</div>`:'';
   const extraChips=(opts.chips||[]).length?`<div class="chips" style="margin:10px 0">${opts.chips.map(c=>`<button class="chip" data-ref="${esc(c.ref)}" onclick="openRef(this.dataset.ref)">${esc(c.he)}</button>`).join('')}</div>`:'';
@@ -380,7 +384,7 @@ function readerHTML(t,opts){
   <div class="page-head"><span>${esc(heRefDisplay(t))}</span><span class="page-head-mid">✦</span><span>${esc(headRight)}</span></div>
   <div class="page-title"><div class="page-orn">❦</div><h2>${esc(heRefDisplay(t))}</h2><div class="page-rule"></div></div>
   <div class="src">${esc(t.version||'')} ${t.license?'· רישיון: '+esc(t.license):''} · מקור: ${esc(t.source||'Sefaria')}</div>
-  ${addBar}${banner}${jumps}<div class="text-body" id="readerBody">${body||'<p class="muted">אין טקסט זמין.</p>'}</div>${extraChips}
+  ${mirrorBtn}${addBar}${banner}${jumps}<div class="text-body" id="readerBody">${body||'<p class="muted">אין טקסט זמין.</p>'}</div>${extraChips}
   <div class="page-foot">✦</div></article>${navDrawerHTML()}`;
 }
 function readerTools(t,bm){
@@ -643,7 +647,13 @@ function additionsContext(now,serviceKey){
   const hm=h.month,hd=h.day;
   ctx.elulSeason=hm==='Elul'||(hm==='Tishri'&&hd<=21);
   ctx.omer=(hm==='Nisan'&&hd>=16)||hm==='Iyar'||(hm==='Sivan'&&hd<=5);
-  ctx.torahDay=dow===1||dow===4||dow===6||ctx.roshChodesh||ctx.cholHaMoed||ctx.yomTov||ctx.fast;
+  ctx.monThu=dow===1||dow===4;
+  /* תחנון ארוך (והוא רחום / אל מלך / אנשי אמונה) רק שחרית שני וחמישי
+     ביום שאומרים בו תחנון. בראשון/שלישי/רביעי/ששי ובמנחה — תחנון קצר
+     בלבד. קריאת התורה בשחרית: שני, חמישי, שבת, ראש חודש, חול המועד,
+     יום טוב, חנוכה, פורים ותענית ציבור. */
+  ctx.longTachanun=!!(ctx.monThu&&ctx.tachanun&&svc==='shacharit'&&!(kind&&kind.noTachanun));
+  ctx.torahDay=ctx.monThu||dow===6||ctx.roshChodesh||ctx.cholHaMoed||ctx.yomTov||ctx.fast||ctx.chanukah||ctx.purim;
   ctx.hallelDay=ctx.roshChodesh||ctx.chanukah||ctx.cholHaMoed||ctx.yomTov;
   ctx.musafDay=ctx.shabbat||ctx.roshChodesh||ctx.cholHaMoed||ctx.yomTov;
   ctx.mevarchim=false;ctx.fastSoon=false;
@@ -688,6 +698,8 @@ function rubricCondition(t){
   if(/שים שלום/.test(t)&&/שחרית|מוסף/.test(t))return'simShalom';
   if(/יום טוב שחל בשבת|יו"ט שחל בשבת/.test(t))return'ytShabbat';
   if(/ראש השנה שחל בשבת/.test(t))return'rhShabbat';
+  if(/שאין בו תחנון|שאין אומרים בו תחנון|אין בו תחנון/.test(t))return'noTachanun';
+  if(/שיש בו תחנון|שאומרים בו תחנון/.test(t))return'tachanun';
   if(has('אין אומרים בו תחנון','אין אומרים תחנון'))return'noTachanun';
   if(has('אומרים בו תחנון'))return'tachanun';
   if(has('חנוכה ופורים','חנוכה ובפורים'))return'alHanissim';
@@ -1203,7 +1215,15 @@ function sectionSkip(head,ctx){
   const h=cleanText(head);
   if(/ברכי נפשי/.test(h))return !ctx.roshChodesh;
   if(/^לדוד/.test(h))return !ctx.elulSeason;
-  if(/קריאת התורה|קריאה לתורה/.test(h)&&ctx.service==='shacharit')return !ctx.torahDay;
+  if(/קריאת התורה|קריאה לתורה|הוצאת ספר תורה/.test(h)||h==='ספר תורה'){
+    /* שחרית: רק ביום קריאה. מנחת חול: רק תענית ציבור. מנחת שבת: כן.
+       ערב שבת/ערבית/מוסף: לא. פתיחה ישירה מהתוכן אינה מסוננת. */
+    if(ctx.service==='shacharit'||ctx.service==='shabbat-shacharit')return !ctx.torahDay;
+    if(ctx.service==='mincha')return !ctx.fast;
+    if(ctx.service==='shabbat-mincha')return false;
+    if(ctx.service)return true;
+    return false;
+  }
   if(/ערבית למוצאי שבת|תוספות למוצאי שבת|^ויהי נעם|^ויתן לך/.test(h))return !ctx.motzeiShabbat;
   if(/ברוך ה׳ לעולם|ברוך יהוה לעולם|ברוך ה' לעולם/.test(h))return true;
   if(/ברכת הלבנה|קידוש לבנה/.test(h)&&/maariv/.test(ctx.service||''))return true;
@@ -1222,6 +1242,15 @@ function filterConditionalSegments(segments,ctx){
   segments=filterShirShelYom(segments,ctx);
   const out=[],found=new Set();
   let skipSection=false,seenAvinu=false,personalDone=false,versesDone=false,skipKohanim=false,skipTachanun=false;
+  /* תחנון ארוך שני/חמישי: גוש שלם שמדלגים עליו בשאר הימים ובמנחה.
+     skipLong=בתוך גוש ארוך, longThroughKaddish=עדות המזרח (הגוש כולל
+     את הקדיש שבסופו), skipNextKaddish=הקדיש שלפני אל מלך בעדות
+     המזרח, שלא אומרים אותו בשני וחמישי. */
+  let skipLong=false,longThroughKaddish=false,skipNextKaddish=false;
+  const tachSvc=ctx.service==='shacharit'||ctx.service==='mincha';
+  const longHead=h=>/והוא רחום|לשני וחמישי|שני וחמישי/.test(h)||
+    (/אלהי ישראל|אל׳ ישראל|אל' ישראל/.test(h)&&!/שומר/.test(h));
+  const dailyResume=t=>/^(רחום וחנון חטאתי|לדוד אליך|שומר ישראל|ואנחנו לא נדע|אשרי יושבי|אל ארך אפים|ויהי בנסע|עלינו לשבח)/.test(t);
   const plainAll=segments.map(x=>stripNikud(x).trim());
   const hasSim=plainAll.some(x=>/^שים שלום/.test(x));
   const hasRav=plainAll.some(x=>/^שלום רב/.test(x));
@@ -1233,7 +1262,11 @@ function filterConditionalSegments(segments,ctx){
     const raw=segments[i],t=stripNikud(raw).trim();
     if(raw.startsWith('§')){
       const head=raw.slice(1).trim();
-      skipSection=false;
+      skipSection=false;skipLong=false;longThroughKaddish=false;skipNextKaddish=false;
+      if(ctx.assembled&&longHead(cleanText(head))){found.add('tachanun');
+        if(!ctx.longTachanun){skipSection=true;continue}}
+      if(ctx.assembled&&/^(שומר ישראל|ואנחנו לא נדע|נפילת אפיים)/.test(cleanText(head))){
+        found.add('tachanun');if(!ctx.tachanun){skipSection=true;continue}}
       if(sectionSkip(head,ctx)){skipSection=true;continue}
       if(/^תחנון/.test(head)){found.add('tachanun');if(!ctx.tachanun){skipSection=true;continue}}
       /* חלקי תענית שלמים בסידור (קריאה לתענית ציבור, אבינו מלכנו, סליחות)
@@ -1256,6 +1289,42 @@ function filterConditionalSegments(segments,ctx){
       out.push(raw);continue;
     }
     if(skipSection)continue;
+    if(tachSvc&&!ctx.longTachanun){
+      if(skipLong){
+        if(dailyResume(t)||(!longThroughKaddish&&/^יתגדל/.test(t))){
+          skipLong=false;longThroughKaddish=false;
+        }else continue;
+      }
+      if(!skipLong){
+        if(/בימי שני וחמישי מוסיפים|בימים שני וחמישי מוסיפים|בשני וחמישי מוסיפים/.test(t)){
+          skipLong=true;longThroughKaddish=true;found.add('tachanun');continue}
+        if(/^והוא רחום יכפר עון/.test(t)||/^אל מלך יושב על כסא רחמים/.test(t)||
+           /^אנשי אמונה אבדו/.test(t)||/^תמהנו מרעות/.test(t)||
+           /^אלהינו ואלהי אבותינו[,.]? אל תעש עמנו כלה/.test(t)){
+          skipLong=true;longThroughKaddish=false;found.add('tachanun');continue}
+      }
+    }
+    if(tachSvc&&ctx.longTachanun&&
+       /בימים שני וחמישי אין אומרים את הקדיש הזה|בימי שני וחמישי אין אומרים את הקדיש/.test(t)){
+      skipNextKaddish=true;continue}
+    if(skipNextKaddish){
+      if(/^יתגדל/.test(t)){skipNextKaddish=false;continue}
+      if(/^אל מלך/.test(t))skipNextKaddish=false;
+    }
+    /* יהי רצון לכונן את בית חיינו: רק שני וחמישי שאומרים תחנון */
+    if((tachSvc||ctx.assembled)&&!ctx.longTachanun&&/^יהי רצון מלפני אבינו שבשמים לכונן/.test(t))continue;
+    if(ctx.assembled&&/^shabbat/.test(ctx.service||'')&&
+       /^אל ארך אפים (ומלא רחמים|ורב חסד)/.test(t))continue;
+    /* אל ארך אפים לפני הוצאת ספר תורה: בעדות המזרח/ספרד/חב״ד רק ביום
+       שיש בו תחנון (שני/חמישי/תענית); באשכנז בכל יום קריאת תורה. */
+    if(ctx.service==='shacharit'&&!ctx.tachanun&&!/Ashkenaz/.test(ctx.nusach||S.nusach)&&
+       /^אל ארך אפים (ומלא רחמים|ורב חסד)/.test(t))continue;
+    /* יהי ה׳ אלהינו עמנו (עדות המזרח): רק ביום שאין בו תחנון */
+    if(ctx.service==='shacharit'&&ctx.tachanun&&/Edot HaMizrach/.test(ctx.nusach||S.nusach)&&
+       /^יהי (יהוה|ה׳|ה') אלהינו עמנו/.test(t))continue;
+    /* למנצח יענך באשרי: רק ביום שאומרים בו תחנון */
+    if(ctx.service==='shacharit'&&!ctx.tachanun&&
+       (/^למנצח מזמור לדוד יענך/.test(t)||/^יענך יהוה ביום צרה/.test(t)))continue;
     if(!t||/^\([^)]*(וגו|וכו)['׳][^)]*\)\.?$/.test(t)||/^(וגו|וכו)['׳]\.?$/.test(t))continue;
     /* תחנון שלא אומרים היום: מדלגים על ההערה ועל גוף התחנון עד קדיש/עלינו */
     if(skipTachanun){
@@ -1382,6 +1451,9 @@ function additionsBarHTML(ctx,found){
   if(found.has('winter'))active.push(ctx.winter?'משיב הרוח ומוריד הגשם':'מוריד הטל');
   if(found.has('rain'))active.push(ctx.rain?'ותן טל ומטר לברכה':'ברכה');
   if(ctx.sheva)active.push('שהשמחה במעונו');
+  if(ctx.longTachanun)active.push('תחנון ארוך (שני וחמישי) וקריאת התורה');
+  else if(ctx.tachanun&&(ctx.service==='shacharit'||ctx.service==='mincha'))active.push('תחנון');
+  if(ctx.service==='shacharit'&&ctx.torahDay&&!ctx.longTachanun)active.push('קריאת התורה');
   const toggles=[...found].filter(k=>ADD_LABELS[k]);
   return `<div class="additions-bar">
     <div class="additions-head"><b>תוספות להיום</b><span>${esc(DOW_HE[ctx.dow])} · ${esc(hebrewDate(now))}</span></div>
@@ -1682,14 +1754,19 @@ function serviceLeaves(key,info){
   if(!leaves.length)return null;
   if(key==='mincha'&&ctx.kind.fast)
     banner='מנחה של תענית: אשרי וחצי קדיש, קריאת התורה לתענית ציבור, עמידה עם עננו, תחנון ואבינו מלכנו, קדיש שלם ועלינו — הכול לפי הסדר בהמשך.';
-  else if(key==='mincha')
-    banner='מנחה לפי הסדר: אשרי וחצי קדיש, עמידה, תחנון, קדיש שלם ועלינו. קרבנות לפני אשרי למי שנוהג.';
+  else if(key==='mincha'){
+    const actx=additionsContext(null,'mincha');
+    banner='מנחה לפי הסדר: אשרי וחצי קדיש, עמידה'+(actx.tachanun?', תחנון':'')+', קדיש שלם ועלינו. קרבנות לפני אשרי למי שנוהג.';}
   const nusachHe=(NUSACHIM.find(n=>n[0]===S.nusach)||[])[1]||'';
   const title='סידור '+nusachHe+', '+(ctx.he||key);
   const jumpWords=['ברכות השחר','פסוקי דזמרה','אשרי','קריאה לתענית','ק"ש','קריאת שמע','עמידה','תחנון','אבינו מלכנו','עלינו','הלל','מוסף','שיר של יום','זכירות','עיקרים','אין כאלוהינו'];
   const jumps=[];const seen=new Set();
+  const actx=additionsContext(null,key);
   leaves.forEach((l,i)=>{const he=cleanText(l.he);
     if(!ctx.kind.fast&&/קריאה לתענית|אבינו מלכנו/.test(he))return;
+    if(key==='shacharit'&&!actx.torahDay&&/קריאת התורה|קריאה לתורה|הוצאת ספר תורה/.test(he))return;
+    if((key==='shacharit'||key==='mincha')&&!actx.tachanun&&/^תחנון|^וידוי|והוא רחום|לשני וחמישי/.test(he))return;
+    if(!actx.longTachanun&&/והוא רחום|לשני וחמישי|שני וחמישי/.test(he))return;
     if(jumpWords.some(w=>he.includes(w))&&!seen.has(he)){seen.add(he);jumps.push({i:i+(S.segula!==false?1:0),he:l.he})}});
   if(S.segula!==false)jumps.unshift({i:0,he:'תפילת הסגולה'});
   return{leaves,chips:chips.map(l=>({ref:l.ref,he:l.he})),anchor,banner,title,jumps};
@@ -1741,7 +1818,7 @@ const SERVICE_KEYS=['shacharit','mincha','maariv','erev-shabbat-mincha','kabbala
 const SECTION_KEY={'שחרית':'shacharit','מנחה':'mincha','ערבית':'maariv','מוסף':'musaf',
  'קריאת שמע על המיטה':'shema-bed','תיקון חצות':'tikkun','קבלת שבת':'kabbalat'};
 window.openSiddurSection=he=>{
-  if(he==='מראה לתפילין'){openMirror();return}
+  if(he==='מראה לתפילין'){openMirror(true);return}
   const key=SECTION_KEY[he];
   if(key&&sidLeaves.length){
     if(SERVICE_KEYS.includes(key)){
@@ -1789,7 +1866,7 @@ function stopMirrorCamera(){
   const v=$('#mirrorVideo');if(v)v.srcObject=null;
 }
 window.stopMirrorCamera=stopMirrorCamera;
-window.openMirror=()=>{
+window.openMirror=autoStart=>{
   beginInPlaceScreen('reader');
   app.innerHTML=`<h1 class="section-title" style="margin-top:4px">מראה לתפילין</h1>
   <div class="mirror-wrap">
@@ -1814,6 +1891,9 @@ window.openMirror=()=>{
   </div>
   <p class="muted center small">הקו האנכי הוא מרכז המצח, והמסגרת המקווקוות מסמנת את מקום הבית של ראש. אפשר לכבות את הקווים בכל רגע.</p>`;
   window.scrollTo(0,0);
+  /* פתיחה מיידית: אותה לחיצה שפתחה את המראה גם מבקשת הרשאת מצלמה
+     ומפעילה את המצלמה הקדמית — בלי לחיצה שנייה. */
+  if(autoStart)toggleMirrorCamera();
 };
 window.toggleMirrorGuide=()=>{
   const g=$('#mirrorGuide');if(g)g.style.display=g.style.display==='none'?'':'none';
@@ -2822,7 +2902,7 @@ window.clearCache=async()=>{if(window.caches){await caches.delete('otzrot-texts-
   toast('מטמון הטקסטים נוקה')};
 
 /* About / update / share */
-const APP_VERSION={name:'1.10.5',code:23};
+const APP_VERSION={name:'1.10.6',code:24};
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/version.json';
 let pendingUpdate=null;
 /* אבחון בדיקת עדכון: נשמר במכשיר ומוצג במסך האודות. */
@@ -3182,6 +3262,7 @@ window.appBack=function(){
 
 /* Router */
 function route(fromHashChange){
+  stopMirrorCamera();
   if(compassHandler){removeEventListener('deviceorientation',compassHandler);
     removeEventListener('deviceorientationabsolute',compassHandler);compassHandler=null}
   const fullHash=currentHash();

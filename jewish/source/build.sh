@@ -37,13 +37,15 @@ echo "== add classes.dex to APK =="
 echo "== zipalign =="
 "$BT/zipalign" -f -p 4 build/app-unsigned.apk build/app-aligned.apk
 
-echo "== debug keystore + sign =="
-if [ ! -f debug.keystore ]; then
-  keytool -genkeypair -v -keystore debug.keystore -storepass "$KEYSTORE_PASS" -keypass "$KEY_PASS" \
-    -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
-    -dname "CN=Otzrot Hakodesh,O=Otzrot,C=IL" >/dev/null
-fi
-"$BT/apksigner" sign --ks debug.keystore --ks-pass "pass:$KEYSTORE_PASS" --key-pass "pass:$KEY_PASS" \
+echo "== sign with the existing local keystore (never in GitHub) =="
+# The signing keystore, its alias and passwords live only on the build
+# machine. Supply them via environment variables; nothing secret is in
+# this repository, and a fresh keystore would break in-place updates.
+: "${KEYSTORE:?set KEYSTORE to the local signing keystore path}"
+: "${KEYSTORE_PASS:?set KEYSTORE_PASS}"
+: "${KEY_ALIAS:?set KEY_ALIAS}"
+"$BT/apksigner" sign --ks "$KEYSTORE" --ks-pass "pass:$KEYSTORE_PASS" \
+  --ks-key-alias "$KEY_ALIAS" --key-pass "pass:$KEYSTORE_PASS" \
   --out build/jewish-app.apk build/app-aligned.apk
 
 echo "== verify =="

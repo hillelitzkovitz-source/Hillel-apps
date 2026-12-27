@@ -1,9 +1,9 @@
 {
- "versionCode": 23,
- "versionName": "1.10.5",
+ "versionCode": 24,
+ "versionName": "1.10.6",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
  "apkBase64": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
- "sha256": "f9b077dedd09101c91c0ea56549c019dd8658bf1ed507af33303f114865b49b9",
+ "sha256": "f9ee59fb989909bd7fb4019eee6afeecf7d67de685bce3dd1003153359cbcf52",
  "mandatory": false,
- "changelog": "תיקון עדכון: ההורדה וההתקנה מתוך האפליקציה (לא נפתח דפדפן עם base64), הערות הלכה כתומות מיושרות לשני הצדדים וארוכות מקופלות, שיר של יום רק של היום, שש/עשר זכירות וי״ג עיקרים בתוך שחרית, הלל ומוסף ביום ששייך, בלי כפילויות, מראה לתפילין עם מצלמה קדמית בתוך האפליקציה."
+ "changelog": "תיקון דחוף: תחנון ארוך (והוא רחום/אל מלך/אנשי אמונה) וקריאת התורה רק בשני וחמישי ובימים ששייכים (ראש חודש, חול המועד, יום טוב, חנוכה, פורים, תענית, שבת) בכל הנוסחים — ביום ראשון תחנון קצר בלבד בלי קריאת תורה. כפתור מראה לתפילין בולט בתחילת שחרית, פותח מיד מצלמה קדמית במסגרת כסף, בלי הקלטה."
 }
