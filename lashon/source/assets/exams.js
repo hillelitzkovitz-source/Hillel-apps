@@ -1,4 +1,4 @@
-/* לשון־פרו 1.2.3 — הכנת מבחנים, סריקה ובדיקה, הערכת תח״י */
+/* שפה יפה 1.2.3 — הכנת מבחנים, סריקה ובדיקה, הערכת תח״י */
 'use strict';
 const EXAM_SKILLS=['הבנת הנקרא','הבעה בכתב','ידע לשוני','הכתבה'];
 const Q_TYPES=['איתור מידע','הסקת מסקנות','אוצר מילים','רעיון מרכזי','דקדוק','כתיבה'];
@@ -803,7 +803,7 @@ function tahiReportHtml(s){
   }
   const mine=(state.graded||[]).filter(g=>g.studentId===s.id||g.studentName===s.name);
   if(mine.length)h+='<h2>ציוני מבחנים</h2>'+mine.map(g=>'<p><b>'+esc(g.date)+'</b> · '+esc(g.examTitle)+' — '+g.grade+'</p>').join('');
-  h+='<p class="mut small">הדוח הופק בלשון־פרו כתמיכה בשיקול הדעת המקצועי, ואינו קביעה רשמית.</p>';
+  h+='<p class="mut small">הדוח הופק בשפה יפה כתמיכה בשיקול הדעת המקצועי, ואינו קביעה רשמית.</p>';
   return h;
 }
 function tahiReport(studentId){

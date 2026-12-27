@@ -1,6 +1,6 @@
-/* לשון־פרו 1.3.0 — חיבורים וטקסטים לכיתות א׳–ו׳ ממקורות רשמיים */
+/* שפה יפה 1.3.0 — חיבורים וטקסטים לכיתות א׳–ו׳ ממקורות רשמיים */
 'use strict';
-const APP_VERSION='1.3.3', APP_VERSION_CODE=10;
+const APP_VERSION='1.4.0', APP_VERSION_CODE=11;
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/lashon/version.json';
 const LS_KEY='lashonbayit_v1';
 const LEVELS=['בסיסי','בינוני','מתקדם','חינוך מיוחד מותאם'];
@@ -107,7 +107,7 @@ function load(){
     try{const raw=localStorage.getItem(LS_KEY);if(raw)localStorage.setItem(LS_KEY+'_corrupt',raw);}catch(_){}}
   return normalizeState({});
 }
-let ui={tab:'catalog',section:'texts',grade:0,level:'',type:'',skill:'',q:'',onlyFav:false,studentId:null,promptGrade:0,bankGrade:3,dictId:'',fluId:'',grammarShow:{}};
+let ui={tab:'home',section:'texts',grade:0,level:'',type:'',skill:'',q:'',onlyFav:false,studentId:null,promptGrade:0,bankGrade:3,dictId:'',fluId:'',grammarShow:{}};
 let saveTimer=null;
 function saveNow(){try{localStorage.setItem(LS_KEY,JSON.stringify(state))}catch(e){toast('האחסון מלא — מחקי קבצים ישנים מהספרייה האישית')}}
 function save(){clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,200);}
@@ -175,7 +175,7 @@ function modalBackdrop(e){if(e.target!==e.currentTarget)return;
 function appBack(){
   const top=modalStack[modalStack.length-1];
   if(top){if(top.mandatory)return true;if(!modalGuard(top))return true;closeModal();return true;}
-  if(ui.tab!=='catalog'){setTab('catalog');return true;}
+  if(ui.tab!=='home'){setTab('home');return true;}
   return false;
 }
 window.appBack=appBack;
@@ -190,7 +190,8 @@ function render(){
   applySettings();
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===ui.tab));
   const app=$('#app');
-  if(ui.tab==='catalog')app.innerHTML=viewCatalog();
+  if(ui.tab==='home')app.innerHTML=viewHome();
+  else if(ui.tab==='catalog')app.innerHTML=viewCatalog();
   else if(ui.tab==='bundle')app.innerHTML=viewBundle();
   else if(ui.tab==='rubrics')app.innerHTML=viewRubrics();
   else if(ui.tab==='students')app.innerHTML=viewStudents();
@@ -200,6 +201,62 @@ function render(){
   if(aeId){const el=document.getElementById(aeId);
     if(el&&document.activeElement!==el){el.focus();
       if(selStart!=null&&el.setSelectionRange)try{el.setSelectionRange(selStart,selStart);}catch(e){}}}
+}
+
+
+/* ---------- בית: ספריית הכיתות + לוח העבודה + שולחן השיעור ---------- */
+function openGrade(g){ui.grade=g;ui.section='texts';setTab('catalog');}
+function continueLast(){const id=state.recent&&state.recent[0];if(!id){setTab('catalog');return;}
+  const d=docById(id);if(!d){setTab('catalog');return;}
+  if(d.embedded)openText(id);else openDoc(id);}
+function viewHome(){
+  const now=new Date(),today=now.getDay();
+  const todays=state.students.filter(s=>s.lessonDay!==''&&s.lessonDay!=null&&+s.lessonDay===today&&s.lessonTime)
+    .sort((a,b)=>String(a.lessonTime).localeCompare(String(b.lessonTime)));
+  const nl=(typeof nextLesson==='function')?nextLesson():null;
+  const hwOpen=state.students.reduce((n,s)=>n+(s.homework||[]).filter(x=>!x.done).length,0);
+  const spine=['#14555a','#c39a4a','#7a2436','#24466e','#4a6b45','#7b5a8e'];
+  const last=(state.recent&&state.recent[0])?docById(state.recent[0]):null;
+  let h='<div class="card home-hero"><h2>שלום יעל</h2><p class="mut">מה נלמד היום · יום '+DAY_NAMES[today]+' '+now.toLocaleDateString('he-IL')+'</p>'+
+   '<div class="home-checks">'+
+   '<button onclick="openGrade(0)"><span class="ck">✓</span>טקסטים לפי כיתה <span class="mut small">'+TEXTS.length+' טקסטים</span></button>'+
+   '<button onclick="setTab(\'students\')"><span class="ck">✓</span>תלמידים ושיעורים <span class="mut small">'+state.students.length+' תלמידים</span></button>'+
+   '<button onclick="setTab(\'exams\')"><span class="ck">✓</span>מבחן חדש ובדיקה <span class="mut small">מוכן</span></button>'+
+   '<button onclick="setTab(\'rubrics\')"><span class="ck">✓</span>מחוונים והערכה <span class="mut small">מוכן</span></button>'+
+   '</div></div>';
+  /* א׳ — ספריית הכיתות */
+  h+='<div class="card"><h2 class="sec-title">ספריית הכיתות</h2><p class="mut small">מדפים לפי כיתה ורמה — לחיצה פותחת את הטקסטים של הכיתה</p>'+
+   '<div class="spines">'+[1,2,3,4,5,6].map(g=>{
+     const n=TEXTS.filter(t=>t.grade===g).length;
+     return '<button class="spine" style="background:'+spine[g-1]+'" onclick="openGrade('+g+')"><span class="spine-letter">'+GRADE_NAMES[g]+'</span><span class="spine-sub">טקסטים · '+n+'</span></button>';
+   }).join('')+'</div>'+
+   '<button class="btn" style="width:100%;margin-top:12px" onclick="continueLast()">'+(last?'המשך מהשיעור האחרון: '+esc(last.title):'פתיחת הספרייה')+'</button></div>';
+  /* ב׳ — לוח העבודה */
+  h+='<div class="card"><h2 class="sec-title">לוח העבודה</h2><p class="mut small">היום, התלמידים והמשימות</p>'+
+   '<div class="today-box"><b>השיעורים היום</b>'+
+   (todays.length?todays.map(s=>'<div class="row between"><span>'+esc(s.name)+' · כיתה '+GRADE_NAMES[s.grade]+'</span><b dir="ltr">'+esc(s.lessonTime)+'</b></div>').join('')
+     :'<p class="mut small">אין שיעורים קבועים היום'+(nl?' · השיעור הבא: '+esc(nl.student.name)+', יום '+DAY_NAMES[nl.when.getDay()]+' '+nl.when.toLocaleDateString('he-IL')+' בשעה '+esc(nl.student.lessonTime):'')+'</p>')+
+   '</div><div class="tiles">'+
+   '<button onclick="setTab(\'exams\')"><span class="ck burg">✓</span>בדיקת מבחן</button>'+
+   '<button onclick="setTab(\'exams\')"><span class="ck navy">✓</span>מבחן חדש</button>'+
+   '<button onclick="setTab(\'students\')"><span class="ck gold">✓</span>דוח להורים</button>'+
+   '<button onclick="setTab(\'students\')"><span class="ck teal">✓</span>תלמידים</button>'+
+   '</div>'+
+   ((hwOpen||state.bundle.items.length)?'<div class="alert"><b>ממתין לטיפול:</b> '+
+     [hwOpen?hwOpen+' שיעורי בית פתוחים':'',state.bundle.items.length?state.bundle.items.length+' פריטים במקבץ לשיעור':''].filter(Boolean).join(' · ')+'</div>':'')+
+   '<p class="mut small">נתוני התלמידים נשמרים במכשיר בלבד.</p></div>';
+  /* ג׳ — שולחן השיעור */
+  h+='<div class="card"><h2 class="sec-title">שולחן השיעור</h2><p class="mut small">טקסט וכלים במסך אחד</p>'+
+   (last?'<div class="desk-text"><h3>'+esc(last.title)+'</h3><p class="mut small">כיתה '+GRADE_NAMES[last.grade]+' · '+esc(last.type||'')+' · '+esc(last.skill||'')+'</p>'+
+     '<div class="chips"><span class="chip">הבנת הנקרא</span><span class="chip">אוצר מילים</span><span class="chip">כתיבה</span></div></div>'
+     :'<p class="mut">בחרי טקסט מהספרייה — הוא יופיע כאן עם כלי השיעור.</p>')+
+   '<div class="tiles3">'+
+   '<button class="burg" onclick="setTab(\'bundle\')">מקבץ והדפסה</button>'+
+   '<button class="navy" onclick="setTab(\'exams\')">מבחן</button>'+
+   '<button class="teal" onclick="continueLast()">פתיחת הטקסט</button>'+
+   '</div>'+
+   '<button class="btn gold" style="width:100%;margin-top:10px" onclick="setTab(\'bundle\')">שמירת חבילת שיעור ('+state.bundle.items.length+' פריטים)</button></div>';
+  return h;
 }
 
 /* ---------- מאגר ---------- */
@@ -440,7 +497,7 @@ function printBundle(){
   let h='<div style="text-align:center;padding:28px 0"><div style="font-size:44px">📚</div>'+
    '<h1 style="font-size:34px;margin:8px 0">'+esc(b.title)+'</h1>'+
    (b.student?'<p style="font-size:20px">לתלמיד/ה: <b>'+esc(b.student)+'</b></p>':'')+
-   '<p>'+esc(b.date)+' · לשון־פרו</p></div><hr><h2>תוכן המקבץ</h2><table>'+
+   '<p>'+esc(b.date)+' · שפה יפה</p></div><hr><h2>תוכן המקבץ</h2><table>'+
    '<tr><th>#</th><th>מסמך</th><th>כיתה</th><th>סוג</th><th>מיומנות</th><th>מקור וקישור</th></tr>'+
    docs.map((d,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+esc(d.title)+'</b></td><td>'+GRADE_NAMES[d.grade]+'</td><td>'+
      esc(d.type)+'</td><td>'+esc(d.skill)+'</td><td>'+esc(d.source)+'<br><span style="font-size:11px;direction:ltr;display:inline-block">'+esc(d.url||'')+'</span></td></tr>').join('')+
@@ -785,7 +842,7 @@ function printStudentReport(id){
    '<h3>שיעורים אחרונים</h3>'+((s.lessons||[]).slice(0,8).map(l=>'<p><b>'+esc(l.date)+'</b> — '+esc(l.note)+'</p>').join('')||'<p>אין</p>')+
    '<h3>הערכות</h3>'+(fills.map(f=>{const r=rubricById(f.rubricId);
      return '<p><b>'+esc(f.date)+'</b> · '+esc(r?r.title:'')+' · '+f.total+'/'+f.max+(f.feedback?' · '+esc(f.feedback):'')+'</p>';}).join('')||'<p>אין</p>')+
-   ((s.words&&s.words.length)?'<h3>בנק מילים קשות</h3><p>'+s.words.map(w=>esc(w.word)).join(' · ')+'</p>':'')+'<p class="mut small">הופק בלשון־פרו</p>',
+   ((s.words&&s.words.length)?'<h3>בנק מילים קשות</h3><p>'+s.words.map(w=>esc(w.word)).join(' · ')+'</p>':'')+'<p class="mut small">הופק בשפה יפה</p>',
    'דוח '+s.name);
 }
 function bundleForStudent(name){
@@ -954,7 +1011,7 @@ function viewMore(){
    '<label class="btn small ghost" style="cursor:pointer">ייבוא גיבוי<input type="file" accept="application/json" hidden onchange="importBackup(this)"></label></div></div>';
 
   h+='<div class="card"><h2>אודות ועדכונים</h2>'+
-   '<p class="mut">לשון־פרו · גרסה '+APP_VERSION+'<br>'+
+   '<p class="mut">שפה יפה · גרסה '+APP_VERSION+'<br>'+
    'מקורות: <a href="#" onclick="openExternal(\'https://rama.gov.il/tools\');return false">מאגר כלי הערכה פנימיים של ראמ״ה</a> · '+
    '<a href="#" onclick="openExternal(\'https://rama.gov.il/field/language\');return false">כלי שפת־אם בראמ״ה</a>.<br>'+
    'במאגר שתי לשוניות: טקסטים מקוריים של האפליקציה לקריאה בתוכה (מותאמים לתוכנית הלימודים, לא של משרד החינוך), וקטלוג קישורים למקורות הרשמיים של ראמ״ה.</p>'+
