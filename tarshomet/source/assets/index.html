@@ -361,6 +361,7 @@ nav button.on{color:#ffe9b0;background:#ffffff1e}
     <p class="small">שיחות, הקלטות, תמלולים ומפתחות נשמרים במכשיר בלבד. תמלול חי משתמש במנוע הדיבור של המכשיר, שעלול לשלוח שמע לשרתי הספק שלו לפי הגדרות המכשיר. תמלול קובץ ושיפור סגנון שולחים את התוכן רק למנוע שהזנת לו מפתח, ורק בלחיצה שלך.</p>
     <p class="small" id="verLine"></p>
     <button class="btn ghost" style="width:100%" onclick="checkUpdate(true)">בדוק עדכון</button>
+    <button class="btn gold" style="width:100%;margin-top:10px" onclick="shareApk()">שתף את האפליקציה</button>
   </div>
 </section>
 </main>
@@ -382,7 +383,7 @@ nav button.on{color:#ffe9b0;background:#ffffff1e}
 <div class="toast" id="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VC=21, APP_VN='3.1.0';
+const APP_VC=22, APP_VN='3.1.1';
 const VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/version.json';
 let sessions=[]; try{sessions=JSON.parse(localStorage.getItem('tar_sessions')||'[]')}catch(e){sessions=[]}
 let currentId=null, stack=['home'];
@@ -1651,6 +1652,7 @@ $('openaiKey').value=localStorage.getItem('tar_openai')||'';
 $('verLine').textContent='גרסה '+APP_VN+(localStorage.getItem('tar_lastcheck')?' · בדיקת עדכון אחרונה: '+localStorage.getItem('tar_lastcheck'):'');
 if(window.AndroidBridge&&AndroidBridge.requestNotifyPermission)setTimeout(()=>AndroidBridge.requestNotifyPermission(),1500);
 checkUpdate(false);
+function shareApk(){if(window.AndroidBridge&&AndroidBridge.shareApk)AndroidBridge.shareApk();else toast('השיתוף אינו זמין בגרסה זו');}
 </script>
 </body>
 </html>
