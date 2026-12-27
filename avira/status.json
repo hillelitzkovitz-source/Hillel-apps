@@ -4,5 +4,15 @@
  "pickupClosed": false,
  "message": "ההזמנות סגורות כרגע עקב עומס / נגמר המלאי. נשמח לקבל אתכם בהמשך!",
  "reopenAt": "",
- "updatedAt": 1797849858720
+ "updatedAt": 1797849858720,
+ "soldOut": [],
+ "promo": {
+  "active": false,
+  "title": "מבצע היום",
+  "text": "",
+  "button": "להזמנה מהתפריט",
+  "from": "",
+  "until": "",
+  "updatedAt": 0
+ }
 }
