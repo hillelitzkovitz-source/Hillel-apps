@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='1.3.0',APP_VERSION_CODE=15;
+const APP_VERSION='1.3.1',APP_VERSION_CODE=16;
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/avira/version.json';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -9,7 +9,7 @@ const money=n=>'₪'+(Math.round((+n||0)*100)/100).toLocaleString('he-IL',{maxim
 let state;
 function defaultState(){return{menuVersion:MENU_VERSION,cart:[],favorites:[],orders:[],stamps:0,menu:JSON.parse(JSON.stringify(DEFAULT_MENU)),
  hours:JSON.parse(JSON.stringify(DEFAULT_HOURS)),
- settings:{deliveryFee:15,minOrder:60,adminPin:'1234',versionUrl:DEFAULT_VERSION_URL,coupons:[]},
+ settings:{deliveryFee:15,minOrder:60,adminPin:'1234',adminTotpSecret:'',adminTotpEnabled:false,versionUrl:DEFAULT_VERSION_URL,coupons:[]},
  customer:{name:'',phone:'',address:''}};}
 function normalizeState(raw){
  const d=defaultState();if(!raw||typeof raw!=='object')return d;
@@ -31,6 +31,7 @@ function normalizeState(raw){
  if(raw.settings&&typeof raw.settings==='object'){const r=raw.settings;
   d.settings.deliveryFee=Math.max(0,+r.deliveryFee||0);d.settings.minOrder=Math.max(0,+r.minOrder||0);
   if(typeof r.adminPin==='string'&&r.adminPin.length>=4)d.settings.adminPin=r.adminPin;
+  if(typeof r.adminTotpSecret==='string'&&/^[A-Z2-7]{16,64}$/.test(r.adminTotpSecret)){d.settings.adminTotpSecret=r.adminTotpSecret;d.settings.adminTotpEnabled=r.adminTotpEnabled===true;}
   if(typeof r.versionUrl==='string'&&r.versionUrl)d.settings.versionUrl=r.versionUrl;
   if(Array.isArray(r.coupons))d.settings.coupons=r.coupons.filter(c=>c&&c.code)
    .map(c=>({code:String(c.code).toUpperCase(),percent:Math.min(90,Math.max(0,+c.percent||0))})).filter(c=>c.percent>0);}
@@ -46,7 +47,7 @@ function load(){try{state=normalizeState(JSON.parse(localStorage.getItem('avira1
 function save(){try{localStorage.setItem('avira1',JSON.stringify(state));}catch(e){}}
 load();
 let curCat='הכל',adminUnlocked=false,appliedCoupon=state.appliedCoupon||null,orderType=state.orderType||'delivery',curScr='home';
-let cartForm={};let adminFails=0,adminLockUntil=0;
+let cartForm={};let adminFails=0,adminLockUntil=0,pendingAdminUntil=0,pendingTotpSecret='';
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add('hidden'),2600);
  if(window.AndroidBridge&&AndroidBridge.vibrate)AndroidBridge.vibrate(25);}
 function setManager(on){adminUnlocked=!!on;document.body.classList.toggle('manager',adminUnlocked);
@@ -528,16 +529,27 @@ function shareApp(){
 function renderAdmin(){
  const el=$('#adminCard');if(!el)return;
  if(!adminUnlocked){
+  if(state.settings.adminTotpEnabled&&Date.now()<pendingAdminUntil){
+   el.innerHTML='<h3>🔐 אימות דו־שלבי</h3><p class="note">הזינו את הקוד בן 6 הספרות מאפליקציית המאמת.</p>'+
+   '<div class="row"><input id="adminTotp" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">'+
+   '<button class="btn small" style="flex:0 0 auto" onclick="verifyAdminTotp()">אמת וכניסה</button></div>'+
+   '<button class="btn ghost small" style="margin-top:10px" onclick="pendingAdminUntil=0;renderAdmin()">ביטול</button>';
+   return;
+  }
   el.innerHTML='<h3>🔐 מצב מנהל</h3><p class="note">לקוחות לא רואים את עמדת ההזמנות והמדפסות. כניסה בקוד פותחת ניהול, מלאי, מבצעים ועמדה.</p>'+
   '<div class="row"><input id="adminPin" dir="ltr" type="password" inputmode="numeric" placeholder="קוד ניהול">'+
   '<button class="btn small" style="flex:0 0 auto" onclick="unlockAdmin()">כניסה</button></div>';
   return;
  }
  const s=state.settings;
- el.innerHTML='<h3>🔐 עמדת מנהל</h3><p class="note">הזמנות ומדפסות בלשונית ״עמדה״ · מלאי ומבצעים כאן. מעבר למסך לקוח נועל את הניהול.</p><div class="row"><button class="btn small" onclick="go(\'station\')">🧾 לעמדת ההזמנות והמדפסות</button></div>'+(window.closureAdminHtml?closureAdminHtml():'')+
+ el.innerHTML='<h3>🔐 עמדת מנהל</h3><p class="note">הזמנות ומדפסות בלשונית ״עמדה״ · מלאי ומבצעים כאן. מעבר למסך לקוח נועל את הניהול.</p>'+
+ '<div style="border:2px solid var(--gold,#c9a227);border-radius:14px;padding:14px;margin:12px 0"><h3 style="margin:0 0 8px">שינוי קוד ניהול</h3>'+
+ '<label class="f">קוד ניהול חדש</label><input id="newAdminPin" dir="ltr" type="password" inputmode="numeric" autocomplete="new-password" placeholder="לפחות 4 ספרות">'+
+ '<label class="f">אישור קוד חדש</label><input id="newAdminPin2" dir="ltr" type="password" inputmode="numeric" autocomplete="new-password" placeholder="הזינו שוב">'+
+ '<button class="btn" style="width:100%;margin-top:12px" onclick="changeAdminPin()">שנה קוד ניהול</button></div>'+totpAdminHtml()+
+ '<div class="row"><button class="btn small" onclick="go(\'station\')">🧾 לעמדת ההזמנות והמדפסות</button></div>'+(window.closureAdminHtml?closureAdminHtml():'')+
  '<div class="row"><div><label class="f">דמי משלוח ₪</label><input id="admFee" type="number" value="'+s.deliveryFee+'"></div>'+
- '<div><label class="f">מינימום משלוח ₪</label><input id="admMin" type="number" value="'+s.minOrder+'"></div>'+
- '<div><label class="f">קוד ניהול חדש</label><input id="admPin" dir="ltr" inputmode="numeric" placeholder="השאר ריק בלי שינוי"></div></div>'+
+ '<div><label class="f">מינימום משלוח ₪</label><input id="admMin" type="number" value="'+s.minOrder+'"></div></div>'+
  '<label class="f">קופונים (קוד:אחוז, מופרדים בפסיק)</label><input id="admCoupons" placeholder="AVIRA10:10" value="'+
  esc((s.coupons||[]).map(c=>c.code+':'+c.percent).join(', '))+'">'+
  '<h3 style="margin-top:18px">שעות פתיחה</h3>'+
@@ -556,17 +568,75 @@ function renderAdmin(){
  '<div class="row" style="margin-top:10px"><button class="btn ghost" onclick="if(confirm(\'לאפס תפריט ושעות לברירת המחדל?\')){state.menu=JSON.parse(JSON.stringify(DEFAULT_MENU));state.hours=JSON.parse(JSON.stringify(DEFAULT_HOURS));save();renderAdmin();toast(\'אופס\')}">איפוס תפריט ושעות</button>'+
  '<button class="btn ghost" onclick="setManager(false);renderAdmin()">יציאה מניהול (חזרה למצב לקוח)</button></div>';
 }
+function adminFail(msg){if(++adminFails>=5){adminFails=0;adminLockUntil=Date.now()+60000;pendingAdminUntil=0;toast('יותר מדי ניסיונות — הניהול ננעל לדקה');renderAdmin();}else toast(msg);}
+function finishAdminUnlock(){adminFails=0;pendingAdminUntil=0;setManager(true);renderAdmin();toast('ברוך הבא לניהול ✓ העמדה והמדפסות פתוחות עכשיו');if(window.__pendingStation){window.__pendingStation=false;go('station');}}
 function unlockAdmin(){
  if(Date.now()<adminLockUntil){toast('יותר מדי ניסיונות — נסו שוב בעוד דקה');return;}
- if($('#adminPin').value===state.settings.adminPin){adminFails=0;setManager(true);renderAdmin();toast('ברוך הבא לניהול ✓ העמדה והמדפסות פתוחות עכשיו');if(window.__pendingStation){window.__pendingStation=false;go('station');}}
- else{if(++adminFails>=5){adminFails=0;adminLockUntil=Date.now()+60000;toast('יותר מדי ניסיונות — הניהול ננעל לדקה');}
-  else toast('קוד שגוי');}
+ if($('#adminPin').value!==state.settings.adminPin){adminFail('קוד שגוי');return;}
+ if(state.settings.adminTotpEnabled){pendingAdminUntil=Date.now()+120000;renderAdmin();const i=$('#adminTotp');if(i)i.focus();return;}
+ finishAdminUnlock();
+}
+async function verifyAdminTotp(){
+ if(Date.now()<adminLockUntil){toast('יותר מדי ניסיונות — נסו שוב בעוד דקה');return;}
+ if(Date.now()>=pendingAdminUntil){toast('האימות פג — הזינו שוב קוד ניהול');renderAdmin();return;}
+ if(await totpVerify(state.settings.adminTotpSecret,$('#adminTotp').value))finishAdminUnlock();
+ else adminFail('קוד מאמת שגוי');
+}
+/* TOTP (RFC 6238) — secret stays on this device only */
+function base32Encode(bytes){const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let bits=0,val=0,out='';for(const b of bytes){val=(val<<8)|b;bits+=8;while(bits>=5){out+=A[(val>>>(bits-5))&31];bits-=5;}}if(bits>0)out+=A[(val<<(5-bits))&31];return out;}
+function base32Decode(str){const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let bits=0,val=0;const out=[];for(const c of String(str).toUpperCase().replace(/[^A-Z2-7]/g,'')){val=(val<<5)|A.indexOf(c);bits+=5;if(bits>=8){out.push((val>>>(bits-8))&255);bits-=8;}}return new Uint8Array(out);}
+async function totpCode(secret,counter){
+ const key=await crypto.subtle.importKey('raw',base32Decode(secret),{name:'HMAC',hash:'SHA-1'},false,['sign']);
+ const msg=new ArrayBuffer(8);new DataView(msg).setUint32(4,counter>>>0);
+ const sig=new Uint8Array(await crypto.subtle.sign('HMAC',key,msg));
+ const o=sig[19]&15;const code=((sig[o]&127)<<24)|((sig[o+1]&255)<<16)|((sig[o+2]&255)<<8)|(sig[o+3]&255);
+ return String(code%1000000).padStart(6,'0');
+}
+async function totpVerify(secret,code){
+ code=String(code||'').replace(/\D/g,'');if(code.length!==6||!secret)return false;
+ const counter=Math.floor(Date.now()/30000);
+ for(const d of[-1,0,1])if(await totpCode(secret,counter+d)===code)return true;
+ return false;
+}
+function totpAdminHtml(){
+ const box='border:2px solid var(--gold,#c9a227);border-radius:14px;padding:14px;margin:12px 0';
+ if(state.settings.adminTotpEnabled)return '<div style="'+box+'"><h3 style="margin:0 0 8px">אימות דו־שלבי פעיל ✓</h3>'+
+  '<p class="note">בנוסף לקוד הניהול נדרש קוד מאפליקציית מאמת (Google Authenticator וכדומה).</p>'+
+  '<label class="f">קוד מאמת נוכחי לכיבוי</label><input id="totpOffCode" dir="ltr" inputmode="numeric" maxlength="6" placeholder="123456">'+
+  '<button class="btn ghost" style="width:100%;margin-top:12px" onclick="disableTotp()">כבה אימות דו־שלבי</button></div>';
+ if(pendingTotpSecret)return '<div style="'+box+'"><h3 style="margin:0 0 8px">הפעלת אימות דו־שלבי</h3>'+
+  '<p class="note">הוסיפו חשבון ידני באפליקציית המאמת עם המפתח הזה, ואז הזינו את הקוד שהיא מציגה. שמרו את המפתח במקום בטוח — בלעדיו לא ניתן להיכנס לניהול.</p>'+
+  '<p dir="ltr" style="font-family:monospace;font-size:18px;letter-spacing:2px;text-align:center;word-break:break-all">'+pendingTotpSecret.replace(/(.{4})/g,'$1 ')+'</p>'+
+  '<label class="f">קוד מהמאמת</label><input id="totpOnCode" dir="ltr" inputmode="numeric" maxlength="6" placeholder="123456">'+
+  '<button class="btn" style="width:100%;margin-top:12px" onclick="enableTotp()">אמת והפעל</button>'+
+  '<button class="btn ghost" style="width:100%;margin-top:8px" onclick="pendingTotpSecret=\'\';renderAdmin()">ביטול</button></div>';
+ return '<div style="'+box+'"><h3 style="margin:0 0 8px">אימות דו־שלבי</h3>'+
+  '<p class="note">שכבת הגנה נוספת: קוד ניהול + קוד משתנה מאפליקציית מאמת.</p>'+
+  '<button class="btn" style="width:100%" onclick="startTotpSetup()">הפעל אימות דו־שלבי</button></div>';
+}
+function startTotpSetup(){const b=new Uint8Array(20);crypto.getRandomValues(b);pendingTotpSecret=base32Encode(b);renderAdmin();}
+async function enableTotp(){
+ if(!pendingTotpSecret)return;
+ if(!(await totpVerify(pendingTotpSecret,$('#totpOnCode').value))){toast('קוד מאמת שגוי — לא הופעל');return;}
+ state.settings.adminTotpSecret=pendingTotpSecret;state.settings.adminTotpEnabled=true;pendingTotpSecret='';save();renderAdmin();
+ toast('אימות דו־שלבי הופעל ✓');
+}
+async function disableTotp(){
+ if(!(await totpVerify(state.settings.adminTotpSecret,$('#totpOffCode').value))){toast('קוד מאמת שגוי — לא כובה');return;}
+ state.settings.adminTotpSecret='';state.settings.adminTotpEnabled=false;save();renderAdmin();
+ toast('אימות דו־שלבי כובה');
+}
+function changeAdminPin(){
+ const pin=$('#newAdminPin').value.trim(),pin2=$('#newAdminPin2').value.trim();
+ if(pin.length<4){toast('קוד ניהול חייב 4 תווים לפחות');return;}
+ if(pin!==pin2){toast('הקודים אינם תואמים');return;}
+ state.settings.adminPin=pin;save();$('#newAdminPin').value='';$('#newAdminPin2').value='';
+ toast('קוד הניהול שונה ✓ במכשיר זה בלבד');
 }
 function saveAdmin(){
  const s=state.settings;
  s.deliveryFee=Math.max(0,+$('#admFee').value||0);
  s.minOrder=Math.max(0,+$('#admMin').value||0);
- const pin=$('#admPin').value.trim();if(pin){if(pin.length<4){toast('קוד ניהול חייב 4 תווים לפחות — לא נשמר');return;}s.adminPin=pin;}
  s.coupons=$('#admCoupons').value.split(',').map(x=>x.trim()).filter(Boolean).map(x=>{
   const[code,p]=x.split(':');return{code:(code||'').trim().toUpperCase(),percent:Math.min(90,Math.max(0,+p||0))};})
   .filter(c=>c.code&&c.percent>0);
@@ -582,7 +652,7 @@ function saveAdmin(){
  save();if(window.syncSoldOut)syncSoldOut();renderOpenBadge();toast('השינויים נשמרו ✓ מוצר שנסגר נעלם אצל לקוחות במכשיר זה; לפרסום לכולם לחצו ״פרסם מצב לכל הלקוחות״');
 }
 function exportBackup(){
- const copy=JSON.parse(JSON.stringify(state));delete copy.settings.adminPin;
+ const copy=JSON.parse(JSON.stringify(state));delete copy.settings.adminPin;delete copy.settings.adminTotpSecret;delete copy.settings.adminTotpEnabled;
  const text=JSON.stringify(copy,null,2);
  if(window.AndroidBridge&&AndroidBridge.downloadText){AndroidBridge.downloadText('avira-backup.json',text,'application/json');toast('בחרו לאן לשמור את הגיבוי (בלי קוד הניהול)');return;}
  const blob=new Blob([text],{type:'application/json'});
@@ -594,7 +664,7 @@ document.addEventListener('change',e=>{
  const r=new FileReader();
  r.onload=()=>{try{const s=JSON.parse(r.result);
    if(!s||!Array.isArray(s.menu))throw new Error('bad');
-   const keepPin=state.settings.adminPin;state=normalizeState(s);state.settings.adminPin=keepPin;
+   const keepPin=state.settings.adminPin,keepTotp=state.settings.adminTotpSecret,keepTotpOn=state.settings.adminTotpEnabled;state=normalizeState(s);state.settings.adminPin=keepPin;state.settings.adminTotpSecret=keepTotp;state.settings.adminTotpEnabled=keepTotpOn;
    appliedCoupon=state.appliedCoupon;orderType=state.orderType;cartForm=null;
    save();renderMore();renderOpenBadge();toast('הגיבוי יובא ✓');}
   catch(err){toast('קובץ גיבוי לא תקין');}};
