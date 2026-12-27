@@ -38,7 +38,7 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
 /**
- * שווה shell: a WebView over assets/index.html plus the window.Android
+ * קנייה חכמה shell: a WebView over assets/index.html plus the window.Android
  * bridge. Feed downloads/parsing run natively in FeedClient (the chain
  * servers do not send CORS headers, and cerberus needs a cookie session).
  *
@@ -72,7 +72,7 @@ public class MainActivity extends Activity {
                     java.io.File src = new java.io.File(getApplicationInfo().sourceDir);
                     java.io.File dir = new java.io.File(getCacheDir(), "shared");
                     if (!dir.exists()) dir.mkdirs();
-                    String name = "Shaveh" + (version == null || version.isEmpty()
+                    String name = "KniyaHachama" + (version == null || version.isEmpty()
                             ? "" : "-" + version) + ".apk";
                     java.io.File dst = new java.io.File(dir, name);
                     try (java.io.FileInputStream in = new java.io.FileInputStream(src);
@@ -87,10 +87,10 @@ public class MainActivity extends Activity {
                             Intent i = new Intent(Intent.ACTION_SEND);
                             i.setType("application/vnd.android.package-archive");
                             i.putExtra(Intent.EXTRA_STREAM, uri);
-                            i.putExtra(Intent.EXTRA_SUBJECT, "שווה");
+                            i.putExtra(Intent.EXTRA_SUBJECT, "קנייה חכמה");
                             i.putExtra(Intent.EXTRA_TEXT,
-                                    "שווה — קובץ התקנה. פתחו והתקינו.");
-                            i.setClipData(android.content.ClipData.newRawUri("שווה", uri));
+                                    "קנייה חכמה — קובץ התקנה. פתחו והתקינו.");
+                            i.setClipData(android.content.ClipData.newRawUri("קנייה חכמה", uri));
                             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                             startActivity(Intent.createChooser(i, "שתף את האפליקציה"));
                         } catch (Exception e) {
@@ -108,8 +108,8 @@ public class MainActivity extends Activity {
             try {
                 Intent i = new Intent(Intent.ACTION_SEND);
                 i.setType("text/plain");
-                i.putExtra(Intent.EXTRA_SUBJECT, "שווה");
-                i.putExtra(Intent.EXTRA_TEXT, "שווה — קישור עדכון רשמי: https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/prices/version.json");
+                i.putExtra(Intent.EXTRA_SUBJECT, "קנייה חכמה");
+                i.putExtra(Intent.EXTRA_TEXT, "קנייה חכמה — קישור עדכון רשמי: https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/prices/version.json");
                 startActivity(Intent.createChooser(i, "שתף את האפליקציה"));
             } catch (Exception e) {
                 Toast.makeText(MainActivity.this, "השיתוף נכשל", Toast.LENGTH_SHORT).show();
@@ -130,7 +130,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void notify(String title, String body) {
             PriceCheckJobService.showNotification(MainActivity.this,
-                    title == null ? "שווה" : title, body == null ? "" : body);
+                    title == null ? "קנייה חכמה" : title, body == null ? "" : body);
         }
 
         @JavascriptInterface
@@ -353,7 +353,7 @@ public class MainActivity extends Activity {
                 // Hebrew rationale first, then the system permission dialog.
                 new AlertDialog.Builder(MainActivity.this)
                         .setTitle("סריקת ברקוד")
-                        .setMessage("כדי לסרוק ברקוד של מוצר, שווה צריכה גישה למצלמה. "
+                        .setMessage("כדי לסרוק ברקוד של מוצר, קנייה חכמה צריכה גישה למצלמה. "
                                 + "התמונה לא נשמרת ולא נשלחת לשום מקום — הזיהוי נעשה במכשיר עצמו. "
                                 + "תמיד אפשר גם להקליד את הברקוד ידנית.")
                         .setPositiveButton("המשך", (d, w) -> {
@@ -676,8 +676,8 @@ public class MainActivity extends Activity {
             // Permanently denied: offer the app settings page directly.
             new AlertDialog.Builder(this)
                     .setTitle("הרשאת מצלמה חסומה")
-                    .setMessage("הרשאת המצלמה חסומה לשווה. אפשר לאפשר אותה בהגדרות ← "
-                            + "אפליקציות ← שווה ← הרשאות ← מצלמה. "
+                    .setMessage("הרשאת המצלמה חסומה לקנייה חכמה. אפשר לאפשר אותה בהגדרות ← "
+                            + "אפליקציות ← קנייה חכמה ← הרשאות ← מצלמה. "
                             + "בינתיים אפשר להקליד את הברקוד ידנית.")
                     .setPositiveButton("פתח הגדרות", (d, w) -> {
                         try {
