@@ -1,8 +1,8 @@
 {
- "versionCode": 7,
- "versionName": "1.0.6",
- "changelog": "חותם 1.0.6: התראת עדכון בשורת המשימות גם בלי לפתוח את האפליקציה — בדיקה חסכונית בסוללה פעם בכמה שעות, פעם אחת לכל גרסה.",
+ "versionCode": 8,
+ "versionName": "1.0.7",
+ "changelog": "שיפור ממשק ותיקוני יציבות.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/kashrut/kashrut-app.apk.b64",
- "sha256": "13848bc8cf9aa2cd65fbc4a133967894027d343506bf0a8bce3706efb310f5e1",
+ "sha256": "de5a59648ad37337a860d6606a11c8670c677088a58aaeadb02bfb9dd4683664",
  "mandatory": false
 }
