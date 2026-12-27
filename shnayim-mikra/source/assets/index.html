@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>שניים מקרא ואחד תרגום</title>
 <style>
+@font-face{font-family:"NotoSerifHebrew";src:url("fonts/NotoSerifHebrew-Regular.ttf");font-weight:400}
+@font-face{font-family:"NotoSerifHebrew";src:url("fonts/NotoSerifHebrew-Bold.ttf");font-weight:700}
 :root{--bg:#070b16;--bg2:#0d1526;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--ink:#eef2ff;--muted:#9aa7c2;--gold:#e8c268;--gold2:#f6dc9a;--line:rgba(232,194,104,.22);--accent:#7dd3fc;--ok:#34d399;--hl:rgba(232,194,104,.18)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;padding:0;color:var(--ink);font-family:system-ui,"Segoe UI",Arial,sans-serif;background:radial-gradient(900px 500px at 85% -5%,rgba(56,89,199,.45),transparent 60%),radial-gradient(700px 450px at 0% 15%,rgba(14,116,144,.35),transparent 55%),linear-gradient(180deg,var(--bg2),var(--bg));min-height:100vh}
 header{position:sticky;top:0;z-index:30;padding:16px 18px 13px;background:rgba(7,11,22,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
@@ -66,6 +68,29 @@ small{color:var(--muted);line-height:1.65}
 .scrollctl .spd{color:var(--muted);font-size:.88rem;font-weight:700}
 .foot{font-size:.84rem;color:var(--muted);line-height:1.75}
 h2{margin:4px 0 12px;font-size:1.2rem}
+.scopeTabs .tab{font-size:.9rem;padding:8px 13px}
+#versesWrap{max-height:64vh;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:20px;scrollbar-width:thin}
+#versesWrap .card{margin-bottom:0}
+#verses:has(.sefer){padding:8px;background:none;border:0;box-shadow:none}
+.readctl{position:sticky;top:76px;z-index:20}
+.verseNav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.verseNav .cnt{color:var(--muted);font-weight:800;font-size:.92rem;text-align:center}
+.aliyahHead{color:var(--gold);font-weight:900;font-size:1.08rem;margin:20px 4px 4px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.aliyahHead:first-child{margin-top:2px}
+/* tikkun korim: sefer Torah columns */
+.sefer{background:linear-gradient(180deg,#f7ecc9,#efdfae 55%,#e9d69c);color:#241a0d;border:1px solid #b98f3e;border-radius:10px;padding:0;box-shadow:inset 0 0 46px rgba(146,104,32,.28),0 14px 34px rgba(0,0,0,.4);overflow:hidden}
+.seferTop{background:linear-gradient(180deg,#6d4c1e,#54390f);color:#f6dc9a;text-align:center;font-weight:900;padding:9px 10px;font-size:.95rem;letter-spacing:.02em}
+.seferCols{display:grid;grid-template-columns:1fr 1fr;direction:rtl}
+.seferCols.one{grid-template-columns:1fr}
+.amud{padding:16px 15px 20px;border-inline-start:1px solid rgba(146,104,32,.45);background:repeating-linear-gradient(180deg,transparent 0,transparent calc(1.95em - 1px),rgba(146,104,32,.07) calc(1.95em - 1px),rgba(146,104,32,.07) 1.95em)}
+.amud:first-child{border-inline-start:0}
+.amud .amudLbl{text-align:center;color:#8a6420;font-weight:900;font-size:.8rem;border-bottom:2px solid rgba(146,104,32,.5);padding-bottom:6px;margin-bottom:12px}
+.stamText{font-family:"NotoSerifHebrew",Georgia,serif;font-weight:700;text-align:justify;line-height:1.95;letter-spacing:.015em;word-spacing:.06em}
+.menukadText{font-family:"NotoSerifHebrew",Georgia,serif;text-align:justify;line-height:1.95;color:#3d2c14}
+.petucha{display:block;height:.55em}
+.setuma{display:inline-block;width:2.2em}
+.seferNote{color:#6d5320;font-size:.82rem;line-height:1.7;padding:10px 14px;border-top:1px solid rgba(146,104,32,.4)}
+@media(max-width:560px){.amud{padding:13px 10px 16px}}
 </style>
 </head>
 <body>
@@ -127,17 +152,22 @@ h2{margin:4px 0 12px;font-size:1.2rem}
       <button class="tab" data-mode="taamim">קריאה עם טעמים</button>
       <button class="tab" data-mode="tikkun">תיקון קוראים</button>
     </div>
+    <div class="tabs scopeTabs" id="scopeTabs">
+      <button class="tab" data-scope="verse">פסוק־פסוק</button>
+      <button class="tab on" data-scope="aliyah">עלייה־עלייה</button>
+      <button class="tab" data-scope="full">כל הפרשה</button>
+    </div>
     <div class="aliyot" id="aliyot"></div>
-    <div class="card scrollctl" style="padding:12px 16px">
-      <button class="btn" id="scrollBtn">גלילה אוטומטית</button>
+    <div class="card scrollctl readctl" style="padding:12px 16px">
+      <button class="btn" id="scrollBtn">התחל קריאה</button>
       <button class="btn sec" id="scrollStop">עצור</button>
       <span class="spd">קצב הקריאה שלך</span>
       <button class="btn sec" id="spdDown" aria-label="האט">−</button>
       <input type="range" id="scrollSpeed" min="4" max="90" step="2" value="26">
       <button class="btn sec" id="spdUp" aria-label="המהר">+</button>
-      <small id="spdLbl"></small><span class="spd">גודל תיקון קוראים</span><input type="range" id="tikkunSize" min="70" max="130" step="5" value="100">
+      <small id="spdLbl"></small><span id="tikkunSizeWrap" style="display:none;align-items:center;gap:9px"><span class="spd">גודל תיקון קוראים</span><input type="range" id="tikkunSize" min="70" max="130" step="5" value="100"></span>
     </div>
-    <div class="card" id="verses"></div>
+    <div id="versesWrap"><div class="card" id="verses"></div></div>
     <div class="card">
       <button class="btn" id="markAliyah" style="width:100%">סמן עלייה זו: מקרא פעמיים + תרגום</button>
       <button class="btn sec" id="clearAliyah" style="width:100%;margin-top:8px">נקה סימון עלייה זו</button>
@@ -153,7 +183,7 @@ h2{margin:4px 0 12px;font-size:1.2rem}
       <div class="row"><span>גופן</span>
         <select id="fontFam" style="width:auto"><option value="serif">ספרי (סריף)</option><option value="sans">נקי</option></select></div>
       <div class="row"><span>הצג אונקלוס מתחת לכל פסוק</span><input type="checkbox" id="showOnk" checked></div>
-      <div class="row"><span>ניקוד וטעמים בתיקון קוראים</span><input type="checkbox" id="tikkunNiqqud"></div>
+      <div class="row"><span>עמודת מנוקד עם טעמים בתיקון קוראים</span><input type="checkbox" id="tikkunMenukad" checked></div>
       <div class="row"><span>לוח פרשות</span>
         <select id="diaspora" style="width:auto"><option value="on">ארץ ישראל</option><option value="off">חו״ל</option></select></div>
       <div class="row"><span>פרשת השבוע</span><small>מתעדכנת אוטומטית לפי לוח השנה, בלי אינטרנט</small></div>
@@ -169,7 +199,7 @@ h2{margin:4px 0 12px;font-size:1.2rem}
     </div>
     <div class="card">
       <h2>אודות ועדכונים</h2>
-      <div class="row"><span>גרסה</span><b>ב׳.ב׳</b></div>
+      <div class="row"><span>גרסה</span><b>ב׳.ג׳</b></div>
       <div class="row"><span id="upd">בדיקת עדכון אחרונה: טרם</span><button class="btn sec" id="updBtn">בדוק עדכון</button></div>
       <div class="row"><span>התראת עדכון ברקע (חסכונית, בלי לזלול סוללה)</span><button class="btn sec" id="notifyBtn">אפשר התראות</button></div>
       <p><small>התראת הרקע עובדת אחרי התקנת גרסה זו ומתן הרשאת התראות. היא בודקת רק אם יצאה גרסה חדשה, בערך כל שש שעות ורק כשהסוללה לא חלשה.</small></p>
@@ -194,9 +224,9 @@ const $=id=>document.getElementById(id);
 const BOOKS=[["Genesis","בראשית"],["Exodus","שמות"],["Leviticus","ויקרא"],["Numbers","במדבר"],["Deuteronomy","דברים"]];
 const BOOK_HE=Object.fromEntries(BOOKS);
 const ALIYAH_NAMES=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שביעי","מפטיר"];
-let TORAH=null,PARSHIYOT=[],SCHEDULE={},curPar=null,curAliyah="1",mode="shnayim",viewStack=["home"];
+let TORAH=null,PARSHIYOT=[],SCHEDULE={},curPar=null,curAliyah="1",mode="shnayim",scope="aliyah",verseIdx=0,viewStack=["home"];
 let prog={}; try{prog=JSON.parse(localStorage.getItem("sm2-prog")||"{}")}catch(e){}
-let set={fontSize:"1.5",fontFam:"serif",showOnk:true,tikkunNiqqud:false,diaspora:"on",progressNotify:true,tikkunScale:1};
+let set={fontSize:"1.5",fontFam:"serif",showOnk:true,tikkunNiqqud:false,diaspora:"on",progressNotify:true,tikkunScale:1,tikkunMenukad:true};
 try{Object.assign(set,JSON.parse(localStorage.getItem("sm2-set")||"{}"))}catch(e){}
 let lastPos=null; try{lastPos=JSON.parse(localStorage.getItem("sm2-last")||"null")}catch(e){}
 const saveProg=()=>{try{localStorage.setItem("sm2-prog",JSON.stringify(prog))}catch(e){}};
@@ -372,16 +402,21 @@ function openPar(num,aliyah){
   const par=PARSHIYOT.find(p=>p.num===num); if(par)openParObj(par,aliyah);
 }
 function openParObj(par,aliyah){
-  curPar=par; curAliyah=aliyah&&par.aliyot[aliyah]?aliyah:"1";
+  curPar=par; curAliyah=aliyah&&par.aliyot[aliyah]?aliyah:"1"; verseIdx=0; stopScroll();
   lastPos={num:par.num,aliyah:curAliyah};
   try{localStorage.setItem("sm2-last",JSON.stringify(lastPos))}catch(e){}
   renderReader(); showView("reader");
 }
 $("rBack").onclick=()=>{renderParList();renderCont();showView("home")};
 document.querySelectorAll("#modeTabs .tab").forEach(t=>t.onclick=()=>{
-  mode=t.dataset.mode;
+  mode=t.dataset.mode; stopScroll();
   document.querySelectorAll("#modeTabs .tab").forEach(x=>x.classList.toggle("on",x===t));
   renderVerses();
+});
+document.querySelectorAll("#scopeTabs .tab").forEach(t=>t.onclick=()=>{
+  scope=t.dataset.scope; stopScroll(); verseIdx=0;
+  document.querySelectorAll("#scopeTabs .tab").forEach(x=>x.classList.toggle("on",x===t));
+  renderReader();
 });
 
 function aliyahKeys(){return Object.keys(curPar.aliyot).sort((a,b)=>(a==="M"?9:+a)-(b==="M"?9:+b))}
@@ -397,8 +432,13 @@ function renderReader(){
     return '<button class="aliyah'+(k===curAliyah?" on":"")+'" data-k="'+k+'">'+nm+
       '<span class="p">'+heNum(done)+" מתוך "+heNum(vs.length)+" פסוקים</span></button>";
   }).join("");
+  $("aliyot").style.display=scope==="full"?"none":"flex";
+  $("markAliyah").textContent=scope==="full"?"סמן את כל הפרשה: מקרא פעמיים + תרגום":
+    scope==="verse"?"סמן פסוק זה: מקרא פעמיים + תרגום":"סמן עלייה זו: מקרא פעמיים + תרגום";
+  $("clearAliyah").textContent=scope==="full"?"נקה סימון כל הפרשה":
+    scope==="verse"?"נקה סימון פסוק זה":"נקה סימון עלייה זו";
   document.querySelectorAll(".aliyah").forEach(b=>b.onclick=()=>{
-    curAliyah=b.dataset.k; stopPlay();
+    curAliyah=b.dataset.k; verseIdx=0; stopPlay();
     lastPos={num:curPar.num,aliyah:curAliyah};
     try{localStorage.setItem("sm2-last",JSON.stringify(lastPos))}catch(e){}
     renderReader();
@@ -406,84 +446,146 @@ function renderReader(){
   renderVerses();
 }
 function fontStyle(){return "font-size:"+set.fontSize+"rem;"+(set.fontFam==="sans"?"font-family:system-ui,Arial,sans-serif":"")}
-function tikkunStyle(){const fs=Math.min(1.35,parseFloat(set.fontSize)*0.72*(set.tikkunScale||1));return "font-size:"+fs+"rem;"+(set.fontFam==="sans"?"font-family:system-ui,Arial,sans-serif":"")}
-function renderVerses(){
+function tikkunStyle(){const fs=Math.min(1.2,parseFloat(set.fontSize)*0.66*(set.tikkunScale||1));return "font-size:"+fs+"rem;"+(set.fontFam==="sans"?"font-family:system-ui,Arial,sans-serif":"")}
+function scopeVerses(){
+  if(scope==="full")return parVerses(curPar);
   const vs=versesOf(curPar.aliyot[curAliyah]);
+  if(scope==="verse"){verseIdx=Math.max(0,Math.min(verseIdx,vs.length-1));return vs.slice(verseIdx,verseIdx+1)}
+  return vs;
+}
+function stamOf(v){
+  // sefer Torah column: no nikud, no taamim, no sof-pasuk; petucha/setuma as spacing
+  return esc(stripMarks(v.mikra))
+    .replace(/\{פ\}/g,'<span class="petucha"></span>')
+    .replace(/\{ס\}/g,'<span class="setuma"></span>');
+}
+function renderVerses(){
+  const wrap=$("versesWrap"); const keepTop=wrap?wrap.scrollTop:0;
+  $("tikkunSizeWrap").style.display=mode==="tikkun"?"inline-flex":"none";
+  const vs=scopeVerses();
   if(mode==="tikkun"){
-    const rows=vs.map(v=>{
-      const stam=stripMarks(v.mikra.replace(/\{(פ|ס)\}/g," {$1} "));
-      return '<div class="tk-row" data-key="'+v.key+'"><div class="tk-ref">'+BOOK_HE[v.book]+" פרק "+heNum(v.ch)+" פסוק "+heNum(v.v)+'</div>'+
-        '<div class="tk-stam" style="'+tikkunStyle()+'">'+esc(stam)+'</div>'+
-        '<div class="tk-menukad" style="'+tikkunStyle()+'">'+esc(v.mikra)+'</div></div>';
-    }).join("");
-    $("verses").innerHTML='<div class="tikkun"><div class="tk-head"><span>ספר תורה · בלי ניקוד ובלי טעמים</span><span>מנוקד עם טעמים</span></div>'+rows+"</div>"+
-      '<p><small>תיקון קוראים: מימין אותיות סת״ם בלבד כמו בספר תורה, משמאל אותו פסוק מנוקד עם טעמים. {פ} פרשה פתוחה, {ס} פרשה סתומה.</small></p>';
-    return;
+    const showMen=set.tikkunMenukad!==false;
+    const stam=vs.map(stamOf).join(" ");
+    const men=vs.map(v=>esc(v.mikra).replace(/\{(פ|ס)\}/g,"")).join(" ");
+    const title=scope==="full"?"פרשת "+stripMarks(curPar.he)+" · כל הפרשה":
+      "פרשת "+stripMarks(curPar.he)+" · עליית "+ALIYAH_NAMES[(curAliyah==="M"?8:+curAliyah)-1];
+    $("verses").innerHTML='<div class="sefer"><div class="seferTop">'+esc(title)+'</div>'+
+      '<div class="seferCols'+(showMen?"":" one")+'">'+
+      '<div class="amud"><div class="amudLbl">ספר תורה · בלי ניקוד ובלי טעמים</div>'+
+      '<div class="stamText" style="'+tikkunStyle()+'">'+stam+'</div></div>'+
+      (showMen?'<div class="amud"><div class="amudLbl">מנוקד עם טעמים</div>'+
+      '<div class="menukadText" style="'+tikkunStyle()+'">'+men+'</div></div>':"")+
+      '</div><div class="seferNote">תיקון קוראים כצורת ספר תורה: עמודת סת״ם רציפה בלי ניקוד ובלי טעמים, מולה אותו נוסח מנוקד עם טעמים. רווח גדול — פרשה סתומה, ירידת שורה — פרשה פתוחה.</div></div>'+
+      verseNavHtml();
+    bindVerseNav(); if(wrap)wrap.scrollTop=keepTop; return;
   }
+  let lastAliyah="";
+  const aliyahOfKey={};
+  if(scope==="full")for(const k of aliyahKeys()){if(k==="M")continue;
+    for(const v of versesOf(curPar.aliyot[k]))if(!(v.key in aliyahOfKey))aliyahOfKey[v.key]=k}
   $("verses").innerHTML=vs.map(v=>{
     const p=prog[v.key]||[0,0,0];
-    const mikra=esc(v.mikra);
+    let head="";
+    if(scope==="full"&&aliyahOfKey[v.key]&&aliyahOfKey[v.key]!==lastAliyah){
+      lastAliyah=aliyahOfKey[v.key];
+      head='<div class="aliyahHead">עליית '+ALIYAH_NAMES[+lastAliyah-1]+"</div>";
+    }
     const marks=mode==="shnayim"
       ? '<div class="marks">'+["מקרא א׳","מקרא ב׳","תרגום"].map((lbl,i)=>
           '<button class="mark'+(p[i]?" on":"")+'" data-key="'+v.key+'" data-i="'+i+'">'+(p[i]?"✓ ":"")+lbl+"</button>").join("")+"</div>"
       : "";
-    return '<div class="verse'+(verseDone(v)?" read":"")+'" data-key="'+v.key+'">'+
-      '<div class="vref"><span>'+BOOK_HE[v.book]+" פרק "+heNum(v.ch)+" פסוק "+heNum(v.v)+"</span>"+
-"</div>"+
-      '<div class="mikra" style="'+fontStyle()+'">'+mikra+"</div>"+
+    return head+'<div class="verse'+(verseDone(v)?" read":"")+'" data-key="'+v.key+'">'+
+      '<div class="vref"><span>'+BOOK_HE[v.book]+" פרק "+heNum(v.ch)+" פסוק "+heNum(v.v)+"</span></div>"+
+      '<div class="mikra" style="'+fontStyle()+'">'+esc(v.mikra)+"</div>"+
       (set.showOnk&&v.onk?'<div class="onk"><span class="lbl">אונקלוס</span><br>'+esc(v.onk)+"</div>":"")+
       marks+"</div>";
-  }).join("");
+  }).join("")+verseNavHtml();
   document.querySelectorAll(".mark[data-i]").forEach(b=>b.onclick=()=>{
     const k=b.dataset.key,i=+b.dataset.i;
     prog[k]=prog[k]||[0,0,0]; prog[k][i]=prog[k][i]?0:1; saveProg();
     renderReader(); renderWeek();
   });
+  bindVerseNav(); if(wrap)wrap.scrollTop=keepTop;
+}
+function verseNavHtml(){
+  if(scope!=="verse")return "";
+  const total=versesOf(curPar.aliyot[curAliyah]).length;
+  return '<div class="verseNav"><button class="btn sec" id="vPrev">הפסוק הקודם</button>'+
+    '<span class="cnt">פסוק '+heNum(verseIdx+1)+" מתוך "+heNum(total)+"</span>"+
+    '<button class="btn" id="vNext">הפסוק הבא</button></div>';
+}
+function bindVerseNav(){
+  if(scope!=="verse")return;
+  const total=versesOf(curPar.aliyot[curAliyah]).length;
+  const go=d=>{verseIdx=Math.max(0,Math.min(total-1,verseIdx+d));renderVerses();
+    const w=$("versesWrap"); if(w)w.scrollTop=0};
+  const pv=$("vPrev"),nx=$("vNext");
+  if(pv)pv.onclick=()=>go(-1);
+  if(nx)nx.onclick=()=>{if(verseIdx>=total-1){stopScroll();toast("סיימת את העלייה ✓")}else go(1)};
 }
 $("markAliyah").onclick=()=>{
-  for(const v of versesOf(curPar.aliyot[curAliyah]))prog[v.key]=[1,1,1];
-  saveProg(); renderReader(); renderWeek(); toast("העלייה סומנה כנקראה: מקרא פעמיים + תרגום ✓");
+  for(const v of scopeVerses())prog[v.key]=[1,1,1];
+  saveProg(); renderReader(); renderWeek();
+  toast(scope==="full"?"כל הפרשה סומנה: מקרא פעמיים + תרגום ✓":
+    scope==="verse"?"הפסוק סומן: מקרא פעמיים + תרגום ✓":"העלייה סומנה כנקראה: מקרא פעמיים + תרגום ✓");
 };
 $("clearAliyah").onclick=()=>{
-  for(const v of versesOf(curPar.aliyot[curAliyah]))delete prog[v.key];
+  for(const v of scopeVerses())delete prog[v.key];
   saveProg(); renderReader(); renderWeek();
 };
 
-// ---- autoscroll at the reader's own pace (no voice) ----
-let scrolling=false,scrollRaf=null,lastTs=0,scrollPos=0;
+// ---- autoscroll: only inside the active reading area, never the whole page ----
+let scrolling=false,scrollRaf=null,lastTs=0,scrollPos=0,verseTimer=null;
 set.scrollSpeed=set.scrollSpeed||26;
 function spdLabel(){const v=+set.scrollSpeed;
   $("spdLbl").textContent=v<18?"איטי":v<38?"רגיל":v<62?"מהיר":"מהיר מאוד";
   $("scrollSpeed").value=v}
 function scrollStep(ts){
   if(!scrolling)return;
+  const wrap=$("versesWrap");
   if(lastTs){scrollPos+=(ts-lastTs)/1000*(+set.scrollSpeed);
-    window.scrollTo(0,scrollPos);
-    if(window.innerHeight+window.scrollY>=document.body.scrollHeight-4){stopScroll();toast("הגעת לסוף העלייה");return}}
+    wrap.scrollTop=scrollPos;
+    if(wrap.scrollTop+wrap.clientHeight>=wrap.scrollHeight-4){stopScroll();toast("הגעת לסוף הקריאה");return}}
   lastTs=ts; scrollRaf=requestAnimationFrame(scrollStep);
 }
-function startScroll(){if(scrolling)return;scrolling=true;lastTs=0;scrollPos=window.scrollY;
-  $("scrollBtn").textContent="השהה גלילה";scrollRaf=requestAnimationFrame(scrollStep)}
+function versePaceMs(){return Math.min(30000,Math.max(4000,320000/(+set.scrollSpeed)))}
+function startScroll(){
+  if(scrolling)return; scrolling=true; lastTs=0;
+  $("scrollBtn").textContent="השהה קריאה";
+  if(scope==="verse"){
+    const total=versesOf(curPar.aliyot[curAliyah]).length;
+    verseTimer=setInterval(()=>{
+      if(verseIdx>=total-1){stopScroll();toast("סיימת את העלייה ✓");return}
+      verseIdx++; renderVerses(); const w=$("versesWrap"); if(w)w.scrollTop=0;
+    },versePaceMs());
+  }else{
+    const wrap=$("versesWrap"); scrollPos=wrap.scrollTop;
+    scrollRaf=requestAnimationFrame(scrollStep);
+  }
+}
 function stopScroll(){scrolling=false;cancelAnimationFrame(scrollRaf);
-  const b=$("scrollBtn");if(b)b.textContent="גלילה אוטומטית"}
+  if(verseTimer){clearInterval(verseTimer);verseTimer=null}
+  const b=$("scrollBtn");if(b)b.textContent="התחל קריאה"}
 $("scrollBtn").onclick=()=>scrolling?stopScroll():startScroll();
-$("scrollStop").onclick=stopScroll;
-$("scrollSpeed").oninput=e=>{set.scrollSpeed=+e.target.value;saveSet();spdLabel()};
+$("scrollStop").onclick=()=>{stopScroll();const w=$("versesWrap");if(w)w.scrollTop=0};
+$("scrollSpeed").oninput=e=>{set.scrollSpeed=+e.target.value;saveSet();spdLabel();
+  if(scrolling&&scope==="verse"){stopScroll();startScroll()}};
 $("spdDown").onclick=()=>{set.scrollSpeed=Math.max(4,+set.scrollSpeed-6);saveSet();spdLabel()};
 $("spdUp").onclick=()=>{set.scrollSpeed=Math.min(90,+set.scrollSpeed+6);saveSet();spdLabel()};
-["touchstart","wheel"].forEach(ev=>window.addEventListener(ev,()=>{if(scrolling)stopScroll()},{passive:true}));
+// touching the reading text pauses; the rest of the page is not scrolled at all
+["touchstart","wheel"].forEach(ev=>$("versesWrap").addEventListener(ev,()=>{if(scrolling&&scope!=="verse")stopScroll()},{passive:true}));
 function stopPlay(){stopScroll()}
 
 // ---- settings ----
 function applySettings(){
   $("fontSize").value=set.fontSize; $("fontFam").value=set.fontFam;
-  $("showOnk").checked=set.showOnk; $("tikkunNiqqud").checked=set.tikkunNiqqud;
+  $("showOnk").checked=set.showOnk; $("tikkunMenukad").checked=set.tikkunMenukad!==false;
   $("diaspora").value=set.diaspora; $("progressNotify").checked=set.progressNotify!==false; $("tikkunSize").value=Math.round((set.tikkunScale||1)*100); spdLabel();
 }
 $("fontSize").onchange=e=>{set.fontSize=e.target.value;saveSet();if(curPar)renderVerses()};
 $("fontFam").onchange=e=>{set.fontFam=e.target.value;saveSet();if(curPar)renderVerses()};
 $("showOnk").onchange=e=>{set.showOnk=e.target.checked;saveSet();if(curPar)renderVerses()};
-$("tikkunNiqqud").onchange=e=>{set.tikkunNiqqud=e.target.checked;saveSet();if(curPar)renderVerses()};
+$("tikkunMenukad").onchange=e=>{set.tikkunMenukad=e.target.checked;saveSet();if(curPar)renderVerses()};
 $("diaspora").onchange=e=>{set.diaspora=e.target.value;saveSet();renderWeek()};
 $("progressNotify").onchange=e=>{set.progressNotify=e.target.checked;saveSet();
   if(window.AndroidBridge&&AndroidBridge.setProgressNotifyEnabled)AndroidBridge.setProgressNotifyEnabled(e.target.checked);
@@ -540,7 +642,7 @@ function importOld(d){
 }
 
 // ---- updates (own version.json only, SHA-256 verified) ----
-const VC=5; let pending=null;
+const VC=6; let pending=null;
 async function sha256(buf){const h=await crypto.subtle.digest("SHA-256",buf);
   return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function checkUpdate(manual){
