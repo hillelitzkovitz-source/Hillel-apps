@@ -1,6 +1,6 @@
 'use strict';
-/* דריפט — מרוץ לילה, גרסה 5.2.0 (מיתוג מחדש: מג׳נטה־ציאן על שחור). משחק מקורי. מנוע תלת־ממד: Three.js (MIT). היגוי בהטיה כברירת מחדל. */
-const APP_VERSION_CODE=14,APP_VERSION_NAME='5.2.4';
+/* מהירות שיא — מרוצי ארקייד בשקיעה מדברית כתום־אדום (אפשרות א׳), גרסה 6.0.0. משחק מקורי, רכבים בלי מותגים. מנוע תלת־ממד: Three.js (MIT). היגוי בהטיה כברירת מחדל. */
+const APP_VERSION_CODE=15,APP_VERSION_NAME='6.0.0';
 const DEFAULT_UPDATE_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/version.json';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -24,14 +24,14 @@ const CARS=[
  {id:'stuttgart', arch:'german', name:'עקרב שטוטגרט', cls:'קופה ספורט גרמנית', grade:'א', price:18500, top:79, acc:19.5, grip:1.1, nitro:1.15, desc:'פנסים עגולים, ירכיים רחבות, מנוע מאחור.'},
  {id:'police', arch:'police', name:'יחידת מרדף', cls:'ניידת מרדף מיוחדת', grade:'א', price:30000, top:82, acc:20, grip:1.06, nitro:1.4, len:4.9, wid:2.0, hgt:0.72, cab:0.48, spoiler:0.5, wedge:0.3, desc:'המכונית של המשטרה. עכשיו היא שלך.'},
 ];
-const PAINTS=[0xff2ea6,0x00e5ff,0xffd600,0x00e676,0xff5722,0x7c4dff,0xffffff,0x11131c,0xff1744,0x00e5ff,0xc0c8d8,0x69f0ae];
-const GLOWS=[0x00e5ff,0xff2ea6,0x76ff03,0xff9100,0xd500f9,0x2979ff,0x000000];
+const PAINTS=[0xd90429,0xff3d1e,0xff7a1a,0xffb300,0xffd600,0xffffff,0x11131c,0x7a1020,0xc0c8d8,0x00b8a9,0x2979ff,0x69f0ae];
+const GLOWS=[0xff7a1a,0xff3d1e,0xffb300,0xff9100,0xd500f9,0x2979ff,0x000000];
 
 /* ---------- שמירה ---------- */
 const SAVE_KEY='neonDriftSaveV1';
-let save={coins:600,xp:0,owned:['wolf'],car:'wolf',paint:0xff2ea6,glow:0x00e5ff,
+let save={coins:600,xp:0,owned:['wolf'],car:'wolf',paint:0xd90429,glow:0xff7a1a,
  upg:{engine:0,tires:0,nitro:0},livery:1,wheel:0,bestLap:null,bestSprint:null,wins:0,races:0,
- settings:{quality:'auto',music:55,sfx:80,tilt:true,steerMode:'tilt',tiltSens:5,tiltInvert:false,tiltInvertTouched:false,tiltCal:0,vibrate:true,updateUrl:DEFAULT_UPDATE_URL,env:'city'},
+ settings:{quality:'auto',music:55,sfx:80,tilt:true,steerMode:'tilt',tiltSens:5,tiltInvert:false,tiltInvertTouched:false,tiltCal:0,vibrate:true,updateUrl:DEFAULT_UPDATE_URL,env:'canyon'},
  daily:{date:'',done:false},ach:{},seenTutorial:false,diff:0.93,career:{},damageCar:0};
 try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));
  if(s){const defSettings=save.settings;save=Object.assign(save,s);
@@ -63,7 +63,7 @@ try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));
  if(!save.owned.includes(save.car))save.car='wolf';
  save.upg=Object.assign({engine:0,tires:0,nitro:0},save.upg||{});
  for(const k of ['engine','tires','nitro'])save.upg[k]=clamp(Math.floor(num(save.upg[k],0,0,5)),0,5);
- save.paint=num(save.paint,0xff2ea6,0,0xffffff);save.glow=num(save.glow,0x00e5ff,0,0xffffff);
+ save.paint=num(save.paint,0xd90429,0,0xffffff);save.glow=num(save.glow,0xff7a1a,0,0xffffff);
  save.livery=clamp(Math.floor(num(save.livery,1,0,3)),0,3);
  save.wheel=clamp(Math.floor(num(save.wheel,0,0,4)),0,4);
  save.diff=num(save.diff,0.93,0.7,1.15);
@@ -72,7 +72,8 @@ try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));
  save.settings.sfx=num(save.settings.sfx,80,0,100);
  save.settings.tiltSens=num(save.settings.tiltSens,5,1,10);
  save.settings.tiltCal=num(save.settings.tiltCal,0,-60,60);
- if(!['city','coast','canyon'].includes(save.settings.env))save.settings.env='city';
+ if(!['city','coast','canyon'].includes(save.settings.env))save.settings.env='canyon';
+ if(!save.v6Sunset){save.v6Sunset=true;save.settings.env='canyon';if(save.paint===0xff2ea6||save.paint===0xff3d1e)save.paint=0xd90429;if(save.glow===0x00e5ff||save.glow===0xff9e2c)save.glow=0xff7a1a;}
  if(!['auto','low','med','high'].includes(save.settings.quality))save.settings.quality='auto';
  save.settings.updateUrl=DEFAULT_UPDATE_URL; /* תמיד רק קובץ הגרסה של המשחק עצמו */
  if(!save.daily||typeof save.daily!=='object')save.daily={date:'',done:false};
@@ -270,14 +271,14 @@ let sunLight,hemiLight,ambLight,envGroup,rainPts,seaMesh,showroom;
 const ENVIRONMENTS={
  city:{label:'עיר לילה גשומה',sky:0x000000,fog:0x08030f,fogNear:150,fogFar:760,amb:0xa8c8ff,ambI:0.85,sun:0xbfd4ff,sunI:1.35,hemiSky:0x33103f,hemiGround:0x050208,ground:0x0a0a14,rain:true},
  coast:{label:'חוף בשקיעה',sky:0x2a1440,fog:0x6b2d4d,fogNear:190,fogFar:900,amb:0xffc9a3,ambI:0.95,sun:0xff9a3c,sunI:2.1,hemiSky:0x7a4a7a,hemiGround:0x2a1a2e,ground:0x3d2b3a,rain:false},
- canyon:{label:'קניון מדברי',sky:0x1c2a4d,fog:0x8a5a3a,fogNear:200,fogFar:950,amb:0xffd9b0,ambI:1.0,sun:0xffc37a,sunI:2.3,hemiSky:0x5a6a9a,hemiGround:0x4a2c18,ground:0x6b4426,rain:false},
+ canyon:{label:'שקיעה מדברית',sky:0x3d1226,fog:0xb3502e,fogNear:190,fogFar:980,amb:0xffc39a,ambI:1.05,sun:0xff7a2e,sunI:2.6,hemiSky:0x8a3a4a,hemiGround:0x5a2c16,ground:0x9a5a30,rain:false},
 };
 function makeEnvTexture(){
  const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');
  const gr=x.createLinearGradient(0,0,0,512);
- gr.addColorStop(0,'#05081c');gr.addColorStop(0.34,'#16265c');gr.addColorStop(0.48,'#3d5a9e');
- gr.addColorStop(0.52,'#ff2ea6');gr.addColorStop(0.55,'#00e5ff');gr.addColorStop(0.62,'#0c1029');
- gr.addColorStop(1,'#03040c');
+ gr.addColorStop(0,'#2a0e24');gr.addColorStop(0.34,'#6b2233');gr.addColorStop(0.48,'#c2502e');
+ gr.addColorStop(0.52,'#ff7a1a');gr.addColorStop(0.55,'#ffc46b');gr.addColorStop(0.62,'#33141e');
+ gr.addColorStop(1,'#1c0a10');
  x.fillStyle=gr;x.fillRect(0,0,1024,512);
  // פסי אור ארוכים כמו בסטודיו צילום — נותנים הברקות ארוכות על הצבע
  for(let i=0;i<26;i++){const sx=Math.random()*1024,w=6+Math.random()*46;
@@ -319,7 +320,7 @@ function initGL(){
  sunLight.shadow.bias=-0.0006;
  scene.add(sunLight);scene.add(sunLight.target);
  hemiLight=new THREE.HemisphereLight(0x2a3566,0x0c0e22,0.75);scene.add(hemiLight);
- buildTrack();buildCity();buildSky();buildShowroom();
+ buildTrack();buildCity();buildDesert();buildSky();buildShowroom();
  applyEnvironment(save.settings.env||'city',true);
  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 }
@@ -376,7 +377,7 @@ function buildTrack(){
      if(i<N){const k=i*2;i2.push(k,k+1,k+2,k+1,k+3,k+2);}}
    const gg=new THREE.BufferGeometry();
    gg.setAttribute('position',new THREE.Float32BufferAttribute(p2,3));gg.setIndex(i2);gg.computeVertexNormals();
-   scene.add(new THREE.Mesh(gg,new THREE.MeshBasicMaterial({color:side<0?0xff2ea6:0x00e5ff})));
+   scene.add(new THREE.Mesh(gg,new THREE.MeshBasicMaterial({color:side<0?0xff3d1e:0xff9e2c})));
  });
  // קרקע
  const ground=new THREE.Mesh(new THREE.CircleGeometry(900,48),new THREE.MeshStandardMaterial({color:0x141832,roughness:0.95}));
@@ -401,10 +402,10 @@ function buildTrack(){
  buildTrackFurniture(N,roadW);
  // שער התחלה
  const s0=WORLD.trackPts[0],n0=new THREE.Vector3(-s0.t.z,0,s0.t.x);
- const archMat=new THREE.MeshBasicMaterial({color:0xff2ea6});
+ const archMat=new THREE.MeshBasicMaterial({color:0xff3d1e});
  [-1,1].forEach(side=>{const post=new THREE.Mesh(new THREE.BoxGeometry(0.7,9,0.7),archMat);
    const pp=s0.p.clone().addScaledVector(n0,side*(roadW/2+1));post.position.set(pp.x,4.5,pp.z);scene.add(post);});
- const beam=new THREE.Mesh(new THREE.BoxGeometry(roadW+3,1.1,0.7),new THREE.MeshBasicMaterial({map:makeSignTexture('🏁 דריפט · קו הזינוק','#00e5ff','#000000')}));
+ const beam=new THREE.Mesh(new THREE.BoxGeometry(roadW+3,1.1,0.7),new THREE.MeshBasicMaterial({map:makeSignTexture('🏁 מהירות שיא · קו הזינוק','#ff9e2c','#000000')}));
  beam.position.set(s0.p.x,9.2,s0.p.z);beam.rotation.y=Math.atan2(s0.t.x,s0.t.z)+Math.PI/2;scene.add(beam);
  // מחסומי צמיגים בפניות
  const tireGeo=new THREE.CylinderGeometry(0.55,0.55,0.8,10);
@@ -425,7 +426,7 @@ function buildTrack(){
    const bulb=new THREE.Mesh(bulbGeo,bulbMat);bulb.position.set(pp.x,7.1,pp.z);scene.add(bulb);
    const halo=glowSprite(0xffd98a,7.5,0.5);halo.position.copy(bulb.position);scene.add(halo);
    const puddle=new THREE.Mesh(new THREE.CircleGeometry(rand(2.4,4.2),18),
-     new THREE.MeshBasicMaterial({color:(i/14)%2?0x00e5ff:0xff2ea6,transparent:true,opacity:0.15,
+     new THREE.MeshBasicMaterial({color:(i/14)%2?0xff9e2c:0xff3d1e,transparent:true,opacity:0.15,
        blending:THREE.AdditiveBlending,depthWrite:false}));
    puddle.rotation.x=-Math.PI/2;puddle.position.set(pp.x*0.985,0.06,pp.z*0.985);
    puddle.scale.y=0.45;scene.add(puddle);}
@@ -451,7 +452,7 @@ function instancedMesh(geo,mat,transforms,shadow){
  im.instanceMatrix.needsUpdate=true;
  if(shadow)im.castShadow=true;
  im.receiveShadow=true;
- scene.add(im);return im;
+ (WORLD._instParent||scene).add(im);return im;
 }
 function buildTrackFurniture(N,roadW){
  const dark=new THREE.MeshStandardMaterial({color:0x232838,roughness:0.7,metalness:0.4});
@@ -520,14 +521,14 @@ function buildTrackFurniture(N,roadW){
  deck.position.set(bp.p.x,10.5,bp.p.z);deck.rotation.y=bHeading+Math.PI/2;
  deck.castShadow=true;scene.add(deck);
  const deckGlow=new THREE.Mesh(new THREE.BoxGeometry(64,0.35,0.35),
-   new THREE.MeshBasicMaterial({color:0x00e5ff}));
+   new THREE.MeshBasicMaterial({color:0xff9e2c}));
  deckGlow.position.set(bp.p.x,9.6,bp.p.z);deckGlow.rotation.y=bHeading+Math.PI/2;scene.add(deckGlow);
  [-24,24].forEach(off=>{const n=new THREE.Vector3(-bp.t.z,0,bp.t.x);
    const pp=bp.p.clone().addScaledVector(n,off);
    const pillar=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.9,10.5,10),dark);
    pillar.position.set(pp.x,5.25,pp.z);pillar.castShadow=true;scene.add(pillar);});
  const bridgeSign=new THREE.Mesh(new THREE.PlaneGeometry(26,3),
-   new THREE.MeshBasicMaterial({map:makeSignTexture('🌃 מרוץ לילה','#00e5ff','rgba(6,8,26,.95)'),transparent:true,side:THREE.DoubleSide}));
+   new THREE.MeshBasicMaterial({map:makeSignTexture('🌅 מהירות שיא','#ff9e2c','rgba(6,8,26,.95)'),transparent:true,side:THREE.DoubleSide}));
  bridgeSign.position.set(bp.p.x,12.6,bp.p.z);bridgeSign.rotation.y=bHeading;scene.add(bridgeSign);
 }
 function buildShowroom(){
@@ -536,12 +537,12 @@ function buildShowroom(){
    new THREE.MeshStandardMaterial({color:0x050508,roughness:0.22,metalness:0.75,envMap:ENV_TEX,envMapIntensity:0.9}));
  platform.position.y=0.25;platform.receiveShadow=true;showroom.add(platform);
  const ring=new THREE.Mesh(new THREE.TorusGeometry(6.4,0.09,8,60),
-   new THREE.MeshBasicMaterial({color:0xff2ea6}));
+   new THREE.MeshBasicMaterial({color:0xff3d1e}));
  ring.rotation.x=Math.PI/2;ring.position.y=0.52;showroom.add(ring);
  const ring2=new THREE.Mesh(new THREE.TorusGeometry(5.1,0.05,8,60),
-   new THREE.MeshBasicMaterial({color:0x00e5ff}));
+   new THREE.MeshBasicMaterial({color:0xff9e2c}));
  ring2.rotation.x=Math.PI/2;ring2.position.y=0.52;showroom.add(ring2);
- [[-7,9,-5,0x00e5ff],[7,9,-5,0xff2ea6],[0,11,8,0xffffff]].forEach(([x,y,z,col])=>{
+ [[-7,9,-5,0xff9e2c],[7,9,-5,0xff3d1e],[0,11,8,0xffffff]].forEach(([x,y,z,col])=>{
    const sp=new THREE.SpotLight(col,210,46,0.6,0.55,1.5);
    sp.position.set(x,y,z);showroom.add(sp);showroom.add(sp.target);
    const gl=glowSprite(col,5.5,0.65);gl.position.set(x,y,z);showroom.add(gl);});
@@ -561,6 +562,10 @@ function applyEnvironment(envId,silent){
  if(WORLD.sunSprite){WORLD.sunSprite.visible=envId!=='city';
    WORLD.sunSprite.material.color.setHex(envId==='coast'?0xff8a3c:0xffd9a0);}
  if(WORLD.moonMesh)WORLD.moonMesh.visible=envId==='city';
+ if(WORLD.cityGroup)WORLD.cityGroup.visible=envId!=='canyon';
+ if(WORLD.desertGroup)WORLD.desertGroup.visible=envId==='canyon';
+ if(WORLD.sunSprite&&envId==='canyon'){WORLD.sunSprite.material.color.setHex(0xff6a1a);WORLD.sunSprite.scale.set(520,520,1);WORLD.sunSprite.position.set(760,120,-420);}
+ else if(WORLD.sunSprite){WORLD.sunSprite.scale.set(340,340,1);WORLD.sunSprite.position.set(760,150,-420);}
  if(rainPts)rainPts.visible=env.rain&&qualityTier()>0;
  document.querySelectorAll('[data-env]').forEach(x=>x.style.outline=
    x.dataset.env===envId?'3px solid #ffd54f':'');
@@ -581,7 +586,7 @@ function makeRoadTexture(){
  for(let i=0;i<12;i++){x.beginPath();let px=Math.random()*512,py=Math.random()*512;x.moveTo(px,py);
    for(let k=0;k<6;k++){px+=rand(-42,42);py+=rand(-42,42);x.lineTo(px,py);}x.stroke();}
  // השתקפויות ניאון מרוחות על כביש רטוב
- ['rgba(255,46,166,.18)','rgba(0,229,255,.18)','rgba(181,55,242,.14)'].forEach((col,i)=>{
+ ['rgba(255,61,30,.18)','rgba(255,158,44,.18)','rgba(255,122,26,.14)'].forEach((col,i)=>{
    for(let k=0;k<16;k++){x.fillStyle=col;
      x.fillRect(30+i*170+rand(-24,24),Math.random()*512,3+Math.random()*5,40+Math.random()*130);}});
  const drawMarkings=()=>{
@@ -598,7 +603,7 @@ function makeRoadTexture(){
  const img=new Image();
  img.onload=()=>{x.globalAlpha=1;x.drawImage(img,0,0,512,512);
    x.fillStyle='rgba(6,8,20,.42)';x.fillRect(0,0,512,512);
-   ['rgba(255,46,166,.16)','rgba(0,229,255,.16)','rgba(181,55,242,.12)'].forEach((col,i)=>{
+   ['rgba(255,61,30,.16)','rgba(255,158,44,.16)','rgba(255,122,26,.12)'].forEach((col,i)=>{
      for(let k=0;k<14;k++){x.fillStyle=col;
        x.fillRect(30+i*170+rand(-24,24),Math.random()*512,3+Math.random()*5,40+Math.random()*130);}});
    drawMarkings();t.needsUpdate=true;};
@@ -651,19 +656,20 @@ function makeBuildingTexture(hue){
    }
  }
  // חזית מסחרית מוארת בתחתית
- x.fillStyle=hue%2?'rgba(255,46,166,.88)':'rgba(0,229,255,.85)';x.fillRect(0,478,256,34);
+ x.fillStyle=hue%2?'rgba(255,61,30,.88)':'rgba(255,158,44,.85)';x.fillRect(0,478,256,34);
  x.fillStyle='rgba(20,14,8,.9)';
  for(let i=0;i<6;i++)x.fillRect(10+i*42,484,28,24);
  const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;
 }
-const SIGNS=['מרוץ לילה','מהירות','קפה 24','מוסך','פיצה','מלון כוכב','דריפט','מועדון','שוק לילה','תחנת דלק','קולנוע','בית קפה'];
-const SIGN_COLORS=['#ff2ea6','#00e5ff','#ff7ac8','#7df3ff','#b537f2','#ffffff'];
+const SIGNS=['מהירות שיא','שקיעה מדברית','קפה 24','מוסך','פיצה','מלון כוכב','ניטרו','מועדון','שוק לילה','תחנת דלק','קולנוע','בית קפה'];
+const SIGN_COLORS=['#ff6a1a','#ffb347','#ff3d1e','#ffd9a0','#ff9e2c','#ffffff'];
 function distToTrack(x,z){
  let best=1e9;for(let i=0;i<WORLD.trackPts.length;i+=4){const p=WORLD.trackPts[i].p;
   const d=(p.x-x)*(p.x-x)+(p.z-z)*(p.z-z);if(d<best)best=d;}
  return Math.sqrt(best);
 }
 function buildCity(){
+ WORLD.cityGroup=new THREE.Group();scene.add(WORLD.cityGroup);
  const textures=[0,1,2,3,4,5].map(()=>makeBuildingTexture(rand(215,275)));
  const buildingTransforms=textures.map(()=>[]),roofTransforms=[];
  let placed=0,tries=0;
@@ -678,27 +684,28 @@ function buildCity(){
      roofTransforms.push({x,y:h+1.6,z,ry:rotY,sx:w*0.4,sy:3.2,sz:d*0.4});
      const ant=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,9,5),
        new THREE.MeshStandardMaterial({color:0x8fa3c8,metalness:0.8,roughness:0.4}));
-     ant.position.set(x+rand(-4,4),h+4.5,z+rand(-4,4));scene.add(ant);
+     ant.position.set(x+rand(-4,4),h+4.5,z+rand(-4,4));WORLD.cityGroup.add(ant);
      const antLight=glowSprite(0xff1744,2.6,0.8);
-     antLight.position.set(ant.position.x,h+9.1,ant.position.z);scene.add(antLight);
+     antLight.position.set(ant.position.x,h+9.1,ant.position.z);WORLD.cityGroup.add(antLight);
    }
    if(placed%11===0){ // שלט חוצות גדול
      const bb=new THREE.Mesh(new THREE.PlaneGeometry(24,6),
        new THREE.MeshBasicMaterial({map:makeSignTexture(SIGNS[(placed*3)%SIGNS.length],
          SIGN_COLORS[(placed*2)%SIGN_COLORS.length],'rgba(8,8,28,.96)'),transparent:true,side:THREE.DoubleSide}));
-     bb.position.set(x,h+5.5,z);bb.rotation.y=rand(0,Math.PI*2);scene.add(bb);
-     const bbGlow=glowSprite(placed%22?0xff2ea6:0x00e5ff,16,0.18);bbGlow.position.copy(bb.position);scene.add(bbGlow);
+     bb.position.set(x,h+5.5,z);bb.rotation.y=rand(0,Math.PI*2);WORLD.cityGroup.add(bb);
+     const bbGlow=glowSprite(placed%22?0xff3d1e:0xff9e2c,16,0.18);bbGlow.position.copy(bb.position);WORLD.cityGroup.add(bbGlow);
    }
    WORLD.buildings.push({x,z,r:Math.max(w,d)*0.62});
    if(placed%9===0){ // שלט ניאון בעברית
      const sign=new THREE.Mesh(new THREE.PlaneGeometry(rand(12,20),2.6),
        new THREE.MeshBasicMaterial({map:makeSignTexture(SIGNS[placed%SIGNS.length],SIGN_COLORS[placed%SIGN_COLORS.length],'rgba(8,8,24,0.92)'),transparent:true,side:THREE.DoubleSide}));
      sign.position.set(x,h*rand(0.45,0.8),z);sign.rotation.y=rand(0,Math.PI*2);
-     scene.add(sign);
+     WORLD.cityGroup.add(sign);
    }
    placed++;
  }
  // בניינים ב־instancing לפי טקסטורה (6 קריאות ציור במקום 150)
+ WORLD._instParent=WORLD.cityGroup;
  buildingTransforms.forEach((list,i)=>{
    if(!list.length)return;
    const tex=textures[i];
@@ -707,13 +714,14 @@ function buildCity(){
      list,true);
  });
  instancedMesh(new THREE.BoxGeometry(1,1,1),
-   new THREE.MeshStandardMaterial({color:0x232842,roughness:0.85}),roofTransforms);
+   new THREE.MeshStandardMaterial({color:0x3a2430,roughness:0.85}),roofTransforms);
+ WORLD._instParent=null;
  // מגדל מרכזי
  const tower=new THREE.Mesh(new THREE.CylinderGeometry(7,11,190,10),
    new THREE.MeshLambertMaterial({map:makeBuildingTexture(265)}));
- tower.position.set(0,95,0);scene.add(tower);WORLD.buildings.push({x:0,z:0,r:14});
- const beacon=new THREE.Mesh(new THREE.SphereGeometry(2.4,10,10),new THREE.MeshBasicMaterial({color:0xff2ea6}));
- beacon.position.set(0,193,0);scene.add(beacon);WORLD.beacon=beacon;
+ tower.position.set(0,95,0);WORLD.cityGroup.add(tower);WORLD.buildings.push({x:0,z:0,r:14});
+ const beacon=new THREE.Mesh(new THREE.SphereGeometry(2.4,10,10),new THREE.MeshBasicMaterial({color:0xff3d1e}));
+ beacon.position.set(0,193,0);WORLD.cityGroup.add(beacon);WORLD.beacon=beacon;
 }
 function buildSky(){
  const starGeo=new THREE.BufferGeometry();const sp=[];
@@ -786,7 +794,7 @@ function nearestTrackS(pos,lastS){
    צלליות ריאליסטיות — חרטום נמוך, כנפיים תפוחות, תא דמעה — בלי קופסאות.
    כל הדגמים מקוריים; אין שמות/לוגואים/סמלי מותגים. */
 const LIVERY_NAMES=['בלי פסים','פס מרכזי כפול','פס צד ספורטיבי','מספר מרוץ'];
-const WHEEL_COLORS=[0xe3ebf7,0x15171f,0xffd600,0xff2ea6,0x00e5ff];
+const WHEEL_COLORS=[0xe3ebf7,0x15171f,0xffd600,0xff3d1e,0xff9e2c];
 const WHEEL_NAMES=['כסף','שחור מט','זהב','מג׳נטה','ציאן'];
 let CAR_STYLE={livery:1,wheel:0};
 
@@ -990,7 +998,7 @@ function sharedMats(){
   dash:new THREE.MeshStandardMaterial({color:0x12141f,roughness:0.85}),
   head:new THREE.MeshBasicMaterial({color:0xe8f7ff}),
   drl:new THREE.MeshBasicMaterial({color:0x9fe8ff}),
-  tail:new THREE.MeshBasicMaterial({color:0xff2ea6}),
+  tail:new THREE.MeshBasicMaterial({color:0xff3d1e}),
   caliper:new THREE.MeshBasicMaterial({color:0xffd600}),
  };
  return SHARED_MATS;
@@ -1154,7 +1162,7 @@ function buildCarMeshModel(def,paint,glow,isPolice,detail){
    const lx=sx*(W/2-0.42);
    if(FULL){const halo=glowSprite(0xbfe6ff,1.8,0.55);
      halo.position.set(lx,0.68,noseZ-0.05);g.add(halo);
-     const th=glowSprite(0xff2ea6,1.5,0.5);
+     const th=glowSprite(0xff3d1e,1.5,0.5);
      th.position.set(lx,0.78,-noseZ+0.02);g.add(th);}
    const cone=new THREE.Mesh(new THREE.ConeGeometry(1.4,13,14,1,true),
      new THREE.MeshBasicMaterial({color:0xbfe6ff,transparent:true,opacity:0.026,
@@ -1165,7 +1173,7 @@ function buildCarMeshModel(def,paint,glow,isPolice,detail){
  // להבות ניטרו
  const flames=[];
  [-0.42,0.42].forEach(x=>{
-   const flameCol=x<0?0xff2ea6:0x00e5ff;
+   const flameCol=x<0?0xff3d1e:0xff9e2c;
    const flame=new THREE.Mesh(new THREE.ConeGeometry(0.23,1.7,12),
      new THREE.MeshBasicMaterial({color:flameCol,transparent:true,opacity:0.85,
        blending:THREE.AdditiveBlending,depthWrite:false}));
@@ -1393,14 +1401,14 @@ function buildCarMeshProcedural(def,paint,glow,isPolice,detail){
  add(box(W*0.78,0.09,0.07,M.tail),0,tailY,-noseZ+0.10,0.06);
  [-1,1].forEach(sx=>{
    add(box(0.34,0.11,0.07,M.tail),sx*(W/2-0.30),tailY,-noseZ+0.16,0.06,sx*0.35);
-   if(FULL){const th=glowSprite(0xff2ea6,1.4,0.55);
+   if(FULL){const th=glowSprite(0xff3d1e,1.4,0.55);
      th.position.set(sx*(W/2-0.42),tailY,-noseZ-0.02);g.add(th);}
  });
  add(box(W-0.36,0.30,0.18,M.carbon),0,0.34,-noseZ+0.10);
  if(FULL)for(let i=-2;i<=2;i++)
    add(box(0.05,0.26,0.30,M.dark),i*0.32,0.30,-noseZ-0.02,0.22);
  add(box(0.62,0.20,0.04,new THREE.MeshBasicMaterial(
-   {map:makeSignTexture('דריפט','#000000','#00e5ff')})),0,0.56,-noseZ+0.02,0,Math.PI);
+   {map:makeSignTexture('מהירות שיא','#1c0a10','#ff9e2c')})),0,0.56,-noseZ+0.02,0,Math.PI);
  const flames=[];
  const exhaustXs=(def.arch==='ev'||def.arch==='evhyper')?[]:
    (def.arch==='supercar'||def.arch==='hyper'?[-0.30,0.30]:[-0.58,-0.38,0.38,0.58]);
@@ -1412,7 +1420,7 @@ function buildCarMeshProcedural(def,paint,glow,isPolice,detail){
    add(hole,x,0.32,-noseZ-0.175,0,Math.PI);
  });
  [-0.42,0.42].forEach(x=>{
-   const flameCol=x<0?0xff2ea6:0x00e5ff;
+   const flameCol=x<0?0xff3d1e:0xff9e2c;
    const flame=new THREE.Mesh(new THREE.ConeGeometry(0.23,1.7,12),
      new THREE.MeshBasicMaterial({color:flameCol,transparent:true,opacity:0.85,
        blending:THREE.AdditiveBlending,depthWrite:false}));
@@ -1661,7 +1669,7 @@ function updatePlayer(dt){
    let a=st.acc*(1-clamp(vF/st.top,0,1)*0.82);
    if(usingNitro){a+=26*st.nitroPow;nitroLevel=Math.max(0,nitroLevel-34*dt);
      if(Math.random()<0.75){const back=p.pos.clone().addScaledVector(nf,-p.def.len/2);
-       spawnParticle(back,Math.random()<0.5?0xff2ea6:0x00e5ff,rand(0.8,1.5),0.4,nf.clone().multiplyScalar(-9),0.8);}}
+       spawnParticle(back,Math.random()<0.5?0xff3d1e:0xff9e2c,rand(0.8,1.5),0.4,nf.clone().multiplyScalar(-9),0.8);}}
    vF+=a*dt;
  } else if(input.brake){
    if(vF>1)vF-=34*dt;else vF=Math.max(vF-13*dt,-15);
@@ -1680,7 +1688,7 @@ function updatePlayer(dt){
    G.driftChain+=Math.abs(vR)*dt*9*G.driftMult;
    nitroLevel=Math.min(st.nitroCap,nitroLevel+7*dt);
    if(Math.random()<0.8){const back=p.pos.clone().addScaledVector(nf,-p.def.len/2.4);
-     spawnParticle(back,[0xff2ea6,0x00e5ff,0xdfe6f5][Math.floor(Math.random()*3)],rand(1,2),0.65,new THREE.Vector3(rand(-1,1),rand(0.5,1.6),rand(-1,1)),0.4);}
+     spawnParticle(back,[0xff3d1e,0xff9e2c,0xdfe6f5][Math.floor(Math.random()*3)],rand(1,2),0.65,new THREE.Vector3(rand(-1,1),rand(0.5,1.6),rand(-1,1)),0.4);}
    if(Math.random()<0.25)AudioSys.screech();
    skidTimer-=dt;
    if(skidTimer<=0){skidTimer=0.05;
@@ -1706,8 +1714,8 @@ function updatePlayer(dt){
  /* חיתוך דרך האינפילד לא מקפיץ התקדמות: ds מוגבל למרחק הפיזי בפריים */
  ds=clamp(ds,-(Math.abs(p.speed)*dt+3),Math.abs(p.speed)*dt+3);
  p.progress+=ds;
- // התנגשות בניינים
- for(const b of WORLD.buildings){
+ // התנגשות בניינים (רק כשהעיר נראית; במדבר אין בניינים)
+ for(const b of (save.settings.env==='canyon'?[]:WORLD.buildings)){
    const dx=p.pos.x-b.x,dz=p.pos.z-b.z,d2=dx*dx+dz*dz,rr=b.r+1.4;
    if(d2<rr*rr&&d2>0.01){const d=Math.sqrt(d2);
      p.pos.x=b.x+dx/d*rr;p.pos.z=b.z+dz/d*rr;
@@ -1830,7 +1838,7 @@ function makeCheckpoints(count,fromS,toS){
    ring.rotation.y=tp.heading;
    scene.add(ring);
    const beam=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,60,8),
-     new THREE.MeshBasicMaterial({color:0x00e5ff,transparent:true,opacity:0.16,blending:THREE.AdditiveBlending,depthWrite:false}));
+     new THREE.MeshBasicMaterial({color:0xff9e2c,transparent:true,opacity:0.16,blending:THREE.AdditiveBlending,depthWrite:false}));
    beam.position.set(tp.pos.x,30,tp.pos.z);scene.add(beam);
    G.checkpoints.push({s:((s%WORLD.trackLen)+WORLD.trackLen)%WORLD.trackLen,mesh:ring,beam,done:false,pos:tp.pos});
  }
@@ -1838,7 +1846,7 @@ function makeCheckpoints(count,fromS,toS){
 }
 function highlightCheckpoint(){
  G.checkpoints.forEach((c,i)=>{
-   c.mesh.material.color.setHex(i===G.cpIndex?0x00e5ff:c.done?0xff2ea6:0x39415e);
+   c.mesh.material.color.setHex(i===G.cpIndex?0xff9e2c:c.done?0xff3d1e:0x39415e);
    c.beam.material.opacity=i===G.cpIndex?0.4:0.07;
  });
 }
@@ -1932,7 +1940,7 @@ function spawnPolice(s){
 }
 function setupGhost(data){
  const def=carDef(data.car||'wolf');
- G.ghost=makeRacer(def,0x9fd8ff,0x00e5ff,def.id==='police','med');
+ G.ghost=makeRacer(def,0x9fd8ff,0xff9e2c,def.id==='police','med');
  G.ghost.mesh.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=0.42;}});
  G.ghostData=data;G.ghost.progress=0;
  placeOnTrack(G.ghost,30,2.8);
@@ -1940,7 +1948,7 @@ function setupGhost(data){
 }
 function setupRemote(){
  const def=carDef(RTC.peerCar||'milano');
- G.remote=makeRacer(def,RTC.peerPaint||0x00b0ff,0xff2ea6,def.id==='police','med');
+ G.remote=makeRacer(def,RTC.peerPaint||0x00b0ff,0xff3d1e,def.id==='police','med');
  placeOnTrack(G.remote,30,-3.2);G.remote.progress=0;
  G.opponentName=RTC.peerName||'החבר';
 }
@@ -2001,7 +2009,7 @@ function drawMinimap(){
  x.beginPath();
  WORLD.trackPts.forEach((pt,i)=>{const px=cx+pt.p.x*scale,py=cy+pt.p.z*scale;
    i?x.lineTo(px,py):x.moveTo(px,py);});
- x.closePath();x.strokeStyle='rgba(0,229,255,.85)';x.lineWidth=7;x.stroke();
+ x.closePath();x.strokeStyle='rgba(255,158,44,.85)';x.lineWidth=7;x.stroke();
  x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=2;x.stroke();
  const dot=(r,color,size)=>{if(!r)return;x.beginPath();
    x.arc(cx+r.pos.x*scale,cy+r.pos.z*scale,size,0,7);x.fillStyle=color;x.fill();
@@ -2009,11 +2017,11 @@ function drawMinimap(){
  G.traffic.forEach(r=>dot(r,'#8fa3c8',5));
  G.rivals.forEach(r=>dot(r,'#ffb300',7));
  G.police.forEach(r=>dot(r,Math.floor(performance.now()/220)%2?'#ff1744':'#2979ff',8));
- dot(G.ghost,'#aee9ff',8);dot(G.remote,'#ff2ea6',8);
+ dot(G.ghost,'#aee9ff',8);dot(G.remote,'#ff3d1e',8);
  const cp=G.checkpoints[G.cpIndex];
  if(cp){x.beginPath();x.arc(cx+cp.pos.x*scale,cy+cp.pos.z*scale,9+Math.sin(performance.now()/180)*3,0,7);
-   x.strokeStyle='#00e5ff';x.lineWidth=4;x.stroke();}
- dot(G.player,'#ff2ea6',9);
+   x.strokeStyle='#ff9e2c';x.lineWidth=4;x.stroke();}
+ dot(G.player,'#ff3d1e',9);
 }
 function updateHUD(){
  const p=G.player;if(!p)return;
@@ -2028,7 +2036,7 @@ function updateHUD(){
  $('nitrofill').style.width=clamp(nitroLevel/st.nitroCap*100,0,100)+'%';
  const arc=$('speedArcFill');
  if(arc){arc.style.strokeDashoffset=233*(1-clamp(kmh/330,0,1));
-   arc.style.stroke=p.usingNitro?'#ff2ea6':kmh>220?'#b537f2':'#00e5ff';}
+   arc.style.stroke=p.usingNitro?'#ff3d1e':kmh>220?'#ff7a1a':'#ff9e2c';}
  const sl=$('speedlines');
  if(sl){const so=clamp((kmh-150)/190,0,0.85)+(p.usingNitro?0.35:0);
    sl.style.opacity=clamp(so,0,1);
@@ -2163,7 +2171,7 @@ function updateRace(dt){
  if(G.player.usingNitro&&!G.wasNitro)AudioSys.whoosh();
  G.wasNitro=G.player.usingNitro;
  updateParticles(dt);
- if(WORLD.beacon)WORLD.beacon.material.color.setHex(Math.floor(performance.now()/500)%2?0xff2ea6:0x551133);
+ if(WORLD.beacon)WORLD.beacon.material.color.setHex(Math.floor(performance.now()/500)%2?0xff3d1e:0x551133);
  updateCamera(dt);
  if(!G.headlessTest)updateHUD();
 }
@@ -2398,7 +2406,7 @@ function showScreen(id){
    if(on&&!s.classList.contains('on')){s.classList.remove('enter');void s.offsetWidth;s.classList.add('enter');}
    s.classList.toggle('on',on);
  });
- if(id){refreshMenu();if(id==='scrModes')renderCareer();}
+ if(id){refreshMenu();if(id==='scrModes'){renderCareer();renderMissions();renderRecordsCard();}}
  if(id==='scrMenu')setTimeout(maybeShowAutoUpdatePopup,350);
 }
 /* כפתור חזרה (אנדרואיד): ההחלטה טהורה וניתנת לבדיקה; appBack מבצע.
@@ -2532,7 +2540,7 @@ function previewGarageCar(){
 const CAREER=[
  {id:'c1',mode:'sprint',env:'city',lvl:1,reward:500,label:'אירוע 1 · ספרינט לילה',desc:'ספרינט נקודות בעיר הגשומה. פרס: 500 מטבעות.'},
  {id:'c2',mode:'circuit',env:'coast',lvl:2,reward:1200,label:'אירוע 2 · גביע השקיעה',desc:'מרוץ מסלול בחוף בשקיעה. נפתח ברמה 2. פרס: 1,200.'},
- {id:'c3',mode:'police',env:'canyon',lvl:3,reward:2500,label:'אירוע 3 · בריחת הקניון',desc:'בריחה מהמשטרה בקניון המדברי. נפתח ברמה 3. פרס: 2,500.'},
+ {id:'c3',mode:'police',env:'canyon',lvl:3,reward:2500,label:'אירוע 3 · מרדף בשקיעה',desc:'בריחה מהמשטרה בשקיעה המדברית. נפתח ברמה 3. פרס: 2,500.'},
  {id:'c4',mode:'circuit',env:'city',lvl:5,reward:5000,label:'אירוע 4 · אליפות הלילה',desc:'מרוץ מסלול בעיר מול היריבים החזקים. נפתח ברמה 5. פרס: 5,000.'},
 ];
 function renderCareer(){
@@ -2587,11 +2595,95 @@ function updateTiltTest(){
  if(inv)inv.style.outline=save.settings.tiltInvert?'3px solid #ffd54f':'';
 }
 
+
+/* ===== מהירות שיא 6.0.0 — משימות, שיאים וסביבת שקיעה מדברית ===== */
+const MISSIONS=[
+ {id:'m_race1',icon:'🏁',label:'מרוץ ראשון',desc:'סיים מרוץ אחד',goal:1,val:()=>save.races},
+ {id:'m_win1',icon:'🏆',label:'ניצחון ראשון',desc:'סיים במקום הראשון',goal:1,val:()=>save.wins},
+ {id:'m_race10',icon:'🔥',label:'נהג ארקייד',desc:'סיים 10 מרוצים',goal:10,val:()=>save.races},
+ {id:'m_win5',icon:'👑',label:'אלוף השקיעה',desc:'נצח 5 מרוצים',goal:5,val:()=>save.wins},
+ {id:'m_cars3',icon:'🚗',label:'אספן רכבים',desc:'החזק 3 רכבים במוסך',goal:3,val:()=>save.owned.length},
+ {id:'m_cars6',icon:'🏎️',label:'מוסך חלומות',desc:'החזק 6 רכבים במוסך',goal:6,val:()=>save.owned.length},
+ {id:'m_lvl5',icon:'⭐',label:'עולה רמה',desc:'הגע לרמה 5',goal:5,val:()=>level()},
+ {id:'m_coins',icon:'🪙',label:'קופה מלאה',desc:'צבור 10,000 מטבעות',goal:10000,val:()=>save.coins},
+ {id:'m_lap',icon:'⏱️',label:'שיא הקפה',desc:'קבע זמן הקפה רשום',goal:1,val:()=>save.bestLap?1:0},
+ {id:'m_sprint',icon:'⚡',label:'שיא ספרינט',desc:'סיים ספרינט נקודות',goal:1,val:()=>save.bestSprint?1:0}];
+function renderMissions(){const el=$('missionsList');if(!el)return;
+ el.innerHTML=MISSIONS.map(m=>{const v=Math.min(m.val(),m.goal),done=v>=m.goal;
+  const pct=Math.round(v/m.goal*100);
+  return '<div class="card" style="margin:8px 0;padding:12px 15px"><div class="row" style="align-items:center">'+
+   '<div style="font-size:28px;flex:none">'+m.icon+'</div>'+
+   '<div style="flex:2.2"><h3 style="margin:0">'+m.label+(done?' ✔':'')+'</h3><p>'+m.desc+'</p>'+
+   '<div class="bar"><i style="width:'+pct+'%"></i></div></div>'+
+   '<div style="flex:none;font-weight:900">'+v.toLocaleString('he-IL')+' / '+m.goal.toLocaleString('he-IL')+'</div></div></div>'}).join('');}
+function renderRecordsCard(){const el=$('recordsCard');if(!el)return;
+ const done=MISSIONS.filter(m=>m.val()>=m.goal).length;
+ el.innerHTML='<table>'+
+  '<tr><td>רמה</td><td><b>'+level()+'</b> (⭐ '+save.xp+')</td></tr>'+
+  '<tr><td>מרוצים</td><td><b>'+save.races+'</b></td></tr>'+
+  '<tr><td>ניצחונות</td><td><b>'+save.wins+'</b></td></tr>'+
+  '<tr><td>הקפה הכי טובה</td><td><b>'+fmtTime(save.bestLap)+'</b></td></tr>'+
+  '<tr><td>ספרינט הכי טוב</td><td><b>'+fmtTime(save.bestSprint)+'</b></td></tr>'+
+  '<tr><td>משימות שהושלמו</td><td><b>'+done+' / '+MISSIONS.length+'</b></td></tr>'+
+  '<tr><td>רכבים במוסך</td><td><b>'+save.owned.length+' / '+CARS.length+'</b></td></tr></table>';}
+/* מדבר שקיעה: הרי שולחן, סלעים וקקטוסים סביב המסלול (נראים בסביבת canyon) */
+function buildDesert(){
+ const grp=new THREE.Group();WORLD.desertGroup=grp;
+ let seed=1234567;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+ const mesaMat=new THREE.MeshStandardMaterial({color:0x8a3b26,roughness:0.95,flatShading:true});
+ const mesaMat2=new THREE.MeshStandardMaterial({color:0xa34a28,roughness:0.95,flatShading:true});
+ const rockMat=new THREE.MeshStandardMaterial({color:0x7a4030,roughness:1,flatShading:true});
+ const cactusMat=new THREE.MeshStandardMaterial({color:0x2e6b3e,roughness:0.85});
+ const bushMat=new THREE.MeshStandardMaterial({color:0x6b5a2e,roughness:1,flatShading:true});
+ // הרי שולחן רחוקים — צללית שקיעה כמו באפשרות א׳
+ for(let i=0;i<16;i++){
+   const ang=i/16*Math.PI*2+rnd()*0.25,rad=520+rnd()*260;
+   const x=Math.cos(ang)*rad,z=Math.sin(ang)*rad;
+   const w=120+rnd()*180,h=46+rnd()*80;
+   const mesa=new THREE.Mesh(new THREE.CylinderGeometry(w*0.62,w,h,7),i%2?mesaMat:mesaMat2);
+   mesa.position.set(x,h/2-4,z);mesa.rotation.y=rnd()*Math.PI;grp.add(mesa);
+ }
+ // סלעים, קקטוסים ושיחים יבשים קרוב למסלול
+ let placed=0,tries=0;
+ while(placed<130&&tries<1600){tries++;
+   const ang=rnd()*Math.PI*2,rad=60+rnd()*430;
+   const x=Math.cos(ang)*rad,z=Math.sin(ang)*rad;
+   if(distToTrack(x,z)<26)continue;
+   const kind=rnd();
+   if(kind<0.42){ // סלע
+     const s=1.2+rnd()*3.6;
+     const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),rockMat);
+     rock.position.set(x,s*0.45,z);rock.rotation.set(rnd()*3,rnd()*3,rnd()*3);
+     rock.castShadow=true;grp.add(rock);
+   }else if(kind<0.75){ // קקטוס עם זרועות
+     const c=new THREE.Group();const h=2.6+rnd()*2.4;
+     const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.42,h,8),cactusMat);
+     trunk.position.y=h/2;trunk.castShadow=true;c.add(trunk);
+     [-1,1].forEach(s=>{if(rnd()<0.25)return;
+       const armH=h*(0.45+rnd()*0.25);
+       const horiz=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,0.9,7),cactusMat);
+       horiz.rotation.z=Math.PI/2;horiz.position.set(s*0.62,armH,0);c.add(horiz);
+       const vert=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.24,1.15,7),cactusMat);
+       vert.position.set(s*1.02,armH+0.55,0);vert.castShadow=true;c.add(vert);});
+     c.position.set(x,0,z);c.rotation.y=rnd()*Math.PI;grp.add(c);
+   }else{ // שיח יבש
+     const s=0.8+rnd()*1.4;
+     const bush=new THREE.Mesh(new THREE.IcosahedronGeometry(s,0),bushMat);
+     bush.position.set(x,s*0.55,z);bush.scale.y=0.65;grp.add(bush);
+   }
+   placed++;
+ }
+ grp.visible=false;scene.add(grp);
+}
+
 /* ---------- חיווט ממשק ---------- */
 function bindUI(){
  document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{
    showScreen('scrMenu');updateShowcase();});
  $('mRace').onclick=()=>{AudioSys.init();AudioSys.resume();showScreen('scrModes');};
+ const mMis=$('mMissions');if(mMis)mMis.onclick=()=>{AudioSys.init();AudioSys.resume();showScreen('scrModes');
+   setTimeout(()=>{const e=$('missionsList');if(e&&e.scrollIntoView)e.scrollIntoView({behavior:'smooth'})},120);};
+ const mCh=$('mChase');if(mCh)mCh.onclick=()=>{AudioSys.init();AudioSys.resume();applyEnvironment('canyon',true);startRace('police');};
  $('mGarage').onclick=()=>{garageIdx=CARS.findIndex(c=>c.id===save.car);
    showScreen('scrGarage');renderGarage();};
  $('mMulti').onclick=()=>showScreen('scrMulti');
@@ -2634,7 +2726,7 @@ function bindUI(){
    try{const t=await navigator.clipboard.readText();$('ghostCode').value=t;toast('הודבק ✔');}
    catch(e){toast('הדבק ידנית בתיבה');$('ghostCode').focus();}};
  $('ghostCopy').onclick=()=>copyText($('ghostCode').value);
- $('ghostShare').onclick=()=>shareText('👻 אתגר מרוץ בדריפט! הדבק את הקוד במסך ״מרוץ מול חבר״:\n'+$('ghostCode').value);
+ $('ghostShare').onclick=()=>shareText('👻 אתגר מרוץ במהירות שיא! הדבק את הקוד במסך ״מרוץ מול חבר״:\n'+$('ghostCode').value);
  $('ghostRace').onclick=()=>{
    try{const data=decodeGhost($('ghostCode').value);
      $('ghostInfo').textContent='מתחרה מול '+(data.name||'החבר')+' · זמן שלו: '+fmtTime(data.time);
@@ -2645,7 +2737,7 @@ function bindUI(){
  $('rtcJoin').onclick=rtcJoin;
  $('rtcApply').onclick=rtcApply;
  $('rtcCopy').onclick=()=>copyText($('rtcCode').value);
- $('rtcShare').onclick=()=>shareText('🔴 מרוץ חי בדריפט! הדבק את הקוד במסך ״מרוץ מול חבר״:\n'+$('rtcCode').value);
+ $('rtcShare').onclick=()=>shareText('🔴 מרוץ חי במהירות שיא! הדבק את הקוד במסך ״מרוץ מול חבר״:\n'+$('rtcCode').value);
  // הגדרות
  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{
    save.settings.quality=b.dataset.q;persist();applyQuality();syncSettingsUI();toast('איכות עודכנה');});
@@ -2861,11 +2953,11 @@ async function downloadUpdateInner(opts){
  const v=pendingUpdate;
  const prog=(opts&&opts.prog)||$('updateProgress');
  const btn=(opts&&opts.btn)||$('dlUpdate');
- const setProg=(pct,msg)=>{prog.innerHTML='<p class="small-note">'+escHtml(msg)+'</p><div style="height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#00e5ff,#ff2ea6);transition:width .2s"></div></div>';};
+ const setProg=(pct,msg)=>{prog.innerHTML='<p class="small-note">'+escHtml(msg)+'</p><div style="height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#ff9e2c,#ff3d1e);transition:width .2s"></div></div>';};
  try{
   btn.disabled=true;
   if(window.AndroidBridge&&AndroidBridge.canInstallApks&&!AndroidBridge.canInstallApks()){
-   setProg(0,'צריך לאשר פעם אחת התקנה מדריפט. נפתח מסך ההגדרות — אשר שם וחזור לכאן.');
+   setProg(0,'צריך לאשר פעם אחת התקנה ממהירות שיא. נפתח מסך ההגדרות — אשר שם וחזור לכאן.');
    AndroidBridge.openInstallSettings();
    btn.disabled=false;return;
   }
@@ -3045,7 +3137,7 @@ function loop(){
        camera.lookAt(showcase.pos.x+right.x*2.6,1,showcase.pos.z+right.z*2.6);
      }else camera.lookAt(showcase.pos.x,1,showcase.pos.z);}
    else updateCamera(dt);
-   if(WORLD.beacon)WORLD.beacon.material.color.setHex(Math.floor(performance.now()/500)%2?0xff2ea6:0x551133);
+   if(WORLD.beacon)WORLD.beacon.material.color.setHex(Math.floor(performance.now()/500)%2?0xff3d1e:0x551133);
  }
  updateRain(dt);
  if(sunLight&&G.player){ // צל חד שעוקב אחרי השחקן
@@ -3092,7 +3184,7 @@ window.addEventListener('load',()=>{
  preloadCarModels().then(hideLoading);
  setTimeout(hideLoading,6000);
  if(!save.seenTutorial){save.seenTutorial=true;persist();
-   setTimeout(()=>toast('ברוך הבא לדריפט! 🏁 מראה חדש במג׳נטה וציאן. ההיגוי בהטיית הטלפון כמו הגה. לחץ ״מרוץ״, החזק לרוחב והטה כדי לפנות',5200),600);}
+   setTimeout(()=>toast('ברוך הבא למהירות שיא! 🌅 שקיעה מדברית, רכב אדום וניטרו. ההיגוי בהטיית הטלפון כמו הגה. לחץ ״למרוץ עכשיו״, החזק לרוחב והטה כדי לפנות',5200),600);}
  // בדיקת עדכון שקטה בפתיחה — חלונית רק בתפריט הראשי, לא באמצע מרוץ
  if(!qp.get('demo'))setTimeout(autoCheckUpdateOnLaunch,1200);
  // מצב צילום/בדיקה: ?demo=race|garage|menu
@@ -3163,4 +3255,4 @@ window.addEventListener('load',()=>{
    G.headlessTest=true;for(let i=0;i<210;i++){autopilot();updateRace(1/30);}G.headlessTest=false;updateHUD();updateCamera(0.016);},300);}
 });
 
-function shareApkFile(){try{if(window.AndroidShare&&AndroidShare.shareApk){AndroidShare.shareApk();return;}}catch(e){}shareText('דריפט\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/version.json');}
+function shareApkFile(){try{if(window.AndroidShare&&AndroidShare.shareApk){AndroidShare.shareApk();return;}}catch(e){}shareText('מהירות שיא\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/version.json');}
