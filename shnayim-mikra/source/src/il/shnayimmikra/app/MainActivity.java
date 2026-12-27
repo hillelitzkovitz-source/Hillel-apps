@@ -9,8 +9,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
 import android.provider.Settings;
-import android.speech.tts.TextToSpeech;
-import android.speech.tts.UtteranceProgressListener;
 import android.util.Base64;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -26,8 +24,7 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     private WebView web;
     private static final String ORIGIN = "https://app.shnayimmikra.local";
-    private TextToSpeech tts;
-    private boolean ttsReady = false;
+    private String legacyJson = "";
     private String pendingSaveText = null;
 
     private void js(String code) { runOnUiThread(() -> { if (web != null) web.evaluateJavascript(code, null); }); }
@@ -71,6 +68,11 @@ public class MainActivity extends Activity {
                     requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7);
             });
         }
+        @JavascriptInterface public String legacyData() { return legacyJson; }
+        @JavascriptInterface public void saveLegacy(String json) {
+            legacyJson = json == null ? "" : json;
+            runOnUiThread(() -> web.loadUrl(ORIGIN + "/index.html"));
+        }
         @JavascriptInterface public boolean notificationsEnabled() {
             android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             return nm != null && nm.areNotificationsEnabled();
@@ -113,20 +115,6 @@ public class MainActivity extends Activity {
                 startActivityForResult(i, 32);
             });
         }
-        // Hebrew text-to-speech for verse reading; utterance id echoes back to JS.
-        @JavascriptInterface public String speak(String text, String utteranceId, float rate) {
-            if (tts == null || !ttsReady) return "not-ready";
-            runOnUiThread(() -> {
-                tts.setSpeechRate(rate <= 0 ? 0.85f : rate);
-                Bundle params = new Bundle();
-                tts.speak(text, TextToSpeech.QUEUE_FLUSH, params, utteranceId);
-            });
-            return "ok";
-        }
-        @JavascriptInterface public void stopSpeak() {
-            runOnUiThread(() -> { if (tts != null) tts.stop(); });
-        }
-        @JavascriptInterface public boolean ttsAvailable() { return ttsReady; }
     }
 
     @Override protected void onActivityResult(int req, int res, Intent data) {
@@ -164,18 +152,6 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         UpdateCheckJobService.schedule(this);
-        tts = new TextToSpeech(this, status -> {
-            if (status == TextToSpeech.SUCCESS) {
-                int r = tts.setLanguage(new Locale("he", "IL"));
-                ttsReady = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED;
-                tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-                    @Override public void onStart(String id) { js("window.__ttsStart&&__ttsStart(" + q(id) + ")"); }
-                    @Override public void onDone(String id) { js("window.__ttsDone&&__ttsDone(" + q(id) + ")"); }
-                    @Override public void onError(String id) { js("window.__ttsDone&&__ttsDone(" + q(id) + ")"); }
-                });
-            }
-            js("window.__ttsReady&&__ttsReady(" + ttsReady + ")");
-        });
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -187,7 +163,7 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest req) {
                 Uri uri = req.getUrl();
-                if (!"app.shnayimmikra.local".equals(uri.getHost())) return null;
+                if (!"app.shnayimmikra.local".equals(uri.getHost()) && !"app.local".equals(uri.getHost())) return null;
                 String path = uri.getPath(); if (path == null || path.equals("/")) path = "/index.html";
                 String asset = path.substring(1);
                 try {
@@ -205,13 +181,13 @@ public class MainActivity extends Activity {
             }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
                 String url = req.getUrl().toString();
-                if (url.startsWith(ORIGIN)) return false;
+                if (url.startsWith(ORIGIN) || url.startsWith("https://app.local")) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
                 return true;
             }
         });
         setContentView(web);
-        web.loadUrl(ORIGIN + "/index.html");
+        web.loadUrl("https://app.local/legacy.html");
     }
 
     @Override protected void onResume() {
@@ -219,10 +195,7 @@ public class MainActivity extends Activity {
         if (web != null) web.evaluateJavascript("window.__onAppResume&&window.__onAppResume()", null);
     }
 
-    @Override protected void onDestroy() {
-        if (tts != null) { tts.stop(); tts.shutdown(); }
-        super.onDestroy();
-    }
+
 
     @Override public void onBackPressed() {
         if (web != null) {

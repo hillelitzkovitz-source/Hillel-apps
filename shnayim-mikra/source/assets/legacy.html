@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><script>
+// Runs on the OLD origin (app.local) where the previous version stored
+// progress in localStorage (smt1 / smt-m). Hands it to native, which then
+// loads the new app; JS there merges it without overwriting anything.
+try{
+  var d={S:JSON.parse(localStorage.getItem('smt1')||'null'),
+         M:JSON.parse(localStorage.getItem('smt-m')||'null')};
+  AndroidBridge.saveLegacy(JSON.stringify(d));
+}catch(e){ AndroidBridge.saveLegacy(''); }
+</script>

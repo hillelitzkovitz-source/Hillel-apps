@@ -1,7 +1,7 @@
 {
- "versionCode": 3,
- "versionName": "2.0.1",
+ "versionCode": 4,
+ "versionName": "2.1.0",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/shnayim-mikra/shnayim-mikra-app.apk.b64",
- "sha256": "269f4c148b0642625873b6a94baaf47d8761eebd2aaac082c89d91a49aea01f5",
- "changelog": "שניים מקרא 2.0.1: עדכון מעל הגרסה הקיימת בחתימה המקורית, הנתונים וההתקדמות נשמרים. מקרא עם טעמים, אונקלוס, תיקון קוראים, הקראה והתקדמות."
+ "sha256": "528111b5ad3917187506b8c978969f4179990f1f0338c234d9c8873f7bfb5dd1",
+ "changelog": "שניים מקרא 2.1.0: פרשה אוטומטית לפי לוח שנה בלי אינטרנט, שחזור אוטומטי של ההתקדמות הישנה בלי למחוק, תיקון קוראים אמיתי סת״ם מול מנוקד, הוסרה הקראה שגויה."
 }
