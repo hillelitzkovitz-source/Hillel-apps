@@ -1,8 +1,8 @@
 {
- "versionCode": 15,
- "versionName": "2.8.3",
- "changelog": "שווה 2.8.3: תוקן ״רמי לוי סניף 1״ — כל אזכור מספר סניף נמחק מהשם, ונתוני סניפים ישנים נמחקים בעדכון ונבנים מחדש בסנכרון. רק שם, עיר, כתובת ומרחק.",
+ "versionCode": 16,
+ "versionName": "2.8.4",
+ "changelog": "שיפור ממשק ותיקוני יציבות.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/prices/prices-app.apk.b64",
- "sha256": "934757b48e4c023ef9c0d7a88fecd5d812883dec3fbf119d586d72fb3ed7da9b",
+ "sha256": "f589ab7a2ff445193bf1845c84d5630fb476f35d62a3319e5adaee481b298850",
  "mandatory": false
 }
