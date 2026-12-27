@@ -1,9 +1,9 @@
 {
- "versionCode": 24,
- "versionName": "1.10.6",
+ "versionCode": 25,
+ "versionName": "1.11.0",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
  "apkBase64": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
- "sha256": "f9ee59fb989909bd7fb4019eee6afeecf7d67de685bce3dd1003153359cbcf52",
+ "sha256": "7386b6fa1c24f06fe40a138546b354dcf515de372c190687e83decb29a91b136",
  "mandatory": false,
- "changelog": "תיקון דחוף: תחנון ארוך (והוא רחום/אל מלך/אנשי אמונה) וקריאת התורה רק בשני וחמישי ובימים ששייכים (ראש חודש, חול המועד, יום טוב, חנוכה, פורים, תענית, שבת) בכל הנוסחים — ביום ראשון תחנון קצר בלבד בלי קריאת תורה. כפתור מראה לתפילין בולט בתחילת שחרית, פותח מיד מצלמה קדמית במסגרת כסף, בלי הקלטה."
+ "changelog": "ביקורת עמוקה: החזרת ספר תורה (יהללו/לדוד/ובנחה) רק ביום קריאה בכל הנוסחים — ביום ראשון לא מופיעה; קדישים חזרו ביום בלי תחנון ובמנחת ערב שבת; טעינת חלקי תפילה עם ניסיון חוזר כשספריא עמוסה כדי שחלקים וקדישים לא ייעלמו; זמני תפילה חיים מכיפה תוקנו למבנה החדש של האתר ומוצגים שוב בכרטיסי בתי הכנסת."
 }
