@@ -86,7 +86,39 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) {}
         }
         // Legacy bridge expected by the original Atim web app.
-        @JavascriptInterface public int versionCode() { return 3; }
+        @JavascriptInterface public int versionCode() {
+            try { return (int) getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode(); }
+            catch (Exception e) { return 4; }
+        }
+        // Share the installed APK itself (no user data): copy sourceDir to cache, share via provider.
+        @JavascriptInterface public String shareApk() {
+            try {
+                File src = new File(getApplicationInfo().sourceDir);
+                File dir = new File(getCacheDir(), "updates"); dir.mkdirs();
+                String vn = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+                File dst = new File(dir, "atim-" + vn + ".apk");
+                try (InputStream in = new FileInputStream(src); OutputStream out = new FileOutputStream(dst)) {
+                    byte[] buf = new byte[65536]; int n;
+                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                }
+                Uri uri = Uri.parse("content://il.atim.app.apkprovider/" + dst.getName());
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("application/vnd.android.package-archive");
+                i.putExtra(Intent.EXTRA_STREAM, uri);
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                runOnUiThread(() -> startActivity(Intent.createChooser(i, "שיתוף עתים")));
+                return "ok";
+            } catch (Exception e) { return "err:" + e.getMessage(); }
+        }
+        @JavascriptInterface public void setReminders(String jsonTimes) {
+            try {
+                org.json.JSONArray arr = new org.json.JSONArray(jsonTimes);
+                long[] times = new long[arr.length()];
+                for (int i = 0; i < arr.length(); i++) times[i] = arr.optLong(i);
+                ReminderReceiver.scheduleAll(MainActivity.this, times);
+            } catch (Exception ignored) {}
+        }
+        @JavascriptInterface public void clearReminders() { ReminderReceiver.clearAll(MainActivity.this); }
         @JavascriptInterface public String updateUrl() { return ""; }
         @JavascriptInterface public void setSecure(boolean on) {
             runOnUiThread(() -> {

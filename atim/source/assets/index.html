@@ -426,6 +426,19 @@
 #lockPad button:active{background:rgba(255,255,255,.3)}
 #lockPad button.t{font-size:15px;background:none}
 #lock.shake{animation:shk .4s}@keyframes shk{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-grid .dow{font-size:.72rem;color:var(--text-muted);font-weight:700;padding:2px}
+.cal-day{border:1px solid var(--border);border-radius:10px;padding:5px 1px;background:#fff;font-family:inherit;cursor:pointer;min-height:52px}
+.cal-day .g{font-weight:700;font-size:.92rem;display:block;line-height:1.1}
+.cal-day .h{font-size:.66rem;color:var(--text-muted);display:block}
+.cal-day .m{font-size:.68rem;display:block;line-height:1.25}
+.cal-day.today{outline:2px solid var(--accent)}
+.cal-day.dim{opacity:.35}
+.next-item{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.prep-item{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.prep-item input{width:20px;height:20px;accent-color:var(--primary)}
+.prep-item.done span{text-decoration:line-through;color:var(--text-muted)}
+textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:10px;font-family:inherit;font-size:.95rem}
 #lockForgot{background:none;border:0;color:#BFD0E8;text-decoration:underline;font-size:14px;margin-top:8px;font-family:inherit}
 </style>
 </head>
@@ -556,6 +569,36 @@
         </div>
         <div id="mikvahDetails"></div>
       </div>
+      <div class="card" id="nextCard">
+        <div class="card-header"><h3 class="card-title">היום ובהמשך</h3></div>
+        <div id="nextList"><p style="color:var(--text-muted)">הזיני ראייה כדי לראות מה הבא.</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn btn-primary btn-sm" id="remindOnBtn">🔔 תזכורות דיסקרטיות</button>
+          <button class="btn btn-outline btn-sm" id="remindOffBtn">כיבוי תזכורות</button>
+        </div>
+        <small style="color:var(--text-muted);display:block;margin-top:6px">במסך הנעילה יופיע רק: ״תזכורת אישית״ — בלי פרטים.</small>
+      </div>
+
+      <div class="card" id="calCard">
+        <div class="card-header">
+          <button class="btn btn-outline btn-sm" id="calPrev">‹ קודם</button>
+          <h3 class="card-title" id="calTitle">לוח חודשי</h3>
+          <button class="btn btn-outline btn-sm" id="calNext">הבא ›</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div id="calDetail" class="info-box">לחצי על יום לפרטים.</div>
+        <small style="color:var(--text-muted);display:block;margin-top:8px">● ראייה · ◎ הפסק · 1–7 נקיים · ★ טבילה · ! פרישה · ◐ ביוץ משוער</small>
+      </div>
+
+      <div class="card" id="prepCard">
+        <div class="card-header"><h3 class="card-title">צ׳קליסט הכנות</h3><span id="prepProg" style="color:var(--accent);font-weight:700"></span></div>
+        <div id="prepList"></div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <input type="text" id="prepNew" placeholder="הוספת פריט אישי" style="flex:1" />
+          <button class="btn btn-outline btn-sm" id="prepAdd">הוסף</button>
+        </div>
+        <small style="color:var(--text-muted);display:block;margin-top:6px">רשימה אישית בלבד — לא פסק הלכה.</small>
+      </div>
     </section>
 
     <!-- TAB 2: 7 CLEAN DAYS & CHECKS -->
@@ -624,8 +667,8 @@
       <div class="card" style="border:1.5px solid var(--accent-soft);background:var(--accent-soft);">
         <h3 class="card-title">🔒 פרטיות</h3>
         <p style="line-height:1.75;font-size:0.94rem;">
-          כל הנתונים נשמרים <b>על המכשיר הזה בלבד</b>. האפליקציה מחשבת תאריכים בלבד —
-          <b>אינה פוסקת הלכה</b>. בכל ספק יש לפנות לרב או למדריכה.
+          ⚠ <b>לא פסק הלכה.</b> האפליקציה מחשבת תאריכים בלבד; <b>בכל ספק — לשאול רב או מדריכה</b> לפני שסומכים על חישוב.
+          כל הנתונים נשמרים <b>על המכשיר הזה בלבד</b> ואינם נשלחים לשרת.
           הביוץ הוא הערכה סטטיסטית, לא ייעוץ רפואי. זמני השקיעה מקורבים.
         </p>
       </div>
@@ -698,13 +741,31 @@
           <small style="color:var(--text-muted)">נעילה אוטומטית במעבר לאפליקציה אחרת.</small>
         </div>
 
+        <div class="form-group">
+          <label for="backupPass">סיסמת גיבוי (את קובעת; בלעדיה אי אפשר לשחזר)</label>
+          <input type="password" id="backupPass" autocomplete="new-password" placeholder="סיסמה לגיבוי המוצפן" />
+        </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" id="shareApkBtn">📤 שיתוף האפליקציה (APK)</button>
           <button class="btn btn-outline btn-sm" id="manualUpdateBtn">🔄 בדוק עדכון</button>
-          <button class="btn btn-outline btn-sm" id="backupBtn">💾 ייצוא גיבוי</button>
+          <button class="btn btn-outline btn-sm" id="backupBtn">🔐 ייצוא גיבוי מוצפן</button>
           <button class="btn btn-outline btn-sm" id="restoreTriggerBtn">📂 שחזור גיבוי</button>
           <input type="file" id="restoreFile" accept=".json" style="display:none" />
           <button class="btn btn-sm" style="background:var(--danger-soft); color:var(--danger);" id="resetBtn">🗑 איפוס נתונים</button>
         </div>
+        <small style="color:var(--text-muted);display:block;margin-top:8px">שיתוף ה־APK שולח רק את קובץ ההתקנה — בלי הנתונים שלך. גרסה <span id="verLabel">1.2.0</span></small>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">שאלה לרב / מדריכה</h3></div>
+        <textarea class="q" id="qText" rows="3" placeholder="מה השאלה?"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <button class="btn btn-primary btn-sm" id="qBuildBtn">הכנת סיכום עם תאריכים</button>
+          <button class="btn btn-outline btn-sm" id="qCopyBtn">העתקה</button>
+          <button class="btn btn-outline btn-sm" id="qShareBtn">שליחה…</button>
+        </div>
+        <textarea class="q" id="qOut" rows="9" readonly style="margin-top:10px;display:none"></textarea>
+        <small style="color:var(--text-muted);display:block;margin-top:6px">הסיכום נוצר במכשיר. נשלח רק אם תלחצי ״שליחה״ ותבחרי למי.</small>
       </div>
     </section>
   </main>
@@ -746,7 +807,7 @@
         defaultCycleLen: 28,
         discreet: 'true'
       },
-      cycles: []
+      cycles: [], prep: {}, prepCustom: [], reminders: false
     };
 
     let appState = loadState();
@@ -758,7 +819,8 @@
         const parsed = JSON.parse(raw);
         return {
           settings: { ...defaultState.settings, ...(parsed.settings || {}) },
-          cycles: Array.isArray(parsed.cycles) ? parsed.cycles : []
+          cycles: Array.isArray(parsed.cycles) ? parsed.cycles : [],
+          prep: parsed.prep || {}, prepCustom: parsed.prepCustom || [], reminders: !!parsed.reminders
         };
       } catch (e) {
         return JSON.parse(JSON.stringify(defaultState));
@@ -1394,7 +1456,7 @@
         document.getElementById('historyList').innerHTML = '<p style="color:var(--text-muted);">טרם נשמרו ראיות קודמות.</p>';
         document.getElementById('ovulationSummary').innerHTML = '';
         document.getElementById('ovulationWindowsList').innerHTML = '<p style="color:var(--text-muted);">הזיני לפחות תאריך ראייה אחד כדי לחשב חלונות ביוץ.</p>';
-        return;
+        renderExtras(); return;
       }
 
       const latest = appState.cycles[0];
@@ -1580,7 +1642,6 @@
               <div class="event-meta">${formatHebDateFromStr(p.date, p.onah === 'night')}</div>
               <div class="event-meta">${p.desc}</div>
             </div>
-            <a href="${gUrl}" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="text-decoration:none;">+ יומן</a>
           </div>
         `;
       }).join('');
@@ -1651,6 +1712,7 @@
           </div>
         </div>
       `;
+      renderExtras();
     }
 
     function switchView(target) {
@@ -1750,53 +1812,20 @@
       showToast('ההגדרות נשמרו');
     }
 
-    function backupData() {
-      const data = JSON.stringify(appState, null, 2);
-      const fname = `atim-backup-${new Date().toISOString().slice(0,10)}.json`;
-      if (window.AndroidBridge && AndroidBridge.saveTextFile) {
-        AndroidBridge.saveTextFile(fname, data);
-      } else {
-        const blob = new Blob([data], { type: 'application/json' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = fname;
-        a.click();
-      }
-      showToast('הגיבוי נשמר במכשיר בלבד. שמרי אותו במקום פרטי.');
+    async function backupData() {
+      const pass=document.getElementById('backupPass').value;
+      if(!pass || pass.length<4) return showToast('בחרי סיסמת גיבוי (לפחות 4 תווים) למעלה');
+      const data=await encryptBackup(pass);
+      const fname='atim-backup-encrypted-'+new Date().toISOString().slice(0,10)+'.json';
+      if(window.AndroidBridge && AndroidBridge.saveTextFile) AndroidBridge.saveTextFile(fname,data);
+      else { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([data],{type:'application/json'})); a.download=fname; a.click(); }
+      showToast('גיבוי מוצפן נשמר במכשיר 🔐 שמרי את הסיסמה בנפרד');
     }
-    window.__fileSaved = function(ok) { if (ok) showToast('הקובץ נשמר במכשיר ✓'); };
-    window.__filePicked = function(text) {
-      if (!text) return;
-      try {
-        const parsed = JSON.parse(text);
-        if (parsed && parsed.settings && Array.isArray(parsed.cycles)) {
-          if (!confirm('לשחזר את הגיבוי? הנתונים הנוכחיים במכשיר יוחלפו.')) return;
-          appState = parsed;
-          persistState();
-          renderAll();
-          showToast('הגיבוי שוחזר בהצלחה ✓');
-        } else showToast('קובץ גיבוי לא תקין');
-      } catch (e) { showToast('קובץ גיבוי לא תקין'); }
-    };
-
-    function restoreData(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (parsed && parsed.settings && Array.isArray(parsed.cycles)) {
-            appState = parsed;
-            persistState();
-            renderAll();
-            showToast('הגיבוי שוחזר בהצלחה');
-          }
-        } catch (err) {
-          showToast('קובץ גיבוי לא תקין');
-        }
-      };
-      reader.readAsText(file);
+    window.__fileSaved=function(ok){ if(ok) showToast('הקובץ נשמר במכשיר ✓'); };
+    window.__filePicked=function(text){ handleRestoreText(text); };
+    function restoreData(event){
+      const file=event.target.files[0]; if(!file) return;
+      const reader=new FileReader(); reader.onload=e=>handleRestoreText(e.target.result); reader.readAsText(file);
     }
 
     function resetAllData() {
@@ -1805,6 +1834,152 @@
       persistState();
       renderAll();
       showToast('הנתונים אופסו');
+    }
+
+    // ===== Practical tools: next steps, calendar, checklist, discreet reminders, question summary =====
+    let calCursor = (() => { const n = new Date(); return { y: n.getFullYear(), m: n.getMonth() }; })();
+    function isoOf(dt) { return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`; }
+    function sunOf(dateStr) { const [y,m,d]=dateStr.split('-').map(Number); const [lat,lng]=appState.settings.city.split(',').map(Number); return getSunTimes(new Date(y,m-1,d),lat,lng); }
+    function eventMap() {
+      const map = {}; const add=(date,mark,label)=>{ (map[date]=map[date]||[]).push({mark,label}); };
+      appState.cycles.forEach((c,idx)=>{
+        const calc = computeCycleData(c, appState.cycles[idx+1]||null);
+        add(c.startDate,'●','ראייה ('+(c.onah==='day'?'עונת יום':'עונת לילה')+')');
+        add(calc.activeHefsek,'◎','הפסק טהרה עד שקיעה '+sunOf(calc.activeHefsek).sunset.formatted);
+        calc.cleanDays.forEach(cd=>add(cd.date,String(cd.dayNum),'יום '+cd.dayNum+' לשבעה נקיים'));
+        add(calc.mikvahDate,'★','ליל טבילה מצאת '+sunOf(calc.mikvahDate).tzeit.formatted);
+        if (idx===0) calc.prishot.forEach(pr=>add(pr.date,'!',pr.type));
+      });
+      if (appState.cycles.length) {
+        const latest=appState.cycles[0], calc=computeCycleData(latest,appState.cycles[1]||null);
+        const ov=computeOvulationWindows(latest,calc.mikvahDate);
+        add(ov.peakDate,'◐','ביוץ משוער (הערכה)');
+        const stats=ov.stats;
+        add(addDays(latest.startDate,stats.avgLen-1),'○','ראייה הבאה משוערת (ממוצע '+stats.avgLen+' יום; טווח '+stats.minLen+'–'+stats.maxLen+')');
+      }
+      return map;
+    }
+    function nextActions() {
+      if (!appState.cycles.length) return [];
+      const today=isoOf(new Date()), latest=appState.cycles[0];
+      const calc=computeCycleData(latest,appState.cycles[1]||null);
+      const off=parseInt(appState.settings.sunsetOffset||'35',10)||35, out=[];
+      const push=(date,time,label)=>{ if(date>=today) out.push({date,time,label}); };
+      push(calc.activeHefsek, subtractMinutes(sunOf(calc.activeHefsek).sunset.formatted,off), 'הפסק טהרה — לפני שקיעה '+sunOf(calc.activeHefsek).sunset.formatted);
+      calc.cleanDays.forEach(cd=>{
+        if(!cd.amDone) push(cd.date, appState.settings.morningTime||'08:00', 'בדיקת בוקר · יום '+cd.dayNum);
+        if(!cd.pmDone) push(cd.date, subtractMinutes(sunOf(cd.date).sunset.formatted,off), 'בדיקת ערב · יום '+cd.dayNum+' (שקיעה '+sunOf(cd.date).sunset.formatted+')');
+      });
+      push(calc.mikvahDate, sunOf(calc.mikvahDate).tzeit.formatted, 'ליל טבילה — מצאת הכוכבים');
+      calc.prishot.forEach(pr=>push(pr.date, pr.onah==='night'?subtractMinutes(sunOf(pr.date).sunset.formatted,30):(appState.settings.morningTime||'08:00'), pr.type+' · '+(pr.onah==='both'?'כל היממה':pr.onah==='day'?'עונת יום':'עונת לילה')));
+      const ov=computeOvulationWindows(latest,calc.mikvahDate);
+      push(addDays(latest.startDate,ov.stats.avgLen-1), appState.settings.morningTime||'08:00', 'ראייה הבאה משוערת (טווח '+addDays(latest.startDate,ov.stats.minLen-1).slice(5)+' עד '+addDays(latest.startDate,ov.stats.maxLen-1).slice(5)+')');
+      return out.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,8);
+    }
+    function relDay(dateStr){ const t=isoOf(new Date()); const d=diffDays(t,dateStr); return d===0?'היום':d===1?'מחר':'בעוד '+d+' ימים'; }
+    function renderNext(){
+      const el=document.getElementById('nextList'); if(!el) return;
+      const items=nextActions();
+      el.innerHTML = items.length ? items.map(i=>`<div class="next-item"><span><b>${relDay(i.date)}</b> · ${i.label}</span><span style="white-space:nowrap;color:var(--accent);font-weight:700">${i.time}</span></div>`).join('')
+        : '<p style="color:var(--text-muted)">אין פעולה קרובה מחושבת. הזיני ראייה חדשה כשתגיע.</p>';
+    }
+    function renderCal(){
+      const grid=document.getElementById('calGrid'); if(!grid) return;
+      const {y,m}=calCursor, map=eventMap();
+      document.getElementById('calTitle').textContent=new Date(y,m,1).toLocaleDateString('he-IL',{month:'long',year:'numeric'});
+      let html=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'].map(d=>`<div class="dow">${d}</div>`).join('');
+      const first=new Date(y,m,1), start=first.getDay(), days=new Date(y,m+1,0).getDate(), today=isoOf(new Date());
+      for(let i=0;i<start;i++) html+='<div></div>';
+      for(let d=1;d<=days;d++){
+        const iso=isoOf(new Date(y,m,d)), ev=map[iso]||[];
+        const heb=getHebrewDateParts(new Date(y,m,d),false);
+        html+=`<button type="button" class="cal-day ${iso===today?'today':''}" data-date="${iso}"><span class="g">${d}</span><span class="h">${heb.gDay}</span><span class="m">${ev.map(e=>e.mark).join(' ')}</span></button>`;
+      }
+      grid.innerHTML=html;
+      grid.querySelectorAll('.cal-day').forEach(b=>b.onclick=()=>{
+        const ev=map[b.dataset.date]||[];
+        document.getElementById('calDetail').innerHTML='<b>'+formatHebDateFromStr(b.dataset.date,false)+'</b>'+(ev.length?'<br>'+ev.map(e=>e.mark+' '+e.label).join('<br>'):'<br>אין אירוע מחושב.');
+      });
+    }
+    const PREP_BASE=['עדים נקיים מוכנים','לבנים נקיים להחלפה','מגבת ובגדים נקיים','לבדוק שעות פתיחת המקווה','לתאם תחבורה / שמרטף','ערכת רחצה אישית'];
+    function prepItems(){
+      const items=[...PREP_BASE];
+      if(appState.cycles.length){
+        const calc=computeCycleData(appState.cycles[0],appState.cycles[1]||null), today=isoOf(new Date());
+        if(diffDays(today,calc.mikvahDate)<=2 && diffDays(today,calc.mikvahDate)>=0) items.push('חפיפה וסירוק לפני הטבילה','להסיר חציצות לפי מנהגך');
+        if(calc.activeHefsek===today) items.push('הפסק לפני שקיעה '+sunOf(today).sunset.formatted);
+      }
+      return items.concat(appState.prepCustom||[]);
+    }
+    function renderPrep(){
+      const el=document.getElementById('prepList'); if(!el) return;
+      const cid=appState.cycles.length?appState.cycles[0].id:'none', items=prepItems();
+      let done=0;
+      el.innerHTML=items.map((t,i)=>{ const k=cid+':'+t, on=!!(appState.prep||{})[k]; if(on)done++;
+        return `<label class="prep-item ${on?'done':''}"><input type="checkbox" data-k="${k.replace(/"/g,'')}" ${on?'checked':''}><span>${t}</span></label>`; }).join('');
+      document.getElementById('prepProg').textContent=done+'/'+items.length;
+      el.querySelectorAll('input').forEach(cb=>cb.onchange=()=>{ appState.prep=appState.prep||{}; appState.prep[cb.dataset.k]=cb.checked; persistState(); renderPrep(); });
+    }
+    function renderExtras(){ renderNext(); renderCal(); renderPrep(); if(appState.reminders) scheduleReminders(false); }
+    function scheduleReminders(notify=true){
+      const times=nextActions().map(i=>{ const [y,m,d]=i.date.split('-').map(Number); const [hh,mm]=i.time.split(':').map(Number);
+        return new Date(y,m-1,d,hh,mm).getTime(); }).filter(t=>t>Date.now()+60000);
+      if(window.AndroidBridge && AndroidBridge.setReminders){
+        if(AndroidBridge.requestNotifyPermission) AndroidBridge.requestNotifyPermission();
+        AndroidBridge.setReminders(JSON.stringify(times));
+        if(notify) showToast(times.length?('הופעלו '+times.length+' תזכורות דיסקרטיות 🔔'):'אין תזכורת עתידית כרגע');
+      } else if(notify) showToast('תזכורות זמינות באפליקציה המותקנת');
+    }
+    function buildQuestion(){
+      const lines=['שלום, שאלה בטהרת המשפחה:','מנהג: '+(customNames[appState.settings.custom]||appState.settings.custom)];
+      appState.cycles.slice(0,3).forEach((c,i)=>lines.push('ראייה '+(i+1)+': '+formatHebDateFromStr(c.startDate,c.onah==='night')+', '+(c.onah==='day'?'עונת יום':'עונת לילה')+(c.notes?', הערה: '+c.notes:'')));
+      if(appState.cycles.length){
+        const latest=appState.cycles[0], calc=computeCycleData(latest,appState.cycles[1]||null);
+        lines.push('הפסק טהרה: '+formatHebDateFromStr(calc.activeHefsek,false));
+        const done=calc.cleanDays.map(cd=>'יום '+cd.dayNum+': '+(cd.amDone?'בוקר ✓':'בוקר —')+', '+(cd.pmDone?'ערב ✓':'ערב —')).join(' | ');
+        lines.push('שבעה נקיים: '+done);
+        lines.push('ליל טבילה מחושב: '+calc.mikvahHeb);
+        lines.push('עונות פרישה: '+calc.prishot.map(pr=>pr.type+' '+formatHebDateFromStr(pr.date,pr.onah==='night')).join(' | '));
+      }
+      const q=document.getElementById('qText').value.trim();
+      lines.push('השאלה: '+(q||'(למלא)'));
+      lines.push('(חישובי אפליקציית עתים בלבד — לא פסק הלכה)');
+      const out=document.getElementById('qOut'); out.value=lines.join('\n'); out.style.display='block';
+      return out.value;
+    }
+    // Encrypted backup (AES-GCM + PBKDF2), password chosen by the user, all on-device.
+    const b64e=buf=>{ const u=new Uint8Array(buf); let s=''; for(let i=0;i<u.length;i+=8192) s+=String.fromCharCode.apply(null,u.subarray(i,i+8192)); return btoa(s); };
+    const b64d=str=>Uint8Array.from(atob(str),c=>c.charCodeAt(0));
+    async function deriveKey(pass,salt){
+      const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+      return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    }
+    async function encryptBackup(pass){
+      const salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
+      const key=await deriveKey(pass,salt);
+      const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(appState)));
+      return JSON.stringify({atimEnc:1,kdf:'PBKDF2-SHA256-150k',salt:b64e(salt),iv:b64e(iv),data:b64e(ct)});
+    }
+    async function decryptBackup(obj,pass){
+      const key=await deriveKey(pass,b64d(obj.salt));
+      const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(obj.iv)},key,b64d(obj.data));
+      return JSON.parse(new TextDecoder().decode(pt));
+    }
+    async function handleRestoreText(text){
+      if(!text) return;
+      try{
+        let parsed=JSON.parse(text);
+        if(parsed && parsed.atimEnc===1){
+          const pass=document.getElementById('backupPass').value || prompt('סיסמת הגיבוי:');
+          if(!pass) return showToast('נדרשת סיסמה לשחזור');
+          try{ parsed=await decryptBackup(parsed,pass); }catch(e){ return showToast('סיסמה שגויה או קובץ פגום'); }
+        }
+        if(parsed && parsed.settings && Array.isArray(parsed.cycles)){
+          if(!confirm('לשחזר את הגיבוי? הנתונים הנוכחיים במכשיר יוחלפו.')) return;
+          appState={settings:{...defaultState.settings,...parsed.settings},cycles:parsed.cycles,prep:parsed.prep||{},prepCustom:parsed.prepCustom||[],reminders:!!parsed.reminders};
+          persistState(); renderAll(); showToast('הגיבוי שוחזר ✓');
+        } else showToast('קובץ גיבוי לא תקין');
+      }catch(e){ showToast('קובץ גיבוי לא תקין'); }
     }
 
     // Bind UI events cleanly
@@ -1840,6 +2015,26 @@
     document.getElementById('restoreTriggerBtn').addEventListener('click', () => { if (window.AndroidBridge && AndroidBridge.pickTextFile) AndroidBridge.pickTextFile(); else document.getElementById('restoreFile').click(); });
     document.getElementById('restoreFile').addEventListener('change', restoreData);
     document.getElementById('resetBtn').addEventListener('click', resetAllData);
+    document.getElementById('shareApkBtn').addEventListener('click', () => {
+      if (window.AndroidBridge && AndroidBridge.shareApk && AndroidBridge.shareApk() === 'ok') return;
+      const link='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/atim/version.json';
+      if (window.AndroidBridge && AndroidBridge.shareText) AndroidBridge.shareText('עתים — קישור עדכון: '+link);
+      else if (navigator.share) navigator.share({title:'עתים',text:'עתים — קישור עדכון: '+link});
+      else showToast('שיתוף APK זמין באפליקציה המותקנת');
+    });
+    document.getElementById('remindOnBtn').addEventListener('click', () => { appState.reminders=true; persistState(); scheduleReminders(true); });
+    document.getElementById('remindOffBtn').addEventListener('click', () => { appState.reminders=false; persistState();
+      if(window.AndroidBridge && AndroidBridge.clearReminders) AndroidBridge.clearReminders(); showToast('התזכורות כובו'); });
+    document.getElementById('calPrev').addEventListener('click', () => { calCursor.m--; if(calCursor.m<0){calCursor.m=11;calCursor.y--;} renderCal(); });
+    document.getElementById('calNext').addEventListener('click', () => { calCursor.m++; if(calCursor.m>11){calCursor.m=0;calCursor.y++;} renderCal(); });
+    document.getElementById('prepAdd').addEventListener('click', () => { const v=document.getElementById('prepNew').value.trim(); if(!v) return;
+      appState.prepCustom=appState.prepCustom||[]; appState.prepCustom.push(v); document.getElementById('prepNew').value=''; persistState(); renderPrep(); });
+    document.getElementById('qBuildBtn').addEventListener('click', buildQuestion);
+    document.getElementById('qCopyBtn').addEventListener('click', async () => { const t=buildQuestion();
+      try{ await navigator.clipboard.writeText(t); showToast('הסיכום הועתק ✓'); }catch(e){ document.getElementById('qOut').select(); showToast('סמני והעתיקי מהתיבה'); } });
+    document.getElementById('qShareBtn').addEventListener('click', () => { const t=buildQuestion();
+      if(window.AndroidBridge && AndroidBridge.shareText) AndroidBridge.shareText(t);
+      else if(navigator.share) navigator.share({text:t}); else showToast('השתמשי בהעתקה'); });
 
     // Install prompt
     let deferredInstallPrompt = null;
@@ -1993,7 +2188,7 @@
       window.apkCheck=async function(manual){
         try{
           const v=await (await fetch('https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/atim/version.json?t='+Date.now(),{cache:'no-store'})).json();
-          if(v.versionCode>3){
+          if(v.versionCode>4){
             const bn=document.getElementById('updateBanner');
             bn.querySelector('span').textContent='יש עדכון זמין: גרסה '+v.versionName;
             document.getElementById('reloadBtn').textContent='עדכן עכשיו';

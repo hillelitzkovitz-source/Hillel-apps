@@ -1,8 +1,8 @@
 {
- "versionCode": 3,
- "versionName": "1.1.1",
- "changelog": "שיפור ממשק ותיקוני יציבות.",
+ "versionCode": 4,
+ "versionName": "1.2.0",
+ "changelog": "שיתוף APK, גיבוי מוצפן, תזכורות דיסקרטיות, לוח חודשי, צ׳קליסט הכנות וסיכום שאלה. הכול על המכשיר.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/atim/atim-app.apk.b64",
- "sha256": "c2f23b95308122a0d97ecc179b715b7cf40cd571cdef7d9827b441dae315b18a",
+ "sha256": "3aa8b0cf9cc40685c8c83cb26b8107a1515efdeccd73dadd6b42533e97d06e91",
  "mandatory": false
 }
