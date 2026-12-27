@@ -26,23 +26,23 @@ main{padding:16px 14px 110px;max-width:880px;margin:0 auto}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));width:0;transition:width .4s;border-radius:99px}
 input[type=search],input[type=date],select{width:100%;padding:13px;border:1px solid var(--line);border-radius:14px;font-size:1.05rem;background:rgba(255,255,255,.07);color:var(--ink);font-family:inherit}
 select option{color:#111}
-input[type=range]{accent-color:var(--gold);width:150px}
+input[type=range]{accent-color:var(--gold);width:104px}
 .book{font-weight:900;color:var(--gold);margin:18px 4px 8px;font-size:1.05rem}
 .par{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:right;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:13px 15px;margin-bottom:8px;font-size:1.05rem;cursor:pointer;font-family:inherit;color:var(--ink)}
 .par:active{border-color:var(--gold)}
 .par .pct{color:var(--muted);font-size:.88rem}.par .done{color:var(--ok);font-weight:800}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.tab{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--gold2);border-radius:99px;padding:9px 16px;font-weight:800;cursor:pointer;font-family:inherit;font-size:.95rem}
+.tabs{display:flex;gap:7px;flex-wrap:nowrap;margin-bottom:10px}
+.tab{flex:1;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--gold2);border-radius:99px;padding:9px 6px;white-space:nowrap;font-weight:800;cursor:pointer;font-family:inherit;font-size:.95rem}
 .tab.on{background:linear-gradient(135deg,var(--gold),#b98a2e);color:#1a1205}
 .aliyot{display:flex;gap:7px;overflow-x:auto;padding-bottom:9px;margin-bottom:10px;scrollbar-width:none}
-.aliyah{flex:0 0 auto;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);border-radius:14px;padding:10px 14px;cursor:pointer;font-family:inherit;font-weight:800;color:var(--ink)}
+.aliyah{flex:0 0 auto;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);border-radius:14px;padding:8px 12px;cursor:pointer;font-family:inherit;font-weight:800;color:var(--ink)}
 .aliyah.on{border-color:var(--accent);color:var(--accent);background:rgba(125,211,252,.12)}
 .aliyah .p{display:block;font-size:.74rem;color:var(--muted);font-weight:400;margin-top:2px}
 .verse{padding:15px 12px;border-bottom:1px solid rgba(255,255,255,.08);border-radius:12px}
 .verse.read{background:rgba(52,211,153,.06)}
 .vref{color:var(--gold);font-weight:800;font-size:.88rem;margin-bottom:7px}
-.mikra{font-family:Georgia,"Times New Roman",serif;line-height:1.95;text-align:justify}
-.onk{font-family:Georgia,serif;line-height:1.85;color:#d8e2f5;background:rgba(125,211,252,.07);border-right:3px solid var(--accent);padding:9px 13px;border-radius:10px;margin-top:9px}
+.mikra{font-family:"NotoSerifHebrew",Georgia,serif;line-height:1.95;text-align:justify}
+.onk{font-family:"NotoSerifHebrew",Georgia,serif;line-height:1.85;color:#d8e2f5;background:rgba(125,211,252,.07);border-right:3px solid var(--accent);padding:9px 13px;border-radius:10px;margin-top:9px}
 .onk .lbl{font-size:.76rem;color:var(--accent);font-weight:800}
 .marks{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap}
 .mark{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);border-radius:99px;padding:8px 14px;cursor:pointer;font-family:inherit;font-weight:700;font-size:.9rem;color:var(--muted)}
@@ -79,28 +79,35 @@ h2{margin:4px 0 12px;font-size:1.2rem}
 .verseNav .cnt{color:var(--muted);font-weight:800;font-size:.92rem;text-align:center}
 .aliyahHead{color:var(--gold);font-weight:900;font-size:1.08rem;margin:20px 4px 4px;border-bottom:1px solid var(--line);padding-bottom:6px}
 .aliyahHead:first-child{margin-top:2px}
-/* tikkun korim: sefer Torah columns */
-.sefer{background:linear-gradient(180deg,#f7ecc9,#efdfae 55%,#e9d69c);color:#241a0d;border:1px solid #b98f3e;border-radius:10px;padding:0;box-shadow:inset 0 0 46px rgba(146,104,32,.28),0 14px 34px rgba(0,0,0,.4);overflow:hidden}
-.seferTop{background:linear-gradient(180deg,#6d4c1e,#54390f);color:#f6dc9a;text-align:center;font-weight:900;padding:9px 10px;font-size:.95rem;letter-spacing:.02em}
-.seferCols{display:grid;grid-template-columns:1fr 1fr;direction:rtl}
-.seferCols.one{grid-template-columns:1fr}
-.amud{padding:16px 15px 20px;border-inline-start:1px solid rgba(146,104,32,.45);background:repeating-linear-gradient(180deg,transparent 0,transparent calc(1.95em - 1px),rgba(146,104,32,.07) calc(1.95em - 1px),rgba(146,104,32,.07) 1.95em)}
-.amud:first-child{border-inline-start:0}
-.amud .amudLbl{text-align:center;color:#8a6420;font-weight:900;font-size:.8rem;border-bottom:2px solid rgba(146,104,32,.5);padding-bottom:6px;margin-bottom:12px}
-.stamText{font-family:"StamAshkenaz",serif;text-align:justify;text-justify:inter-word;line-height:2.05;letter-spacing:.01em;word-spacing:.05em}
-.stamText.sefarad{font-family:"StamSefarad",serif}
-.flow{padding:16px 14px}
-.flow .mikra{font-family:"NotoSerifHebrew",Georgia,serif}
-.flow .vnum{color:var(--gold);font-size:.72em;font-weight:800;vertical-align:super;margin-inline-end:2px}
-.flow .onkFlow{font-family:"NotoSerifHebrew",Georgia,serif;line-height:1.9;color:#d8e2f5;background:rgba(125,211,252,.07);border-right:3px solid var(--accent);padding:11px 14px;border-radius:12px;margin-top:14px;text-align:justify}
-.compMarks{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
-#todayLine{color:var(--gold2);font-weight:700}
-.scopeNow{color:var(--accent);font-weight:800;font-size:.9rem;margin:2px 4px 10px}
-.menukadText{font-family:"NotoSerifHebrew",Georgia,serif;text-align:justify;line-height:1.95;color:#3d2c14}
-.petucha{display:block;height:.55em}
-.setuma{display:inline-block;width:2.2em}
-.seferNote{color:#6d5320;font-size:.82rem;line-height:1.7;padding:10px 14px;border-top:1px solid rgba(146,104,32,.4)}
-@media(max-width:560px){.amud{padding:13px 10px 16px}}
+/* tikkun korim: a real sefer Torah sheet - narrow justified columns, 42 lines an amud, no cards */
+#versesWrap.tikkunWrap{max-height:74vh}
+.sefer{margin:0 -14px;color:#241a0d;background:
+  radial-gradient(120% 60% at 50% 0%,rgba(255,252,238,.75),transparent 60%),
+  repeating-linear-gradient(0deg,rgba(146,104,32,.045) 0 2px,transparent 2px 5px),
+  linear-gradient(180deg,#f8eed0,#f1e0b2 55%,#ecd9a4);
+  box-shadow:inset 0 0 60px rgba(146,104,32,.30)}
+.roller{height:26px;background:linear-gradient(180deg,#8a6428,#5d3f14 45%,#3d290b 70%,#6d4c1e);position:relative;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.roller:before,.roller:after{content:"";position:absolute;top:50%;width:34px;height:34px;border-radius:50%;transform:translateY(-50%);
+  background:radial-gradient(circle at 35% 32%,#f6dc9a,#b98a2e 55%,#6d4c1e);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.roller:before{inset-inline-start:6px}.roller:after{inset-inline-end:6px}
+.seferTitle{text-align:center;color:#6d4c1e;font-weight:900;font-size:.92rem;padding:12px 12px 2px;letter-spacing:.01em}
+.seferSub{text-align:center;color:#93702f;font-size:.78rem;padding:0 12px 8px}
+.amudim{padding:2px 10px 6px}
+.amudPair{display:grid;grid-template-columns:1fr 1fr;direction:rtl}
+.amudPair.one{grid-template-columns:1fr}
+.amudCol{padding:8px 9px 10px}
+.amudCol+.amudCol{border-inline-start:1px solid rgba(146,104,32,.45)}
+.amudLbl{text-align:center;color:#8a6420;font-weight:900;font-size:.74rem;letter-spacing:.06em;padding-bottom:7px;margin-bottom:9px;border-bottom:2px solid rgba(146,104,32,.55)}
+.tkLine{display:flex;justify-content:space-between;align-items:baseline;white-space:nowrap;line-height:1.82}
+.tkLine.loose{justify-content:flex-start;gap:.38em}
+.tkLine .gapS{flex:0 0 2.6em}
+.tkBlank{line-height:1.82}
+.stamLine{font-family:"StamAshkenaz",serif;color:#1d1408}
+.stamLine.sefarad{font-family:"StamSefarad",serif}
+.menLine{font-family:"NotoSerifHebrew",Georgia,serif;color:#3d2c14}
+.amudSep{display:flex;align-items:center;gap:10px;color:#8a6420;font-weight:900;font-size:.78rem;padding:12px 16px 4px}
+.amudSep:before,.amudSep:after{content:"";flex:1;border-top:1px solid rgba(146,104,32,.55)}
+.seferNote{color:#6d5320;font-size:.8rem;line-height:1.7;padding:10px 16px 16px;text-align:center}
 </style>
 </head>
 <body>
@@ -212,7 +219,7 @@ h2{margin:4px 0 12px;font-size:1.2rem}
     </div>
     <div class="card">
       <h2>אודות ועדכונים</h2>
-      <div class="row"><span>גרסה</span><b>ב׳.ד׳</b></div>
+      <div class="row"><span>גרסה</span><b>ב׳.ה׳</b></div>
       <div class="row"><span id="upd">בדיקת עדכון אחרונה: טרם</span><button class="btn sec" id="updBtn">בדוק עדכון</button></div>
       <div class="row"><span>התראת עדכון ברקע (חסכונית, בלי לזלול סוללה)</span><button class="btn sec" id="notifyBtn">אפשר התראות</button></div>
       <p><small>התראת הרקע עובדת אחרי התקנת גרסה זו ומתן הרשאת התראות. היא בודקת רק אם יצאה גרסה חדשה, בערך כל שש שעות ורק כשהסוללה לא חלשה.</small></p>
@@ -239,13 +246,14 @@ const BOOK_HE=Object.fromEntries(BOOKS);
 const ALIYAH_NAMES=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שביעי","מפטיר"];
 let TORAH=null,PARSHIYOT=[],SCHEDULE={},curPar=null,curAliyah="1",mode="shnayim",scope="aliyah",verseIdx=0,viewStack=["home"];
 let prog={}; try{prog=JSON.parse(localStorage.getItem("sm2-prog")||"{}")}catch(e){}
-let set={fontSize:"1.5",fontFam:"serif",showOnk:true,tikkunNiqqud:false,diaspora:"on",progressNotify:true,tikkunScale:1,tikkunMenukad:true,stamFont:"ashkenaz"};
+let set={fontSize:"1.3",fontFam:"serif",showOnk:true,tikkunNiqqud:false,diaspora:"on",progressNotify:true,tikkunScale:1,tikkunMenukad:true,stamFont:"ashkenaz"};
 try{Object.assign(set,JSON.parse(localStorage.getItem("sm2-set")||"{}"))}catch(e){}
 let lastPos=null; try{lastPos=JSON.parse(localStorage.getItem("sm2-last")||"null")}catch(e){}
 const saveProg=()=>{try{localStorage.setItem("sm2-prog",JSON.stringify(prog))}catch(e){}};
 const saveSet=()=>{try{localStorage.setItem("sm2-set",JSON.stringify(set))}catch(e){}};
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",3200)}
 function heNum(n){
+  if(n===0)return "אפס";
   const ones=["","א","ב","ג","ד","ה","ו","ז","ח","ט"],tens=["","י","כ","ל","מ","נ","ס","ע","פ","צ"];
   let s=""; while(n>=100){s+="ק";n-=100}
   if(n===15)s+="טו"; else if(n===16)s+="טז";
@@ -285,6 +293,8 @@ const pctHe=n=>heNum(n)+" אחוזים";
 function heYear(y){const h=["","ק","ר","ש","ת","תק","תר","תש","תת","תתק"];let n=y-5000;const s=h[Math.floor(n/100)];n%=100;
   const rest=n===15?"טו":n===16?"טז":(["","י","כ","ל","מ","נ","ס","ע","פ","צ"][Math.floor(n/10)]+["","א","ב","ג","ד","ה","ו","ז","ח","ט"][n%10]);
   const full=s+rest;return full.length<2?full+"׳":full.slice(0,-1)+"״"+full.slice(-1)}
+const MONTHS_HE=["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+const civDate=d=>heNum(d.getDate())+" ב"+MONTHS_HE[d.getMonth()]+" "+d.getFullYear();
 function todayLine(){
   const now=new Date();
   const days=["יום ראשון","יום שני","יום שלישי","יום רביעי","יום חמישי","יום שישי","שבת קודש"];
@@ -294,7 +304,7 @@ function todayLine(){
     const g=t=>parts.find(x=>x.type===t).value;
     heb=heNum(parseInt(g("day"),10))+" ב"+g("month")+" "+heYear(parseInt(g("year"),10));
   }catch(e){}
-  const civ=heNum(now.getDate())+" ב"+now.toLocaleDateString("he-IL",{month:"long"})+" "+now.getFullYear();
+  const civ=civDate(now);
   return days[now.getDay()]+(heb?" · "+heb:"")+" · "+civ;
 }
 const stripMarks=s=>s.replace(/[\u0591-\u05BD\u05BF-\u05C7]/g,"").replace(/־/g," ").replace(/׃/g,"").replace(/\s+/g," ").trim();
@@ -396,7 +406,7 @@ function renderWeek(){
   if(weekPar&&(pars.length>1||w.it.fullkriyah)){
     weekPar=Object.assign({},weekPar,{he:w.it.name.he,summary:w.it.summary,aliyot:w.it.fullkriyah,combined:pars.map(p=>p.num)});
   }
-  const fmt=iso=>{const d=new Date(iso+"T12:00:00");return heNum(d.getDate())+" ב"+d.toLocaleDateString("he-IL",{month:"long"})};
+  const fmt=iso=>{const d=new Date(iso+"T12:00:00");return heNum(d.getDate())+" ב"+MONTHS_HE[d.getMonth()]};
   $("weekMeta").textContent=(w.holiday?"שבת חג "+fmt(w.shabIso)+" · הכנה לפרשה הבאה, שבת "+fmt(w.iso):"פרשת השבוע · שבת "+fmt(w.iso))+
     (set.diaspora==="on"?" · ארץ ישראל":" · חו״ל")+" · אוטומטי";
   $("weekName").textContent="פרשת "+stripMarks(w.it.name.he);
@@ -485,32 +495,93 @@ function scopeVerses(){
   if(scope==="verse"){verseIdx=Math.max(0,Math.min(verseIdx,vs.length-1));return vs.slice(verseIdx,verseIdx+1)}
   return vs;
 }
-function stamOf(v){
-  // sefer Torah column: no nikud, no taamim, no sof-pasuk; petucha/setuma as spacing
-  return esc(stripMarks(v.mikra))
-    .replace(/\{פ\}/g,'<span class="petucha"></span>')
-    .replace(/\{ס\}/g,'<span class="setuma"></span>');
+// --- tikkun korim line breaking, like a sefer: fixed-width lines, full
+// justification by stretching word gaps, petucha ends the line and leaves
+// the rest empty, setuma is a wide gap inside the line. The vocalized
+// column reuses the exact same line breaks, as in a printed tikkun. ---
+function wordUnits(w){
+  let u=0;
+  for(const ch of w){
+    if("יו\u05DF\u05E3".includes(ch))u+=0.55;        // narrow letters
+    else if("משת".includes(ch))u+=1.18;               // wide letters
+    else if(ch==="\u05BE")u+=0.35;                    // maqaf
+    else u+=1;
+  }
+  return u;
+}
+function tikkunTokens(vs){
+  const toks=[];
+  for(const v of vs){
+    const parts=v.mikra.replace(/\{(פ|ס)\}/g," {$1} ").split(/\s+/).filter(Boolean);
+    for(const part of parts){
+      if(part==="{פ}"){toks.push({marker:"petucha"});continue}
+      if(part==="{ס}"){toks.push({marker:"setuma"});continue}
+      const stam=stripMarks(part);
+      if(stam)toks.push({stam,men:part.replace(/׃$/,""),u:wordUnits(stam)});
+    }
+  }
+  return toks;
+}
+function breakLines(toks,target){
+  const lines=[]; let line=[],units=0;
+  const flush=loose=>{if(line.length)lines.push({items:line,loose:!!loose});line=[];units=0};
+  for(const t of toks){
+    if(t.marker==="petucha"){flush(true);lines.push({blank:true});continue}
+    if(t.marker==="setuma"){
+      if(units>target-7){flush(true);line=[{gap:true}];units=6}
+      else{line.push({gap:true});units+=6}
+      continue;
+    }
+    const need=(line.length?0.55:0)+t.u;
+    if(units+need>target&&line.length)flush(false);
+    line.push(t); units+=(line.length>1?0.55:0)+t.u;
+  }
+  flush(true);
+  return lines;
+}
+function tkLineHtml(line,kind,fs){
+  if(line.blank)return '<div class="tkBlank" style="font-size:'+fs+'rem">&nbsp;</div>';
+  const words=line.items.map(it=>it.gap?'<span class="gapS"></span>'
+    :"<span>"+esc(kind==="stam"?it.stam:it.men)+"</span>").join("");
+  return '<div class="tkLine'+(line.loose?" loose":"")+" "+(kind==="stam"?"stamLine":"menLine")+
+    (kind==="stam"&&set.stamFont==="sefarad"?" sefarad":"")+'" style="font-size:'+fs+'rem">'+words+"</div>";
+}
+function tikkunHtml(vs){
+  const showMen=set.tikkunMenukad!==false;
+  const scale=set.tikkunScale||1;
+  // narrow columns: paired columns break shorter than a single full column
+  const target=showMen?21.5:30;
+  const fs=(showMen?0.84:1.12)*scale;
+  const lines=breakLines(tikkunTokens(vs),target);
+  const title=scope==="full"?"פרשת "+stripMarks(curPar.he):
+    "פרשת "+stripMarks(curPar.he)+" · עליית "+ALIYAH_NAMES[(curAliyah==="M"?8:+curAliyah)-1];
+  let html='<div class="sefer"><div class="roller"></div>'+
+    '<div class="seferTitle">'+esc(title)+'</div>'+
+    '<div class="seferSub">תיקון קוראים · עמודות ספר תורה, מ״ב שורות לעמוד</div><div class="amudim">';
+  for(let a=0;a<lines.length;a+=42){
+    const chunk=lines.slice(a,a+42);
+    if(a>0)html+='<div class="amudSep">עמוד '+heNum(a/42+1)+"</div>";
+    html+='<div class="amudPair'+(showMen?"":" one")+'">'+
+      '<div class="amudCol"><div class="amudLbl">ספר תורה</div>'+
+      chunk.map(l=>tkLineHtml(l,"stam",fs)).join("")+"</div>"+
+      (showMen?'<div class="amudCol"><div class="amudLbl">מנוקד עם טעמים</div>'+
+      chunk.map(l=>tkLineHtml(l,"men",fs*0.94)).join("")+"</div>":"")+
+      "</div>";
+  }
+  html+='</div><div class="seferNote">רווח רחב בתוך השורה — פרשה סתומה · סוף שורה ריק — פרשה פתוחה. כתב סת״ם עם תגים, ניתן להחליף אשכנז/ספרד בהגדרות.</div>'+
+    '<div class="roller"></div></div>';
+  return html;
 }
 function renderVerses(){
   const wrap=$("versesWrap"); const keepTop=wrap?wrap.scrollTop:0;
   $("tikkunSizeWrap").style.display=mode==="tikkun"?"inline-flex":"none";
   const vs=scopeVerses();
   if(mode==="tikkun"){
-    const showMen=set.tikkunMenukad!==false;
-    const stam=vs.map(stamOf).join(" ");
-    const men=vs.map(v=>esc(v.mikra).replace(/\{(פ|ס)\}/g,"")).join(" ");
-    const title=scope==="full"?"פרשת "+stripMarks(curPar.he)+" · כל הפרשה":
-      "פרשת "+stripMarks(curPar.he)+" · עליית "+ALIYAH_NAMES[(curAliyah==="M"?8:+curAliyah)-1];
-    $("verses").innerHTML='<div class="sefer"><div class="seferTop">'+esc(title)+'</div>'+
-      '<div class="seferCols'+(showMen?"":" one")+'">'+
-      '<div class="amud"><div class="amudLbl">ספר תורה · כתב סת״ם עם תגים</div>'+
-      '<div class="stamText'+(set.stamFont==="sefarad"?" sefarad":"")+'" style="'+tikkunStyle()+'">'+stam+'</div></div>'+
-      (showMen?'<div class="amud"><div class="amudLbl">מנוקד עם טעמים</div>'+
-      '<div class="menukadText" style="'+tikkunStyle()+'">'+men+'</div></div>':"")+
-      '</div><div class="seferNote">תיקון קוראים כצורת ספר תורה: עמודת סת״ם עם תגים, בלי ניקוד ובלי טעמים, מולה אותו נוסח מנוקד עם טעמים. הכתב ניתן להחלפה בהגדרות: אשכנז או ספרד. רווח גדול — פרשה סתומה, ירידת שורה — פרשה פתוחה.</div></div>'+
-      verseNavHtml();
+    if(wrap)wrap.classList.add("tikkunWrap");
+    $("verses").innerHTML=tikkunHtml(vs)+verseNavHtml();
     bindVerseNav(); if(wrap)wrap.scrollTop=keepTop; return;
   }
+  if(wrap)wrap.classList.remove("tikkunWrap");
   if(scope!=="verse"){
     const compBtns=list=>{
       if(mode!=="shnayim")return "";
@@ -701,7 +772,7 @@ function importOld(d){
 }
 
 // ---- updates (own version.json only, SHA-256 verified) ----
-const VC=7; let pending=null;
+const VC=8; let pending=null;
 async function sha256(buf){const h=await crypto.subtle.digest("SHA-256",buf);
   return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function checkUpdate(manual){
@@ -753,6 +824,18 @@ window.__onAppResume=function(){$("todayLine").textContent=todayLine();renderWee
     if(oldS)importOld({S:JSON.parse(oldS)});
   }catch(e){}
   renderParList(); renderCont(); renderWeek();
+  try{
+    const q=new URLSearchParams(location.search);
+    if(q.get("par")){
+      const par=PARSHIYOT.find(x=>x.num===+q.get("par"));
+      if(par){openParObj(par,q.get("aliyah")||"1");
+        if(q.get("scope")){scope=q.get("scope");
+          document.querySelectorAll("#scopeTabs .tab").forEach(x=>x.classList.toggle("on",x.dataset.scope===scope));}
+        if(q.get("mode")){mode=q.get("mode");
+          document.querySelectorAll("#modeTabs .tab").forEach(x=>x.classList.toggle("on",x.dataset.mode===mode));}
+        renderReader();}
+    }
+  }catch(e){}
   setTimeout(()=>checkUpdate(false),1500);
 })();
 </script>
