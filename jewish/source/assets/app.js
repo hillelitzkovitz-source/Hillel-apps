@@ -28,8 +28,16 @@ const SEF='https://www.sefaria.org/api';
 async function sefariaText(ref){
   const key='text:'+ref;const cached=store.get(key,null);
   const fetchFresh=(async()=>{try{
-    const r=await fetch(SEF+'/v3/texts/'+encodeURIComponent(ref)+'?version=hebrew&return_format=text_only');
-    if(!r.ok)throw new Error(r.status);
+    let r=null;
+    for(let attempt=0;attempt<4;attempt++){
+      r=await fetch(SEF+'/v3/texts/'+encodeURIComponent(ref)+'?version=hebrew&return_format=text_only');
+      if(r.ok)break;
+      /* ספריא מחזירה 429 בעומס: בלי ניסיון חוזר חלקים שלמים (כולל
+         קדישים) נעלמו מהתפילה המורכבת. ממתינים ומנסים שוב. */
+      if(r.status!==429&&r.status<500)break;
+      await new Promise(res=>setTimeout(res,[900,2200,4500][attempt]||4500));
+    }
+    if(!r||!r.ok)throw new Error(r?r.status:'network');
     const d=await r.json();const v=(d.versions||[])[0];
     if(!v)throw new Error('no version');
     const out={ref:d.ref||ref,heRef:d.heRef||ref,version:v.versionTitle||'',license:v.license||'',segments:flatten(v.text),source:'Sefaria'};
@@ -1215,7 +1223,7 @@ function sectionSkip(head,ctx){
   const h=cleanText(head);
   if(/ברכי נפשי/.test(h))return !ctx.roshChodesh;
   if(/^לדוד/.test(h))return !ctx.elulSeason;
-  if(/קריאת התורה|קריאה לתורה|הוצאת ספר תורה/.test(h)||h==='ספר תורה'){
+  if(/קריאת התורה|קריאה לתורה|הוצאת ספר תורה|החזרת ספר תורה|הכנסת ספר תורה/.test(h)||h==='ספר תורה'){
     /* שחרית: רק ביום קריאה. מנחת חול: רק תענית ציבור. מנחת שבת: כן.
        ערב שבת/ערבית/מוסף: לא. פתיחה ישירה מהתוכן אינה מסוננת. */
     if(ctx.service==='shacharit'||ctx.service==='shabbat-shacharit')return !ctx.torahDay;
@@ -1232,8 +1240,12 @@ function sectionSkip(head,ctx){
   if(/מי שברך (לחולים|ליולדת|לנער|לבת|לעולה)|^לחולים|^יולדת|בר מצוה|בת מצוה|זבד הבת|לשבת חתן|ברכת הגומל/.test(h))return true;
   if(/הכרזת ראש חדש|הכרזת ראש חודש|ברכת החודש/.test(h))return !ctx.mevarchim;
   if(/הכרזת תענית/.test(h))return !ctx.fastSoon;
-  if(/^אב הרחמים/.test(h))return !!(ctx.mevarchim||ctx.roshChodesh||ctx.yomTov||ctx.cholHaMoed);
-  if(/^וידוי/.test(h))return !ctx.tachanun&&!ctx.yomKippur;
+  if(/^אב הרחמים/.test(h))return !(ctx.service==='shabbat-shacharit'&&
+    !ctx.mevarchim&&!ctx.roshChodesh&&!ctx.yomTov&&!ctx.cholHaMoed);
+  /* אשכנז: גוש קריאת התורה מפוצל לכותרות־משנה בלי כותרת קריאת התורה */
+  if(ctx.service==='shacharit'&&!ctx.torahDay&&
+     /^(אל ארך אפים|ויהי בנסוע|בריך שמה|לך השם|לך ה׳|ותגלה ותראה|ברכת התורה|הגבהה|יהי רצון|יהללו|ובנוחה יאמר)/.test(h))
+    return true;
   if(h==='לשבת ראש חודש'||h==='לשבת ראש חדש')return !ctx.roshChodesh;
   if(h==='לשבת'&&(ctx.service==='musaf'||ctx.service==='shabbat-shacharit'))return !!ctx.roshChodesh;
   return false;
@@ -1246,7 +1258,7 @@ function filterConditionalSegments(segments,ctx){
      skipLong=בתוך גוש ארוך, longThroughKaddish=עדות המזרח (הגוש כולל
      את הקדיש שבסופו), skipNextKaddish=הקדיש שלפני אל מלך בעדות
      המזרח, שלא אומרים אותו בשני וחמישי. */
-  let skipLong=false,longThroughKaddish=false,skipNextKaddish=false;
+  let skipLong=false,longThroughKaddish=false,skipNextKaddish=false,skipReturn=false,prevHead='';
   const tachSvc=ctx.service==='shacharit'||ctx.service==='mincha';
   const longHead=h=>/והוא רחום|לשני וחמישי|שני וחמישי/.test(h)||
     (/אלהי ישראל|אל׳ ישראל|אל' ישראל/.test(h)&&!/שומר/.test(h));
@@ -1262,13 +1274,24 @@ function filterConditionalSegments(segments,ctx){
     const raw=segments[i],t=stripNikud(raw).trim();
     if(raw.startsWith('§')){
       const head=raw.slice(1).trim();
-      skipSection=false;skipLong=false;longThroughKaddish=false;skipNextKaddish=false;
+      skipSection=false;skipLong=false;longThroughKaddish=false;skipNextKaddish=false;skipReturn=false;
+      if(skipTachanun){
+        if(/קדיש|עלינו/.test(cleanText(head)))skipTachanun=false;
+        else{skipSection=true;continue}
+      }
       if(ctx.assembled&&longHead(cleanText(head))){found.add('tachanun');
         if(!ctx.longTachanun){skipSection=true;continue}}
       if(ctx.assembled&&/^(שומר ישראל|ואנחנו לא נדע|נפילת אפיים)/.test(cleanText(head))){
         found.add('tachanun');if(!ctx.tachanun){skipSection=true;continue}}
+      if(ctx.service==='shacharit'&&!ctx.torahDay&&/^חצי קדיש/.test(cleanText(head))&&
+         /ברכת התורה|ברכת הגומל|הגבהה|יהללו/.test(prevHead)){skipSection=true;prevHead=head;continue}
+      prevHead=head;
       if(sectionSkip(head,ctx)){skipSection=true;continue}
-      if(/^תחנון/.test(head)){found.add('tachanun');if(!ctx.tachanun){skipSection=true;continue}}
+      if(/^(תחנון|וידוי)/.test(head)){found.add('tachanun');
+        if(!ctx.tachanun&&!ctx.yomKippur&&ctx.assembled){
+          /* מדלגים על גוף התחנון בלבד, לא על כל העלה: הקדיש שבסופו
+             (תתקבל/שלם/יהא שלמא) ועלינו נשארים בכל יום. */
+          skipTachanun=true;continue}}
       /* חלקי תענית שלמים בסידור (קריאה לתענית ציבור, אבינו מלכנו, סליחות)
          מוצגים רק ביום צום בפועל — י״א בטבת אינו צום, רק י׳ בטבת.
          אבינו מלכנו גם בעשרת ימי תשובה, ופעם אחת בלבד (היה כפול). */
@@ -1328,9 +1351,20 @@ function filterConditionalSegments(segments,ctx){
     if(!t||/^\([^)]*(וגו|וכו)['׳][^)]*\)\.?$/.test(t)||/^(וגו|וכו)['׳]\.?$/.test(t))continue;
     /* תחנון שלא אומרים היום: מדלגים על ההערה ועל גוף התחנון עד קדיש/עלינו */
     if(skipTachanun){
-      if(/^(יתגדל|קדיש|עלינו לשבח|אבינו מלכנו)/.test(t))skipTachanun=false;
+      if(/^(יתגדל|קדיש|עלינו לשבח|אבינו מלכנו)/.test(t)||
+         (t.length<70&&/קדיש (תתקבל|שלם|יהא שלמא|יתום)/.test(t)))skipTachanun=false;
       else continue;
     }
+    /* החזרת ספר תורה בתוך עלה אשרי/ובא לציון: רק ביום קריאה.
+       ביום ראשון רגיל אין יהללו/לדוד/ובנחה — מדלגים עד סוף העלה. */
+    if(skipReturn)continue;
+    if(ctx.assembled&&/ומחזירין את ספר התורה|מחזירין את ספר התורה|כשמחזירים הס|שמוציאין ספר תורה אומרים יהללו|בשעת הכנסת ס/.test(t)){
+      const returnOk=(ctx.service==='shacharit'||ctx.service==='shabbat-shacharit')?ctx.torahDay:
+        ctx.service==='mincha'?!!ctx.fast:ctx.service==='shabbat-mincha';
+      if(!returnOk){skipReturn=true;continue}
+    }
+    if(ctx.assembled&&ctx.service==='shacharit'&&!ctx.torahDay&&
+       /^יהללו את ?שם/.test(t)){skipReturn=true;continue}
     if(!ctx.tachanun&&(/^(אין נופלין על פניהם|נופלין על פניהם)/.test(t)||normHead(t)==='תחנון')){
       skipTachanun=true;continue;
     }
@@ -1783,7 +1817,7 @@ async function openService(key,info){
     while(idx<svc.leaves.length){const i=idx++;
       try{texts[i]=await sefariaText(svc.leaves[i].ref)}catch(e){texts[i]=null}}
   }
-  await Promise.all(Array.from({length:10},worker));
+  await Promise.all(Array.from({length:4},worker));
   if(token!==navToken)return true;
   if(texts.every(t=>!t)){
     $('#app').innerHTML='<div class="notice"><b>לא הצלחתי לטעון את התפילה.</b><br>ייתכן שאין חיבור לאינטרנט והטקסט עוד לא נשמר במכשיר. נסה שוב כשיש חיבור — אחרי טעינה ראשונה התפילה תישמר לקריאה לא מקוונת.</div>';
@@ -2332,29 +2366,77 @@ function liveFetchText(url){
   }
   return fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()});
 }
-const KIPA_NEAR=(lat,lon)=>'https://www.kipa.co.il/'+encodeURIComponent('בתי-כנסת')+'/'+encodeURIComponent('חפש')+
-  '/?searchBy=km&cityLat='+lat+'&cityLng='+lon;
+const KIPA_NEAR=(lat,lon)=>'https://www.kipa.co.il/'+encodeURIComponent('בתי-כנסת')+'/'+
+  encodeURIComponent('בתי-כנסת-בסביבה')+'/?near='+lat+','+lon;
+const htmlText=x=>String(x||'').replace(/<[^>]+>/g,' ')
+  .replace(/&quot;/g,'"').replace(/&#0?39;|&apos;/g,"'").replace(/&amp;/g,'&')
+  .replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim();
 function parseKipaNear(html){
-  const out=[];const re=/\['<a href="([^"]+)">([^<]+)<\/a>',([\d.]+),([\d.]+)\]/g;let m;
-  while((m=re.exec(html))){out.push({url:m[1].replace(/&amp;/g,'&'),
-    name:m[2].replace(/\\"/g,'"').trim(),lat:+m[3],lon:+m[4]})}
-  // nusach/address rows
-  const rows={};const rre=/<a href='([^']+)'>([^<]+)<\/a><\/h3><\/td>\s*<td class='mobile-hide'>([^<]*)<\/td>\s*<td>([^<]*)<\/td>/g;
-  while((m=rre.exec(html)))rows[m[1]]={denom:m[3].trim(),addr:m[4].trim()};
-  out.forEach(o=>{const r=rows[o.url]||{};o.denom=r.denom||'';o.addr=r.addr||''});
+  const out=[];
+  /* מבנה 2027: li.syn-result עם data-times בדקות מחצות, שם/כתובת/נוסח.
+     אין קואורדינטות ברשימה — הן מגיעות מעמוד הפרטים (JSON-LD). */
+  const blocks=String(html).split(/<li class="syn-result"/).slice(1);
+  for(const b of blocks){
+    const href=(b.match(/<a class="syn-result__link" href="([^"]+)"/)||[])[1];
+    const name=htmlText((b.match(/<h2 class="syn-result__name">([\s\S]*?)<\/h2>/)||[])[1]);
+    if(!href||!name)continue;
+    const meta=b.match(/<span class="syn-result__meta">\s*<span>([\s\S]*?)<\/span>/);
+    const denom=htmlText((b.match(/<span class="ktag">([\s\S]*?)<\/span>/)||[])[1]);
+    let liveTimes=[];
+    const dt=b.match(/data-times="([^"]*)"/);
+    if(dt){try{
+      const arr=JSON.parse(dt[1].replace(/&quot;/g,'"'));
+      const dayTag=new Date().getDay()===6?' בשבת':' בחול';
+      liveTimes=arr.filter(x=>Array.isArray(x)&&isFinite(x[0])).map(x=>({
+        label:String(x[1]||x[2]||'תפילה')+dayTag,
+        time:String(Math.floor(x[0]/60)).padStart(2,'0')+':'+String(x[0]%60).padStart(2,'0'),
+        note:''}));
+    }catch(e){}}
+    out.push({url:href.startsWith('http')?href:'https://www.kipa.co.il'+href,
+      name,lat:null,lon:null,denom,addr:meta?htmlText(meta[1]):'',liveTimes});
+  }
+  if(out.length)return out;
+  /* גיבוי למבנה הישן, אם כיפה תחזיר אותו */
+  const re=/\['<a href="([^"]+)">([^<]+)<\/a>',([\d.]+),([\d.]+)\]/g;let m;
+  while((m=re.exec(html)))out.push({url:m[1].replace(/&amp;/g,'&'),
+    name:m[2].replace(/\\"/g,'"').trim(),lat:+m[3],lon:+m[4],denom:'',addr:'',liveTimes:[]});
   return out;
 }
 function parseKipaDetail(html){
-  const times=[];const i=html.indexOf('זמני תפילה');
-  const seg=i>=0?html.slice(i,i+4000):html;
-  const re=/<tr><td>([^<]+)<\/td><td>([^<]*)<\/td><td>([^<]*)<\/td><\/tr>/g;let m;
-  while((m=re.exec(seg))){
-    const label=m[1].trim(),val=m[2].trim(),note=m[3].trim();
-    if(/שחרית|מנחה|ערבית|קבלת שבת|מוסף/.test(label)&&/\d{1,2}:\d{2}/.test(val))
-      times.push({label,time:val.match(/\d{1,2}:\d{2}/)[0],note});
+  const times=[];
+  /* מבנה 2027: section.syn-times, כותרת בימי חול/בשבת, dt + syn-time__t */
+  const sec=String(html).split(/<div class="syn-tt">/).slice(1);
+  for(const b of sec){
+    const title=htmlText((b.match(/<h3 class="syn-tt__title">([\s\S]*?)<\/h3>/)||[])[1]);
+    const suffix=/שבת/.test(title)?' בשבת':' בחול';
+    const rows=b.split(/<div class="syn-tt__row">/).slice(1);
+    for(const r of rows){
+      const label=htmlText((r.match(/<dt>([\s\S]*?)<\/dt>/)||[])[1]);
+      if(!label)continue;
+      const spans=r.split(/<span class="syn-time[ "]/).slice(1);
+      for(const sp0 of spans){const sp=sp0.split('</dd>')[0];
+        const time=(sp.match(/<span class="syn-time__t">\s*(\d{1,2}:\d{2})/)||[])[1];
+        if(!time)continue;
+        const notes=[...sp.matchAll(/<small[^>]*>([\s\S]*?)<\/small>/g)]
+          .map(x=>htmlText(x[1])).filter(x=>x&&x!=='שעה קבועה');
+        times.push({label:label+suffix,time,note:notes.join(' · ')});
+      }
+    }
   }
-  const upd=html.match(/המידע עודכן לאחרונה\s*([^<]+)</);
-  return {times,updated:upd?upd[1].trim():''};
+  if(!times.length){ /* גיבוי למבנה הישן */
+    const i=html.indexOf('זמני תפילה');
+    const seg=i>=0?html.slice(i,i+4000):html;
+    const re=/<tr><td>([^<]+)<\/td><td>([^<]*)<\/td><td>([^<]*)<\/td><\/tr>/g;let m;
+    while((m=re.exec(seg))){
+      const label=m[1].trim(),val=m[2].trim(),note=m[3].trim();
+      if(/שחרית|מנחה|ערבית|קבלת שבת|מוסף/.test(label)&&/\d{1,2}:\d{2}/.test(val))
+        times.push({label,time:val.match(/\d{1,2}:\d{2}/)[0],note});
+    }
+  }
+  const upd=html.match(/data-js-updated="([^"]+)"/)||html.match(/המידע עודכן לאחרונה\s*([^<]+)</);
+  const geo=html.match(/"geo":\{"@type":"GeoCoordinates","latitude":([\d.]+),"longitude":([\d.]+)\}/);
+  return {times,updated:upd?upd[1].trim():'',
+    lat:geo?+geo[1]:null,lon:geo?+geo[2]:null};
 }
 function nextFromLiveList(list,now){
   if(!list||!list.length)return null;
@@ -2381,7 +2463,7 @@ function nextFromLiveList(list,now){
   return f[0]||null;
 }
 async function fetchLiveTimes(lat,lon){
-  const key='liveSyn:'+lat.toFixed(3)+','+lon.toFixed(3);
+  const key='liveSyn2:'+lat.toFixed(3)+','+lon.toFixed(3);
   const cached=store.get(key,null);
   if(cached&&Date.now()-cached.at<12*3600*1000)return cached;
   const result={at:Date.now(),kipa:[],amud:[]};
@@ -2393,10 +2475,11 @@ async function fetchLiveTimes(lat,lon){
     for(let i=0;i<top.length;i+=4){
       await Promise.all(top.slice(i,i+4).map(async o=>{
         try{const d=parseKipaDetail(await liveFetchText(o.url));
-          o.liveTimes=d.times;o.updated=d.updated}catch(e){o.liveTimes=[]}
+          if(d.times.length)o.liveTimes=d.times;
+          o.updated=d.updated;if(d.lat!=null){o.lat=d.lat;o.lon=d.lon}}catch(e){}
       }));
     }
-    result.kipa=near;
+    result.kipa=near;if(!near.length)result.kipaError='kipa-parse-empty';
   }catch(e){result.kipaError=String(e&&e.message||e)}
   // amud.cloud public directory API (gabbaim-published times)
   try{
@@ -2410,9 +2493,11 @@ async function fetchLiveTimes(lat,lon){
       const label={shacharit:'שחרית בחול',mincha:'מנחה בחול',maariv:'ערבית בחול'}[r.prayer]||r.prayer;
       if(r.localTime)bySyn[k].liveTimes.push({label,time:r.localTime,note:r.note||''});
     });
-    result.amud=Object.values(bySyn).filter(x=>x.liveTimes.length&&(x.distKm==null||x.distKm<=15));
+    result.amud=Object.values(bySyn).filter(x=>x.liveTimes.length&&x.distKm!=null&&x.distKm<=15);
   }catch(e){result.amudError=String(e&&e.message||e)}
-  store.set(key,result);
+  const anyLive=result.kipa.some(o=>o.liveTimes&&o.liveTimes.length)||result.amud.length;
+  if(anyLive)store.set(key,result);
+  else store.set(key,Object.assign({},result,{at:Date.now()-12*3600*1000+15*60*1000}));
   return result;
 }
 function mergeLiveTimes(items,live,lat,lon){
@@ -2451,12 +2536,19 @@ window.fetchKipaFor=async id=>{
     const html=await liveFetchText(KIPA_NEAR(s.lat,s.lon));
     const near=parseKipaNear(html);
     const norm=x=>cleanText(String(x||'').replace(/["״׳']/g,''));
-    const match=near.find(o=>norm(o.name)===norm(s.name))||
-      near.map(o=>({o,d:distKm(o.lat,o.lon,s.lat,s.lon)})).sort((a,b)=>a.d-b.d)[0]?.o;
+    let match=near.find(o=>norm(o.name)===norm(s.name));
+    if(!match){ /* בלי התאמת שם בודקים פרטים של הקרובים ומחייבים קרבה ממש */
+      for(const o of near.slice(0,6)){
+        try{const d=parseKipaDetail(await liveFetchText(o.url));
+          if(d.lat!=null&&distKm(d.lat,d.lon,s.lat,s.lon)<0.15){
+            o.lat=d.lat;o.lon=d.lon;o._detail=d;match=o;break}}catch(e){}
+      }
+    }
     if(!match)throw new Error('not found');
-    const d=parseKipaDetail(await liveFetchText(match.url));
-    if(!d.times.length){toast('לא נמצאו זמנים בכיפה לבית הכנסת הזה');return}
-    s.liveTimes=d.times;s.liveSrc='כיפה';s.liveUrl=match.url;s.liveUpdated=d.updated;
+    const d=match._detail||parseKipaDetail(await liveFetchText(match.url));
+    const times=d.times.length?d.times:(match.liveTimes||[]);
+    if(!times.length){toast('לא נמצאו זמנים בכיפה לבית הכנסת הזה');return}
+    s.liveTimes=times;s.liveSrc='כיפה';s.liveUrl=match.url;s.liveUpdated=d.updated;
     s.next=nextFromLiveList(d.times,new Date())||s.next;
     const el=document.getElementById('syn-'+id);
     if(el)el.outerHTML=synCard(s);
@@ -2605,7 +2697,7 @@ window.findSynagoguesAt=async(lat,lon,label)=>{
     const st=document.getElementById('synLiveStatus');
     const withLive=merged.filter(s=>s.liveTimes&&s.liveTimes.length).length;
     if(st)st.textContent=withLive?('📍 '+label+' · ✓ נטענו זמנים חיים ל־'+withLive+' בתי כנסת (כיפה / עמוד ענן, נשמר במכשיר ל־12 שעות)')
-      :'📍 '+label+' · לא נמצאו זמנים חיים כאן כרגע — מוצגים זמני המאגר וההזנה הידנית.';
+      :'📍 '+label+' · לא נמצאו זמנים חיים כאן כרגע'+((live.kipaError||live.amudError)?' (מקור הזמנים לא ענה או שינה מבנה — ננסה שוב בעוד כרבע שעה)':'')+' — מוצגים זמני המאגר וההזנה הידנית.';
   }catch(e){
     const st=document.getElementById('synLiveStatus');
     if(st)st.textContent='📍 '+label+' · טעינת זמנים חיים נכשלה (אין חיבור?) — מוצג המאגר שבמכשיר.';
@@ -2902,7 +2994,7 @@ window.clearCache=async()=>{if(window.caches){await caches.delete('otzrot-texts-
   toast('מטמון הטקסטים נוקה')};
 
 /* About / update / share */
-const APP_VERSION={name:'1.10.6',code:24};
+const APP_VERSION={name:'1.11.0',code:25};
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/version.json';
 let pendingUpdate=null;
 /* אבחון בדיקת עדכון: נשמר במכשיר ומוצג במסך האודות. */
