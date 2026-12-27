@@ -109,7 +109,7 @@ public class MainActivity extends Activity {
                     if (dst.exists()) dst.delete();
                     if (!tmp.renameTo(dst)) throw new java.io.IOException("rename failed");
                     final Uri uri = Uri.parse("content://il.kinor.app.apkprovider/share/" + dst.getName());
-                    final String label = "לירה של חנה" + (version == null || version.isEmpty() ? "" : " " + version);
+                    final String label = "מיתרי חנה" + (version == null || version.isEmpty() ? "" : " " + version);
                     runOnUiThread(() -> {
                         try {
                             Intent i = new Intent(Intent.ACTION_SEND);
@@ -131,7 +131,7 @@ public class MainActivity extends Activity {
             try {
                 Intent i = new Intent(Intent.ACTION_SEND);
                 i.setType("text/plain");
-                i.putExtra(Intent.EXTRA_TEXT, "לירה של חנה\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/version.json");
+                i.putExtra(Intent.EXTRA_TEXT, "מיתרי חנה\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/version.json");
                 startActivity(Intent.createChooser(i, "שתף APK"));
             } catch (Exception ignored) {}
         }

@@ -1,5 +1,5 @@
 
-const APP_VERSION='1.2.4',APP_VERSION_CODE=8;
+const APP_VERSION='1.3.0',APP_VERSION_CODE=9;
 const INSTALLED_VC=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||APP_VERSION_CODE;
 const VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/version.json';
 const Bridge=window.AndroidBridge||null;
@@ -12,7 +12,7 @@ const DEFAULT_ASSIGNMENTS=[
  {id:'asg_cancan',title:'קאן-קאן — קטע קופצני',category:'piece',character:'playful',status:'active',targetMinutes:4,teacherNote:'מפרק קליל, לא למהר בפזמון',stickerEarned:false,difficulty:'🌟🌟'},
  {id:'asg_jewish_dance',title:'ריקוד יהודי — מעבר לפזמון',category:'piece',character:'festive',status:'active',targetMinutes:4,teacherNote:'הדגשה ברורה של הפעמה ומעבר חד לשמחה',stickerEarned:false,difficulty:'🌟🌟'}];
 let S=load();
-function def(){return {profile:{name:'חנה',age:7,targetMinutes:12,weeklyGoal:5,teacherName:'',stageName:'נסיכת הצלילים'},assignments:JSON.parse(JSON.stringify(DEFAULT_ASSIGNMENTS)),sessions:[],maintenance:{stringsDate:'',bowHair:'',rosin:'',shoulderRest:'',teacherCheck:''},settings:{teacherPhone:'',grandmaPhone:'',reminderHour:17,reminderOn:true,parentPin:'',petOutfit:'🎀'},stars:0,rescueCards:1,lastPractice:'',streak:0,encouragementAudio:'',pieces:[],analyses:[]}}
+function def(){return {profile:{name:'חנה',age:7,targetMinutes:12,weeklyGoal:5,teacherName:'',stageName:'נסיכת הצלילים'},assignments:JSON.parse(JSON.stringify(DEFAULT_ASSIGNMENTS)),sessions:[],maintenance:{stringsDate:'',bowHair:'',rosin:'',shoulderRest:'',teacherCheck:''},settings:{teacherPhone:'',grandmaPhone:'',reminderHour:17,reminderOn:true,parentPin:'',petOutfit:'🎀'},stars:0,rescueCards:1,lastPractice:'',streak:0,encouragementAudio:'',pieces:[],analyses:[],lesson:{step:0,done:{},posture:{}},review:{},micChecks:[]}}
 function load(){try{const s=JSON.parse(localStorage.getItem('kinor'));if(s&&s.assignments){const m=Object.assign(def(),s);m.profile=Object.assign(def().profile,s.profile||{});if(!m.profile.name)m.profile.name='חנה';if(m.profile.stageName==='נסיכת המינואט')m.profile.stageName='נסיכת הצלילים';return m}}catch(e){}return def()}
 function saveStateAuto(){try{localStorage.setItem('kinor',JSON.stringify(S))}catch(e){}}
 const $=s=>document.querySelector(s);
@@ -35,7 +35,7 @@ function renderHome(){
  const active=S.assignments.find(a=>a.status==='active');
  $('#scr-home').innerHTML=
  '<div class="hero"><img class="hero-art" src="logo.png" alt=""><div class="hero-text"><h1>שָׁלוֹם'+(S.profile.name?', '+esc(S.profile.name):'')+'</h1><p>'+esc(S.profile.stageName||'נסיכת הצלילים')+'</p></div></div>'+
- pet('awake')+
+ pet('awake')+lessonCard()+reviewCard()+
  '<div class="card"><div class="row" style="justify-content:space-between"><b>השבוע</b><span class="stars">'+'⭐'.repeat(Math.min(5,ws.length))+'☆'.repeat(Math.max(0,5-ws.length))+'</span></div>'+
  '<p class="note">'+ws.length+' מתוך '+S.profile.weeklyGoal+' אימונים · '+mins+' דקות · רצף '+S.streak+' ימים · כרטיס הצלה: '+S.rescueCards+' 🛟</p>'+
  '<button class="btn gold big" onclick="startPractice()">▶ מַתְחִילִים לְנַגֵּן</button></div>'+
@@ -125,6 +125,8 @@ function renderTools(){
  '<div class="card"><h2>תרגילי קשת 🪄</h2><div class="bow-demo">🎻〰️</div><p class="note">קשת ארוכה כמו נהר, חלוקת קשת לשניים, מעבר מיתר עם מרפק שקט. נשימה ויציבה כמו כתר.</p></div>'+
  '<div class="card"><h2>משחקי אוזן וקצב 🎲</h2><div class="row wrap"><button class="btn ghost" onclick="earGame()">שמעי ומצאי מיתר</button><button class="btn ghost" onclick="clapGame()">מחאי 3/4</button><button class="btn ghost" onclick="highLow()">גבוה או נמוך?</button></div><p class="note" id="gameMsg">בלי ניקוד מעניש, רק כיף.</p></div>'+
  '<div class="card"><h2>צ׳ק־ליסט כיוון ותחזוקה 🧰</h2>'+[['stringsDate','מיתרים נבדקו'],['bowHair','מתיחת קשת'],['rosin','רוזין'],['shoulderRest','כרית כתף'],['teacherCheck','בדיקת מורה']].map(m=>'<label class="row"><input type="checkbox" style="width:auto" '+(S.maintenance[m[0]]?'checked':'')+' onchange="S.maintenance[\''+m[0]+'\']=this.checked?today():\'\';saveStateAuto()"> '+m[1]+'</label>').join('')+'</div>'+
+ fingerMapCard()+
+ '<div class="card"><h2>אחיזה, יציבה ובדיקת צליל 🧍🎙️</h2><div class="row wrap">'+'<button class="btn ghost grow" onclick="openPosture()">רשימת יציבה ואחיזה</button>'+'<button class="btn ghost grow" onclick="openMicCheck()">בדיקת צליל במיקרופון</button></div></div>'+
  '<div class="card"><h2>הדבקת משימה מהמורה 📋</h2><textarea id="teacherPaste" rows="3" placeholder="הדביקי כאן הודעה מהמורה"></textarea><button class="btn" onclick="pasteAssignment()">הפכי למשימה</button></div>';
 }
 let earAnswer=0;
@@ -151,7 +153,7 @@ function openParents(){
  '<label>קוד הורים (ריק = בלי)</label><input id="pPin" dir="ltr" value="'+esc(S.settings.parentPin)+'">'+
  '<button class="btn gold big" onclick="saveParents()">שמירה</button>'+
  '<div class="card"><h2>משימה חדשה</h2><input id="newTitle" placeholder="כותרת"><select id="newChar"><option value="noble">👑 מינואט</option><option value="playful">🎪 קאן-קאן</option><option value="festive">✨ ריקוד יהודי</option></select><input id="newNote" placeholder="הערת מורה"><label>רמת תווים למשימה</label><select id="newLevel"><option value="beginner">מתחילה</option><option value="intermediate">מתקדמת</option><option value="challenging">מאתגרת</option></select><label>סולם למשימה</label><select id="newScale"><option value="G">סול מז׳ור</option><option value="D">רה מז׳ור</option><option value="A">לה מז׳ור</option><option value="C">דו מז׳ור</option></select><button class="btn" onclick="addAssignment()">הוספה</button></div>'+
- '<div class="card"><h2>עדכוני אפליקציה</h2><button class="btn gold big" onclick="checkUpdate(true)">בדוק עדכון עכשיו</button><button class="btn ghost big" style="margin-top:8px" onclick="shareApkFile()">שתף APK</button><p class="note" id="updateStatus">'+esc(updateStatusText())+'</p></div>'+'<div class="row wrap"><button class="btn ghost" onclick="weeklySummary()">סיכום למורה</button><button class="btn ghost" onclick="exportBackup()">ייצוא גיבוי</button><button class="btn ghost" onclick="importBackup()">ייבוא</button></div><p class="note">הכל על המכשיר, בלי חשבונות ובלי פרסומות.</p>');
+ '<div class="card"><h2>עדכוני אפליקציה</h2><button class="btn gold big" onclick="checkUpdate(true)">בדוק עדכון עכשיו</button><button class="btn ghost big" style="margin-top:8px" onclick="shareApkFile()">שתף APK</button><p class="note" id="updateStatus">'+esc(updateStatusText())+'</p></div>'+'<div class="row wrap"><button class="btn gold" onclick="openReport()">📋 דוח למורה/הורים</button><button class="btn ghost" onclick="weeklySummary()">סיכום למורה</button><button class="btn ghost" onclick="exportBackup()">ייצוא גיבוי</button><button class="btn ghost" onclick="importBackup()">ייבוא</button></div><p class="note">הכל על המכשיר, בלי חשבונות ובלי פרסומות.</p>');
 }
 function saveParents(){S.profile.name=$('#pName').value;S.profile.stageName=$('#pStage').value;S.profile.teacherName=$('#pTeacher').value;S.settings.teacherPhone=$('#pTeacherPhone').value;S.settings.grandmaPhone=$('#pGrandmaPhone').value;S.profile.targetMinutes=+$('#pTarget').value||12;S.settings.petOutfit=$('#pOutfit').value;S.settings.parentPin=$('#pPin').value;saveStateAuto();scheduleReminder();closeModal();render();toast('נשמר ✓')}
 function addAssignment(){const t=$('#newTitle').value.trim();if(!t)return;S.assignments.unshift({id:'asg_'+Date.now(),title:t,category:'piece',character:$('#newChar').value,status:'active',targetMinutes:4,teacherNote:$('#newNote').value,noteLevel:$('#newLevel').value,noteScale:$('#newScale').value,stickerEarned:false,difficulty:'🌟'});saveStateAuto();closeModal();go('practice')}
@@ -159,7 +161,7 @@ function weeklySummary(){const ws=weekSessions();const txt='שלום'+(S.profile
  if(Bridge&&Bridge.openExternal)Bridge.openExternal('https://wa.me/'+(S.settings.teacherPhone||'').replace(/[^0-9]/g,'')+'?text='+encodeURIComponent(txt));else toast(txt)}
 function exportBackup(){const data=JSON.stringify(S);if(Bridge&&Bridge.saveTextFile)Bridge.saveTextFile('kinor-backup.json',data);toast('גיבוי נשמר בתיקיית הורדות')}
 function importBackup(){const t=prompt('הדביקו JSON של גיבוי');if(!t)return;try{S=Object.assign(def(),JSON.parse(t));saveStateAuto();closeModal();render();toast('יובא ✓')}catch(e){toast('קובץ לא תקין')}}
-function scheduleReminder(){if(!Bridge||!Bridge.scheduleDailyReminder)return;const d=new Date();if(d.getDay()===6)return;Bridge.scheduleDailyReminder('kinor','לירה של חנה','חנה, זמן לנגן מנגינה קטנה? 👑',S.settings.reminderHour||17,0)}
+function scheduleReminder(){if(!Bridge||!Bridge.scheduleDailyReminder)return;const d=new Date();if(d.getDay()===6)return;Bridge.scheduleDailyReminder('kinor','מיתרי חנה','חנה, זמן לנגן מנגינה קטנה? 👑',S.settings.reminderHour||17,0)}
 function render(){if(cur==='home')renderHome();else if(cur==='notes')renderNotes();else if(cur==='practice')renderPractice();else if(cur==='stage')renderStage();else renderTools()}
 /* pieces: search legal sheet music + library */
 const HE2EN={'מינואט':'Minuet','באך':'Bach','בטהובן':'Beethoven','מוצרט':'Mozart','ויוולדי':'Vivaldi','הנדל':'Handel','שיר':'song','עם':'folk','ריקוד':'dance','יהודי':'Jewish','קאן':'can','סול':'G major','רה':'D major','לה':'A major','מי':'E major','דו':'C major','פא':'F major','כינור':'violin','סוזוקי':'Suzuki','פרח':'flower','יונתן':'Yonatan','קטן':'small'};
@@ -399,7 +401,7 @@ function currentExercise(){
   phrases:[scaleNotes(scale,false,.5).slice(0,8)]};
  if(noteExercise==='cancan')return {title:'קאן־קאן שובב',source:'מנגינה מקורית של האפליקציה, בהשראת אופי הקאן־קאן',time:'2/4',sharps:2,
   phrases:[[['D',5,0,'3','לה'],['F',5,1,'1','מי'],['A',5,0,'3','מי'],['F',5,1,'1','מי'],['E',5,0,'פתוח','מי'],['D',5,0,'3','לה'],['B',4,0,'1','לה'],['D',5,0,'3','לה']].map(a=>mkNote(a,.5))]};
- const count=level==='beginner'?1:level==='intermediate'?2:4;
+ const count=4; /* כל ארבעת המשפטים זמינים בכל רמה — משפט קטן בכל פעם */
  return {title:'מינואט בסול מז׳ור',source:'מינואט נחלת הכלל מהמחברת של אנה מגדלנה באך (פטצולד), משפטי פתיחה',time:'3/4',sharps:1,
   phrases:MINUET_PHRASES.slice(0,count)}}
 function staffSvg(notes,ex){
@@ -409,21 +411,21 @@ function staffSvg(notes,ex){
  let s='<svg class="staff" viewBox="0 0 '+W+' '+H+'" dir="ltr" role="img" aria-label="תווים">';
  s+='<rect x="4" y="4" width="'+(W-8)+'" height="'+(H-8)+'" rx="20" fill="#fffdf6" stroke="#e3cf9f" stroke-width="2"/>';
  for(let i=0;i<5;i++)s+='<line x1="22" y1="'+(top+i*gap)+'" x2="'+(W-22)+'" y2="'+(top+i*gap)+'" stroke="#4a3a2a" stroke-width="2"/>';
- s+='<text x="34" y="'+(bottom+18)+'" font-size="104" fill="#2b1840">𝄞</text>';
+ s+='<text x="34" y="'+(bottom+18)+'" font-size="104" fill="#4a0c1c">𝄞</text>';
  const sharpPos=[['F',5],['C',5],['G',5]];
  for(let i=0;i<(ex.sharps||0);i++){const p=sharpPos[i];const y=yOf({letter:p[0],oct:p[1]});
-  s+='<text x="'+(86+i*17)+'" y="'+(y+11)+'" font-size="34" fill="#2b1840">♯</text>'}
- s+='<text x="'+(x0-34)+'" y="'+(top+gap*1.7)+'" font-size="30" font-weight="bold" fill="#2b1840">'+ex.time.split('/')[0]+'</text>';
- s+='<text x="'+(x0-34)+'" y="'+(bottom-4)+'" font-size="30" font-weight="bold" fill="#2b1840">'+ex.time.split('/')[1]+'</text>';
+  s+='<text x="'+(86+i*17)+'" y="'+(y+11)+'" font-size="34" fill="#4a0c1c">♯</text>'}
+ s+='<text x="'+(x0-34)+'" y="'+(top+gap*1.7)+'" font-size="30" font-weight="bold" fill="#4a0c1c">'+ex.time.split('/')[0]+'</text>';
+ s+='<text x="'+(x0-34)+'" y="'+(bottom-4)+'" font-size="30" font-weight="bold" fill="#4a0c1c">'+ex.time.split('/')[1]+'</text>';
  notes.forEach((n,i)=>{const x=x0+i*stepX,y=yOf(n),up=y>top+gap*2;
   for(let ly=bottom+gap;ly<=y+2;ly+=gap)s+='<line x1="'+(x-24)+'" y1="'+ly+'" x2="'+(x+24)+'" y2="'+ly+'" stroke="#4a3a2a" stroke-width="2"/>';
   for(let ly=top-gap;ly>=y-2;ly-=gap)s+='<line x1="'+(x-24)+'" y1="'+ly+'" x2="'+(x+24)+'" y2="'+ly+'" stroke="#4a3a2a" stroke-width="2"/>';
-  if(n.sharp&&!(ex.sharps>0))s+='<text x="'+(x-34)+'" y="'+(y+10)+'" font-size="32" fill="#2b1840">♯</text>';
+  if(n.sharp&&!(ex.sharps>0))s+='<text x="'+(x-34)+'" y="'+(y+10)+'" font-size="32" fill="#4a0c1c">♯</text>';
   s+='<g class="staff-note" id="snote-'+i+'">';
-  s+='<line x1="'+(up?x+15:x-15)+'" y1="'+y+'" x2="'+(up?x+15:x-15)+'" y2="'+(up?y-72:y+72)+'" stroke="#2b1840" stroke-width="3.5"/>';
-  if(n.beats<1)s+='<path d="M'+(up?x+15:x-15)+' '+(up?y-72:y+72)+' q26 8 18 34" fill="none" stroke="#2b1840" stroke-width="4"/>';
-  s+='<ellipse cx="'+x+'" cy="'+y+'" rx="17" ry="12" transform="rotate(-18 '+x+' '+y+')" fill="'+(n.beats>=2?'#fff':'#2b1840')+'" stroke="#2b1840" stroke-width="3"/></g>';
-  s+='<text x="'+x+'" y="'+(bottom+52)+'" text-anchor="middle" font-size="25" font-weight="bold" fill="#6b4e9b">'+n.name+'</text>';
+  s+='<line x1="'+(up?x+15:x-15)+'" y1="'+y+'" x2="'+(up?x+15:x-15)+'" y2="'+(up?y-72:y+72)+'" stroke="#4a0c1c" stroke-width="3.5"/>';
+  if(n.beats<1)s+='<path d="M'+(up?x+15:x-15)+' '+(up?y-72:y+72)+' q26 8 18 34" fill="none" stroke="#4a0c1c" stroke-width="4"/>';
+  s+='<ellipse cx="'+x+'" cy="'+y+'" rx="17" ry="12" transform="rotate(-18 '+x+' '+y+')" fill="'+(n.beats>=2?'#fff':'#2b1840')+'" stroke="#4a0c1c" stroke-width="3"/></g>';
+  s+='<text x="'+x+'" y="'+(bottom+52)+'" text-anchor="middle" font-size="25" font-weight="bold" fill="#8c2238">'+n.name+'</text>';
   s+='<text x="'+x+'" y="'+(bottom+80)+'" text-anchor="middle" font-size="19" fill="#8a6f57">'+(n.finger==='פתוח'?'מיתר '+n.string+' פתוח':'אצבע '+n.finger+' · '+n.string)+'</text>'});
  s+='</svg>';return s}
 function renderNotes(){
@@ -451,6 +453,7 @@ function renderNotes(){
  (notePhrase>0?'<button class="btn ghost grow" onclick="notePhrase--;renderNotes()">המשפט הקודם</button>':'')+
  (notePhrase<ex.phrases.length-1?'<button class="btn grow" onclick="notePhrase++;renderNotes()">המשפט הבא ➜</button>':'')+'</div>'+
  '<p class="note">התו שמתנגן נצבע בזהב. שם התו והאצבע כתובים מתחת לכל תו.</p></div>'+
+ hearSingPlayCard()+fingerMapCard()+
  '<div class="card"><h2>תווים מהספרייה 📚</h2>'+(pieces.length?pieces.map(p=>
    '<div class="piece"><b>'+esc(p.title)+'</b><p class="note"><span class="src">'+esc(p.source||'מההורה')+'</span> '+esc(p.license||'')+'</p>'+
    (p.preview?'<img class="sheet" src="'+esc(p.preview)+'" alt="תווים">':'')+
@@ -488,6 +491,218 @@ function playPhrase(){
  noteTimers.push(setTimeout(()=>{stopPhrase();toast('יפה! עכשיו תורך 🎻')},t+250));
 }
 
+
+/* ===== מיתרי חנה 1.3.0 — סדנת הצליל: שיעור מודרך, אחיזה/יציבה, שומעים־שרים־מנגנים,
+   מפת אצבעות, בדיקת צליל עדינה במיקרופון, חזרה חכמה, דוח למורה/הורים ===== */
+function ensureLearning(){if(!S.lesson)S.lesson={step:0,done:{},posture:{}};
+ if(!S.review)S.review={};if(!S.micChecks)S.micChecks=[];return S}
+ensureLearning();
+const LESSON_STEPS=[
+ {id:'posture',icon:'🧍',title:'יציבה ואחיזה',mins:2,
+  body:'עומדים גבוה כמו כתר: רגליים יציבות, כינור על הכתף שמאלה, סנטר רך על משענת הסנטר — בלי ללחוץ. יד שמאל מחזיקה את הצוואר כמו כף קטנה, אגודל רגוע. אחיזת קשת: אגודל מעוגל ליד הפרוג, אצבעות רכות כמו מחזיקות ציפור קטנה.',
+  action:'openPosture()',actionLabel:'רשימת בדיקה ליציבה ואחיזה'},
+ {id:'open',icon:'🎵',title:'מיתרים פתוחים לאט',mins:2,
+  body:'קשת ארוכה ואיטית על כל מיתר פתוח: סול, רה, לה, מי. מקשיבים לצליל נקי, בלי למהר. הקשת נוסעת ישר בין הגשר ללוח האצבעות.',
+  action:"openNotesFor('beginner','G');noteExercise='open';renderNotes()",actionLabel:'למיתרים הפתוחים בתווים'},
+ {id:'hsp',icon:'👂',title:'שומעים – שרים – מנגנים',mins:3,
+  body:'קודם שומעים את המשפט מהאפליקציה, אחר כך שרים אותו בקול עם שמות התווים, ורק אז מנגנים לאט. האוזן מובילה את האצבעות.',
+  action:"go('notes')",actionLabel:'לשומעים־שרים־מנגנים בתווים'},
+ {id:'minuet',icon:'👑',title:'מינואט — משפט קטן',mins:3,
+  body:'המינואט במשפטים קטנים: משפט אחד בכל פעם, לאט־לאט, עם שם תו ואצבע מתחת לכל תו. כשמשפט מרגיש קל — עוברים לבא.',
+  action:"noteExercise='minuet';go('notes')",actionLabel:'למשפטי המינואט'},
+ {id:'finger',icon:'🖐️',title:'מפת האצבעות',mins:2,
+  body:'בודקים במפה איפה כל אצבע גרה על כל מיתר, לוחצים על צליל ושומעים אותו. אצבע 1, 2, 3 — ומיתר פתוח בלי אצבע.',
+  action:"go('tools');setTimeout(()=>{const e=document.getElementById('fingerMapCard');if(e)e.scrollIntoView({behavior:'smooth'})},80)",actionLabel:'למפת האצבעות'},
+ {id:'stage',icon:'🎥',title:'הופעה קטנה',mins:2,
+  body:'מנגנים את המשפט הכי יפה מההתחלה עד הסוף, בלי לעצור גם אם יש טעות קטנה. אפשר לצלם הופעה ולשלוח למורה או לסבתא.',
+  action:"go('stage')",actionLabel:'להופעה השבועית'}];
+function lessonCard(){ensureLearning();const L=S.lesson;
+ const doneCount=LESSON_STEPS.filter(s=>L.done[s.id]).length;
+ const curStep=LESSON_STEPS[Math.min(L.step,LESSON_STEPS.length-1)];
+ const allDone=doneCount===LESSON_STEPS.length;
+ return '<div class="card"><h2>השיעור המודרך של היום 🎻</h2>'+
+ '<p class="note">שש תחנות קצרות, בערך 12 דקות. תחנה אחת בכל פעם — בלי למהר.</p>'+
+ '<div class="lesson-steps">'+LESSON_STEPS.map((s,i)=>'<div class="lesson-dot'+(L.done[s.id]?' done':i===L.step?' now':'')+'"></div>').join('')+'</div>'+
+ '<p class="note">הושלמו '+doneCount+' מתוך '+LESSON_STEPS.length+' תחנות'+(allDone?' — כל הכבוד, השיעור שלם! 🌟':'')+'</p>'+
+ (allDone?'<button class="btn gold big" onclick="resetLesson()">שיעור חדש מחר ↻</button>'
+  :'<div class="assignment-card"><span class="step-num">'+(L.step+1)+'</span><b style="font-size:19px">'+curStep.icon+' '+curStep.title+'</b>'+
+   '<span class="src" style="margin-right:8px">בערך '+curStep.mins+' דקות</span>'+
+   '<p class="note" style="font-size:16px">'+curStep.body+'</p>'+
+   '<div class="row wrap"><button class="btn gold grow" onclick="'+curStep.action+'">'+curStep.actionLabel+'</button>'+
+   '<button class="btn grow" onclick="completeLessonStep()">סיימתי את התחנה ✓</button></div></div>')+
+ '<div class="row wrap" style="margin-top:10px"><button class="btn ghost grow" onclick="openPosture()">🧍 אחיזה ויציבה</button>'+
+ '<button class="btn ghost grow" onclick="openMicCheck()">🎙️ בדיקת צליל</button>'+
+ '<button class="btn ghost grow" onclick="openReport()">📋 דוח למורה</button></div></div>'}
+function completeLessonStep(){ensureLearning();const s=LESSON_STEPS[S.lesson.step];if(!s)return;
+ S.lesson.done[s.id]=today();markReview('lesson:'+s.id,s.title);
+ if(S.lesson.step<LESSON_STEPS.length-1)S.lesson.step++;
+ saveStateAuto();confetti();bell();toast('תחנה הושלמה: '+s.title+' ⭐');render()}
+function resetLesson(){ensureLearning();S.lesson={step:0,done:{},posture:S.lesson.posture||{}};
+ saveStateAuto();render();toast('שיעור חדש מוכן 🎻')}
+const POSTURE_ITEMS=[
+ ['feet','רגליים','עומדים יציב, רגליים ברוחב כתפיים, ברכיים רכות.'],
+ ['back','גב וכתפיים','גב גבוה כמו כתר, כתפיים רגועות למטה — לא מרימים כתף אל הכינור.'],
+ ['chin','סנטר וכרית','הכינור על הכתף, סנטר רך על משענת הסנטר. הראש לא נופל ולא לוחץ.'],
+ ['left','יד שמאל','הצוואר נשען על כף האצבע, אגודל רגוע מול אצבע 1, מפרק ישר — לא נשען על הצוואר.'],
+ ['bow','אחיזת קשת','אגודל מעוגל ליד הפרוג, אצבעות רכות ומעוגלות, זרת קלה על המקל. כמו מחזיקים ציפור קטנה — לא מוחצים.'],
+ ['path','מסלול הקשת','הקשת נוסעת ישר, בין הגשר ללוח האצבעות, ומקבילה לגשר. מרפק בגובה המיתר שמנגנים עליו.']];
+function openPosture(){ensureLearning();const p=S.lesson.posture||{};
+ openModal('<h2>אחיזה ויציבה 🧍</h2><p class="note">עוברים לאט על הרשימה לפני שמנגנים. מסמנים מה שכבר מרגיש נכון — זה נשמר.</p>'+
+ POSTURE_ITEMS.map(it=>'<label class="check-row"><input type="checkbox" '+(p[it[0]]?'checked':'')+
+  ' onchange="togglePosture(\''+it[0]+'\',this.checked)"><span><b>'+it[1]+'.</b> '+it[2]+'</span></label>').join('')+
+ '<p class="note">טיפ להורה: צלמו תמונה מהצד פעם בשבוע והשוו יחד. בלי זיהוי פנים ובלי העלאה — הכול על המכשיר.</p>'+
+ '<div class="row"><button class="btn gold grow" onclick="closeModal();recordVideo()">צלמי הופעה לבדיקה</button>'+
+ '<button class="btn ghost grow" onclick="closeModal()">סגירה</button></div>')}
+function togglePosture(id,on){ensureLearning();S.lesson.posture[id]=on?today():'';saveStateAuto();
+ if(on&&POSTURE_ITEMS.every(it=>S.lesson.posture[it[0]])){markReview('posture','יציבה ואחיזה');toast('כל היציבה מסומנת — יופי! 👑')}}
+/* שומעים־שרים־מנגנים + חצי משפט, בתוך מסך התווים */
+function hearSingPlayCard(){return '<div class="card"><h2>שומעים – שרים – מנגנים 👂🎤🎻</h2>'+
+ '<p class="note">שלושה צעדים לאותו משפט קטן: קודם רק מקשיבים, אחר כך שרים עם שמות התווים, ורק אז מנגנים.</p>'+
+ '<div class="row wrap"><button class="btn grow" onclick="hspHear()">👂 1 · שומעים</button>'+
+ '<button class="btn grow" onclick="hspSing()">🎤 2 · שרים</button>'+
+ '<button class="btn gold grow" onclick="hspPlay()">🎻 3 · מנגנים</button></div>'+
+ '<p class="note" id="hspMsg">התחילו בצעד 1.</p>'+
+ '<div class="row wrap"><button class="btn ghost grow" onclick="toggleHalfPhrase()" id="halfBtn">'+(halfPhrase?'כל המשפט':'חצי משפט בלבד ✂️')+'</button>'+
+ '<button class="btn ghost grow" onclick="openMicCheck()">🎙️ בדיקת צליל במיקרופון</button></div></div>'}
+let halfPhrase=false;
+function toggleHalfPhrase(){halfPhrase=!halfPhrase;renderNotes();
+ toast(halfPhrase?'מנגנים רק חצי משפט — קטן וקל':'כל המשפט')}
+function phraseNotes(){const ex=currentExercise();let notes=ex.phrases[notePhrase]||[];
+ if(halfPhrase&&notes.length>2)notes=notes.slice(0,Math.ceil(notes.length/2));return notes}
+function hspHear(){const m=document.getElementById('hspMsg');
+ if(m)m.textContent='מקשיבים בלי לנגן. שימו לב לאן המנגינה הולכת…';playPhraseHalf()}
+function hspSing(){const notes=phraseNotes();const m=document.getElementById('hspMsg');
+ if(m)m.innerHTML='שרים יחד עם האפליקציה: <b>'+notes.map(n=>esc(n.name)).join(' · ')+'</b>';
+ playPhraseHalf(true)}
+function hspPlay(){const m=document.getElementById('hspMsg');
+ if(m)m.textContent='עכשיו מנגנים לאט, עם המטרונום. טעות קטנה? ממשיכים עד סוף המשפט.';
+ markReview('minuet:'+notePhrase,'מינואט משפט '+(notePhrase+1));playAlong(50)}
+function playPhraseHalf(sing){stopPhrase();const notes=phraseNotes(),bpm=sing?44:(noteTempo||60),beatMs=60000/bpm;
+ notePlaying=true;let t=0;
+ for(let i=0;i<3;i++)noteTimers.push(setTimeout(()=>tone(i===0?1568:1046,.12,'sine',.12),i*beatMs));
+ t=3*beatMs;
+ notes.forEach((n,i)=>{const start=t,dur=n.beats*beatMs;
+  noteTimers.push(setTimeout(()=>{document.querySelectorAll('.staff-note').forEach(e=>e.classList.remove('playing'));
+   const el=document.getElementById('snote-'+i);if(el)el.classList.add('playing');
+   tone(440*Math.pow(2,(n.midi-69)/12),dur/1000*.92,'triangle',.16);
+   if(sing&&Bridge&&Bridge.speak)Bridge.speak(n.name.replace('♯',' דיאז'))},start));
+  t+=dur});
+ noteTimers.push(setTimeout(()=>{stopPhrase();toast(sing?'שרתם יפה! עכשיו מנגנים 🎻':'שמעתם? עכשיו שרים 🎤')},t+250))}
+/* מפת אצבעות: מיקום ראשון, שם תו ואצבע בעברית */
+const FINGER_MAP=[
+ {string:'סול',cells:[['סול','פתוח',55],['לה','אצבע 1',57],['סי','אצבע 2',59],['דו','אצבע 3',60]]},
+ {string:'רה',cells:[['רה','פתוח',62],['מי','אצבע 1',64],['פה♯','אצבע 2',66],['סול','אצבע 3',67]]},
+ {string:'לה',cells:[['לה','פתוח',69],['סי','אצבע 1',71],['דו♯','אצבע 2',73],['רה','אצבע 3',74]]},
+ {string:'מי',cells:[['מי','פתוח',76],['פה♯','אצבע 1',78],['סול♯','אצבע 2',80],['לה','אצבע 3',81]]}];
+function fingerMapCard(){return '<div class="card" id="fingerMapCard"><h2>מפת האצבעות 🖐️</h2>'+
+ '<p class="note">איפה כל אצבע גרה במיקום ראשון. לחצו על צליל כדי לשמוע אותו ולראות שם תו ואצבע.</p>'+
+ '<div class="fingermap"><div class="fm-head">מיתר</div>'+['פתוח','אצבע 1','אצבע 2','אצבע 3'].map(h=>'<div class="fm-head">'+h+'</div>').join('')+
+ FINGER_MAP.map(row=>'<div class="fm-string">מיתר '+row.string+'</div>'+row.cells.map(c=>
+  '<button class="fm-cell" onclick="fingerTap(\''+row.string+'\',\''+c[0]+'\',\''+c[1]+'\','+c[2]+')">'+c[0]+'<small>'+c[1]+' · מיתר '+row.string+'</small></button>').join('')).join('')+
+ '</div><p class="note" id="fingerMsg">למשל: סי במיתר לה — אצבע 1.</p></div>'}
+function fingerTap(str,name,finger,midi){tone(440*Math.pow(2,(midi-69)/12),1.6,'triangle',.17);
+ const m=document.getElementById('fingerMsg');
+ if(m)m.innerHTML='🎵 <b>'+esc(name)+'</b> — '+esc(finger)+' על מיתר '+esc(str)+'. שמעו, שירו, ונסו לנגן.';
+ markReview('finger:'+str+name,'מפת אצבעות: '+name+' במיתר '+str)}
+/* בדיקת צליל עדינה במיקרופון: צליל יעד אחד, הקלטה קצרה, משוב רך */
+const MIC_TARGETS=[['סול פתוח',55],['רה פתוח',62],['לה פתוח',69],['מי פתוח',76],
+ ['לה · אצבע 1 במיתר סול',57],['סי · אצבע 1 במיתר לה',71],['רה · אצבע 3 במיתר לה',74],['סול · אצבע 3 במיתר רה',67]];
+let micTarget=2,micBusy=false;
+function openMicCheck(){openModal('<h2>בדיקת צליל 🎙️</h2>'+
+ '<p class="note">בחרו צליל, שמעו אותו, ואז נגנו אותו בקשת ארוכה ליד הטלפון. האפליקציה מקשיבה בעדינות ואומרת אם הצליל במקום, קצת נמוך או קצת גבוה. זו הערכת מחשב רכה, לא ציון ולא מורה.</p>'+
+ '<label>צליל יעד</label><select id="micSel" onchange="micTarget=+this.value">'+
+ MIC_TARGETS.map((t,i)=>'<option value="'+i+'"'+(i===micTarget?' selected':'')+'>'+t[0]+'</option>').join('')+'</select>'+
+ '<div class="row wrap"><button class="btn grow" onclick="micHear()">👂 שמעו את הצליל</button>'+
+ '<button class="btn gold grow" id="micBtn" onclick="micRecord()">🎙️ נגנו ובדקו</button></div>'+
+ '<div class="mic-meter"><div class="mic-needle" id="micNeedle" style="right:50%"></div></div>'+
+ '<p class="note" id="micMsg">המחט באמצע = הצליל במקום.</p>'+
+ '<button class="btn ghost big" onclick="closeModal()">סגירה</button>')}
+function micHear(){const t=MIC_TARGETS[micTarget];
+ tone(440*Math.pow(2,(t[1]-69)/12),2,'triangle',.17);
+ const m=document.getElementById('micMsg');if(m)m.textContent='זה הצליל '+t[0]+'. שירו אותו, ואז נגנו.'}
+function micRecord(){if(micBusy)return;
+ if(!Bridge||!Bridge.startAnalysisRecording){toast('בדיקת המיקרופון זמינה באפליקציה');return}
+ const r=Bridge.startAnalysisRecording();
+ if(r==='permission'){toast('אשרו מיקרופון ולחצו שוב');return}
+ if(r!=='ok'){toast('המיקרופון לא נפתח, נסו שוב');return}
+ micBusy=true;const b=document.getElementById('micBtn'),m=document.getElementById('micMsg');
+ if(b)b.textContent='מקשיבה… נגנו צליל ארוך 🎻';
+ if(m)m.textContent='מקשיבה שלוש שניות…';
+ setTimeout(()=>{micBusy=false;let data=null;
+  try{data=JSON.parse(Bridge.stopAnalysisRecording())}catch(e){}
+  const btn=document.getElementById('micBtn');if(btn)btn.textContent='🎙️ נגנו ובדקו';
+  const msg=document.getElementById('micMsg'),needle=document.getElementById('micNeedle');
+  if(!data||!data.frames){if(msg)msg.textContent='לא שמעתי מספיק. קרבו את הטלפון ונסו קשת ארוכה.';return}
+  const target=MIC_TARGETS[micTarget];
+  const freqs=data.frames.filter(f=>f[1]>140&&f[1]<1400&&f[2]>0.012).map(f=>f[1]).sort((a,b)=>a-b);
+  if(freqs.length<4){if(msg)msg.textContent='הצליל היה שקט מדי. נסו קרוב יותר לטלפון, בקשת ארוכה ואיטית.';return}
+  const med=freqs[Math.floor(freqs.length/2)];
+  const cents=Math.round(1200*Math.log2(med/(440*Math.pow(2,(target[1]-69)/12))));
+  const clamped=Math.max(-100,Math.min(100,cents));
+  if(needle)needle.style.right=(50-clamped/2)+'%';
+  let verdict;
+  if(Math.abs(cents)<=25)verdict='🌟 הצליל במקום! '+target[0]+' נשמע יפה ונקי.';
+  else if(cents<-25)verdict='🌱 קצת נמוך. הזיזו את האצבע מעט קדימה, לכיוון הגשר, ונסו שוב. (מיתר פתוח? אולי צריך כוונון עדין עם המורה.)';
+  else verdict='🌱 קצת גבוה. הזיזו את האצבע מעט אחורה, לכיוון הראש, ונשמו.';
+  if(msg)msg.innerHTML=verdict+'<br><span class="note">הפרש משוער: '+Math.abs(cents)+' סנט '+(cents<0?'למטה':'למעלה')+' · הערכה עדינה של המחשב.</span>';
+  ensureLearning();S.micChecks.unshift({date:today(),target:target[0],cents});
+  S.micChecks=S.micChecks.slice(0,30);markReview('mic:'+target[0],'בדיקת צליל: '+target[0]);
+  saveStateAuto();if(Math.abs(cents)<=25){confetti();bell()}},3200)}
+/* חזרה חכמה: מרווחים מתרחבים לפי תאריך תרגול אחרון */
+function markReview(id,label){ensureLearning();const r=S.review[id]||{count:0};
+ r.label=label;r.last=today();r.count=(r.count||0)+1;S.review[id]=r;saveStateAuto()}
+function reviewDue(){ensureLearning();const now=new Date(today());
+ return Object.keys(S.review).map(id=>{const r=S.review[id];
+  const gap=r.count>=4?7:r.count>=2?3:1;
+  const days=Math.round((now-new Date(r.last))/864e5);
+  return {id,label:r.label,last:r.last,count:r.count,due:days>=gap,overdue:days-gap}})
+  .sort((a,b)=>b.overdue-a.overdue)}
+function reviewCard(){const due=reviewDue().filter(x=>x.due).slice(0,4);
+ const seed=[['minuet:0','מינואט משפט 1'],['posture','יציבה ואחיזה'],['finger:להסי','מפת אצבעות: סי במיתר לה']];
+ const items=due.length?due:seed.map(s=>({id:s[0],label:s[1],count:0}));
+ return '<div class="card"><h2>חזרה חכמה 🔁</h2><p class="note">'+
+ (due.length?'אלה הדברים שהגיע הזמן לחזור עליהם היום, לפי מתי תרגלתם אותם לאחרונה:':'עוד אין היסטוריית חזרה — הנה התחלה טובה להיום:')+'</p>'+
+ items.map(it=>'<div class="review-item"><div class="grow"><b>'+esc(it.label)+'</b>'+
+  '<div class="note">'+(it.count?'תורגל '+it.count+' פעמים · לאחרונה '+esc(it.last||''):'חדש')+'</div></div>'+
+  '<button class="btn small gold" onclick="reviewGo(\''+esc(it.id)+'\')">חוזרים על זה</button></div>').join('')+'</div>'}
+function reviewGo(id){if(id.indexOf('minuet:')===0){noteExercise='minuet';
+   notePhrase=Math.min(+id.split(':')[1]||0,3);go('notes')}
+ else if(id==='posture')openPosture();
+ else if(id.indexOf('finger:')===0){go('tools');
+   setTimeout(()=>{const e=document.getElementById('fingerMapCard');if(e)e.scrollIntoView({behavior:'smooth'})},80)}
+ else if(id.indexOf('mic:')===0)openMicCheck();
+ else go('practice')}
+/* דוח למורה/הורים */
+function reportText(){ensureLearning();const ws=weekSessions();
+ const mins=ws.reduce((a,x)=>a+(x.minutes||0),0);
+ const done=LESSON_STEPS.filter(s=>S.lesson.done[s.id]).map(s=>s.title);
+ const stickers=S.assignments.filter(a=>a.stickerEarned).length;
+ const lastMic=(S.micChecks||[]).slice(0,3).map(c=>c.target+' ('+(Math.abs(c.cents)<=25?'במקום':c.cents<0?'קצת נמוך':'קצת גבוה')+')').join(' · ');
+ const lastAn=(S.analyses||[])[0];
+ return 'דוח מיתרי חנה 🎻\n'+
+ 'שלום'+(S.profile.teacherName?' '+S.profile.teacherName:'')+', הנה סיכום התרגול של '+(S.profile.name||'חנה')+':\n'+
+ '• אימונים השבוע: '+ws.length+' מתוך יעד '+S.profile.weeklyGoal+' · '+mins+' דקות · רצף '+S.streak+' ימים\n'+
+ '• תחנות שיעור שהושלמו: '+(done.length?done.join(', '):'עוד לא סומנו')+'\n'+
+ '• מדבקות: '+stickers+' · כוכבים: '+S.stars+'\n'+
+ (lastMic?'• בדיקות צליל אחרונות: '+lastMic+'\n':'')+
+ (lastAn?'• הקשבה אחרונה: '+lastAn.summary+'\n':'')+
+ '• עובדים עכשיו על: מינואט במשפטים קטנים, שומעים־שרים־מנגנים, אחיזה ויציבה.\n'+
+ 'נשמח להכוונה לשבוע הבא. תודה!'}
+function openReport(){const txt=reportText();
+ openModal('<h2>דוח למורה / להורים 📋</h2><p class="note">הדוח נבנה מהתרגול שנשמר במכשיר. שליחה רק בלחיצה שלכם.</p>'+
+ '<textarea id="reportTxt" rows="9" readonly>'+esc(txt)+'</textarea>'+
+ '<div class="row wrap"><button class="btn gold grow" onclick="sendReport()">שליחה למורה בוואטסאפ</button>'+
+ '<button class="btn grow" onclick="copyReport()">העתקה</button>'+
+ '<button class="btn ghost grow" onclick="saveReport()">שמירה כקובץ</button></div>'+
+ '<button class="btn ghost big" style="margin-top:8px" onclick="closeModal()">סגירה</button>')}
+function sendReport(){const phone=(S.settings.teacherPhone||'').replace(/[^0-9]/g,'');
+ const url='https://wa.me/'+phone+'?text='+encodeURIComponent(reportText());
+ if(Bridge&&Bridge.openExternal)Bridge.openExternal(url);else toast('אין מספר מורה במסך ההורים')}
+function copyReport(){const t=document.getElementById('reportTxt');if(!t)return;
+ t.select();try{document.execCommand('copy');toast('הדוח הועתק ✓')}catch(e){toast('סמנו והעתיקו ידנית')}}
+function saveReport(){if(Bridge&&Bridge.saveTextFile)Bridge.saveTextFile('meytarei-chana-report.txt',reportText());
+ toast('הדוח נשמר בתיקיית הורדות')}
+
 /* update */
 let pendingUpdate=null,updateBusy=false,updateChecking=false,autoUpdateChecked=false;
 function updateSnoozed(vc){try{const s=JSON.parse(localStorage.getItem('kinor-upd-snooze')||'null');return !!(s&&s.vc===vc&&Date.now()-s.at<864e5)}catch(e){return false}}
@@ -515,4 +730,4 @@ async function doUpdate(){const v=pendingUpdate;if(!v||updateBusy)return;updateB
 window.__onAppResume=function(){}; // auto update check runs once per launch only
 render();scheduleReminder();setTimeout(()=>checkUpdate(false),600);
 
-function shareApkFile(){try{if(window.AndroidBridge&&AndroidBridge.shareApk){AndroidBridge.shareApk();return;}}catch(e){}try{if(navigator.share)navigator.share({title:'לירה של חנה',text:'https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/version.json'});}catch(e){}}
+function shareApkFile(){try{if(window.AndroidBridge&&AndroidBridge.shareApk){AndroidBridge.shareApk();return;}}catch(e){}try{if(navigator.share)navigator.share({title:'מיתרי חנה',text:'https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/version.json'});}catch(e){}}
