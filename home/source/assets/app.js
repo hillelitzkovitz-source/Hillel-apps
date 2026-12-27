@@ -6,32 +6,32 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const Bridge=window.AndroidBridge||null;
-const APP_VERSION='2.3.8', APP_VERSION_CODE=15;
+const APP_VERSION='2.4.0', APP_VERSION_CODE=16;
 const GH='https://raw.githubusercontent.com/hillelitzkovitz-source/';
 const VERSION_URL=GH+'Hillel-Apps/main/home/version.json';
 const REGISTRY_URL=GH+'Hillel-Apps/main/home/apps.json';
 
 /* ---------- registry (embedded fallback; remote overrides) ---------- */
 const EMBEDDED_APPS=[
- {id:'otzrot',name:'אוצרות',pkg:'il.otzrot.app',folder:'jewish',repo:'Hillel-Apps',icon:'📖',color:'#8a6d2f',moment:'boker',desc:'סידור, זמנים ובתי כנסת בכל הארץ'},
- {id:'pulse',name:'פולס',pkg:'il.nutripulse.app',folder:'nutrition',repo:'Hillel-Apps',icon:'🥗',color:'#2e7d5b',moment:'boker',desc:'תזונה, ברקודים ושעון'},
- {id:'hiyuch',name:'חיוך',pkg:'il.hiyuch.app',folder:'smile',repo:'Hillel-Apps',icon:'🦷',color:'#1f8a94',moment:'boker',desc:'צחצוח נכון, טיימר וסרטונים'},
- {id:'shaveh',name:'שווה',pkg:'il.salchacham.app',folder:'prices',repo:'Hillel-Apps',icon:'🏷️',color:'#1e7a52',moment:'super',desc:'מה הכי זול, ליד הבית ובכל הארץ'},
+ {id:'otzrot',name:'הבית היהודי',pkg:'il.otzrot.app',folder:'jewish',repo:'Hillel-Apps',icon:'📖',color:'#0d5c60',moment:'boker',desc:'סידור, תורה וזמנים בבית אחד'},
+ {id:'pulse',name:'תזונה חכמה',pkg:'il.nutripulse.app',folder:'nutrition',repo:'Hillel-Apps',icon:'🥗',color:'#2e7d5b',moment:'boker',desc:'תזונה, ברקודים ושעון'},
+ {id:'hiyuch',name:'חיוך רחב',pkg:'il.hiyuch.app',folder:'smile',repo:'Hillel-Apps',icon:'🦷',color:'#1f8a94',moment:'boker',desc:'צחצוח נכון, טיימר וסרטונים'},
+ {id:'shaveh',name:'קנייה חכמה',pkg:'il.salchacham.app',folder:'prices',repo:'Hillel-Apps',icon:'🏷️',color:'#1e7a52',moment:'super',desc:'מה הכי זול, ליד הבית ובכל הארץ'},
  {id:'hotam',name:'חותם',pkg:'il.kashrutbayit.app',folder:'kashrut',repo:'Hillel-Apps',icon:'✡️',color:'#5b4a8a',moment:'super',desc:'כשרות לפי הסטנדרטים שלך'},
  {id:'chef',name:'שף־בית',pkg:'il.taambait.app',folder:'',repo:'Taam-bait',icon:'👨‍🍳',color:'#c65b2e',moment:'super',desc:'מתכונים מהמוצרים והמכשירים שלך'},
  {id:'mas',name:'מס־חכם',pkg:'il.mashechzer.app',folder:'tax',repo:'Hillel-Apps',icon:'🧾',color:'#33415e',moment:'avoda',desc:'החזרי מס ולקוחות'},
- {id:'lashon',name:'לשון־פרו',pkg:'il.lashonbayit.app',folder:'lashon',repo:'Hillel-Apps',icon:'✏️',color:'#b45a7d',moment:'ishto',desc:'טקסטים, מחוונים ותלמידים'},
+ {id:'lashon',name:'שפה יפה',pkg:'il.lashonbayit.app',folder:'lashon',repo:'Hillel-Apps',icon:'✏️',color:'#b45a7d',moment:'ishto',desc:'טקסטים, מחוונים ותלמידים'},
  {id:'ivchun',name:'אבחון־פרו',pkg:'il.ivchunbayit.app',folder:'ivchun',repo:'Hillel-Apps',icon:'🧩',color:'#6d4a7a',moment:'ishto',desc:'אבחון דידקטי ודוחות'},
  {id:'avira',name:'אווירא צפת',pkg:'il.avira.pizza',folder:'avira',repo:'Hillel-Apps',icon:'🍕',color:'#a03d2c',moment:'erev',desc:'הפיצה בצפת, תפריט והזמנה'},
- {id:'drift',name:'דריפט',pkg:'il.neondrift.app',folder:'racing',repo:'Hillel-Apps',icon:'🏎️',color:'#8a2e6d',moment:'erev',desc:'מרוץ לילה בהטיית הטלפון'},
- {id:'shamayim',name:'שָׁמַיִם',pkg:'il.shamayim.app',folder:'weather',repo:'Hillel-Apps',icon:'🌦️',color:'#1b5b96',moment:'boker',desc:'מזג אוויר חכם, השוואת מודלים ומה יקרה שעה־שעה'},
- {id:'teva',name:'טבע־שווה',pkg:'il.tevashaveh.app',folder:'teva',repo:'Hillel-Apps',icon:'🌿',color:'#15803d',moment:'super',desc:'אורגני בלי לשלם ביוקר: חנויות טבע ומחירים'},
- {id:'adina',name:'וֵלָה VELE',pkg:'il.adina.app',folder:'fashion',repo:'Hillel-Apps',icon:'👗',color:'#b08a4f',moment:'ishto',desc:'מותגים צנועים ליעל ולילדות, סייל וחדש'},
- {id:'kinor',name:'לירה של חנה',pkg:'il.kinor.app',folder:'violin',repo:'Hillel-Apps',icon:'🎻',color:'#4a2a72',moment:'erev',desc:'ארמון הצלילים של חנה: כל מנגינה, תווים, הופעה וניתוח עדין'},
+ {id:'drift',name:'מהירות שיא',pkg:'il.neondrift.app',folder:'racing',repo:'Hillel-Apps',icon:'🏎️',color:'#8a2e6d',moment:'erev',desc:'מרוץ לילה בהטיית הטלפון'},
+ {id:'shamayim',name:'רוחות השמיים',pkg:'il.shamayim.app',folder:'weather',repo:'Hillel-Apps',icon:'🌦️',color:'#125ca8',moment:'boker',desc:'תחזית חכמה, השוואת מודלים ומה יקרה שעה־שעה'},
+ {id:'teva',name:'קנייה אורגנית',pkg:'il.tevashaveh.app',folder:'teva',repo:'Hillel-Apps',icon:'🌿',color:'#15803d',moment:'super',desc:'אורגני בלי לשלם ביוקר: חנויות טבע ומחירים'},
+ {id:'adina',name:'הסטייליסטית',pkg:'il.adina.app',folder:'fashion',repo:'Hillel-Apps',icon:'👗',color:'#b08a4f',moment:'ishto',desc:'מותגים צנועים ליעל ולילדות, סייל וחדש'},
+ {id:'kinor',name:'מיתרי חנה',pkg:'il.kinor.app',folder:'violin',repo:'Hillel-Apps',icon:'🎻',color:'#4a2a72',moment:'erev',desc:'ארמון הצלילים של חנה: כל מנגינה, תווים, הופעה וניתוח עדין'},
  {id:'shnayim-mikra',name:'שניים מקרא',pkg:'il.shnayimmikra.app',folder:'shnayim-mikra',repo:'Hillel-Apps',icon:'📜',color:'#a97c2f',moment:'shabbat',desc:'שניים מקרא ואחד תרגום, טעמים ותיקון קוראים'},
  {id:'mevaker',name:'מְבַקֵּר',pkg:'il.tarshomet.app',folder:'tarshomet',repo:'Hillel-Apps',icon:'🎙️',color:'#33415e',moment:'avoda',desc:'תמלול, תרשומת ודוח ביקורת'},
- {id:'boilernode',name:'BoilerNode',pkg:'il.boilernode.app',folder:'boilernode',repo:'Hillel-Apps',icon:'🔥',color:'#e85d04',moment:'erev',desc:'דוד חכם בלי אינטרנט ביתי: SMS לנתב, תזמונים וטיימר'},
- {id:'lotto',name:'מזל־חכם',pkg:'il.lotto.app',folder:'lotto',repo:'Hillel-Apps',icon:'🎱',color:'#5b3df0',moment:'erev',desc:'מחולל לוטו, סטטיסטיקות ובדיקת טפסים'}
+ {id:'boilernode',name:'מקלחת חמה',pkg:'il.boilernode.app',folder:'boilernode',repo:'Hillel-Apps',icon:'🔥',color:'#e85d04',moment:'erev',desc:'דוד חכם בלי אינטרנט ביתי: SMS לנתב, תזמונים וטיימר'},
+ {id:'lotto',name:'טור מנצח',pkg:'il.lotto.app',folder:'lotto',repo:'Hillel-Apps',icon:'🎱',color:'#5b3df0',moment:'erev',desc:'מחולל לוטו, סטטיסטיקות ובדיקת טפסים'}
 ];
 const MOMENTS=[
  {id:'boker',title:'בוקר',icon:'🌅',cls:'m-boker',desc:'תפילה, אוכל וצחצוח'},
@@ -375,8 +375,9 @@ function viewHome(){
   const openShop=S.shopping.filter(t=>!t.done).length;
   const todayStr=now.toDateString();
   const todayRem=S.reminders.filter(r=>!r.done&&new Date(r.at).toDateString()===todayStr).length;
-  let h='<section class="hero">'+starsHTML()+houseSVG()+
-    '<div class="greet">'+greeting(now)+', '+esc(S.name)+' 🏠</div>'+
+  let h='<div class="brandRow"><span class="brandMark"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M96 238 256 112 416 238" fill="none" stroke="#fff6e6" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/><path d="M169 408V308a87 87 0 0 1 174 0v100" fill="none" stroke="#fff6e6" stroke-width="30"/><path d="M211 408V307a45 45 0 0 1 90 0v101Z" fill="#f2b544"/><path d="M128 424h256" stroke="#fff6e6" stroke-width="28" stroke-linecap="round"/></svg></span><span class="brandTx"><b>בית</b><small>כל הבית במקום אחד</small></span></div>'+
+    '<section class="hero">'+
+    '<div class="greet">'+greeting(now)+', '+esc(S.name)+'</div>'+
     '<div class="sub"><b>'+DOW[now.getDay()]+' · '+esc(hebrewDate(now))+'</b><br>'+
     now.toLocaleDateString('he-IL',{day:'numeric',month:'long',year:'numeric'})+
     ' · '+esc(city().name)+'</div>'+
@@ -391,17 +392,17 @@ function viewHome(){
     '</section>';
 
   h+='<button class="scanHero" onclick="go(\'scan\')"><span class="scanHeroIc">📷</span>'+
-    '<span class="grow"><span class="scanHeroT">סרוק מוצר אחד, קבל הכל</span>'+
-    '<span class="scanHeroD">כשרות · מחיר · תזונה</span></span>'+
+    '<span class="grow"><span class="scanHeroT">סריקת מוצר</span>'+
+    '<span class="scanHeroD">כשרות · מחיר · תזונה — בסריקה אחת</span></span>'+
     '<span class="chev" style="color:#fff">‹</span></button>';
-  h+='<div class="secTitle"><h2>הרגעים של היום</h2></div><div class="moments">';
+  h+='<div class="secTitle"><h2>רגעי היום</h2><span>הכול קרוב</span></div><div class="moments">';
   for(const m of MOMENTS){
     const apps=momentApps(m.id);
     const names=m.id==='shabbat'?'זמנים · קניות · הכנות':apps.map(a=>a.name).join(' · ');
     h+='<button class="moment '+m.cls+(m.wide?' wide':'')+'" onclick="openMoment(\''+m.id+'\')">'+
       '<span class="ic">'+m.icon+'</span><span><span class="tt">'+m.title+'</span>'+
       '<span class="ds" style="display:block">'+esc(m.desc)+'</span>'+
-      '<span class="ds" style="display:block;opacity:.8">'+esc(names)+'</span></span></button>';
+      '</span></button>';
   }
   h+='</div>';
 
@@ -672,7 +673,7 @@ function viewSettings(){
     '<button class="btn ghost" onclick="document.getElementById(\'impFile\').click()">שחזר מגיבוי</button></div>'+
     '<input type="file" id="impFile" accept=".json,application/json" class="hidden" onchange="importBackup(this)"></div>'+
     '<div class="secTitle"><h2>על הבית</h2></div><div class="card">'+
-    '<p class="note" style="margin-top:0">בית · גרסה '+APP_VERSION+'<br>'+
+    '<p class="note" style="margin-top:0">בית · כל הבית במקום אחד · גרסה '+APP_VERSION+'<br>'+
     '</p>'+
     '<div class="row"><button class="btn" onclick="shareApp()">שתף את האפליקציה</button>'+'<button class="btn ghost" onclick="checkUpdate(true)">בדוק עדכון לבית</button></div>'+
     '<p class="note" id="updateStatus" style="margin:10px 2px 0"></p></div>';
@@ -902,7 +903,7 @@ function fillOffers(){
   if(!offers.length){
     el.innerHTML='<p class="note">'+(st.syncing?
       'המחירים עדיין מסתנכרנים ברקע, הכרטיס יתעדכן לבד…':
-      'המוצר לא נמצא בסניפים הקרובים שסונכרנו. אפשר לפתוח בשווה לחיפוש רחב יותר, כולל כל הארץ.')+'</p>';
+      'המוצר לא נמצא בסניפים הקרובים שסונכרנו. אפשר לפתוח בקנייה חכמה לחיפוש רחב יותר, כולל כל הארץ.')+'</p>';
     return;
   }
   const near=offers.filter(o=>!o.nation);
@@ -985,7 +986,7 @@ function productCardHTML(p){
   h+='<div class="prodSec"><h3>🏷️ איפה הכי זול קרוב</h3><div id="offersBox">'+
     '<p class="note">טוען מחירים…</p></div>'+
     '<div class="row" style="margin-top:8px">'+
-    '<button class="btn ghost" onclick="openAppBarcode(\'shaveh\')">פתח בשווה</button>'+
+    '<button class="btn ghost" onclick="openAppBarcode(\'shaveh\')">פתח בקנייה חכמה</button>'+
     '<button class="btn" onclick="addProductToShopping()">➕ לרשימת הקניות</button></div></div>';
   /* kashrut */
   h+='<div class="prodSec"><h3>✡️ כשרות</h3>'+
@@ -1008,7 +1009,7 @@ function productCardHTML(p){
   }else h+='<p class="note">אין ערכי תווית במאגרים למוצר הזה.</p>';
   if(p.ingredients)h+='<p class="note"><b>רכיבים:</b> '+esc(Array.isArray(p.ingredients)?p.ingredients.join(', '):p.ingredients)+'</p>';
   if(p.allergens)h+='<p class="note"><b>אלרגנים:</b> '+esc(Array.isArray(p.allergens)?p.allergens.join(', '):p.allergens)+'</p>';
-  h+='<div class="row"><button class="btn ghost" onclick="openAppBarcode(\'pulse\')">הוסף ליומן בפולס</button></div></div>';
+  h+='<div class="row"><button class="btn ghost" onclick="openAppBarcode(\'pulse\')">הוסף ליומן בתזונה חכמה</button></div></div>';
   /* cooking */
   const ideas=window.BayitScan?BayitScan.recipeIdeas(p):[];
   h+='<div class="prodSec"><h3>👨‍🍳 מה מבשלים עם זה</h3>'+
