@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Signing: keep the keystore locally; set KEYSTORE_PASS and KEY_ALIAS in the environment.
 # Build a signed installable APK without Gradle (JDK 17 + Android SDK build-tools 34 under ~/workspace/tools).
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -16,12 +15,12 @@ javac -encoding UTF-8 -source 8 -target 8 -classpath "$PLATFORM" -d build/classe
 "$BT/d8" --release --lib "$PLATFORM" --output build/dex $(find build/classes -name '*.class')
 (cd build/dex && zip -q ../app-unsigned.apk classes.dex)
 "$BT/zipalign" -f -p 4 build/app-unsigned.apk build/app-aligned.apk
-if [ ! -f debug.keystore ]; then
-  keytool -genkeypair -v -keystore debug.keystore -storepass "$KEYSTORE_PASS" -keypass "$KEYSTORE_PASS" \
-    -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
-    -dname "CN=Android Debug,O=שניים מקרא,C=IL" >/dev/null
+# חובה לחתום בחתימה המקורית, אחרת העדכון לא יותקן מעל הקיים.
+# הסיסמה מגיעה מהסביבה בלבד ואינה נשמרת בקוד או בגיטהאב.
+if [ ! -f signing-key.p12 ] || [ -z "${SIGNING_KEY_PASS:-}" ]; then
+  echo "חסר signing-key.p12 או SIGNING_KEY_PASS" >&2; exit 1
 fi
-"$BT/apksigner" sign --ks debug.keystore --ks-pass "pass:$KEYSTORE_PASS" --key-pass "pass:$KEYSTORE_PASS" \
+"$BT/apksigner" sign --ks signing-key.p12 --ks-pass "pass:$SIGNING_KEY_PASS" --key-pass "pass:$SIGNING_KEY_PASS" \
   --out build/shnayim-mikra-app.apk build/app-aligned.apk
 "$BT/apksigner" verify --verbose build/shnayim-mikra-app.apk
 "$BT/aapt2" dump badging build/shnayim-mikra-app.apk | grep "^package:"

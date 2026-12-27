@@ -145,6 +145,33 @@ main{padding-top:12px}.hero{position:relative;overflow:hidden;border-radius:22px
 .chip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:99px;padding:7px 14px;font-weight:900;font-family:inherit;cursor:pointer}
 .chip.on{background:var(--gold);color:#1a1205}
 input[type=time]{width:auto;padding:9px 11px}
+
+/* 2.8.4 typography: mikra / onkelos / rashi as a printed book */
+.mikra{font-family:"NotoSerifHebrew",Georgia,serif;text-align:justify;text-justify:inter-word;line-height:2.12;letter-spacing:.005em}
+.vnum{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-width:1.55em;height:1.55em;padding:0 .35em;margin-inline-end:.45em;font-size:.52em;font-weight:900;color:#1a1205;background:linear-gradient(135deg,var(--gold2),var(--gold));border-radius:99px;font-family:system-ui,sans-serif;line-height:1;box-shadow:0 2px 8px rgba(232,194,104,.35)}
+.onk,.onkFlow{font-family:"NotoSerifHebrew",Georgia,serif;text-align:justify;text-justify:inter-word;line-height:1.95;color:#dbe7fb;background:linear-gradient(160deg,rgba(125,211,252,.10),rgba(125,211,252,.04));border:1px solid rgba(125,211,252,.18);border-inline-start:3px solid var(--accent);border-radius:12px;padding:12px 15px;margin-top:12px}
+.onk{font-size:1.14rem}
+.onk .lbl,.onkFlow .lbl{display:block;color:var(--accent);font-weight:900;font-size:.78rem;letter-spacing:.05em;margin-bottom:6px;font-family:system-ui,sans-serif}
+.rashi{margin-top:12px;background:linear-gradient(160deg,rgba(232,194,104,.10),rgba(232,194,104,.04));border:1px solid rgba(232,194,104,.20);border-inline-start:3px solid var(--gold);border-radius:12px;padding:13px 16px 6px;font-family:"NotoSerifHebrew",Georgia,serif;font-size:1.1rem;line-height:1.98;text-align:justify;text-justify:inter-word;color:#f3ead2}
+.rashi .lbl{display:block;color:var(--gold2);font-weight:900;font-size:.8rem;letter-spacing:.05em;margin-bottom:7px;font-family:system-ui,sans-serif}
+.rashi .rv{color:var(--gold);font-weight:900;font-size:.84rem;margin:12px 0 4px;font-family:system-ui,sans-serif}
+.rashi .rv:first-of-type{margin-top:2px}
+.rashi p{margin:0 0 11px;text-align:justify}
+.rashi b,.rashi strong{color:var(--gold2);font-weight:700}
+.rashi i,.rashi em{color:#e8dcc0}
+
+.overall .bigPct{font-size:2rem;font-weight:900;color:var(--gold2)}
+.overall .grid{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.overall .cell{flex:1;min-width:92px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:9px 11px}
+.overall .cell b{display:block;font-size:1.08rem;color:#fff}.overall .cell span{color:var(--muted);font-size:.76rem}
+.bookRow{display:flex;align-items:center;gap:10px;margin-top:9px;font-size:.92rem}
+.bookRow .bn{width:74px;font-weight:800;color:var(--gold2)}
+.bookRow .bar{flex:1;margin-top:0}.bookRow .bp{width:86px;text-align:left;color:var(--muted);font-size:.84rem}
+
+.allPar{margin-top:12px}.allPar summary{cursor:pointer;color:var(--gold2);font-weight:900;font-size:.92rem;padding:6px 0}
+.parRow{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.92rem;cursor:pointer}
+.parRow .pn{width:104px;font-weight:700}.parRow .bar{flex:1;margin-top:0;height:5px}
+.parRow .pp{width:74px;text-align:left;color:var(--muted);font-size:.84rem}.parRow .pp.done{color:var(--ok);font-weight:800}
 </style>
 </head>
 <body>
@@ -171,6 +198,7 @@ input[type=time]{width:auto;padding:9px 11px}
       <div class="card"><h2>היום</h2><div id="planBox"><small>טוען…</small></div></div>
       <div class="card"><h2>המשך קריאה</h2><div id="contBox"><small>—</small></div></div>
     </div>
+    <div class="card overall" id="overallCard"><h2>ההתקדמות שלי בחומש</h2><div id="overallBox"><small>טוען…</small></div></div>
     <div class="card">
       <input type="search" id="q" placeholder="חיפוש פרשה">
       <div id="parList"></div>
@@ -350,7 +378,7 @@ function todayLine(){
   return days[now.getDay()]+(heb?" · "+heb:"")+" · "+civ;
 }
 const stripMarks=s=>s.replace(/[\u0591-\u05BD\u05BF-\u05C7]/g,"").replace(/־/g," ").replace(/׃/g,"").replace(/\s+/g," ").trim();
-const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 
 async function loadData(){
   const [t,p,sc]=await Promise.all([
@@ -399,6 +427,35 @@ window.__handleBack=function(){
   return false;
 };
 
+
+const _parKeysCache={};
+function parKeys(par){if(!_parKeysCache[par.num])_parKeysCache[par.num]=parVerses(par).map(v=>v.key);return _parKeysCache[par.num]}
+function renderOverall(){
+  const box=$("overallBox"); if(!box||!PARSHIYOT.length)return;
+  let total=0,done=0,parDone=0; const byBook={};
+  for(const par of PARSHIYOT){
+    const keys=parKeys(par); const d=keys.filter(k=>{const p=prog[k];return p&&p[0]&&p[1]&&p[2]}).length;
+    total+=keys.length; done+=d; if(keys.length&&d===keys.length)parDone++;
+    const bk=par.aliyot["1"]?par.aliyot["1"].k:"";
+    byBook[bk]=byBook[bk]||{t:0,d:0}; byBook[bk].t+=keys.length; byBook[bk].d+=d;
+  }
+  const pct=total?Math.round(done/total*100):0;
+  let weeks={}; try{weeks=JSON.parse(localStorage.getItem("sm2-weeks")||"{}")}catch(e){}
+  const wks=Object.keys(weeks).sort().reverse(); let streak=0;
+  for(let i=0;i<wks.length;i++){if(weeks[wks[i]]>=100)streak++;else if(i>0)break}
+  box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="bigPct">'+pctHe(pct)+'</span><span class="meta">'+done+' מתוך '+total+' פסוקים</span></div>'
+    +'<div class="bar"><i style="width:'+pct+'%"></i></div>'
+    +'<div class="grid"><div class="cell"><b>'+parDone+' מתוך '+PARSHIYOT.length+'</b><span>פרשיות שהושלמו</span></div>'
+    +'<div class="cell"><b>'+streak+'</b><span>רצף שבועות</span></div></div>'
+    +BOOKS.map(b=>{const x=byBook[b[0]]||{t:0,d:0};const bp=x.t?Math.round(x.d/x.t*100):0;
+      return '<div class="bookRow"><span class="bn">'+BOOK_HE[b[0]]+'</span><div class="bar"><i style="width:'+bp+'%"></i></div><span class="bp">'+pctHe(bp)+(bp===100?" ✓":"")+'</span></div>'}).join("")
+    +'<details class="allPar"><summary>כל '+PARSHIYOT.length+' הפרשיות</summary>'
+    +PARSHIYOT.map(par=>{const keys=parKeys(par);const d=keys.filter(k=>{const q=prog[k];return q&&q[0]&&q[1]&&q[2]}).length;
+      const pp=keys.length?Math.round(d/keys.length*100):0;
+      return '<div class="parRow" data-openpar="'+par.num+'"><span class="pn">'+esc(stripMarks(par.he))+'</span><div class="bar"><i style="width:'+pp+'%"></i></div><span class="pp'+(pp===100?" done":"")+'">'+(pp===100?"הושלמה ✓":pctHe(pp))+'</span></div>'}).join("")
+    +'</details>';
+  box.querySelectorAll("[data-openpar]").forEach(r=>r.onclick=()=>openPar(+r.dataset.openpar));
+}
 function renderParList(){
   const q=$("q").value.trim().replace(/[\u0591-\u05C7]/g,"");
   let html="",lastBook="";
@@ -489,6 +546,7 @@ function renderWeek(){
     : "<div class='big'>עליית "+target+"</div><div class='meta'>"+doneAliyot+" מתוך 7 עליות</div>";
   if(window.AndroidBridge&&AndroidBridge.setWeeklyProgress)
     AndroidBridge.setWeeklyProgress(stripMarks(w.it.name.he),pct,w.iso);
+  renderOverall();
   syncReminders();
 }
 function aliyahKeysOf(par){return Object.keys(par.aliyot).sort((a,b)=>(a==="M"?9:+a)-(b==="M"?9:+b))}
@@ -655,7 +713,7 @@ function renderVerses(){
     const flowHtml=list=>
       '<div class="mikra" style="'+fontStyle()+'">'+list.map(v=>
         '<span class="vnum">'+heNum(v.v)+"</span>"+esc(v.mikra).replace(/\{(פ|ס)\}/g,'')).join(" ")+"</div>"+
-      (set.showOnk?'<div class="onkFlow" style="'+fontStyle()+'"><span style="color:var(--accent);font-weight:800;font-size:.78rem">אונקלוס</span><br>'+
+      (set.showOnk?'<div class="onkFlow" style="font-size:'+(parseFloat(set.fontSize)*0.92)+'rem"><span class="lbl">אונקלוס</span>'+
         list.map(v=>esc(v.onk||"")).join(" ")+"</div>":"")+rashiBox(list)+compBtns(list);
     if(scope==="full"){
       const seen=new Set(); let html="";
@@ -687,7 +745,7 @@ function renderVerses(){
     return '<div class="verse'+(verseDone(v)?" read":"")+'" data-key="'+v.key+'">'+
       '<div class="vref"><span>'+BOOK_HE[v.book]+" פרק "+heNum(v.ch)+" פסוק "+heNum(v.v)+"</span></div>"+
       '<div class="mikra" style="'+fontStyle()+'">'+esc(v.mikra).replace(/\{(פ|ס)\}/g,'')+"</div>"+
-      (set.showOnk&&v.onk?'<div class="onk"><span class="lbl">אונקלוס</span><br>'+esc(v.onk)+"</div>":"")+
+      (set.showOnk&&v.onk?'<div class="onk"><span class="lbl">אונקלוס</span>'+esc(v.onk)+"</div>":"")+
       rashiBox([v])+marks+"</div>";
   }).join("")+verseNavHtml();
   document.querySelectorAll(".mark[data-i]").forEach(b=>b.onclick=()=>{
@@ -785,8 +843,23 @@ async function rashiChapter(book,ch){
   })();
   try{return await rashiInflight[key]}finally{delete rashiInflight[key]}
 }
-const rashiClean=t=>esc(String(t||"")).replace(/&lt;b&gt;/g,"<b>").replace(/&lt;\/b&gt;/g,"</b>")
-  .replace(/&lt;i&gt;/g,"<i>").replace(/&lt;\/i&gt;/g,"</i>").replace(/&lt;br\s*\/?&gt;/g,"<br>");
+function rashiClean(t){
+  // Sefaria Rashi carries <b> dibur hamatchil etc. Keep only b/i/br, strip every
+  // other tag, escape all text - no raw tag may ever reach the screen.
+  let s=String(t||"").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"')
+    .replace(/&#0?39;|&apos;/g,"'").replace(/&nbsp;/g," ").replace(/&amp;/g,"&");
+  let out="",last=0; const re=/<\/?([a-zA-Z][a-zA-Z0-9]*)[^>]*>/g; let m;
+  while((m=re.exec(s))){
+    out+=esc(s.slice(last,m.index));
+    const tag=m[1].toLowerCase(),close=m[0][1]==="/";
+    if(tag==="br")out+="<br>";
+    else if(tag==="b"||tag==="strong")out+=close?"</b>":'<b class="dibur">';
+    else if(tag==="i"||tag==="em")out+=close?"</i>":"<i>";
+    last=m.index+m[0].length;
+  }
+  out+=esc(s.slice(last));
+  return out.replace(/\s+([,.;:!?])/g,"$1").trim();
+}
 let rashiSeq=0;
 function rashiBox(list){
   if(!set.showRashi||mode==="tikkun")return "";
@@ -919,7 +992,7 @@ function importOld(d,silent){
 
 // ---- updates (own version.json only, SHA-256 verified) ----
 // Installed versionCode comes from Android itself; the constant is only a fallback.
-const VC=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||15;
+const VC=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||16;
 let pending=null, autoChecked=false;
 async function sha256(buf){const h=await crypto.subtle.digest("SHA-256",buf);
   return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}

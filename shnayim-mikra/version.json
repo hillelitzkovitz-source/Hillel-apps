@@ -1,7 +1,7 @@
 {
- "versionCode": 15,
- "versionName": "2.8.3",
+ "versionCode": 16,
+ "versionName": "2.8.4",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/shnayim-mikra/shnayim-mikra-app.apk.b64",
- "sha256": "f9e08ccede5f3e5c81be2e4f04764a1b9d9b73608f4d2c0b48802a140fcdfdcf",
- "changelog": "שיפור ממשק ותיקוני יציבות."
+ "sha256": "1135e53d19bf457c6c70280a47c2196cfd0361c50dc7da2f0d14639e2c270d6b",
+ "changelog": "שיפור טיפוגרפיית הקריאה והתקדמות כללית בחומש."
 }
