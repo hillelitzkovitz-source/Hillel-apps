@@ -22,7 +22,7 @@ public class PermissionsRationaleActivity extends Activity {
         box.setGravity(Gravity.RIGHT);
 
         TextView title = new TextView(this);
-        title.setText("למה פולס מבקשת גישה ל־Health Connect?");
+        title.setText("למה תזונה חכמה מבקשת גישה ל־Health Connect?");
         title.setTextColor(Color.parseColor("#E5EDF1"));
         title.setTextSize(20);
         title.setGravity(Gravity.RIGHT);
@@ -36,7 +36,7 @@ public class PermissionsRationaleActivity extends Activity {
                 + "Health Connect, ולמחוק את כל נתוני האפליקציה מהפרופיל.\n\n"
                 + "אפליקציות כמו Samsung Health, Mi Fitness, Garmin ו־Fitbit יכולות "
                 + "לשתף נתונים ל־Health Connect, וכך שעון גלקסי, שיאומי ואחרים מסונכרנים "
-                + "לפולס דרך מקור אחד.");
+                + "לתזונה חכמה דרך מקור אחד.");
         body.setTextColor(Color.parseColor("#B9CBD6"));
         body.setTextSize(16);
         body.setGravity(Gravity.RIGHT);

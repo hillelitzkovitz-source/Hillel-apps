@@ -93,10 +93,10 @@ public class MainActivity extends Activity {
                             Intent i = new Intent(Intent.ACTION_SEND);
                             i.setType("application/vnd.android.package-archive");
                             i.putExtra(Intent.EXTRA_STREAM, uri);
-                            i.putExtra(Intent.EXTRA_SUBJECT, "פולס");
+                            i.putExtra(Intent.EXTRA_SUBJECT, "תזונה חכמה");
                             i.putExtra(Intent.EXTRA_TEXT,
-                                    "פולס — קובץ התקנה. פתחו והתקינו.");
-                            i.setClipData(android.content.ClipData.newRawUri("פולס", uri));
+                                    "תזונה חכמה — קובץ התקנה. פתחו והתקינו.");
+                            i.setClipData(android.content.ClipData.newRawUri("תזונה חכמה", uri));
                             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                             startActivity(Intent.createChooser(i, "שתף את האפליקציה"));
                         } catch (Exception e) {
@@ -114,8 +114,8 @@ public class MainActivity extends Activity {
             try {
                 Intent i = new Intent(Intent.ACTION_SEND);
                 i.setType("text/plain");
-                i.putExtra(Intent.EXTRA_SUBJECT, "פולס");
-                i.putExtra(Intent.EXTRA_TEXT, "פולס — קישור עדכון רשמי: https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/version.json");
+                i.putExtra(Intent.EXTRA_SUBJECT, "תזונה חכמה");
+                i.putExtra(Intent.EXTRA_TEXT, "תזונה חכמה — קישור עדכון רשמי: https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/version.json");
                 startActivity(Intent.createChooser(i, "שתף את האפליקציה"));
             } catch (Exception e) {
                 Toast.makeText(MainActivity.this, "השיתוף נכשל", Toast.LENGTH_SHORT).show();
@@ -327,7 +327,7 @@ public class MainActivity extends Activity {
         if (!canAskAgain) {
             new AlertDialog.Builder(this)
                     .setTitle("הרשאת מצלמה חסומה")
-                    .setMessage("המצלמה חסומה לפולס בהגדרות המכשיר, ולכן אי אפשר לסרוק ברקוד. "
+                    .setMessage("המצלמה חסומה לתזונה חכמה בהגדרות המכשיר, ולכן אי אפשר לסרוק ברקוד. "
                             + "אפשר לאשר מצלמה בהגדרות האפליקציה (הרשאות ← מצלמה), "
                             + "או להזין את הברקוד ידנית / לבחור תמונה מהגלריה.")
                     .setPositiveButton("פתיחת הגדרות", (d, w) -> {
@@ -346,7 +346,7 @@ public class MainActivity extends Activity {
         }
         new AlertDialog.Builder(this)
                 .setTitle("📷 סריקת ברקוד")
-                .setMessage("כדי לסרוק את הברקוד של המוצר, פולס צריכה גישה למצלמה. "
+                .setMessage("כדי לסרוק את הברקוד של המוצר, תזונה חכמה צריכה גישה למצלמה. "
                         + "המצלמה משמשת רק לסריקה במכשיר — שום תמונה לא נשמרת ולא נשלחת לשום מקום. "
                         + "במסך הבא אשרו ״אפשר״. בלי הרשאה אפשר תמיד להזין ברקוד ידנית.")
                 .setPositiveButton("המשך", (d, w) -> {

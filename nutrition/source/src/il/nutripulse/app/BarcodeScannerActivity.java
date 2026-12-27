@@ -84,7 +84,7 @@ public class BarcodeScannerActivity extends Activity implements SurfaceHolder.Ca
         if (checkSelfPermission(Manifest.permission.CAMERA)
                 != PackageManager.PERMISSION_GRANTED) {
             showError("permission",
-                    "אין הרשאת מצלמה.\nכדי לסרוק ברקוד צריך לאשר מצלמה לפולס בהגדרות, "
+                    "אין הרשאת מצלמה.\nכדי לסרוק ברקוד צריך לאשר מצלמה לתזונה חכמה בהגדרות, "
                             + "או להזין את הברקוד ידנית.");
         }
     }
@@ -305,7 +305,7 @@ public class BarcodeScannerActivity extends Activity implements SurfaceHolder.Ca
         if (checkSelfPermission(Manifest.permission.CAMERA)
                 != PackageManager.PERMISSION_GRANTED) {
             showError("permission",
-                    "אין הרשאת מצלמה.\nכדי לסרוק ברקוד צריך לאשר מצלמה לפולס בהגדרות, "
+                    "אין הרשאת מצלמה.\nכדי לסרוק ברקוד צריך לאשר מצלמה לתזונה חכמה בהגדרות, "
                             + "או להזין את הברקוד ידנית.");
             return;
         }

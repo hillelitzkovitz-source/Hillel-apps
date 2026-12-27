@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>פולס</title>
+<title>תזונה חכמה</title>
 <style>
 :root{
-  --bg:#070b16; --bg2:#0b1224; --card:rgba(255,255,255,.06); --card2:rgba(255,255,255,.09);
-  --stroke:rgba(140,180,255,.16); --text:#f2f6ff; --muted:#9fb0cc; --accent:#22e6a1; --accent2:#2ea8ff;
+  --bg:#06282b; --bg2:#0a3538; --card:rgba(255,250,242,.07); --card2:rgba(255,250,242,.11);
+  --stroke:rgba(251,146,60,.22); --text:#fffaf2; --muted:#b8d2cd; --accent:#fb923c; --accent2:#14b8a6;
   --pink:#ff5d8f; --orange:#ffb020; --violet:#9d7bff; --red:#ff5d5d; --radius:22px;
   --shadow:0 18px 40px rgba(0,0,0,.45); --nav:rgba(10,16,32,.86);
 }
 body.light{
-  --bg:#eef3fb; --bg2:#e2ebfa; --card:rgba(255,255,255,.82); --card2:#ffffff;
-  --stroke:rgba(30,80,160,.14); --text:#10203c; --muted:#5b6f8f; --shadow:0 14px 34px rgba(40,80,160,.16);
+  --bg:#fffaf2; --bg2:#fdf1e0; --card:rgba(255,255,255,.88); --card2:#ffffff;
+  --stroke:rgba(13,115,119,.16); --text:#07333b; --muted:#5f7a76; --shadow:0 14px 34px rgba(180,100,20,.14);
   --nav:rgba(255,255,255,.9);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -21,9 +21,9 @@ html,body{margin:0;padding:0}
 body{
   font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
   background:
-    radial-gradient(700px 420px at 85% -10%, rgba(46,168,255,.35), transparent 60%),
-    radial-gradient(640px 420px at 0% 0%, rgba(34,230,161,.28), transparent 55%),
-    radial-gradient(520px 520px at 50% 110%, rgba(157,123,255,.25), transparent 60%),
+    radial-gradient(700px 420px at 85% -10%, rgba(249,115,22,.32), transparent 60%),
+    radial-gradient(640px 420px at 0% 0%, rgba(20,184,166,.26), transparent 55%),
+    radial-gradient(520px 520px at 50% 110%, rgba(251,191,36,.18), transparent 60%),
     linear-gradient(180deg,var(--bg2),var(--bg));
   background-attachment:fixed; color:var(--text); min-height:100vh;
 }
@@ -43,7 +43,7 @@ h3{font-size:15px;margin:0 0 6px}
 button{font-family:inherit;cursor:pointer;border:none}
 .btn{
   background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04121f;font-weight:800;
-  padding:13px 18px;border-radius:16px;font-size:15px;box-shadow:0 10px 24px rgba(34,230,161,.35);
+  padding:13px 18px;border-radius:16px;font-size:15px;box-shadow:0 10px 24px rgba(249,115,22,.35);
   transition:transform .12s ease,filter .12s ease;
 }
 .btn:active{transform:scale(.97)}
@@ -160,8 +160,8 @@ hr.sep{border:none;border-top:1px solid var(--stroke);margin:14px 0}
 @font-face{font-family:Plex;font-weight:700;src:url(fonts/ibm-plex-sans-hebrew-hebrew-700-normal.woff2) format("woff2")}
 @font-face{font-family:PlexMono;font-weight:500;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:PlexMono;font-weight:600;src:url(fonts/ibm-plex-mono-latin-600-normal.woff2) format("woff2")}
-:root{--bg:#090E11;--bg2:#0E151A;--card:#111A20;--card2:#16222A;--stroke:#21303A;--text:#E5EDF1;--muted:#8497A3;--accent:#38BDF8;--accent2:#0A8FD0;--pink:#FB7185;--orange:#FFB224;--violet:#818CF8;--red:#FB7185;--radius:14px;--shadow:none;--nav:rgba(14,21,26,.94);--kc:#FFB224;--pr:#38BDF8;--cb:#34D399;--ft:#FB7185}
-body.light{--bg:#EDF1F3;--bg2:#F7FAFB;--card:#FFFFFF;--card2:#F2F6F8;--stroke:#D8E1E6;--text:#0D1A22;--muted:#43586A;--accent:#0A8FD0;--accent2:#0A8FD0;--orange:#DC8200;--pink:#DC4A5F;--red:#DC4A5F;--nav:rgba(255,255,255,.94);--kc:#DC8200;--pr:#0A8FD0;--cb:#0E9F6E;--ft:#DC4A5F;--shadow:none}
+:root{--bg:#06282B;--bg2:#0A3538;--card:#0C3A3E;--card2:#11474B;--stroke:#1D5A5E;--text:#FFFAF2;--muted:#B8D2CD;--accent:#F97316;--accent2:#14B8A6;--pink:#FB7185;--orange:#FFB224;--violet:#818CF8;--red:#FB7185;--radius:14px;--shadow:none;--nav:rgba(14,21,26,.94);--kc:#FFB224;--pr:#38BDF8;--cb:#34D399;--ft:#FB7185}
+body.light{--bg:#FFFAF2;--bg2:#FDF1E0;--card:#FFFFFF;--card2:#FFF4E5;--stroke:#E8D9C4;--text:#07333B;--muted:#5F7A76;--accent:#EA6A0A;--accent2:#0D7377;--orange:#DC8200;--pink:#DC4A5F;--red:#DC4A5F;--nav:rgba(255,255,255,.94);--kc:#DC8200;--pr:#0A8FD0;--cb:#0E9F6E;--ft:#DC4A5F;--shadow:none}
 body{font-family:Plex,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text)}
 .num,.big{font-family:PlexMono,ui-monospace,monospace}
 .card{background:var(--card);border:1px solid var(--stroke);border-radius:14px;box-shadow:none;backdrop-filter:none}
@@ -173,7 +173,9 @@ body.light .btn{color:#fff}
 body.light .chip.on{color:#fff}
 input,select,textarea{background:var(--card2);border:1px solid var(--stroke);border-radius:12px}
 #nav{background:var(--nav);border:1px solid var(--stroke);border-radius:18px;box-shadow:none;backdrop-filter:blur(10px)}
-#nav button.on{color:var(--accent);background:rgba(56,189,248,.12)}
+#nav button.on{color:var(--accent);background:rgba(249,115,22,.14)}
+body.light .btn.ghost{color:var(--text)}
+body.light #fab{color:#fff}
 #fab{background:var(--accent);color:#04202E;box-shadow:0 8px 20px rgba(0,0,0,.35)}
 .sheetbox{background:var(--bg2);border:1px solid var(--stroke);border-radius:18px 18px 0 0}
 .logo{font-weight:700;letter-spacing:-.3px}
@@ -182,9 +184,9 @@ table.nt{width:100%;border-collapse:collapse;font-size:14px}
 table.nt td{padding:8px 6px;border-bottom:1px solid var(--stroke)}
 .win{color:var(--cb);font-weight:700}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-body.light .badge{color:#075E8C;border-color:rgba(10,143,208,.45)}
-.macro-p{background:linear-gradient(90deg,#38BDF8,#7DD3FC)} .macro-c{background:linear-gradient(90deg,#34D399,#6EE7B7)}
-.macro-f{background:linear-gradient(90deg,#FB7185,#FDA4AF)} .macro-w{background:linear-gradient(90deg,#0A8FD0,#38BDF8)}
+body.light .badge{color:#0D7377;border-color:rgba(13,115,119,.45)}
+.macro-p{background:linear-gradient(90deg,#F97316,#FDBA74)} .macro-c{background:linear-gradient(90deg,#14B8A6,#5EEAD4)}
+.macro-f{background:linear-gradient(90deg,#F59E0B,#FCD34D)} .macro-w{background:linear-gradient(90deg,#0D7377,#2DD4BF)}
 </style>
 </head>
 <body>
@@ -271,7 +273,7 @@ const RECIPES_SEED=[
 /* ================= State ================= */
 const LS="nutripulse_v1";
 let S=null;
-function defState(){return{profile:null,theme:"dark",waterGoal:2000,overrides:{},
+function defState(){return{profile:null,theme:"light",savedMeals:[],shabbatMode:false,waterGoal:2000,overrides:{},
  days:{},customFoods:[],favorites:[],excluded:[],recent:[],cache:{},recipeFavs:[],customRecipes:[],
  weights:{},waist:{},compare:[],imgCache:{},fast:{start:null,h:16,history:[]},
  sync:{lastSync:{},sleep:{},hrDaily:{},importedKeys:[],hrSessions:[],stepBase:null,connected:{}}};}
@@ -299,7 +301,19 @@ function sanitizeFood(f){if(!f||typeof f!=="object")return null;
 function normalizeState(raw){
  const st=Object.assign(defState(),(raw&&typeof raw==="object"&&!Array.isArray(raw))?raw:{});
  delete st.usdaKey;delete st.versionUrl;
- st.theme=st.theme==="light"?"light":"dark";
+ st.theme=st.theme==="dark"?"dark":"light";
+ st.shabbatMode=!!st.shabbatMode;
+ st.savedMeals=(Array.isArray(st.savedMeals)?st.savedMeals:[]).slice(0,60)
+  .filter(m=>m&&typeof m==="object"&&Array.isArray(m.entries)&&m.entries.length)
+  .map(m=>({id:safeId(m.id),name:String(m.name||"ארוחה קבועה").slice(0,60),
+   meal:["בוקר","צהריים","ערב","חטיפים"].includes(m.meal)?m.meal:"צהריים",
+   entries:m.entries.slice(0,40).map(e=>({foodId:e.foodId?safeId(e.foodId):"",
+    name:String(e.name||"פריט"),emoji:String(e.emoji||"🍽️"),
+    image:/^(https:\/\/|data:image\/)/.test(String(e.image||""))?String(e.image):"",
+    amount:clampNum(e.amount,0,10000,0),unit:String(e.unit||"גרם"),
+    kcal:clampNum(e.kcal,0,100000,0),protein:clampNum(e.protein,0,10000,0),
+    carbs:clampNum(e.carbs,0,10000,0),fat:clampNum(e.fat,0,10000,0),
+    source:String(e.source||"")}))}));
  st.waterGoal=clampNum(st.waterGoal,250,10000,2000);
  if(!st.overrides||typeof st.overrides!=="object")st.overrides={};
  if(!st.imgCache||typeof st.imgCache!=="object"||Array.isArray(st.imgCache))st.imgCache={};
@@ -581,8 +595,8 @@ function profileFormHTML(p,btn){
 }
 function onboardingHTML(){
  return `<div style="text-align:center;padding-top:26px">
-  <div><svg viewBox="0 0 512 512" style="width:96px;height:96px;vertical-align:-0px" aria-hidden="true"><defs><linearGradient id="plga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb042"/><stop offset="1" stop-color="#f7650c"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#07333b"/><path d="M110 410 C118 220 230 108 410 95 C405 290 300 405 110 410 Z" fill="url(#plga)"/><path d="M120 400 L87 438" stroke="#ff8c1e" stroke-width="15" stroke-linecap="round"/><polyline points="131,264 205,264 233,228 266,328 300,192 330,264 394,264" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="logo">פולס</div>
-  <p class="muted">יומן תזונה יומי</p></div>
+  <div><svg viewBox="0 0 512 512" style="width:96px;height:96px;vertical-align:-21px" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#fffaf2"/><rect x="215" y="235" width="45" height="150" rx="10" fill="#084a50"/><rect x="272" y="200" width="45" height="185" rx="10" fill="#0d7377"/><rect x="272" y="280" width="45" height="105" rx="10" fill="#f97316"/><rect x="329" y="160" width="45" height="225" rx="10" fill="#084a50"/><rect x="329" y="300" width="45" height="85" rx="10" fill="#f97316"/><rect x="386" y="120" width="45" height="265" rx="10" fill="#f97316"/><circle cx="425" cy="88" r="15" fill="#084a50"/><path d="M215 320 A132 132 0 0 0 215 584" fill="none"/><path d="M82 452 A132 132 0 0 1 82 188 L215 320 Z" fill="#f97316" transform="translate(0,-0) scale(1,0.82) translate(0,70)"/><path d="M104 428 A108 108 0 0 1 104 212 L215 320 Z" fill="#fffaf2" transform="scale(1,0.82) translate(0,70)"/><g fill="#fb923c" transform="scale(1,0.82) translate(0,70)"><path d="M118 408 A92 92 0 0 1 112 330 L215 320 Z"/><path d="M114 314 A92 92 0 0 1 140 252 L215 320 Z"/><path d="M150 242 A92 92 0 0 1 200 232 L215 320 Z"/></g></svg></div><div class="logo">תזונה חכמה</div>
+  <p class="muted">מה נשאר לי היום — במבט אחד</p></div>
   <div class="card hero"><h2>פרופיל</h2>${profileFormHTML(null,"מתחילים ←")}</div>`;
 }
 function saveProfile(){
@@ -599,7 +613,7 @@ function ringSVG(eaten,target){
  const pct=Math.min(1,target?eaten/target:0),R=74,C=2*Math.PI*R;
  return `<div class="ringwrap"><svg width="172" height="172">
   <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">
-   <stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#34D399"/></linearGradient></defs>
+   <stop offset="0%" stop-color="#F97316"/><stop offset="100%" stop-color="#14B8A6"/></linearGradient></defs>
   <circle cx="86" cy="86" r="${R}" fill="none" stroke="rgba(140,160,200,.2)" stroke-width="14"/>
   <circle cx="86" cy="86" r="${R}" fill="none" stroke="url(#rg)" stroke-width="14" stroke-linecap="round"
    stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" style="transition:stroke-dashoffset .7s ease"/></svg>
@@ -616,7 +630,7 @@ function diaryHTML(){
  const d=day(),t=totals(curDate),tg=targets(curDate);
  const week=[...Array(7)].map((_,i)=>addDays(curDate,i-3));
  const dn=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"];
- let h=`<div class="spread"><div><div class="logo" style="font-size:24px"><svg viewBox="0 0 512 512" style="width:30px;height:30px;vertical-align:-7px" aria-hidden="true"><defs><linearGradient id="plgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb042"/><stop offset="1" stop-color="#f7650c"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#07333b"/><path d="M110 410 C118 220 230 108 410 95 C405 290 300 405 110 410 Z" fill="url(#plgb)"/><path d="M120 400 L87 438" stroke="#ff8c1e" stroke-width="15" stroke-linecap="round"/><polyline points="131,264 205,264 233,228 266,328 300,192 330,264 394,264" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></svg> פולס</div>
+ let h=`<div class="spread"><div><div class="logo" style="font-size:24px"><svg viewBox="0 0 512 512" style="width:34px;height:34px;vertical-align:-7px" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#fffaf2"/><rect x="215" y="235" width="45" height="150" rx="10" fill="#084a50"/><rect x="272" y="200" width="45" height="185" rx="10" fill="#0d7377"/><rect x="272" y="280" width="45" height="105" rx="10" fill="#f97316"/><rect x="329" y="160" width="45" height="225" rx="10" fill="#084a50"/><rect x="329" y="300" width="45" height="85" rx="10" fill="#f97316"/><rect x="386" y="120" width="45" height="265" rx="10" fill="#f97316"/><circle cx="425" cy="88" r="15" fill="#084a50"/><path d="M215 320 A132 132 0 0 0 215 584" fill="none"/><path d="M82 452 A132 132 0 0 1 82 188 L215 320 Z" fill="#f97316" transform="translate(0,-0) scale(1,0.82) translate(0,70)"/><path d="M104 428 A108 108 0 0 1 104 212 L215 320 Z" fill="#fffaf2" transform="scale(1,0.82) translate(0,70)"/><g fill="#fb923c" transform="scale(1,0.82) translate(0,70)"><path d="M118 408 A92 92 0 0 1 112 330 L215 320 Z"/><path d="M114 314 A92 92 0 0 1 140 252 L215 320 Z"/><path d="M150 242 A92 92 0 0 1 200 232 L215 320 Z"/></g></svg> תזונה חכמה</div>
    <div class="muted">${fmtDate(curDate)}${curDate===todayStr()?" · היום":""}</div></div>
   <button class="iconbtn" onclick="toggleTheme()" aria-label="ערכת נושא">${S.theme==="light"?"🌙":"☀️"}</button></div>
  <div class="weekstrip">${week.map(ds=>{const dd=new Date(ds+"T12:00:00");
@@ -634,6 +648,7 @@ function diaryHTML(){
  </div>
  <div class="chips">${Object.keys(DAYTYPES).map(k=>
    `<button class="chip ${d.dayType===k?"on":""}" onclick="setDayType('${k}')">${{regular:"🗓️",training:"🏋️",physical:"🔨",rest:"😴"}[k]} יום ${DAYTYPES[k]}</button>`).join("")}</div>`;
+ h+=remainingHTML(t,tg,d)+quickActionsHTML();
  for(const meal of MEALS){
   const es=d.entries.filter(e=>e.meal===meal);
   const mk=es.reduce((s,e)=>s+e.kcal,0);
@@ -647,7 +662,11 @@ function diaryHTML(){
     <button class="iconbtn" onclick="editEntry('${e.id}')" aria-label="עריכה">✏️</button>
     <button class="iconbtn" onclick="delEntry('${e.id}')" aria-label="מחיקה">🗑️</button></div>`;
   }
-  h+=`<button class="btn ghost block" style="margin-top:10px" onclick="openAdd('${meal}')">+ הוספה ל${MEAL_LABEL[meal]}</button></div>`;
+  h+=`<button class="btn ghost block" style="margin-top:10px" onclick="openAdd('${meal}')">+ הוספה ל${MEAL_LABEL[meal]}</button>
+   <div class="row" style="margin-top:8px">
+    <button class="chip grow" onclick="copyYesterday('${meal}')">↩️ כמו אתמול</button>
+    ${es.length?`<button class="chip grow" onclick="saveMealAsFixed('${meal}')">📌 שמור כארוחה קבועה</button>`:""}
+   </div></div>`;
  }
  const wpct=Math.min(100,d.water/S.waterGoal*100);
  h+=`<div class="card"><div class="spread"><h3>💧 מים</h3><span class="num"><b>${d.water}</b> / ${S.waterGoal} מ״ל</span></div>
@@ -655,9 +674,8 @@ function diaryHTML(){
   <div class="row" style="margin-top:12px">
    ${[150,250,500].map(v=>`<button class="chip grow" onclick="addWater(${v})">+${v} מ״ל</button>`).join("")}
    <button class="chip" onclick="undoWater()">↩️ ביטול</button></div></div>
- <div class="card"><h3>✅ משימות היום</h3>
-  ${TASKS.map(([k,label])=>`<div class="task"><button class="check ${d.tasks[k]?"done":""}" onclick="toggleTask('${k}')" aria-label="${label}" aria-pressed="${!!d.tasks[k]}">${d.tasks[k]?"✓":""}</button>
-   <span class="${d.tasks[k]?"done-text":""}">${label}</span></div>`).join("")}</div>
+ ${S.shabbatMode?`<div class="card" style="text-align:center"><h3>🕯️ שבת שלום</h3><p class="muted" style="margin:0">מצב שבת פעיל — בלי משימות ובלי רעש. הרישום נשמר כרגיל, בקצב רגוע.</p></div>`
+ :`<div class="card"><h3>✅ משימות היום</h3>${TASKS.map(([k,label])=>`<div class="task"><button class="check ${d.tasks[k]?"done":""}" onclick="toggleTask('${k}')" aria-label="${label}" aria-pressed="${!!d.tasks[k]}">${d.tasks[k]?"✓":""}</button><span class="${d.tasks[k]?"done-text":""}">${label}</span></div>`).join("")}</div>`}
  <div class="grid2">
   <div class="card" style="margin:0"><h3>⚖️ משקל ו־BMI</h3>
    <div class="big" style="font-size:26px"><bdi><span class="num">${S.profile.weight}</span> <span class="small">ק״ג</span></bdi></div>
@@ -672,6 +690,124 @@ function diaryHTML(){
   <textarea id="day-notes" rows="2" placeholder="איך עבר היום?">${esc(d.notes||"")}</textarea>
   <button class="btn ghost block" style="margin-top:8px" onclick="saveNotes()">שמירת הערה</button></div>`;
  return h;
+}
+
+/* ===== Quick add / copy yesterday / saved meals / remaining / Shabbat ===== */
+function mealByTime(){const h=new Date().getHours();
+ return h<10?"בוקר":h<16?"צהריים":h<22?"ערב":"חטיפים";}
+function remainingHTML(t,tg,d){
+ const rk=tg.kcal-t.kcal,rp=Math.max(0,tg.protein-t.protein),
+  rc=Math.max(0,tg.carbs-t.carbs),rf=Math.max(0,tg.fat-t.fat),
+  rw=Math.max(0,S.waterGoal-d.water);
+ let tip;
+ if(rk<0)tip="עברתם את יעד הקלוריות ב־"+r0(-rk)+" קק״ל. לא נורא — ארוחה קלה ומים, ומחר יום חדש.";
+ else if(rp>25)tip="חסר בעיקר חלבון ("+r0(rp)+" גרם) — יוגורט, ביצים, טונה או חזה עוף יסגרו את הפער.";
+ else if(rw>600)tip="נשארו "+r0(rk)+" קק״ל, ולא לשכוח מים — עוד "+rw+" מ״ל ליעד.";
+ else if(rk<250)tip="כמעט סגרתם את היום. נשאר מקום לחטיף קטן של עד "+r0(rk)+" קק״ל.";
+ else tip="נשארו "+r0(rk)+" קק״ל — מספיק לארוחה טובה ומאוזנת.";
+ const cell=(label,val,unit)=>`<div style="text-align:center"><div class="muted small">${label}</div>
+  <b class="num" style="font-size:19px">${r0(val)}</b><div class="muted small">${unit}</div></div>`;
+ return `<div class="card"><div class="spread"><h3 style="margin:0">🧭 מה נשאר לי היום</h3>
+   <span class="muted small">${curDate===todayStr()?"":"ליום המוצג"}</span></div>
+  <div class="grid3" style="margin-top:10px">
+   ${cell("קלוריות",Math.max(0,rk),"קק״ל")}${cell("חלבון",rp,"גרם")}${cell("מים",rw,"מ״ל")}
+  </div>
+  <div class="grid2" style="margin-top:6px">${cell("פחמימות",rc,"גרם")}${cell("שומן",rf,"גרם")}</div>
+  <p class="muted" style="margin:10px 0 0">${tip}</p></div>`;
+}
+function quickActionsHTML(){
+ return `<div class="card"><h3>⚡ פעולות מהירות</h3>
+  <div class="grid2">
+   <button class="btn" onclick="quickAddSheet()">⚡ הוספה מהירה</button>
+   <button class="btn ghost" onclick="copyYesterday()">↩️ שכפול אתמול</button>
+   <button class="btn ghost" onclick="savedMealsSheet()">📌 ארוחות קבועות (${S.savedMeals.length})</button>
+   <button class="btn ghost" onclick="toggleShabbat()" aria-pressed="${!!S.shabbatMode}">🕯️ מצב שבת: ${S.shabbatMode?"פעיל":"כבוי"}</button>
+  </div>
+  <p class="muted small" style="margin:10px 0 0">הוספה מהירה: מועדפים ואחרונים בלחיצה אחת ל${MEAL_LABEL[mealByTime()]}. מצב שבת מסתיר משימות ומרגיע את המסך.</p></div>`;
+}
+function toggleShabbat(){S.shabbatMode=!S.shabbatMode;save();render();
+ toast(S.shabbatMode?"מצב שבת פעיל 🕯️ שבת שלום":"מצב שבת כבוי");}
+function quickAddSheet(){
+ const meal=mealByTime();searchMeal=meal;
+ const ids=[...new Set(S.favorites.concat(S.recent))].slice(0,14);
+ const foods=ids.map(findFood).filter(f=>f&&f.kcal!=null);
+ sheet(`<h2>⚡ הוספה מהירה ל${MEAL_LABEL[meal]}</h2>
+  ${foods.length?foods.map(f=>`<div class="foodcard">${thumbHTML(f)}
+    <div class="grow"><b>${esc(f.name)}</b>
+     <div class="muted small"><span class="num">${r0(f.kcal*(f.serving||100)/100)}</span> קק״ל · מנה <span class="num">${f.serving||100}</span> ${esc(f.unit)}</div></div>
+    <button class="btn" style="padding:10px 16px" onclick="quickAddFood('${f.id}')" aria-label="הוספת ${esc(f.name)}">+</button></div>`).join("")
+   :`<p class="muted">עוד אין מועדפים או מאכלים אחרונים. הוסיפו מאכל אחד מהחיפוש — והוא יופיע כאן בפעם הבאה.</p>`}
+  <div class="grid2" style="margin-top:12px">
+   <button class="btn ghost" onclick="openAdd('${meal}')">🔎 חיפוש מאכל</button>
+   <button class="btn ghost" onclick="addWater(250);closeSheet()">💧 +250 מ״ל מים</button>
+  </div>`);
+}
+function quickAddFood(id){
+ const f=findFood(id);if(!f||f.kcal==null)return;
+ const amt=f.serving||100,v=scaleFood(f,amt);
+ day().entries.push({id:uid(),foodId:f.id,name:f.name,emoji:f.emoji||"🍽️",
+  image:f.image||"",meal:searchMeal,amount:amt,unit:f.unit,
+  kcal:v.kcal,protein:v.protein,carbs:v.carbs,fat:v.fat,source:f.source||""});
+ S.recent=[f.id].concat(S.recent.filter(x=>x!==f.id)).slice(0,20);
+ save();closeSheet();render();toast("נוסף ✓ "+esc(f.name)+" · "+r0(v.kcal)+" קק״ל");
+}
+function copyYesterday(meal){
+ const yds=addDays(curDate,-1),y=S.days[yds];
+ const src=(y&&y.entries?y.entries:[]).filter(e=>!meal||e.meal===meal);
+ if(!src.length){toast(meal?"לא נרשמה "+MEAL_LABEL[meal]+" אתמול":"אין רישומים מאתמול לשכפל");return;}
+ const existing=day().entries.filter(e=>!meal||e.meal===meal).length;
+ const doIt=()=>{src.forEach(e=>day().entries.push(Object.assign({},e,{id:uid()})));
+  save();closeSheet();render();
+  toast("שוכפלו "+src.length+" פריטים מאתמול ✓");};
+ if(existing){
+  sheet(`<h2>↩️ שכפול מאתמול</h2>
+   <p class="muted">כבר יש ${existing} פריטים ${meal?"ב"+MEAL_LABEL[meal]:"היום"}. השכפול יוסיף ${src.length} פריטים מאתמול (${fmtDate(yds)}) בלי למחוק את הקיים.</p>
+   <div class="grid2"><button class="btn" id="cy-yes">כן, לשכפל</button>
+   <button class="btn ghost" onclick="closeSheet()">ביטול</button></div>`);
+  document.getElementById("cy-yes").onclick=doIt;
+ }else doIt();
+}
+function saveMealAsFixed(meal){
+ const es=day().entries.filter(e=>e.meal===meal);
+ if(!es.length){toast("אין פריטים בארוחה הזו");return;}
+ const kcal=r0(es.reduce((s,e)=>s+e.kcal,0));
+ sheet(`<h2>📌 שמירת ארוחה קבועה</h2>
+  <p class="muted">${MEAL_LABEL[meal]} · ${es.length} פריטים · <span class="num">${kcal}</span> קק״ל</p>
+  <label>שם הארוחה</label>
+  <input id="sm-name" value="${esc(MEAL_LABEL[meal]+" שלי")}" maxlength="60">
+  <button class="btn block" style="margin-top:16px" onclick="doSaveMeal('${meal}')">שמירה</button>`);
+}
+function doSaveMeal(meal){
+ const es=day().entries.filter(e=>e.meal===meal);if(!es.length)return;
+ const name=(document.getElementById("sm-name").value||"").trim()||MEAL_LABEL[meal]+" שלי";
+ S.savedMeals.unshift({id:uid(),name:name,meal:meal,
+  entries:es.map(e=>({foodId:e.foodId||"",name:e.name,emoji:e.emoji||"🍽️",
+   image:e.image||"",amount:e.amount,unit:e.unit,kcal:e.kcal,protein:e.protein,
+   carbs:e.carbs,fat:e.fat,source:e.source||""}))});
+ S.savedMeals=S.savedMeals.slice(0,60);
+ save();closeSheet();render();toast("הארוחה נשמרה כקבועה 📌");
+}
+function savedMealsSheet(){
+ sheet(`<h2>📌 ארוחות קבועות</h2>
+  ${S.savedMeals.length?S.savedMeals.map(m=>{
+    const kcal=r0(m.entries.reduce((s,e)=>s+e.kcal,0));
+    return `<div class="foodcard"><div class="thumb">📌</div>
+     <div class="grow"><b>${esc(m.name)}</b>
+      <div class="muted small">${MEAL_LABEL[m.meal]} · ${m.entries.length} פריטים · <span class="num">${kcal}</span> קק״ל</div>
+      <div class="muted small">${m.entries.slice(0,4).map(e=>esc(e.name)).join(" · ")}${m.entries.length>4?"…":""}</div></div>
+     <button class="btn" style="padding:10px 14px" onclick="addSavedMeal('${m.id}')">הוסף</button>
+     <button class="iconbtn" onclick="delSavedMeal('${m.id}')" aria-label="מחיקת ${esc(m.name)}">🗑️</button></div>`;}).join("")
+   :`<p class="muted">עוד אין ארוחות קבועות. רשמו ארוחה ביומן ולחצו ״שמור כארוחה קבועה״ — ואז היא תתווסף בלחיצה אחת.</p>`}`);
+}
+function addSavedMeal(id){
+ const m=S.savedMeals.find(x=>x.id===id);if(!m)return;
+ m.entries.forEach(e=>day().entries.push(Object.assign({},e,{id:uid(),meal:m.meal})));
+ save();closeSheet();render();
+ toast("נוספה "+esc(m.name)+" ✓ "+r0(m.entries.reduce((s,e)=>s+e.kcal,0))+" קק״ל");
+}
+function delSavedMeal(id){
+ S.savedMeals=S.savedMeals.filter(m=>m.id!==id);save();savedMealsSheet();render();
+ toast("הארוחה הקבועה נמחקה");
 }
 let followingToday=true;
 function setDate(ds){curDate=ds;followingToday=(ds===todayStr());render();}
@@ -1042,7 +1178,7 @@ window.onNativeBarcode=function(code){
 };
 window.onNativeBarcodeError=function(kind){
  const msgs={
-  permission:"אין הרשאת מצלמה. אשרו מצלמה לפולס בהגדרות (הרשאות ← מצלמה), או הזינו ברקוד ידנית למטה.",
+  permission:"אין הרשאת מצלמה. אשרו מצלמה לתזונה חכמה בהגדרות (הרשאות ← מצלמה), או הזינו ברקוד ידנית למטה.",
   camera_busy:"המצלמה תפוסה או חסומה כרגע. סגרו אפליקציות מצלמה אחרות ונסו שוב, או הזינו ברקוד ידנית.",
   unsupported:"הסריקה במצלמה לא זמינה במכשיר זה. אפשר לבחור תמונת ברקוד מהגלריה או להזין ידנית.",
   cancelled:"הסריקה בוטלה. אפשר לנסות שוב או להזין ברקוד ידנית."
@@ -1523,7 +1659,7 @@ function importData(input){
    pendingPulseImport=data;
    const nDays=Object.keys(data.days||{}).length;
    sheet(`<div style="text-align:center"><div style="font-size:44px">⬆️</div>
-   <h2>ייבוא גיבוי פולס</h2>
+   <h2>ייבוא גיבוי תזונה חכמה</h2>
    <p class="muted">הקובץ מכיל ${nDays} ימי יומן. הייבוא <b>יחליף</b> את כל הנתונים הנוכחיים במכשיר. מומלץ לייצא קודם גיבוי של המצב הנוכחי.</p>
    <button class="btn block" onclick="confirmPulseImport()">כן, להחליף ולייבא</button>
    <button class="btn ghost block" style="margin-top:10px" onclick="pendingPulseImport=null;closeSheet()">ביטול</button></div>`);
@@ -1541,7 +1677,7 @@ function wipeAll(){try{localStorage.removeItem(LS);}catch(e){}
  pendingUpdate=null;closeSheet();go("diary");toast("כל הנתונים נמחקו");}
 function ensureSync(){/* replaced by sync script below if present */}
 /* ================= אודות ועדכונים מ־GitHub ================= */
-const APP_VERSION="1.4.3";
+const APP_VERSION="1.5.0";
 const APP_VERSION_CODE=13;
 const DEFAULT_VERSION_URL="https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/version.json";
 let pendingUpdate=null;
@@ -1579,7 +1715,7 @@ async function fetchVersionJson(){
 function shareApp(){try{if(window.AndroidBridge&&AndroidBridge.shareApk){AndroidBridge.shareApk();return}}catch(e){}toast("השיתוף לא זמין בגרסה זו");}
 function updateCardHTML(){
  return `<div class="card"><h3>ℹ️ אודות ועדכונים</h3>
-  <p class="muted small">פולס <span class="num">${APP_VERSION}</span></p>
+  <p class="muted small">תזונה חכמה <span class="num">${APP_VERSION}</span></p>
   <p class="muted small"></p>
   <button class="btn block" onclick="checkUpdate()">בדיקת עדכון</button>
   <button class="btn ghost block" style="margin-top:10px" onclick="shareApp()">שתף את האפליקציה</button>
@@ -1604,7 +1740,7 @@ function showUpdatePopup(v){
  sheet(`<div data-update-popup="1" data-mandatory="${mandatory?1:0}" style="text-align:center">
   <div style="font-size:52px">⬆️</div>
   <h2>יש עדכון זמין</h2>
-  <p class="muted">גרסה חדשה של פולס: <b class="num">${esc(v.versionName||"")}</b>
+  <p class="muted">גרסה חדשה של תזונה חכמה: <b class="num">${esc(v.versionName||"")}</b>
    (הגרסה שלכם: <span class="num">${APP_VERSION}</span>)</p>
   ${v.changelog?`<p class="muted">${esc(v.changelog)}</p>`:""}
   ${mandatory?`<p class="muted"><b>זהו עדכון חובה</b> — כדי להמשיך להשתמש באפליקציה צריך לעדכן עכשיו.</p>`:""}
@@ -1703,7 +1839,7 @@ async function downloadUpdate(){
  try{
   if(btn)btn.disabled=true;
   if(window.AndroidBridge&&AndroidBridge.canInstallApks&&!AndroidBridge.canInstallApks()){
-   setProg(0,"צריך לאשר פעם אחת התקנה מפולס. נפתח מסך ההגדרות — אשרו שם וחזרו לכאן.");
+   setProg(0,"צריך לאשר פעם אחת התקנה מתזונה חכמה. נפתח מסך ההגדרות — אשרו שם וחזרו לכאן.");
    AndroidBridge.openInstallSettings();
    if(btn)btn.disabled=false;
    updateDownloading=false;
@@ -1767,7 +1903,7 @@ document.addEventListener("visibilitychange",()=>{
 });
 </script>
 <script>
-/* ===== מיזוג קליני־פיט לתוך פולס ===== */
+/* ===== מיזוג קליני־פיט לתוך תזונה חכמה ===== */
 function ensureMerged(){S.waist=S.waist||{};S.compare=S.compare||[];
  S.fast=S.fast||{start:null,h:16,history:[]};S.fast.history=S.fast.history||[];
  Object.values(S.days||{}).forEach(d=>{if(d&&typeof d==="object")d.workouts=d.workouts||[]});}
@@ -1984,7 +2120,7 @@ const _importData=importData; importData=function(input){const file=input.files&
   pendingPulseImport=data;
   const nDays=Object.keys(data.days||{}).length;
   sheet(`<div style="text-align:center"><div style="font-size:44px">⬆️</div>
-  <h2>ייבוא גיבוי פולס</h2>
+  <h2>ייבוא גיבוי תזונה חכמה</h2>
   <p class="muted">הקובץ מכיל ${nDays} ימי יומן. הייבוא <b>יחליף</b> את כל הנתונים הנוכחיים במכשיר. מומלץ לייצא קודם גיבוי של המצב הנוכחי.</p>
   <button class="btn block" onclick="confirmPulseImport()">כן, להחליף ולייבא</button>
   <button class="btn ghost block" style="margin-top:10px" onclick="pendingPulseImport=null;closeSheet()">ביטול</button></div>`);
@@ -1993,7 +2129,7 @@ function saveUsdaKey(){const v=(document.getElementById("usda-key").value||"").t
  setUsdaKey(v);toast(v?"מפתח USDA נשמר במכשיר בלבד":"המפתח נמחק");}
 const _profileHTML=profileHTML; profileHTML=function(){return _profileHTML()+`<div class="card"><h3>מיזוג קליני־פיט</h3>
  <p class="muted small">ייבוא גיבוי JSON מקליני־פיט (יומן, אימונים, מדידות, מוצרים ויעדים), וייצוא היומן ל־CSV.</p>
- <label class="btn ghost block" style="text-align:center">ייבוא גיבוי קליני־פיט / פולס<input type="file" accept=".json,application/json" hidden onchange="importData(this)"></label>
+ <label class="btn ghost block" style="text-align:center">ייבוא גיבוי קליני־פיט / תזונה חכמה (גרסאות קודמות)<input type="file" accept=".json,application/json" hidden onchange="importData(this)"></label>
  <button class="btn ghost block" style="margin-top:10px" onclick="exportCSV()">ייצוא יומן CSV</button>
  <label>מפתח USDA אישי (אופציונלי)</label>
  <input id="usda-key" type="password" dir="ltr" value="${esc(getUsdaKey())}" placeholder="המפתח שלכם בלבד" autocomplete="off">
@@ -2221,8 +2357,8 @@ const SYNC_SOURCES=[
   "באפליקציית Fitbit: הגדרות ← Health Connect ← הפעילו שיתוף ובחרו נתונים."],
  ["⚖️ Withings","משקל, צעדים, דופק ושינה דרך Withings → Health Connect",
   "באפליקציית Withings: פרופיל ← הגדרות ← Health Connect ← הפעילו שיתוף."],
- ["💚 Google Fit / Health Connect","המקור המרכזי של אנדרואיד — כל האפליקציות למעלה כותבות אליו ופולס קוראת ממנו",
-  "Health Connect מובנה מאנדרואיד 14. אשרו לפולס קריאת צעדים, משקל, אימונים, דופק ושינה, והנתונים יישמרו רק במכשיר."]];
+ ["💚 Google Fit / Health Connect","המקור המרכזי של אנדרואיד — כל האפליקציות למעלה כותבות אליו ותזונה חכמה קוראת ממנו",
+  "Health Connect מובנה מאנדרואיד 14. אשרו לתזונה חכמה קריאת צעדים, משקל, אימונים, דופק ושינה, והנתונים יישמרו רק במכשיר."]];
 function syncCenterHTML(){
  ensureSync();const st=hcStatus();const b=syncBridge();
  const granted=st&&st.granted?st.granted:[];
