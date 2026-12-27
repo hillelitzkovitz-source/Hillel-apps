@@ -1,6 +1,6 @@
 /* מס־חכם 1.0.6 — בדיקת זכאות להחזר מס ללקוחות (טופס 135) */
 'use strict';
-const APP_VERSION='1.0.9', APP_VERSION_CODE=10;
+const APP_VERSION='1.1.0', APP_VERSION_CODE=11;
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tax/version.json';
 const GOV_SIMULATOR='https://www.gov.il/en/service/simulator-employee';
 const GOV_135='https://www.gov.il/he/service/itc135';
@@ -149,6 +149,50 @@ function yearChips(c){
   }).join('')+'</div><div class="mut">'+deadlineAlert(state.ui.year)+'</div>';
 }
 
+
+/* ---------- רדאר דדליינים / סוף שנה / בריאות גיבוי ---------- */
+function lastBackupAt(){try{return +localStorage.getItem('mas_last_backup')||0}catch(e){return 0}}
+function backupAgeText(){const at=lastBackupAt();if(!at)return 'טרם יוצא גיבוי מהמכשיר הזה';
+  const d=Math.floor((Date.now()-at)/86400000);
+  return 'גיבוי אחרון: '+new Date(at).toLocaleDateString('he-IL')+(d===0?' (היום)':d===1?' (אתמול)':' (לפני '+d+' ימים)');}
+function deadlineRadarHtml(){
+  const now=new Date(), open=TaxCalc.openYears();
+  const rows=open.filter(y=>Math.ceil((TaxCalc.deadlineFor(y)-Date.now())/86400000)<=400).map(y=>{const dl=TaxCalc.deadlineFor(y);
+    const days=Math.ceil((dl-Date.now())/86400000);
+    const clients=state.clients.filter(c=>c.years&&c.years[y]&&c.status!=='done'&&c.status!=='filed').length;
+    const cls=days<0?'bad':days<=90?'warn':days<=400?'info':'good';
+    const when=days<0?'המועד עבר':days===0?'נסגר היום':'נותרו '+days+' ימים';
+    return '<div class="alert '+cls+'" style="margin:0 0 8px"><b>שנת '+y+'</b> · הגשה עד '+dl.toLocaleDateString('he-IL')+' · '+when+
+      (clients?' · '+clients+' לקוחות עם נתונים לשנה זו וטרם הוגשו/התקבלו':'')+'</div>';}).join('');
+  const yearEnd=new Date(now.getFullYear(),11,31,23,59,59);
+  const toYE=Math.ceil((yearEnd-Date.now())/86400000);
+  const closing=open[0];
+  return '<div class="card radar"><h2>📡 רדאר דדליינים</h2>'+rows+'<p class="mut">שנים פתוחות נוספות: '+open.join('–')+' (טופס 135), כל אחת נסגרת ב־31.12 של השנה השישית אחריה.</p>'+
+    '<p class="mut">סוף שנת '+now.getFullYear()+' בעוד '+toYE+' ימים. שנת '+closing+' היא השנה הפתוחה הוותיקה ביותר ונסגרת ב־31.12.'+now.getFullYear()+' — בדוק למי חסרים מסמכים לפני שהיא ננעלת.</p>'+
+    '<div class="row"><button class="btn small" onclick="setTab(\'docs\')">למסמכים החסרים</button>'+
+    '<button class="btn small ghost" onclick="yearEndChecklist()">מסך סוף שנה</button></div>'+
+    '<p class="mut" style="margin-top:10px">💾 '+backupAgeText()+'</p>'+
+    '<div class="row"><button class="btn small" onclick="exportBackup()">ייצא גיבוי עכשיו</button>'+
+    '<button class="btn small ghost" onclick="setTab(\'settings\')">גיבוי ושחזור</button></div></div>';
+}
+function yearEndChecklist(){
+  const now=new Date(), y=now.getFullYear(), closing=TaxCalc.openYears()[0];
+  const needDocs=state.clients.filter(c=>['new','docs'].includes(c.status));
+  const ready=state.clients.filter(c=>c.status==='ready');
+  const calcSt=state.clients.filter(c=>c.status==='calc');
+  const html='<div class="card"><h2>🗓️ מסך סוף שנה '+y+'</h2>'+
+   '<div class="kpi"><div class="box"><div class="v">'+needDocs.length+'</div><div class="k">באיסוף מסמכים</div></div>'+
+   '<div class="box"><div class="v">'+calcSt.length+'</div><div class="k">בחישוב</div></div>'+
+   '<div class="box"><div class="v grn">'+ready.length+'</div><div class="k">מוכנים להגשה</div></div></div>'+
+   '<div class="alert warn"><b>שנת '+closing+' נסגרת ב־31.12.'+y+'.</b> לקוחות עם נתונים לשנה זו שטרם הוגשו — לטפל קודם.</div>'+
+   '<h3>רשימת בדיקה</h3>'+
+   ['לוודא שכל לקוח עם שנת '+closing+' הוגש או סומן כהתקבל','לבקש מסמכים חסרים (טופס 106, אישורי הפקדות, קבלות תרומות)','לבדוק הפקדות עצמאים לפנסיה ולקרן השתלמות לפני 31.12','לוודא שנתוני השנה הנוכחית מעודכנים לקראת פתיחת השנה הבאה','לייצא גיבוי ולשמור במקום מוצפן','לאמת טבלאות מס מול לוח הניכויים הרשמי — האפליקציה לא ממציאה טבלאות'].map(x=>'<label class="switch-row"><span>'+x+'</span><input type="checkbox" class="sw"></label>').join('')+
+   '<p class="mut" style="margin-top:10px">💾 '+backupAgeText()+' · הערכה בלבד; הקביעה הסופית בידי רשות המסים.</p>'+
+   '<div class="row"><button class="btn small" onclick="exportBackup()">ייצא גיבוי</button>'+
+   '<button class="btn small ghost" onclick="setTab(\'clients\')">חזרה ללקוחות</button></div></div>';
+  $('#app').innerHTML=html; window.scrollTo(0,0);
+}
+
 /* ---------- לקוחות ---------- */
 function viewClients(){
   const q=(state.ui.search||'').trim(),sf=state.ui.statusFilter||'all';
@@ -163,7 +207,7 @@ function viewClients(){
     '<div class="chips"><button class="chip'+(sf==='all'?' on':'')+'" onclick="state.ui.statusFilter=\'all\';save();render()">הכול</button>'+
     STATUSES.map(s=>'<button class="chip'+(sf===s[0]?' on':'')+'" onclick="state.ui.statusFilter=\''+s[0]+'\';save();render()">'+s[1]+'</button>').join('')+'</div></div>';
   h+='<div id="clientsList">'+clientsListHtml(list)+'</div>';
-  return h;
+  return deadlineRadarHtml()+h;
 }
 function clientsListHtml(list){
   if(!list.length)return '<div class="card"><p class="mut">אין לקוחות. הוסף לקוח.</p></div>';
@@ -654,7 +698,7 @@ function viewSettings(){
   '<button class="btn small ghost" onclick="state.settings.tables=null;save();render();toast(\'שוחזרו טבלאות ברירת המחדל\')">שחזר ברירת מחדל</button></div></details></div>'+
 
   '<div class="card"><h2>גיבוי ופרטיות</h2>'+
-  '<p class="mut">כל הנתונים מקומיים במכשיר, בלי חשבון ובלי שרת. גיבוי JSON כולל לקוחות, חישובים ומטא־דאטה של מסמכים — <b>לא</b> את קבצי המסמכים עצמם ולא את מפתח ה־Gemini. שמור את הגיבוי במקום מוצפן.</p>'+
+  '<p class="mut">כל הנתונים מקומיים במכשיר, בלי חשבון ובלי שרת. גיבוי JSON כולל לקוחות, חישובים ומטא־דאטה של מסמכים — <b>לא</b> את קבצי המסמכים עצמם ולא את מפתח ה־Gemini. שמור את הגיבוי במקום מוצפן.</p><p class="mut">💾 '+backupAgeText()+'</p>'+
   '<div class="row"><button class="btn small" onclick="exportBackup()">ייצוא גיבוי</button>'+
   '<label class="btn small ghost" style="cursor:pointer">ייבוא גיבוי<input type="file" accept="application/json" hidden onchange="importBackup(this)"></label></div></div>'+
 
@@ -684,6 +728,7 @@ async function setPin(){
   save();toast('הנעילה הופעלה 🔒');render();
 }
 function exportBackup(){
+  try{localStorage.setItem('mas_last_backup',String(Date.now()))}catch(e){}
   const data={app:'mashechzer',version:APP_VERSION,exportedAt:new Date().toISOString(),
     clients:state.clients,settings:{theme:state.settings.theme,commissionPct:state.settings.commissionPct,
     vatPct:state.settings.vatPct,tables:state.settings.tables}};

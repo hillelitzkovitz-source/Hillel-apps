@@ -80,3 +80,10 @@ a{color:var(--blu)}
 #pinLock{position:fixed;inset:0;z-index:1000;background:linear-gradient(180deg,#0a1f44,#0a1428);display:flex;align-items:center;justify-content:center;padding:20px}
 #pinLock .box{background:#122344;border:1px solid var(--gold);border-radius:20px;padding:28px;max-width:360px;width:100%;text-align:center;color:#fff}
 @media print{nav.tabs,header,#toast,#modalRoot,.noprint,.btn{display:none!important}main{padding-bottom:10px}body{background:#fff}}
+
+/* עיצוב א — מטבע זהב, חץ חוזר, נייבי וזהב */
+header{background:radial-gradient(520px 220px at 85% -60px,#1d4e9e 0,transparent 62%),linear-gradient(120deg,#061a3d,#0a2a63 60%,#123064)}
+.coin{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:16px;background:linear-gradient(145deg,#0d2f66,#061a3d);border:1px solid #d4af3766;box-shadow:0 8px 20px rgba(0,0,0,.4),inset 0 1px 0 #ffffff2e}
+.card.radar{border-color:var(--gold);background:linear-gradient(155deg,var(--card),var(--card2));box-shadow:0 12px 30px rgba(212,175,55,.16)}
+nav.tabs button.on{background:linear-gradient(180deg,rgba(212,175,55,.18),transparent);border-radius:12px 12px 0 0}
+.chip.on{box-shadow:0 4px 14px rgba(212,175,55,.35)}
