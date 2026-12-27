@@ -295,7 +295,7 @@ function viewMore(){
   h+='<div class="card"><h3 style="margin-top:0">עדכונים</h3>'+
     '<p class="mut">גרסה '+APP_VERSION+'. בפתיחה האפליקציה בודקת עדכון ומציגה חלון אם יש גרסה חדשה.</p>'+
     '<label class="f">כתובת version.json</label><input dir="ltr" style="text-align:left" value="'+esc(s.versionUrl||DEFAULT_VERSION_URL)+'" onchange="if(validUpdateUrl(this.value.trim())){state.settings.versionUrl=this.value.trim();save();}else{toast(\'מטעמי אבטחה מותרת רק כתובת העדכונים הרשמית\');render();}">'+
-    '<div class="row" style="margin-top:10px"><button class="btn small" onclick="checkUpdate()">בדוק עדכון</button></div>'+
+    '<div class="row" style="margin-top:10px"><button class="btn small" onclick="checkUpdate()">בדוק עדכון</button><button class="btn small" onclick="shareApkFile()">שתף APK</button></div>'+
     '<div id="updateStatus"></div>'+
     '<p class="mut" id="updateDiag" style="margin-top:8px;font-size:12.5px">'+esc(updateDiagText())+'</p></div>';
   h+=disclaimerHtml();
@@ -542,3 +542,5 @@ async function downloadUpdate(){
 }
 
 render();
+
+function shareApkFile(){try{if(window.AndroidBridge&&AndroidBridge.shareApk){AndroidBridge.shareApk();return;}}catch(e){}try{AndroidBridge.shareText('אבחון־פרו','https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/ivchun/version.json');}catch(e){}}
