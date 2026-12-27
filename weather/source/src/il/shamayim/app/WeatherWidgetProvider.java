@@ -104,7 +104,7 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
         if (at > 0) {
             SimpleDateFormat f = new SimpleDateFormat("HH:mm", Locale.forLanguageTag("he-IL"));
             f.setTimeZone(TimeZone.getTimeZone("Asia/Jerusalem"));
-            updated = "עודכן " + f.format(new Date(at)) + " · הקשה פותחת את שָׁמַיִם";
+            updated = "עודכן " + f.format(new Date(at)) + " · הקשה פותחת את רוחות השמיים";
         }
         for (int id : ids) {
             RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_weather);

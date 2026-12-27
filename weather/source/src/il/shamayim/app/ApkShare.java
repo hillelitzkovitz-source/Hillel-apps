@@ -22,7 +22,7 @@ import java.io.OutputStream;
  * to sharing the official update-channel link as plain text.
  */
 final class ApkShare {
-    private static final String LABEL = "שָׁמַיִם";
+    private static final String LABEL = "רוחות השמיים";
     private static final String SLUG = "shamayim";
     private static final String AUTHORITY = "il.shamayim.app.fileprovider";
     private static final String UPDATE_URL =

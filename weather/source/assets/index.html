@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>שָׁמַיִם</title>
+<title>רוחות השמיים</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--ink:#f4f8ff;--mut:#b9cbe6;--card:rgba(255,255,255,.10);--card2:rgba(255,255,255,.16);--line:rgba(255,255,255,.18);--acc:#ffd166;--rain:#5ec8ff;--good:#7be0a3;--warn:#ffb35c;--bad:#ff7b7b}
@@ -97,13 +97,38 @@ a{color:var(--rain)}
 .spin{text-align:center;padding:40px 0;font-size:18px;color:var(--mut)}
 .favbtn{background:none;border:none;font-size:24px;cursor:pointer;color:var(--mut);padding:4px}
 .favbtn.on{color:var(--acc)}
+
+/* מראה חדש 1.2.0: רוחות השמיים — כחול לילה, שמיים, טורקיז ושמש, פחות עומס */
+:root{--ink:#10224a;--mut:#5b6f92;--card:#ffffff;--card2:#eef4fc;--line:#dbe7f5;--acc:#125ca8;--rain:#0d7a9e}
+body{background:linear-gradient(180deg,#f4f8fd 0%,#e8f1fa 100%);color:var(--ink)}
+body.day{background:linear-gradient(180deg,#f4f8fd 0%,#e2effc 100%)}
+body.rainy{background:linear-gradient(180deg,#eef2f8,#dde7f2)}
+body.hot{background:linear-gradient(180deg,#fdf6ec,#fbeed9)}
+.logo{background:linear-gradient(150deg,#0a2054,#125ca8 58%,#2dbecd);padding:5px}
+.logo svg{width:100%;height:100%}
+h1{font-size:25px;color:#0a2054}.sub{color:#2a7fb8;font-weight:700}
+.card{background:#fff;border:1px solid var(--line);border-radius:26px;box-shadow:0 10px 28px rgba(16,34,74,.08);backdrop-filter:none}
+#content .card:first-child{background:linear-gradient(155deg,#0a2054 0%,#125ca8 58%,#2dbecd 135%);color:#fff;border:0}
+#content .card:first-child .meta,#content .card:first-child .cond{color:#d6ecff}
+#content .card:first-child .favbtn{color:#ffd166}
+input[type=search]{background:#fff;border:1px solid var(--line);color:var(--ink);box-shadow:0 6px 18px rgba(16,34,74,.06)}
+.btn{background:#fff;color:var(--ink)}
+.chip{background:#fff}.chip.on{background:#0a2054;color:#fff}
+.hour{background:#eef4fc}.hour .t{color:var(--mut)}
+.tile{background:#f2f7fd}
+nav{background:rgba(255,255,255,.94);border-top:1px solid var(--line)}
+nav button{color:var(--mut)}nav button.on{color:#125ca8}
+#results{background:#fff}#results div{border-bottom:1px solid var(--line)}
+#modal .box{background:#fff;color:var(--ink)}
+.tlrow{border-bottom:1px solid var(--line)}.dayrow{border-bottom:1px solid var(--line)}
+th,td{border-bottom:1px solid var(--line)}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <div class="logo">🌦️</div>
-  <div><h1>שָׁמַיִם</h1><div class="sub">תחזית חכמה</div></div>
+  <div class="logo"><svg viewBox="0 0 512 512" aria-hidden="true"><circle cx="346" cy="158" r="54" fill="#ffc440"/><path d="M120 322a82 82 0 0 1 8-163 104 104 0 0 1 196 22 66 66 0 0 1-8 141Z" fill="#fff"/><path d="M92 368c80-34 248-34 328 0M92 410c80-34 248-34 328 0" fill="none" stroke="#8cf0eb" stroke-width="22" stroke-linecap="round"/></svg></div>
+  <div><h1>רוחות השמיים</h1><div class="sub">תחזית חכמה</div></div>
 </header>
 
 <div class="searchrow">
@@ -144,8 +169,8 @@ a{color:var(--rain)}
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const VC=5;
-const VN="1.1.2";
+const VC=6;
+const VN="1.2.0";
 let place=JSON.parse(localStorage.getItem("place")||"null")||{name:"פתח תקווה–גבעת שמואל",lat:32.084,lon:34.887};
 let favs=JSON.parse(localStorage.getItem("favs")||"[]");
 let D=null,M=null,AQ=null,updatedAt=null,pending=null,curTab="now";
@@ -440,7 +465,7 @@ function renderAll(stale){
   for(const a of alerts())html+='<div class="alert '+a[0]+'">'+a[1]+'</div>';
   html+='</div>';
 
-  html+='<div class="card"><h2>שעה־שעה · 48 שעות</h2><div class="hourly">';
+  html+='<div class="card"><h2>השעות הקרובות</h2><div class="hourly">';
   for(let i=s;i<Math.min(s+48,H.time.length);i++){
     const pr=H.precipitation_probability[i+1]||0,p=H.precipitation[i+1]||0;
     html+='<div class="hour"><div class="t">'+(i===s?"עכשיו":hh(H.time[i])+(dayDiff(H.time[i])!==0?"<br><small>"+dayName(H.time[i])+"</small>":""))+'</div><div class="i">'+wmo(H.weather_code[i],H.is_day[i]).icon+'</div><div class="v">'+r0(H.temperature_2m[i])+'°</div><div class="r">'+(p>=0.1?"💧"+r1(p):pr>=20?pr+"%":"")+'</div></div>';
@@ -584,7 +609,7 @@ function clearWidgetSlot2(){
 }
 function pinWidget(){
   if(window.AndroidBridge&&AndroidBridge.requestPinWidget&&AndroidBridge.requestPinWidget())return;
-  alert("כדי להוסיף ווידג׳ט: לחצו לחיצה ארוכה על מסך הבית, בחרו ״ווידג׳טים״, וחפשו ״שָׁמַיִם · תחזית״. אפשר למתוח אותו כדי ששתי הערים ייכנסו בנוחות.");
+  alert("כדי להוסיף ווידג׳ט: לחצו לחיצה ארוכה על מסך הבית, בחרו ״ווידג׳טים״, וחפשו ״רוחות השמיים · תחזית״. אפשר למתוח אותו כדי ששתי הערים ייכנסו בנוחות.");
 }
 window.__openPlace=(name,lat,lon)=>{
   if(!name)return;
@@ -595,7 +620,7 @@ window.__openPlace=(name,lat,lon)=>{
 function renderMore(){
   const wc=widgetCities();
   $("more").innerHTML='<div class="card"><h2>📱 ווידג׳ט למסך הבית</h2>'+
-  '<p class="summary">תחזית יומית ושעות קרובות לעיר אחת או שתיים, בלי לפתוח את האפליקציה. הקשה על הווידג׳ט פותחת את שָׁמַיִם בעיר שנלחצה.</p>'+
+  '<p class="summary">תחזית יומית ושעות קרובות לעיר אחת או שתיים, בלי לפתוח את האפליקציה. הקשה על הווידג׳ט פותחת את רוחות השמיים בעיר שנלחצה.</p>'+
   '<p class="small">עיר ראשונה: <b>'+esc(wc[0]&&wc[0].name?wc[0].name:"—")+'</b><br>עיר שנייה: <b>'+esc(wc[1]&&wc[1].name?wc[1].name:"לא נקבעה")+'</b></p>'+
   '<p class="small">העיר שמוצגת עכשיו באפליקציה: <b>'+esc(place.name)+'</b></p>'+
   '<p><button class="btn" onclick="setWidgetSlot(1)">קבע כעיר ראשונה</button> <button class="btn" onclick="setWidgetSlot(2)">קבע כעיר שנייה</button></p>'+
@@ -610,7 +635,7 @@ function renderMore(){
   '<p><button class="btn" onclick="shareApp()">שתף את האפליקציה</button> <button class="btn" onclick="checkUpdate(true)">בדוק עדכון</button></p>'+
   '<p class="small">המיקום נשמר רק במכשיר. תחזית היא הערכה, לא הבטחה, במיוחד מעבר לכמה ימים.</p></div>';
 }
-function shareApp(){if(window.AndroidBridge&&AndroidBridge.shareApk){AndroidBridge.shareApk();return}if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText('שָׁמַיִם\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/weather/version.json')}
+function shareApp(){if(window.AndroidBridge&&AndroidBridge.shareApk){AndroidBridge.shareApk();return}if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText('רוחות השמיים\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/weather/version.json')}
 function openExt(u){if(window.AndroidBridge&&AndroidBridge.openUrl)AndroidBridge.openUrl(u);else window.open(u,"_blank")}
 function notifyPerm(){
   if(window.AndroidBridge&&AndroidBridge.requestNotifyPermission){AndroidBridge.requestNotifyPermission();alert("אם תאשרו, תקבלו הודעה בשורת המשימות כשיצא עדכון לאפליקציה, בלי לבזבז סוללה.")}
