@@ -156,7 +156,8 @@ a{color:#96703c}
 </nav>
 <div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
 <script>
-const APP_VERSION='1.5.2',APP_VERSION_CODE=9;
+const APP_VERSION='1.5.3',APP_VERSION_CODE=10;
+const INSTALLED_VC=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||APP_VERSION_CODE;
 const VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/fashion/version.json';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -396,19 +397,22 @@ function go(scr){
   window.scrollTo(0,0);
 }
 function alertMsg(t,b){$('modalBox').innerHTML='<h2>'+esc(t)+'</h2><p class="note">'+esc(b)+'</p><button class="btn gold" onclick="closeModal()">הבנתי</button>';$('modal').classList.add('on');}
-function closeModal(){$('modal').classList.remove('on');}
+function closeModal(){$('modal').classList.remove('on');if(window.__updShowing){window.__updShowing=false;if(window.__snoozeUpdate)window.__snoozeUpdate();}}
 window.__handleBack=function(){if($('modal').classList.contains('on')){closeModal();return true;}
   if(!$('scr-home').classList.contains('on')){go('home');return true;}return false;};
-let pendingUpdate=null;
+let pendingUpdate=null,autoUpdateChecked=false;
+function updateSnoozed(vc){try{const s=JSON.parse(localStorage.getItem('adina-upd-snooze')||'null');return !!(s&&s.vc===vc&&Date.now()-s.at<864e5)}catch(e){return false}}
+window.__snoozeUpdate=function(){if(pendingUpdate)try{localStorage.setItem('adina-upd-snooze',JSON.stringify({vc:pendingUpdate.versionCode,at:Date.now()}))}catch(e){}};
 async function sha256(buf){const h=await crypto.subtle.digest('SHA-256',buf);return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');}
 function shareApkFile(){try{if(window.AndroidBridge&&AndroidBridge.shareApk){AndroidBridge.shareApk();return;}}catch(e){}try{AndroidBridge.shareText('וֵלָה VELE\n'+VERSION_URL);}catch(e){}}
 async function checkUpdate(manual){
+  if(!manual){if(autoUpdateChecked)return;autoUpdateChecked=true;}
   try{
     const r=await fetch(VERSION_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;
     const v=await r.json();
     localStorage.setItem('adina_last_check',new Date().toLocaleString('he-IL'));
     $('updateStatus').textContent='גרסה '+APP_VERSION+' · בדיקה אחרונה: '+localStorage.getItem('adina_last_check');
-    if(v.versionCode>APP_VERSION_CODE){pendingUpdate=v;
+    if(v.versionCode>INSTALLED_VC){if(!manual&&updateSnoozed(v.versionCode))return;pendingUpdate=v;window.__updShowing=true;
       $('modalBox').innerHTML='<h2>יש עדכון זמין</h2><p class="note">גרסה '+esc(v.versionName||'')+'<br>'+esc(v.changelog||'')+'</p><p class="note" id="updStatus"></p><div class="row"><button class="btn gold grow" onclick="doUpdate()">עדכן עכשיו</button><button class="btn ghost grow" onclick="closeModal()">אחר כך</button></div>';
       $('modal').classList.add('on');
     }else if(manual)alertMsg('וֵלָה מעודכנת','גרסה '+APP_VERSION+' היא החדשה ביותר.');
@@ -428,7 +432,7 @@ async function doUpdate(){
     st.textContent='פותח התקנה…';AndroidBridge.installSavedApk('update.apk');
   }catch(e){st.textContent='העדכון נכשל. נסו שוב.';}
 }
-window.__onAppResume=function(){checkUpdate(false);};
+window.__onAppResume=function(){}; // auto update check runs once per launch only
 window.addEventListener('error',function(){var r=$('results');if(r&&!r.innerHTML)r.innerHTML='<p class="note">הייתה תקלה קטנה והאפליקציה התאוששה. נסו שוב.</p>';});
 try{
 if(state.profile.size)$('pSize').value=state.profile.size;

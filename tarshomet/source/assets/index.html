@@ -383,7 +383,8 @@ nav button.on{color:#ffe9b0;background:#ffffff1e}
 <div class="toast" id="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VC=22, APP_VN='3.1.1';
+const APP_VC=23, APP_VN='3.1.2';
+const INSTALLED_VC=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||APP_VC;
 const VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/version.json';
 let sessions=[]; try{sessions=JSON.parse(localStorage.getItem('tar_sessions')||'[]')}catch(e){sessions=[]}
 let currentId=null, stack=['home'];
@@ -1612,21 +1613,23 @@ function clearStyle(){
   $('styleSamples').value='';localStorage.removeItem('tar_style');styleStatus();toast('הדוגמאות נמחקו');
 }
 /* ---- updates ---- */
-let pendingUpdate=null;
+let pendingUpdate=null,autoUpdateChecked=false;
+function updateSnoozed(vc){try{const s=JSON.parse(localStorage.getItem('tar-upd-snooze')||'null');return !!(s&&s.vc===vc&&Date.now()-s.at<864e5)}catch(e){return false}}
 async function checkUpdate(manual){
+  if(!manual){if(autoUpdateChecked)return;autoUpdateChecked=true;}
   try{
     const res=await fetch(VERSION_URL+'?t='+Date.now(),{cache:'no-store'});
     const v=await res.json();
     localStorage.setItem('tar_lastcheck',new Date().toLocaleString('he-IL')+' · גרסה בחנות '+v.versionName);
     $('verLine').textContent='גרסה '+APP_VN+' · בדיקת עדכון אחרונה: '+localStorage.getItem('tar_lastcheck');
-    if(v.versionCode>APP_VC){pendingUpdate=v;$('updateText').textContent='גרסה '+v.versionName+': '+(v.changelog||'');$('updateModal').classList.add('on')}
+    if(v.versionCode>INSTALLED_VC){if(!manual&&updateSnoozed(v.versionCode))return;pendingUpdate=v;$('updateText').textContent='גרסה '+v.versionName+': '+(v.changelog||'');$('updateModal').classList.add('on')}
     else if(manual)toast('זו הגרסה העדכנית');
   }catch(e){if(manual)toast('בדיקת העדכון נכשלה, נסה שוב עם אינטרנט')}
 }
-function closeUpdate(){$('updateModal').classList.remove('on')}
+function closeUpdate(){$('updateModal').classList.remove('on');if(pendingUpdate)try{localStorage.setItem('tar-upd-snooze',JSON.stringify({vc:pendingUpdate.versionCode,at:Date.now()}))}catch(e){}}
 async function doUpdate(){
   if(!pendingUpdate)return;
-  closeUpdate();toast('מוריד עדכון…');
+  $('updateModal').classList.remove('on');toast('מוריד עדכון…');
   try{
     const urls=pendingUpdate.apkBase64Parts||[pendingUpdate.apkBase64Url];
     let b64='';
@@ -1642,7 +1645,7 @@ async function doUpdate(){
     AndroidBridge.installSavedApk('update.apk');
   }catch(e){toast('העדכון נכשל: '+e.message)}
 }
-window.__onAppResume=function(){checkUpdate(false)};
+window.__onAppResume=function(){}; // auto update check runs once per launch only
 /* init */
 renderSpeakers();renderList();refreshKeyStatus();['paste','live','imp'].forEach(pfx=>{const e=$(pfx+'Date');if(e&&!e.value)e.value=new Date().toISOString().slice(0,10);titlePreview(pfx)});pasteCount();renderDocPage($('examplePage'),EXAMPLE_MEMO);renderMemoPreview();
 $('styleSamples').value=localStorage.getItem('tar_style')||'';styleStatus();

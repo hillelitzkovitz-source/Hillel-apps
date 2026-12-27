@@ -78,6 +78,13 @@ public class MainActivity extends Activity {
     private static final String APP_ORIGIN = "https://app.kinor.local";
 
     public class Bridge {
+        // Real installed versionCode, so the update check can never drift from the manifest.
+        @JavascriptInterface public int versionCode() {
+            try {
+                android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+                return (int) (Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode);
+            } catch (Exception e) { return 0; }
+        }
         /** שתף APK: מעתיק את קובץ ההתקנה הנוכחי (sourceDir) ל-cache ומשתף
          *  דרך ה-provider עם הרשאת קריאה זמנית. בלי נתוני משתמש.
          *  בכשל — משתף את קישור העדכון הרשמי. */

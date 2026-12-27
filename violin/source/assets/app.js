@@ -1,5 +1,6 @@
 
-const APP_VERSION='1.2.3',APP_VERSION_CODE=7;
+const APP_VERSION='1.2.4',APP_VERSION_CODE=8;
+const INSTALLED_VC=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||APP_VERSION_CODE;
 const VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/version.json';
 const Bridge=window.AndroidBridge||null;
 const CHARACTER_MAP={
@@ -18,7 +19,7 @@ const $=s=>document.querySelector(s);
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.remove('hidden');setTimeout(()=>el.classList.add('hidden'),2600)}
 function openModal(h){$('#modalCard').innerHTML=h;$('#modal').classList.remove('hidden')}
-function closeModal(){$('#modal').classList.add('hidden')}
+function closeModal(){$('#modal').classList.add('hidden');if(window.__updShowing){window.__updShowing=false;if(window.__snoozeUpdate)window.__snoozeUpdate();}}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 let cur='home',activeCharacterFilter='all';
 function go(scr){cur=scr;document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('active',e.id==='scr-'+scr));document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('active',e.dataset.scr===scr));render();window.scrollTo(0,0)}
@@ -488,20 +489,21 @@ function playPhrase(){
 }
 
 /* update */
-let pendingUpdate=null,updateBusy=false,updateChecking=false,updateRetries=0;
+let pendingUpdate=null,updateBusy=false,updateChecking=false,autoUpdateChecked=false;
+function updateSnoozed(vc){try{const s=JSON.parse(localStorage.getItem('kinor-upd-snooze')||'null');return !!(s&&s.vc===vc&&Date.now()-s.at<864e5)}catch(e){return false}}
+window.__snoozeUpdate=function(){if(pendingUpdate)try{localStorage.setItem('kinor-upd-snooze',JSON.stringify({vc:pendingUpdate.versionCode,at:Date.now()}))}catch(e){}};
 function updateStatusText(){try{const u=JSON.parse(localStorage.getItem('kinorUpdate')||'null');if(!u)return 'גרסה '+APP_VERSION+' · טרם נבדק עדכון';const d=new Date(u.at);const hh=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return 'גרסה '+APP_VERSION+' · בדיקת עדכון אחרונה '+hh+': '+u.result}catch(e){return 'גרסה '+APP_VERSION}}
 function saveUpdateStatus(result){try{localStorage.setItem('kinorUpdate',JSON.stringify({at:Date.now(),result}))}catch(e){}const e=$('#updateStatus');if(e)e.textContent=updateStatusText()}
 async function sha256Hex(buf){const h=await crypto.subtle.digest('SHA-256',buf);return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('')}
 async function checkUpdate(manual){
+ if(!manual){if(autoUpdateChecked)return;autoUpdateChecked=true;}
  if(updateChecking)return;updateChecking=true;
  try{const r=await fetch(VERSION_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);const v=await r.json();
-  updateRetries=0;
-  if(v.versionCode>APP_VERSION_CODE){pendingUpdate=v;saveUpdateStatus('יש עדכון '+ (v.versionName||''));
+  if(v.versionCode>INSTALLED_VC){if(!manual&&updateSnoozed(v.versionCode))return;pendingUpdate=v;window.__updShowing=true;saveUpdateStatus('יש עדכון '+ (v.versionName||''));
    openModal('<div style="text-align:center"><div class="big-emoji">🎻✨</div><h2>יש עדכון זמין</h2><p>גרסה '+esc(v.versionName||'')+'</p>'+(v.changelog?'<p class="note">'+esc(v.changelog)+'</p>':'')+'<div class="row"><button class="btn gold grow" onclick="doUpdate()">עדכן עכשיו</button><button class="btn ghost grow" onclick="closeModal()">אחר כך</button></div><p class="note" id="updStatus"></p></div>')}
   else{saveUpdateStatus('הגרסה עדכנית ✓');if(manual)toast('הגרסה עדכנית ✓')}}
- catch(e){saveUpdateStatus('הבדיקה נכשלה, תנוסה שוב');
-  if(manual)toast('בדיקת עדכון נכשלה, ננסה שוב');
-  if(updateRetries<3){updateRetries++;setTimeout(()=>checkUpdate(false),[5000,20000,60000][updateRetries-1])}}
+ catch(e){saveUpdateStatus('הבדיקה נכשלה');
+   if(manual)toast('בדיקת עדכון נכשלה')}
  finally{updateChecking=false}}
 async function doUpdate(){const v=pendingUpdate;if(!v||updateBusy)return;updateBusy=true;const say=t=>{const e=$('#updStatus');if(e)e.textContent=t};
  try{say('מוריד עדכון…');let b64='';const parts=v.apkBase64Parts||(v.apkBase64Url?[v.apkBase64Url]:[]);
@@ -509,11 +511,8 @@ async function doUpdate(){const v=pendingUpdate;if(!v||updateBusy)return;updateB
  const bin=atob(b64),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
  if(v.sha256&&(await sha256Hex(bytes.buffer)).toLowerCase()!==String(v.sha256).toLowerCase())throw new Error('sha');
  const name='kinor-update.apk';Bridge.beginApk(name);for(let i=0;i<b64.length;i+=180000)Bridge.appendApkChunk(name,b64.slice(i,i+180000));
- say('פותח התקנה…');Bridge.installSavedApk(name);closeModal()}catch(e){say('העדכון נכשל, נסי שוב מאוחר יותר')}updateBusy=false}
-window.__onAppResume=function(){checkUpdate(false)};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate(false)});
-window.addEventListener('focus',()=>checkUpdate(false));
-window.addEventListener('online',()=>checkUpdate(false));
+ say('פותח התקנה…');Bridge.installSavedApk(name);window.__updShowing=false;closeModal()}catch(e){say('העדכון נכשל, נסי שוב מאוחר יותר')}updateBusy=false}
+window.__onAppResume=function(){}; // auto update check runs once per launch only
 render();scheduleReminder();setTimeout(()=>checkUpdate(false),600);
 
 function shareApkFile(){try{if(window.AndroidBridge&&AndroidBridge.shareApk){AndroidBridge.shareApk();return;}}catch(e){}try{if(navigator.share)navigator.share({title:'לירה של חנה',text:'https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/version.json'});}catch(e){}}

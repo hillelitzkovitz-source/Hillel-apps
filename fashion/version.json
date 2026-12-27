@@ -1,8 +1,8 @@
 {
- "versionCode": 9,
- "versionName": "1.5.2",
- "changelog": "וֵלָה VELE 1.5.2: נוסף כפתור ״שתף APK״ בהגדרות/אודות — שיתוף קובץ ההתקנה הנוכחי בלחיצה אחת.",
+ "versionCode": 10,
+ "versionName": "1.5.3",
+ "changelog": "תיקון חלון העדכון: בדיקה פעם אחת בפתיחה, ״אחר כך״ משתיק ליום.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/fashion/adina-app.apk.b64",
- "sha256": "ed9cf656d7e3cc28aa745a40bb39fc0124131df1b573ce057eb1751a1fe24f51",
+ "sha256": "0b7e97f0842f47a686076d517576d177f3807e7142c15b16ec08ab233172e2b5",
  "mandatory": false
 }

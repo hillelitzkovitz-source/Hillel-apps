@@ -1,6 +1,7 @@
 'use strict';
 /* חיוך 1.1.0 — צחצוח נכון לפי הנחיות משרד הבריאות, ADA ו-NHS */
-const APP_VERSION='1.1.3', APP_VERSION_CODE=5;
+const APP_VERSION='1.1.4', APP_VERSION_CODE=6;
+const INSTALLED_VC=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||APP_VERSION_CODE;
 const VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/smile/version.json';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -39,7 +40,7 @@ window.appBack=function(){
   return false;
 };
 function openModal(html){modalOpen=true;$('#modalCard').innerHTML=html;$('#modal').classList.remove('hidden');}
-function closeModal(){modalOpen=false;$('#modal').classList.add('hidden');}
+function closeModal(){modalOpen=false;$('#modal').classList.add('hidden');if(window.__updShowing){window.__updShowing=false;if(window.__snoozeUpdate)window.__snoozeUpdate();}}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
 function toggleTheme(){S.theme=S.theme==='dark'?'light':'dark';save();applyTheme();}
 function applyTheme(){document.body.classList.toggle('dark',S.theme==='dark');}
@@ -498,19 +499,23 @@ function saveCareDates(){
 }
 
 /* ---------- auto-update (GitHub) ---------- */
-let pendingUpdate=null,updateBusy=false;
+let pendingUpdate=null,updateBusy=false,autoUpdateChecked=false;
+function updateSnoozed(vc){try{const s=JSON.parse(localStorage.getItem('smile-upd-snooze')||'null');return !!(s&&s.vc===vc&&Date.now()-s.at<864e5)}catch(e){return false}}
+window.__snoozeUpdate=function(){if(pendingUpdate)try{localStorage.setItem('smile-upd-snooze',JSON.stringify({vc:pendingUpdate.versionCode,at:Date.now()}))}catch(e){}};
 async function sha256Hex(buf){
   const h=await crypto.subtle.digest('SHA-256',buf);
   return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');
 }
 async function checkUpdate(manual){
+  if(!manual){if(autoUpdateChecked)return;autoUpdateChecked=true;}
   const st=$('#updateStatus');
   try{
     const r=await fetch(VERSION_URL+'?t='+Date.now(),{cache:'no-store'});
     if(!r.ok)throw new Error('HTTP '+r.status);
     const v=await r.json();
-    if(v.versionCode>APP_VERSION_CODE){
-      pendingUpdate=v;
+    if(v.versionCode>INSTALLED_VC){
+      if(!manual&&updateSnoozed(v.versionCode))return;
+      pendingUpdate=v;window.__updShowing=true;
       openModal('<div style="text-align:center"><div style="font-size:48px">🦷✨</div><h2>יש עדכון זמין</h2>'+
       '<p>גרסה '+esc(v.versionName||'')+' מוכנה להתקנה.</p>'+
       (v.changelog?'<p class="note">'+esc(v.changelog)+'</p>':'')+
@@ -551,13 +556,13 @@ async function doUpdate(){
     say('פותח התקנה…');
     const res=Bridge.installSavedApk(name);
     if(res!=='ok')throw new Error(String(res));
-    closeModal();
+    window.__updShowing=false;closeModal();
   }catch(e){
     say('העדכון נכשל ('+e.message+'). נסה שוב מאוחר יותר.');
   }
   updateBusy=false;
 }
-window.__onAppResume=function(){checkUpdate(false);};
+window.__onAppResume=function(){}; // auto update check runs once per launch only
 
 /* ---------- init ---------- */
 applyTheme();
