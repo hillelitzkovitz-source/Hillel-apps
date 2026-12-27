@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>מְבַקֵּר — ביקורת פנימית</title>
+<title>ביקורת בונה — ביקורת פנימית</title>
 <style>
-:root{--ink:#0e1e33;--ink2:#1b3350;--gold:#b98a2f;--gold2:#e8c87a;--paper:#f4efe2;--card:#fffdf8;--mut:#66788e;--line:#e3d7ba;--ok:#1e7a52;--bad:#b03a2e;--green:#dff0d2;--yellow:#fff3a6}
+:root{--ink:#12312a;--ink2:#0b4336;--gold:#b98a2f;--gold2:#e8c87a;--paper:#eef3ec;--card:#fffdf6;--mut:#5d7268;--line:#cfdcc9;--ok:#147a4d;--bad:#b03a2e;--green:#dff0d2;--yellow:#fff3a6;--deep:#06402f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:radial-gradient(900px 420px at 85% -80px,#2a4a73 0,transparent 60%),linear-gradient(180deg,#0b1a2e 0,#122740 238px,var(--paper) 239px);color:var(--ink);min-height:100vh}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:radial-gradient(900px 420px at 85% -80px,#14634c 0,transparent 60%),linear-gradient(180deg,#043527 0,#0b4336 238px,var(--paper) 239px);color:var(--ink);min-height:100vh}
 header{padding:24px 20px 16px;color:#fff;display:flex;align-items:center;gap:15px;max-width:780px;margin:auto}
-.logo{width:62px;height:62px;border-radius:18px;background:linear-gradient(145deg,#1e3a5c,#0b1a2e);border:1px solid #c69a3e99;display:grid;place-items:center;box-shadow:0 12px 28px #0006,inset 0 1px 0 #ffffff33}
+.logo{width:62px;height:62px;border-radius:18px;background:linear-gradient(145deg,#0d5a43,#043527);border:1px solid #c69a3e99;display:grid;place-items:center;box-shadow:0 12px 28px #0006,inset 0 1px 0 #ffffff33}
 h1{margin:0;font-size:33px;letter-spacing:.4px;font-family:David,"Times New Roman",serif} .sub{color:#d7e4f3;font-size:13.5px;margin-top:3px}
 .verchip{margin-inline-start:auto;background:#ffffff1c;border:1px solid #ffffff38;color:#ffe9b0;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800;direction:ltr}
 main{padding:6px 14px 118px;max-width:780px;margin:auto}
@@ -24,10 +24,10 @@ h2{margin:2px 0 10px;font-size:23px;font-family:David,"Times New Roman",serif} h
 .step span{font-size:13px;font-weight:800;line-height:1.35;display:block}.step small{color:var(--mut);font-size:11.5px;line-height:1.4;display:block;margin-top:3px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:11px}
 .tile{border:1.5px solid var(--line);background:#fff;border-radius:18px;padding:16px 14px;text-align:right;cursor:pointer;font-family:inherit;color:var(--ink)}
-.tile:active{transform:scale(.985)} .tile .ic{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#16293f,#0e1e33);display:grid;place-items:center;margin-bottom:10px}
+.tile:active{transform:scale(.985)} .tile .ic{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#0b4336,#043527);display:grid;place-items:center;margin-bottom:10px}
 .tile b{font-size:16.5px;display:block;line-height:1.35}.tile small{color:var(--mut);font-size:12.5px;line-height:1.45;display:block;margin-top:4px}
-.tile.primary{background:linear-gradient(145deg,#16293f,#0b1a2e);color:#fff;border-color:#0b1a2e}.tile.primary small{color:#c9d9ec}.tile.primary .ic{background:#ffffff1f;border:1px solid #e8c87a66}
-.tile.goldtile{background:linear-gradient(145deg,#e8c87a,#c69a3e);border-color:#b98a2f}.tile.goldtile small{color:#4d3a0d}.tile.goldtile .ic{background:#0e1e33}
+.tile.primary{background:linear-gradient(145deg,#0b4336,#043527);color:#fff;border-color:#043527}.tile.primary small{color:#cfe6d8}.tile.primary .ic{background:#ffffff1f;border:1px solid #e8c87a66}
+.tile.goldtile{background:linear-gradient(145deg,#e8c87a,#c69a3e);border-color:#b98a2f}.tile.goldtile small{color:#4d3a0d}.tile.goldtile .ic{background:#043527}
 .big{display:flex;gap:11px}
 .btn{border:0;border-radius:16px;padding:15px 18px;font-size:16.5px;font-weight:800;cursor:pointer;background:var(--ink);color:#fff;flex:1;font-family:inherit}
 .btn.gold{background:linear-gradient(135deg,#d9b45c,#a87c28);color:#fff;box-shadow:0 8px 20px #c69a3e44}
@@ -57,8 +57,8 @@ textarea{min-height:120px;line-height:1.65}
 .err{background:#fdecea;border-color:#f2b8b0}
 .quality{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;background:#f4f8ee;border:1px solid #cfe3bd;border-radius:16px;padding:14px 16px;margin:12px 0;font-size:13.5px;font-weight:700}
 .quality div{display:flex;gap:7px;align-items:flex-start;line-height:1.45}.quality .ok{color:var(--ok);font-weight:900}.quality .no{color:var(--bad);font-weight:900}
-nav{position:fixed;bottom:0;right:0;left:0;background:#0b1a2ef5;backdrop-filter:blur(10px);display:flex;padding:9px 7px calc(9px + env(safe-area-inset-bottom));z-index:5;border-top:1px solid #e8c87a33}
-nav button{flex:1;background:none;border:0;color:#a9bfd8;font-size:11.5px;font-weight:800;padding:7px 1px;cursor:pointer;border-radius:13px;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav{position:fixed;bottom:0;right:0;left:0;background:#043527f5;backdrop-filter:blur(10px);display:flex;padding:9px 7px calc(9px + env(safe-area-inset-bottom));z-index:5;border-top:1px solid #e8c87a33}
+nav button{flex:1;min-width:0;background:none;border:0;color:#b9d4c6;font-size:11.5px;font-weight:800;padding:7px 1px;cursor:pointer;border-radius:13px;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px}
 nav button.on{color:#ffe9b0;background:#ffffff1e}
 .screen{display:none}.screen.on{display:block}
 .modal{position:fixed;inset:0;background:#0d1c2f99;display:none;place-items:center;z-index:20;padding:20px}
@@ -80,18 +80,29 @@ nav button.on{color:#ffe9b0;background:#ffffff1e}
 .docpage td:first-child{font-weight:700;width:42%;white-space:nowrap}.docpage mark{padding:0 1px;border-radius:2px}
 .toast{position:fixed;bottom:100px;right:16px;left:16px;background:var(--ink);color:#fff;border-radius:15px;padding:15px;text-align:center;display:none;z-index:30;font-weight:800;box-shadow:0 14px 34px #0005}
 @media(max-width:430px){.tiles{grid-template-columns:1fr 1fr}.docpage{padding:22px 17px;font-size:16.5px}.docpage td:first-child{white-space:normal;width:44%}}
+
+.fol{border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;background:#fff}
+.fol.over{border-color:#e0a49c;background:#fff7f5}.fol.done{opacity:.72}
+.fol h3{margin:0 0 6px;font-size:16.5px;line-height:1.45}
+.fol .meta2{color:var(--mut);font-size:13px;line-height:1.6}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900;background:#e6f0e4;color:var(--deep);margin-inline-end:5px}
+.pill.rec{background:#fff1cf;color:#7a5a12}.pill.material{background:#fff3a6;color:#66550a}.pill.evidence{background:#e3ecff;color:#274b7a}
+.chain{border-inline-start:3px solid var(--gold2);padding-inline-start:10px;margin-top:8px;font-size:13.5px;line-height:1.65;color:#40584d}
+.fstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.fstats div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
+.fstats b{display:block;font-size:21px;color:var(--deep)}.fstats span{font-size:11.5px;color:var(--mut);font-weight:800}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo" aria-label="לוגו מבקר"><svg width="44" height="44" viewBox="0 0 64 64"><path d="M32 4 54 12v18c0 15-9 25-22 30C19 55 10 45 10 30V12Z" fill="#102034" stroke="#e8c87a" stroke-width="3"/><circle cx="28" cy="28" r="11" fill="none" stroke="#e8c87a" stroke-width="4"/><path d="m36 36 10 10" stroke="#e8c87a" stroke-width="5" stroke-linecap="round"/><path d="m22 28 4 4 8-9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  <div><h1>מְבַקֵּר</h1><div class="sub">ביקורת פנימית</div></div><div class="verchip">v3.1.0</div>
+  <div class="logo" aria-label="לוגו ביקורת בונה"><svg width="46" height="46" viewBox="0 0 64 64"><rect x="10" y="6" width="34" height="46" rx="4" fill="#fff8e6" stroke="#e8c87a" stroke-width="3"/><path d="M36 6l8 8h-8z" fill="#e8c87a"/><path d="M17 22h20M17 31h15" stroke="#c69a3e" stroke-width="3.5" stroke-linecap="round"/><circle cx="42" cy="42" r="12" fill="#fffdf6" stroke="#e8c87a" stroke-width="4"/><path d="m51 51 8 8" stroke="#e8c87a" stroke-width="5" stroke-linecap="round"/><circle cx="42" cy="42" r="4.5" fill="#c0392b"/><path d="M42 39.5v5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
+  <div><h1>ביקורת בונה</h1><div class="sub">ממצא ברור · רואים כל ממצא</div></div></div><div class="verchip">v3.2.0</div>
 </header>
 <main>
 <!-- HOME -->
 <section id="scr-home" class="screen on">
   <div class="card hero">
-    <div class="eyebrow">מהקלטה לתרשומת</div>
+    <div class="eyebrow">מהקלטה לממצא ברור</div>
     <h2>שיחה אחת. שני קבצים.</h2>
     <p class="lede">תמלול + תרשומת, מוכנים לשיתוף.</p>
     <div class="steps">
@@ -105,6 +116,7 @@ nav button.on{color:#ffe9b0;background:#ffffff1e}
       <button class="tile" onclick="go('paste')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e8c87a" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg></span><b>תמלול מוכן</b><small>תרשומת בלבד</small></button>
       <button class="tile" onclick="go('audit')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e8c87a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><b>דוח ביקורת</b><small>מהתרשומות</small></button>
     </div>
+    <button class="tile" style="width:100%;margin-top:11px;background:linear-gradient(145deg,#eef6ee,#fffdf6)" onclick="go('follow')"><b>מעקב המלצות · שרשרת ראיות · דרישת חומרים</b><small>מה פתוח, מי אחראי, מה הראיה ומה עוד חסר — במקום אחד</small></button>
     <div class="big" style="margin-top:11px">
       <button class="btn ghost" onclick="quickPaste()">הדבק תמלול מהלוח</button>
       <button class="btn ghost" onclick="go('example')">דוגמת תרשומת</button>
@@ -272,6 +284,36 @@ nav button.on{color:#ffe9b0;background:#ffffff1e}
 
 
 <!-- AUDIT REPORT -->
+
+<!-- FOLLOW-UP -->
+<section id="scr-follow" class="screen">
+  <div class="card hero">
+    <div class="eyebrow">ביקורת בונה · מעקב</div>
+    <h2>מעקב המלצות וראיות</h2>
+    <p class="lede">כל המלצה, ממצא ופריט בדרישת החומרים — עם אחראי, מועד, סטטוס ושרשרת ראיות. נשמר במכשיר בלבד, בלי לשנות את פורמט התרשומת.</p>
+    <div id="followStats"></div>
+    <div class="big" style="flex-wrap:wrap">
+      <button class="btn gold" onclick="followImport()">ייבא מהתרשומת / הדוח הנוכחי</button>
+      <button class="btn ghost" onclick="followShare()">שתף סיכום מעקב</button>
+    </div>
+    <p class="small">הייבוא קורא ממצאים מסומנים, סעיף המלצות וסעיף דרישת חומרים מהטקסט הקיים. כפילויות לא נוספות.</p>
+  </div>
+  <div class="card">
+    <h2>פריט חדש</h2>
+    <label>סוג</label><select id="folKind"><option value="rec">המלצה</option><option value="finding">ממצא</option><option value="material">דרישת חומרים</option><option value="evidence">ראיה</option></select>
+    <label>כותרת</label><input id="folTitle" placeholder="לדוגמה: להשלים דוחות ליקויים של קצין התעבורה">
+    <div class="row"><div><label>אחראי</label><input id="folOwner" placeholder="שם / תפקיד"></div><div><label>מועד יעד</label><input id="folDue" type="date"></div></div>
+    <label>ראיה / מקור (שם מסמך, קובץ או הערה)</label><input id="folEvidence" placeholder="לדוגמה: קובץ אקסל לניהול הצי, עדכני למועד הפגישה">
+    <label>מקור בתרשומת / בדוח</label><input id="folSource" placeholder="שם התרשומת או הדוח">
+    <button class="btn" style="width:100%;margin-top:12px" onclick="followAdd()">הוסף למעקב</button>
+  </div>
+  <div class="card">
+    <h2>הפריטים שלי</h2>
+    <div class="row" style="flex-wrap:wrap" id="followFilters"></div>
+    <div id="followList"></div>
+  </div>
+</section>
+
 <section id="scr-audit" class="screen">
   <div class="card">
     <h2>דוח ביקורת</h2>
@@ -372,6 +414,7 @@ nav button.on{color:#ffe9b0;background:#ffffff1e}
 <button data-nav="import" onclick="go('import')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3M12 4v11M7 10l5 5 5-5"/></svg>קובץ</button>
 <button data-nav="paste" onclick="go('paste')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg>תמלול מוכן</button>
 <button data-nav="audit" onclick="go('audit')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg>דוח ביקורת</button>
+<button data-nav="follow" onclick="go('follow')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v3l2 2"/></svg>מעקב</button>
 <button data-nav="settings" onclick="go('settings')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2"/></svg>הגדרות</button>
 </nav>
 
@@ -383,7 +426,7 @@ nav button.on{color:#ffe9b0;background:#ffffff1e}
 <div class="toast" id="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VC=23, APP_VN='3.1.2';
+const APP_VC=24, APP_VN='3.2.0';
 const INSTALLED_VC=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||APP_VC;
 const VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/version.json';
 let sessions=[]; try{sessions=JSON.parse(localStorage.getItem('tar_sessions')||'[]')}catch(e){sessions=[]}
@@ -403,6 +446,7 @@ function go(name,push=true){
   window.scrollTo(0,0);
   if(name==='home')renderList();
   if(name==='audit')renderAuditSources();
+  if(name==='follow')renderFollow();
 }
 window.__handleBack=function(){
   if($('updateModal').classList.contains('on')){closeUpdate();return true}
@@ -1613,6 +1657,114 @@ function clearStyle(){
   $('styleSamples').value='';localStorage.removeItem('tar_style');styleStatus();toast('הדוגמאות נמחקו');
 }
 /* ---- updates ---- */
+
+/* ---- מעקב המלצות / שרשרת ראיות / דרישת חומרים (מקומי בלבד) ---- */
+let followItems=[]; try{followItems=JSON.parse(localStorage.getItem('tar_follow_v1')||'[]')}catch(e){followItems=[]}
+let followFilter='all';
+const FOL_KIND={rec:'המלצה',finding:'ממצא',material:'דרישת חומרים',evidence:'ראיה'};
+const FOL_STATUS={open:'פתוח',doing:'בטיפול',waiting:'ממתין לחומר',done:'הושלם'};
+function followSave(){try{localStorage.setItem('tar_follow_v1',JSON.stringify(followItems))}catch(e){toast('האחסון מלא — מחק פריטים ישנים')}}
+function followAddItem(kind,title,source,evidence){
+  title=String(title||'').replace(/\s+/g,' ').trim().slice(0,300); if(title.length<3)return false;
+  const key=(kind+'|'+title).toLowerCase();
+  if(followItems.some(x=>x.key===key))return false;
+  followItems.unshift({id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),key,kind,title,
+    owner:'',due:'',status:'open',evidence:String(evidence||'').slice(0,300),source:String(source||'').slice(0,200),
+    chain:[{at:Date.now(),text:'נוצר במעקב'+(source?' · מקור: '+source:'')}]});
+  return true;
+}
+function followAdd(){
+  const title=$('folTitle').value.trim(); if(!title){toast('כתוב כותרת לפריט');return;}
+  if(!followAddItem($('folKind').value,title,$('folSource').value.trim(),$('folEvidence').value.trim())){toast('פריט זהה כבר במעקב');return;}
+  const it=followItems[0]; it.owner=$('folOwner').value.trim(); it.due=$('folDue').value;
+  if(it.evidence)it.chain.push({at:Date.now(),text:'ראיה/מקור: '+it.evidence});
+  followSave(); $('folTitle').value='';$('folEvidence').value=''; renderFollow(); toast('נוסף למעקב ✓');
+}
+function followImport(){
+  const texts=[];
+  const s=cur(); if(s&&s.memo)texts.push({name:memoTitleOf(s),text:s.memo});
+  const at=($('auditText')||{}).value||''; if(at.trim())texts.push({name:auditTitle(),text:at});
+  sessions.forEach(x=>{if(x.memo&&(!s||x.id!==s.id))texts.push({name:memoTitleOf(x),text:x.memo})});
+  auditImported.forEach(m=>texts.push({name:m.name,text:m.text}));
+  if(!texts.length){toast('אין עדיין תרשומת או דוח לייבוא');return;}
+  let added=0;
+  texts.forEach(src=>{
+    let section='';
+    String(src.text).split(/\n/).forEach(raw=>{
+      const line=raw.trim(); if(!line)return;
+      if(/דרישת חומרים/.test(line)&&line.length<60){section='material';return;}
+      if(/המלצות/.test(line)&&line.length<60){section='rec';return;}
+      if(/^\d+\.\s/.test(line)&&line.length<70){section='';return;}
+      const item=line.replace(/^[-•\t ]+/,'').replace(/^\d+[.)]\s*/,'').trim();
+      if(section==='material'&&item.length>2&&followAddItem('material',item,src.name))added++;
+      else if(section==='rec'&&item.length>2&&followAddItem('rec',item,src.name))added++;
+      const fm=line.match(/\+\+(.+?)\+\+/g);
+      if(fm)fm.forEach(m=>{if(followAddItem('finding',m.replace(/\+\+/g,''),src.name))added++;});
+      const dm=line.match(/==(.+?)==/g);
+      if(dm)dm.forEach(m=>{if(followAddItem('evidence',m.replace(/==/g,''),src.name,'מסמך שהוזכר בתרשומת/בדוח'))added++;});
+    });
+  });
+  followSave(); renderFollow();
+  toast(added?('יובאו '+added+' פריטים למעקב ✓'):'לא נמצאו פריטים חדשים — הכול כבר במעקב');
+}
+function followSet(id,field,val){
+  const it=followItems.find(x=>x.id===id); if(!it)return;
+  it[field]=val;
+  if(field==='status')it.chain.push({at:Date.now(),text:'סטטוס: '+FOL_STATUS[val]});
+  followSave(); renderFollow();
+}
+function followEvidenceAdd(id){
+  const el=$('ev-'+id), v=el?el.value.trim():''; if(!v){toast('כתוב מה הראיה שנוספה');return;}
+  const it=followItems.find(x=>x.id===id); if(!it)return;
+  it.evidence=v; it.chain.push({at:Date.now(),text:'ראיה: '+v});
+  if(it.status==='waiting')it.status='doing';
+  followSave(); renderFollow(); toast('הראיה נוספה לשרשרת ✓');
+}
+function followDelete(id){if(!confirm('למחוק את הפריט מהמעקב?'))return;followItems=followItems.filter(x=>x.id!==id);followSave();renderFollow();}
+function followShare(){
+  if(!followItems.length){toast('המעקב ריק');return;}
+  const lines=['ביקורת בונה — סיכום מעקב המלצות, ראיות ודרישת חומרים',''];
+  Object.keys(FOL_KIND).forEach(k=>{
+    const list=followItems.filter(x=>x.kind===k); if(!list.length)return;
+    lines.push(FOL_KIND[k]+':');
+    list.forEach(x=>lines.push('- ['+FOL_STATUS[x.status]+'] '+x.title+(x.owner?' · אחראי: '+x.owner:'')+(x.due?' · יעד: '+x.due:'')+(x.evidence?' · ראיה: '+x.evidence:'')+(x.source?' · מקור: '+x.source:'')));
+    lines.push('');
+  });
+  const text=lines.join('\n');
+  if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText(text);
+  else if(navigator.share)navigator.share({text});
+  else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>toast('סיכום המעקב הועתק'));
+}
+function renderFollow(){
+  const today=new Date().toISOString().slice(0,10);
+  const open=followItems.filter(x=>x.status!=='done');
+  const over=open.filter(x=>x.due&&x.due<today);
+  const waiting=followItems.filter(x=>x.status==='waiting');
+  const done=followItems.filter(x=>x.status==='done');
+  $('followStats').innerHTML='<div class="fstats"><div><b>'+open.length+'</b><span>פתוחים</span></div><div><b>'+over.length+'</b><span>באיחור</span></div><div><b>'+waiting.length+'</b><span>ממתינים לחומר</span></div><div><b>'+done.length+'</b><span>הושלמו</span></div></div>';
+  const filters=[['all','הכול'],['rec','המלצות'],['finding','ממצאים'],['material','דרישת חומרים'],['evidence','ראיות'],['over','באיחור'],['done','הושלמו']];
+  $('followFilters').innerHTML=filters.map(f=>'<button class="btn ghost small" style="'+(followFilter===f[0]?'background:var(--deep);color:#fff':'')+'" onclick="followFilter=\''+f[0]+'\';renderFollow()">'+f[1]+'</button>').join('');
+  let list=followItems.slice();
+  if(followFilter==='over')list=over; else if(followFilter==='done')list=done;
+  else if(followFilter!=='all')list=list.filter(x=>x.kind===followFilter);
+  list.sort((a,b)=>(a.status==='done')-(b.status==='done')||String(a.due||'9999').localeCompare(String(b.due||'9999')));
+  $('followList').innerHTML=list.length?list.map(it=>{
+    const isOver=it.status!=='done'&&it.due&&it.due<today;
+    return '<div class="fol '+(isOver?'over':'')+(it.status==='done'?' done':'')+'">'+
+    '<span class="pill '+it.kind+'">'+FOL_KIND[it.kind]+'</span><span class="pill">'+FOL_STATUS[it.status]+'</span>'+(isOver?'<span class="pill" style="background:#fdeceb;color:#b03a2e">באיחור</span>':'')+
+    '<h3>'+esc(it.title)+'</h3>'+
+    '<div class="meta2">'+(it.source?'מקור: '+esc(it.source)+'<br>':'')+(it.evidence?'ראיה אחרונה: '+esc(it.evidence):'עדיין לא תועדה ראיה')+'</div>'+
+    '<div class="row"><div><label>אחראי</label><input value="'+esc(it.owner)+'" onchange="followSet(\''+it.id+'\',\'owner\',this.value)"></div>'+
+    '<div><label>מועד יעד</label><input type="date" value="'+esc(it.due)+'" onchange="followSet(\''+it.id+'\',\'due\',this.value)"></div>'+
+    '<div><label>סטטוס</label><select onchange="followSet(\''+it.id+'\',\'status\',this.value)">'+
+    Object.keys(FOL_STATUS).map(s=>'<option value="'+s+'"'+(it.status===s?' selected':'')+'>'+FOL_STATUS[s]+'</option>').join('')+'</select></div></div>'+
+    '<div class="chain"><b>שרשרת ראיות</b><br>'+(it.chain||[]).map(c=>new Date(c.at).toLocaleDateString('he-IL')+' — '+esc(c.text)).join('<br>')+'</div>'+
+    '<div class="row" style="margin-top:10px"><input id="ev-'+it.id+'" placeholder="ראיה חדשה: שם מסמך / קובץ / אישור" style="flex:2">'+
+    '<button class="btn small" onclick="followEvidenceAdd(\''+it.id+'\')">הוסף ראיה</button>'+
+    '<button class="btn ghost small" onclick="followDelete(\''+it.id+'\')">מחק</button></div></div>';
+  }).join(''):'<p class="small">אין פריטים כאן עדיין. ייבא מהתרשומת או מהדוח, או הוסף פריט ידנית.</p>';
+}
+
 let pendingUpdate=null,autoUpdateChecked=false;
 function updateSnoozed(vc){try{const s=JSON.parse(localStorage.getItem('tar-upd-snooze')||'null');return !!(s&&s.vc===vc&&Date.now()-s.at<864e5)}catch(e){return false}}
 async function checkUpdate(manual){
