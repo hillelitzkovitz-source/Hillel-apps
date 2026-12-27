@@ -1,6 +1,6 @@
 /* מס־חכם 1.0.6 — בדיקת זכאות להחזר מס ללקוחות (טופס 135) */
 'use strict';
-const APP_VERSION='1.0.8', APP_VERSION_CODE=9;
+const APP_VERSION='1.0.9', APP_VERSION_CODE=10;
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tax/version.json';
 const GOV_SIMULATOR='https://www.gov.il/en/service/simulator-employee';
 const GOV_135='https://www.gov.il/he/service/itc135';
@@ -663,7 +663,7 @@ function viewSettings(){
   '<a target="_blank" href="'+GOV_SIMULATOR+'">סימולטור רשות המסים</a> · לוחות ניכויים.<br>'+
   'האפליקציה מספקת הערכה מקצועית; הקביעה הסופית בידי רשות המסים.</p>'+
   '<label class="f">כתובת version.json</label><input dir="ltr" style="text-align:left" value="'+esc(s.versionUrl||DEFAULT_VERSION_URL)+'" onchange="if(validUpdateUrl(this.value.trim())){state.settings.versionUrl=this.value.trim();save();}else{toast(\'מטעמי אבטחה מותרת רק כתובת העדכונים הרשמית\');render();}">'+
-  '<div class="row" style="margin-top:10px"><button class="btn small" onclick="checkUpdate()">בדוק עדכון</button></div>'+
+  '<div class="row" style="margin-top:10px"><button class="btn small" onclick="checkUpdate()">בדוק עדכון</button><button class="btn small" onclick="shareApk()">שתף את האפליקציה</button></div>'+
   '<div id="updateStatus" style="margin-top:8px"></div>'+
   '<p class="mut" id="updateDiag" style="margin-top:8px;font-size:12.5px">'+esc(updateDiagText())+'</p></div>';
 }
@@ -894,3 +894,5 @@ async function maybeLock(){
 }
 render();
 maybeLock();
+
+function shareApk(){if(window.AndroidBridge&&AndroidBridge.shareApk)AndroidBridge.shareApk();else toast('השיתוף אינו זמין בגרסה זו');}
