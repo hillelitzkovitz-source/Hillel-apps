@@ -22,7 +22,7 @@ import java.io.OutputStream;
  * to sharing the official update-channel link as plain text.
  */
 final class ApkShare {
-    private static final String LABEL = "אוצרות";
+    private static final String LABEL = "הבית היהודי";
     private static final String SLUG = "otzrot";
     private static final String AUTHORITY = "il.otzrot.app.fileprovider";
     private static final String UPDATE_URL =
