@@ -1,4 +1,6 @@
 # בית — תיעוד גרסאות
+## 2.3.7 (versionCode 14) · il.bayit.app · 2026-12-27
+נוספה BoilerNode (`il.boilernode.app`) למרשם, ל־`<queries>` ולגיבוי המוטמע.
 
 ## 2.3.6 (versionCode 13) · il.bayit.app · 2026-12-27
 שיפור ממשק ותיקוני יציבות.

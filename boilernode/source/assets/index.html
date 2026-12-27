@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>BoilerNode</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#070b1a;--card:#111936;--card2:#18224a;--line:#263266;--txt:#f4f6ff;--mut:#9aa7d4;--org:#ff7a1a;--org2:#ffb35c;--teal:#2ee6c8;--blue:#5cc8ff;--red:#ff5c7a;--ok:#3ddc84}
+body{margin:0;font-family:system-ui,"Segoe UI",Arial,sans-serif;background:radial-gradient(900px 500px at 85% -10%,#1d2a63 0,transparent 60%),radial-gradient(700px 420px at 0% 110%,#3a1c08 0,transparent 55%),var(--bg);color:var(--txt);min-height:100vh;padding-bottom:96px}
+header{padding:18px 18px 6px;display:flex;align-items:center;gap:10px}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#1b2450,#0d1226);border:1px solid var(--line);display:grid;place-items:center;font-size:24px}
+h1{font-size:21px;margin:0;letter-spacing:.2px}
+.sub{color:var(--mut);font-size:12.5px;margin-top:1px}
+.pill{margin-inline-start:auto;font-size:12px;font-weight:700;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mut);white-space:nowrap}
+.pill.ok{color:var(--ok);border-color:#1e5c3a}.pill.warn{color:var(--org2);border-color:#6b3d12}
+main{padding:10px 16px;max-width:560px;margin:auto}
+section{display:none;animation:fade .25s}section.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;gap:4px;margin:8px 0 14px}
+.seg button{flex:1;border:0;background:transparent;color:var(--mut);font:inherit;font-weight:700;font-size:15px;padding:11px;border-radius:12px}
+.seg button.on{background:linear-gradient(145deg,#24306b,#18224a);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.orbwrap{display:grid;place-items:center;padding:14px 0 6px}
+.orb{width:212px;height:212px;border-radius:50%;border:2px solid #4a2c10;cursor:pointer;color:#fff;font:inherit;
+ background:radial-gradient(circle at 35% 28%,#ffb35c 0,#ff7a1a 34%,#b34a05 68%,#5c2403 100%);
+ box-shadow:0 0 0 10px rgba(255,122,26,.08),0 0 70px rgba(255,122,26,.45),inset 0 -18px 40px rgba(0,0,0,.35);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:.25s}
+.orb:active{transform:scale(.97)}
+.orb .ic{font-size:52px;line-height:1}.orb .big{font-size:27px;font-weight:800}.orb .small{font-size:13px;opacity:.9}
+.orb.off{background:radial-gradient(circle at 35% 28%,#2a3560 0,#18224a 55%,#0d1226 100%);border-color:var(--line);box-shadow:0 0 0 10px rgba(92,200,255,.05),0 18px 44px rgba(0,0,0,.5)}
+.orb.sending{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 18px rgba(255,122,26,.05),0 0 90px rgba(255,122,26,.7)}}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--txt);font:inherit;font-weight:700;font-size:15px;padding:14px 10px;border-radius:16px;cursor:pointer}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:linear-gradient(145deg,#ff8a2a,#e85d04);border-color:#ff9a3d;color:#fff}
+.btn.teal{color:var(--teal)}.btn.blue{color:var(--blue)}.btn.danger{color:var(--red)}
+.card{background:linear-gradient(160deg,rgba(24,34,74,.85),rgba(13,18,38,.9));border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0}
+.card h2{margin:0 0 10px;font-size:16px}
+.mut{color:var(--mut);font-size:13px;line-height:1.55}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card2);color:var(--txt);font:inherit;font-weight:700;padding:10px 14px;border-radius:999px;cursor:pointer}
+.chip.on{background:var(--org);border-color:var(--org);color:#fff}
+.count{font-size:40px;font-weight:800;text-align:center;direction:ltr;letter-spacing:2px}
+.hist div{display:flex;gap:8px;align-items:baseline;padding:9px 0;border-bottom:1px solid rgba(38,50,102,.55);font-size:14px}
+.hist div:last-child{border:0}
+.hist .t{color:var(--mut);font-size:12px;direction:ltr;white-space:nowrap}
+.hist .st{margin-inline-start:auto;font-weight:700;font-size:12.5px;white-space:nowrap}
+.ok{color:var(--ok)}.bad{color:var(--red)}.wait{color:var(--org2)}
+label.f{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px;font-weight:700}
+input,select,textarea{width:100%;background:#0b1129;border:1px solid var(--line);color:var(--txt);font:inherit;font-size:16px;padding:13px;border-radius:14px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--org)}
+input[type=tel],input.ltr{direction:ltr;text-align:left}
+.days{display:flex;gap:6px}.days button{flex:1;padding:11px 0;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--mut);font:inherit;font-weight:800;cursor:pointer}
+.days button.on{background:var(--teal);color:#04241d;border-color:var(--teal)}
+.sched{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid rgba(38,50,102,.55)}
+.sched:last-child{border:0}
+.sched .time{font-size:24px;font-weight:800;direction:ltr}
+.sched .meta{flex:1}.sched .meta b{display:block;font-size:14.5px}.sched .meta span{color:var(--mut);font-size:12.5px}
+.sw{width:52px;height:30px;border-radius:999px;background:#263266;border:0;position:relative;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--ok)}.sw.on::after{transform:translateX(-22px)}
+.del{background:none;border:0;color:var(--red);font-size:19px;cursor:pointer;padding:6px}
+.check{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-bottom:1px solid rgba(38,50,102,.55);font-size:14.5px;line-height:1.5;cursor:pointer}
+.check:last-child{border:0}
+.check .box{width:25px;height:25px;border-radius:8px;border:2px solid var(--line);flex:none;display:grid;place-items:center;color:#04241d;font-weight:900}
+.check.done .box{background:var(--teal);border-color:var(--teal)}
+.check.done .tx{color:var(--mut);text-decoration:line-through}
+.perm{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid rgba(38,50,102,.55)}
+.perm:last-child{border:0}.perm .meta{flex:1}.perm b{display:block;font-size:14.5px}.perm span{color:var(--mut);font-size:12.5px;line-height:1.45;display:block}
+.perm .btn{flex:none;padding:10px 14px;font-size:13.5px}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(9,13,30,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:20}
+nav button{flex:1;background:none;border:0;color:var(--mut);font:inherit;font-size:12px;font-weight:700;padding:7px 2px;border-radius:14px;cursor:pointer}
+nav button .ic{display:block;font-size:22px;margin-bottom:2px}
+nav button.on{color:var(--org2);background:rgba(255,122,26,.1)}
+.modal{position:fixed;inset:0;background:rgba(3,5,14,.78);display:none;place-items:end center;z-index:40;padding:14px}
+.modal.on{display:grid}
+.sheet{background:linear-gradient(165deg,#1a2450,#0d1226);border:1px solid var(--line);border-radius:24px;padding:22px;width:100%;max-width:520px;max-height:88vh;overflow:auto}
+.sheet h2{margin:0 0 8px;font-size:20px}.sheet p{color:var(--mut);line-height:1.65;font-size:14.5px}
+#toast{position:fixed;bottom:104px;left:50%;transform:translateX(-50%) translateY(20px);background:#1d2a63;border:1px solid var(--line);color:#fff;font-weight:700;font-size:14px;padding:12px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+#dim{position:fixed;inset:0;background:#000;z-index:60;display:none;place-items:center;color:#1c2447;font-size:15px;text-align:center}
+#dim.on{display:grid}#dim .clk{font-size:54px;font-weight:200;direction:ltr;color:#232c52}
+.banner{border-radius:16px;padding:13px 15px;font-weight:700;font-size:14.5px;margin:10px 0;display:none;line-height:1.5}
+.banner.okb{display:block;background:rgba(61,220,132,.12);border:1px solid #1e5c3a;color:#8ff0b6}
+.banner.warnb{display:block;background:rgba(255,179,92,.1);border:1px solid #6b3d12;color:var(--org2)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🔥</div>
+  <div><h1>BoilerNode</h1><div class="sub" id="headSub">דוד חכם · בלי אינטרנט ביתי</div></div>
+  <div class="pill" id="statusPill">…</div>
+</header>
+<main>
+  <div class="seg" id="modeSeg">
+    <button data-mode="remote">📱 שלט</button>
+    <button data-mode="router">📡 נתב A06</button>
+  </div>
+
+  <!-- REMOTE -->
+  <section id="tab-remote" class="on">
+    <div class="banner" id="ackBanner"></div>
+    <div class="orbwrap"><button class="orb off" id="orb">
+      <span class="ic">⏻</span><span class="big" id="orbBig">הדלק דוד</span><span class="small" id="orbSmall">SMS לנתב בבית</span>
+    </button></div>
+    <div class="row">
+      <button class="btn blue" id="btnOff">❄️ כבה</button>
+      <button class="btn teal" id="btnPing">📶 בדוק זמינות</button>
+      <button class="btn" id="btnDial">📞 חייג</button>
+    </div>
+    <div class="card" id="timerCard" style="display:none">
+      <h2>⏱️ כיבוי אוטומטי בעוד</h2>
+      <div class="count" id="timerCount">--:--</div>
+      <div class="mut" id="timerLabel" style="text-align:center"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn danger" id="timerOffNow">כבה עכשיו</button>
+        <button class="btn" id="timerCancel">בטל טיימר בלבד</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>טיימר דוד — הדלק וכבה לבד</h2>
+      <div class="chips" id="timerChips"></div>
+      <div class="mut" style="margin-top:9px">בטיחות: כל הדלקה מכובה אוטומטית אחרי <b id="maxOnTxt">120</b> דק׳ לכל היותר.</div>
+    </div>
+    <div class="card" id="nextCard" style="display:none"><h2>התזמון הבא</h2><div id="nextTxt" style="font-size:16px;font-weight:700"></div></div>
+    <div class="card"><h2>אחרונות</h2><div class="hist" id="histMini"><div class="mut">עוד לא נשלח כלום</div></div></div>
+  </section>
+
+  <!-- SCHEDULES -->
+  <section id="tab-sched">
+    <div class="banner warnb" id="exactWarn" style="display:none">לתזמון מדויק על הדקה צריך אישור ״התראות מדויקות״.
+      <button class="btn" style="margin-top:9px;width:100%" onclick="B&&B.openSettings('exact')">פתח אישור</button></div>
+    <div class="card"><h2>תזמונים אוטומטיים</h2><div id="schedList"><div class="mut">אין תזמונים עדיין</div></div></div>
+    <div class="card">
+      <h2>➕ תזמון חדש</h2>
+      <label class="f">שם</label><input id="sLabel" placeholder="למשל: מוצ״ש — מים חמים">
+      <div class="row">
+        <div><label class="f">שעה</label><input id="sTime" type="time" value="19:30" class="ltr"></div>
+        <div><label class="f">פעולה</label><select id="sAction"><option value="on">🔥 הדלקה</option><option value="off">❄️ כיבוי</option><option value="ping">📶 בדיקה</option></select></div>
+      </div>
+      <label class="f">ימים</label>
+      <div class="chips" id="presetChips" style="margin-bottom:9px"></div>
+      <div class="days" id="dayBtns"></div>
+      <button class="btn primary" id="sAdd" style="width:100%;margin-top:16px">הוסף תזמון</button>
+      <div class="mut" style="margin-top:9px">ה־SMS נשלח לבד מהמכשיר הזה, גם כשהאפליקציה סגורה. למוצ״ש בחר שעה אחרי צאת השבת.</div>
+    </div>
+  </section>
+
+  <!-- ROUTER -->
+  <section id="tab-router">
+    <div class="card" style="text-align:center">
+      <h2>📡 מצב נתב — Galaxy A06</h2>
+      <div class="mut">שומר את המכשיר ערני. ההדלקה עצמה — שגרות Samsung.</div>
+      <button class="btn primary" id="wakeBtn" style="width:100%;margin-top:14px;font-size:17px;padding:17px">הפעל שמירת ערנות</button>
+      <div class="mut" id="wakeTxt" style="margin-top:9px"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="dimBtn">🌑 מסך מוחשך</button>
+        <button class="btn" onclick="B&&B.openSettings('hotspot')">⚙️ נקודה חמה</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" onclick="B&&B.openSettings('routines')">🤖 שגרות Samsung</button>
+        <button class="btn" onclick="B&&B.openSettings('battery')">🔋 סוללה ללא הגבלה</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>צ׳קליסט חד־פעמי ב־A06</h2>
+      <div id="checkList"></div>
+    </div>
+    <div class="card">
+      <h2>מענה אוטומטי לבדיקת זמינות</h2>
+      <div class="perm"><div class="meta"><b>ענה ״חי״ לבדיקה מהשלט</b>
+        <span>כשמגיע SMS בדיקה מהמספר שהוגדר, האפליקציה מחזירה אישור לבד. צריך הרשאות שליחה + קבלה, ומספר השלט מוגדר ב״עוד״.</span></div>
+        <button class="sw" id="autoReplySw"></button></div>
+    </div>
+  </section>
+
+  <!-- MORE -->
+  <section id="tab-more">
+    <div class="card">
+      <h2>הגדרות</h2>
+      <label class="f" id="numberLabel">מספר ה־A06 בבית</label>
+      <input id="number" type="tel" placeholder="05X-XXXXXXX" autocomplete="off">
+      <label class="f">מילות טריגר (חייבות להתאים לשגרות)</label>
+      <div class="row">
+        <div><label class="f">הדלקה</label><input id="trigOn" class="ltr"></div>
+        <div><label class="f">כיבוי</label><input id="trigOff" class="ltr"></div>
+      </div>
+      <div class="row">
+        <div><label class="f">בדיקה</label><input id="trigPing" class="ltr"></div>
+        <div><label class="f">אישור</label><input id="trigAck" class="ltr"></div>
+      </div>
+      <label class="f">כיבוי בטיחות מקסימלי אחרי הדלקה</label>
+      <select id="maxOn"><option>45</option><option>60</option><option>90</option><option>120</option><option>180</option><option>240</option></select>
+      <button class="btn primary" id="saveCfg" style="width:100%;margin-top:16px">שמור</button>
+    </div>
+    <div class="card">
+      <h2>הרשאות — רק מה שצריך</h2>
+      <div id="permList"></div>
+    </div>
+    <div class="card">
+      <h2>קיצורי דרך</h2>
+      <div class="row">
+        <button class="btn" id="quickBtn">🔔 התראה עם כפתורים</button>
+        <button class="btn" id="widgetBtn">🧩 ווידג׳ט למסך הבית</button>
+      </div>
+    </div>
+    <div class="card"><h2>היסטוריה</h2><div class="hist" id="histFull"></div>
+      <button class="btn danger" id="clearHist" style="width:100%;margin-top:12px">נקה היסטוריה</button></div>
+    <div class="card">
+      <h2>גיבוי</h2>
+      <div class="row">
+        <button class="btn" id="exportBtn">📤 העתק גיבוי</button>
+        <button class="btn" id="shareBtn">שתף גיבוי</button>
+      </div>
+      <label class="f">ייבוא — הדבק גיבוי</label>
+      <textarea id="importTxt" rows="3" class="ltr" placeholder='{"number":...}'></textarea>
+      <button class="btn" id="importBtn" style="width:100%;margin-top:10px">ייבא</button>
+    </div>
+    <div class="card">
+      <h2>אודות ועדכון</h2>
+      <div class="mut" id="aboutTxt">BoilerNode</div>
+      <button class="btn" id="updBtn" style="width:100%;margin-top:12px">בדוק עדכון</button>
+      <button class="btn danger" id="resetBtn" style="width:100%;margin-top:10px">איפוס מלא</button>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-tab="remote" class="on"><span class="ic">🔥</span>שלט</button>
+  <button data-tab="sched"><span class="ic">🕐</span>תזמונים</button>
+  <button data-tab="router"><span class="ic">📡</span>נתב</button>
+  <button data-tab="more"><span class="ic">⚙️</span>עוד</button>
+</nav>
+
+<div class="modal" id="modal"><div class="sheet">
+  <h2 id="mTitle"></h2><p id="mBody"></p>
+  <div id="mExtra"></div>
+  <button class="btn primary" id="mOk" style="width:100%;margin-top:14px">אישור</button>
+  <button class="btn" id="mCancel" style="width:100%;margin-top:9px">ביטול</button>
+</div></div>
+
+<div id="dim"><div><div class="clk" id="dimClk">--:--</div><div>לחיצה כפולה ליציאה</div></div></div>
+<div id="toast"></div>
+<script>
+"use strict";
+const B=window.AndroidBridge||null;
+const $=id=>document.getElementById(id);
+const VN="3.0.0"; let VC=1;
+const DAY_HE=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","שבת"];
+const DAY_FULL=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+let S=load();
+function defaults(){return{mode:"remote",number:"",trigOn:"BOILER_ON",trigOff:"BOILER_OFF",trigPing:"BOILER_PING",trigAck:"BOILER_OK",
+ autoReply:false,maxOnMin:120,schedules:[],checklist:{},lastAction:"",setupDone:false}}
+function load(){try{return Object.assign(defaults(),JSON.parse(localStorage.getItem("boilernode_v3")||"{}"))}catch(e){return defaults()}}
+function save(){localStorage.setItem("boilernode_v3",JSON.stringify(S));syncNative()}
+function syncNative(){
+  if(!B)return;
+  B.setConfig(JSON.stringify({number:S.number,trigOn:S.trigOn,trigOff:S.trigOff,trigPing:S.trigPing,trigAck:S.trigAck,
+    mode:S.mode,autoReply:S.autoReply,maxOnMin:S.maxOnMin}));
+  B.setSchedules(JSON.stringify(S.schedules));
+}
+let nativeState={},history=[],awaitingAck=0,curTab="remote",modalCb=null;
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),3200)}
+function showModal(title,body,okText,cb,extra){
+  $("mTitle").textContent=title;$("mBody").innerHTML=body;$("mOk").textContent=okText||"אישור";
+  $("mExtra").innerHTML=extra||"";modalCb=cb;$("modal").classList.add("on");
+}
+$("mOk").onclick=()=>{$("modal").classList.remove("on");if(modalCb)modalCb()};
+$("mCancel").onclick=()=>{$("modal").classList.remove("on");modalCb=null};
+
+/* ---------- permissions with explicit consent ---------- */
+const PERMS={
+ send:{title:"שליחת SMS מתוך האפליקציה",
+   body:"כדי שלא תצטרך לעבור לאפליקציית ההודעות, BoilerNode שולחת בעצמה SMS רגיל למספר שהגדרת — עם מילת הטריגר בלבד (למשל <b dir=ltr>BOILER_ON</b>).<br><br>• נשלח רק בלחיצה שלך, בתזמון שהגדרת, או מטיימר/ווידג׳ט.<br>• עלול לעלות לפי חבילת הסלולר שלך.<br>• שום הודעה אחרת לא נשלחת ולא נקראת.<br><br>באישור תופיע בקשת ההרשאה של אנדרואיד.",
+   ok:"אני מאשר — בקש הרשאה"},
+ receive:{title:"קבלת אישור מהנתב (אופציונלי)",
+   body:"האפליקציה תזהה רק SMS שמכיל את מילת האישור/הבדיקה שלך, כדי להציג ״הנתב חי ✓״ — ובמצב נתב, לענות אוטומטית לבדיקה אם הפעלת זאת.<br><br>הודעות אחרות לא נשמרות ולא מוצגות. אפשר לוותר — הכל עובד גם בלי זה, רק בלי אישור חוזר.",
+   ok:"אני מאשר — בקש הרשאה"},
+ notify:{title:"התראות",
+   body:"התראה כשפקודה נשלחה/נכשלה, כשמגיע אישור, וכשיש עדכון לאפליקציה — בלי לבזבז סוללה.",
+   ok:"אני מאשר — בקש הרשאה"}
+};
+function askPerm(name){
+  if(!B){toast("זמין באפליקציה בלבד");return}
+  const p=PERMS[name];
+  showModal(p.title,p.body,p.ok,()=>B.requestPerm(name));
+}
+window.__perm=(name,ok)=>{
+  toast(ok?"ההרשאה אושרה ✓":"ההרשאה לא אושרה — אפשר לנסות שוב ב״עוד״");
+  refreshNative();
+  if(ok&&name==="send"&&pendingSend){const a=pendingSend;pendingSend=null;doSend(a.action,a.source)}
+};
+
+/* ---------- sending ---------- */
+let pendingSend=null;
+function ensureReady(action,source){
+  if(!S.number||S.number.replace(/\D/g,"").length<7){
+    showModal("חסר מספר","הגדר קודם את מספר ה־"+(S.mode==="router"?"שלט":"A06 בבית")+" בלשונית ״עוד״.","פתח הגדרות",()=>switchTab("more"));
+    return false;
+  }
+  if(B&&!nativeState.sendSms){pendingSend={action,source};askPerm("send");return false}
+  return true;
+}
+function doSend(action,source){
+  if(!B){toast("שליחה זמינה באפליקציה בלבד");return}
+  if(!ensureReady(action,source))return;
+  $("orb").classList.add("sending");
+  const r=B.sendAction(action,source||"ידני");
+  setTimeout(()=>$("orb").classList.remove("sending"),900);
+  if(r&&r.indexOf("ok")===0){
+    S.lastAction=action;save();renderOrb();
+    if(action==="ping"){
+      awaitingAck=Date.now();
+      banner("warnb","📶 נשלחה בדיקה… ממתין לאישור מהנתב"+(nativeState.receiveSms?"":" (בלי הרשאת קבלה לא יוצג אישור)"));
+    } else toast(action==="on"?"🔥 נשלחה הדלקה":"❄️ נשלח כיבוי");
+  } else toast("השליחה נכשלה — ראה היסטוריה");
+  refreshNative();
+}
+function banner(cls,txt){const b=$("ackBanner");b.className="banner "+cls;b.textContent=txt}
+$("orb").onclick=()=>doSend(S.lastAction==="on"?"off":"on","ידני");
+$("btnOff").onclick=()=>doSend("off","ידני");
+$("btnPing").onclick=()=>doSend("ping","ידני");
+$("btnDial").onclick=()=>{if(S.number&&B)B.dial(S.number);else toast("לא הוגדר מספר")};
+function renderOrb(){
+  const on=S.lastAction==="on";
+  $("orb").classList.toggle("off",!on);
+  $("orbBig").textContent=on?"כבה דוד":"הדלק דוד";
+  $("orbSmall").textContent=on?"נשלחה הדלקה · לחץ לכיבוי":"SMS לנתב בבית";
+  $("maxOnTxt").textContent=S.maxOnMin;
+}
+
+/* ---------- timer ---------- */
+[30,45,60,90,120].forEach(m=>{
+  const c=document.createElement("button");c.className="chip";c.textContent=m+" דק׳";
+  c.onclick=()=>{
+    if(!ensureReady("on","טיימר"))return;
+    const r=B.startTimer(m);
+    if(r&&r.indexOf("ok")===0){S.lastAction="on";save();renderOrb();toast("🔥 דוד דולק ל־"+m+" דק׳, יכבה לבד")}
+    else toast("השליחה נכשלה");
+    refreshNative();
+  };
+  $("timerChips").appendChild(c);
+});
+$("timerOffNow").onclick=()=>{if(B){B.cancelTimer(true);S.lastAction="off";save();renderOrb();toast("❄️ נשלח כיבוי");refreshNative()}};
+$("timerCancel").onclick=()=>{if(B){B.cancelTimer(false);toast("הטיימר בוטל — לא נשלח כיבוי");refreshNative()}};
+
+/* ---------- schedules ---------- */
+let selDays=[0,1,2,3,4,5,6];
+const PRESETS=[["כל יום",[0,1,2,3,4,5,6]],["א׳–ה׳",[0,1,2,3,4]],["שישי",[5]],["מוצ״ש",[6]]];
+PRESETS.forEach(([name,days])=>{
+  const c=document.createElement("button");c.className="chip";c.textContent=name;
+  c.onclick=()=>{selDays=days.slice();renderDays()};
+  $("presetChips").appendChild(c);
+});
+function renderDays(){
+  $("dayBtns").innerHTML="";
+  DAY_HE.forEach((d,i)=>{
+    const b=document.createElement("button");b.textContent=d;
+    b.classList.toggle("on",selDays.includes(i));
+    b.onclick=()=>{selDays=selDays.includes(i)?selDays.filter(x=>x!==i):selDays.concat(i);renderDays()};
+    $("dayBtns").appendChild(b);
+  });
+}
+function daysTxt(days){
+  const s=days.slice().sort().join(",");
+  if(s==="0,1,2,3,4,5,6")return"כל יום";
+  if(s==="0,1,2,3,4")return"ראשון–חמישי";
+  if(s==="6")return"מוצאי שבת";
+  if(s==="5")return"שישי";
+  return days.slice().sort().map(d=>DAY_FULL[d]).join(", ");
+}
+function actTxt(a){return a==="on"?"🔥 הדלקה":a==="off"?"❄️ כיבוי":"📶 בדיקה"}
+function nextOcc(s,from){
+  if(!s.enabled)return 0;
+  const[h,m]=s.time.split(":").map(Number);
+  for(let add=0;add<9;add++){
+    const d=new Date(from);d.setDate(d.getDate()+add);d.setHours(h,m,0,0);
+    if(s.days.includes(d.getDay())&&d.getTime()>from+15000)return d.getTime();
+  }
+  return 0;
+}
+function renderSched(){
+  const el=$("schedList");
+  if(!S.schedules.length){el.innerHTML='<div class="mut">אין תזמונים עדיין — הוסף למטה, למשל מוצ״ש 19:30 הדלקה.</div>'}
+  else{
+    el.innerHTML="";
+    S.schedules.slice().sort((a,b)=>a.time.localeCompare(b.time)).forEach(s=>{
+      const row=document.createElement("div");row.className="sched";
+      const nx=nextOcc(s,Date.now());
+      row.innerHTML='<div class="time">'+s.time+'</div><div class="meta"><b></b><span>'+actTxt(s.action)+" · "+daysTxt(s.days)+
+        (nx?" · הבא: "+new Date(nx).toLocaleDateString("he-IL",{weekday:"short",day:"numeric",month:"numeric"}):"")+'</span></div>';
+      row.querySelector("b").textContent=s.label||"תזמון";
+      const sw=document.createElement("button");sw.className="sw"+(s.enabled?" on":"");
+      sw.onclick=()=>{s.enabled=!s.enabled;save();renderSched();renderNext()};
+      const del=document.createElement("button");del.className="del";del.textContent="🗑";
+      del.onclick=()=>{S.schedules=S.schedules.filter(x=>x.id!==s.id);save();renderSched();renderNext();toast("התזמון נמחק")};
+      row.appendChild(sw);row.appendChild(del);el.appendChild(row);
+    });
+  }
+  $("exactWarn").style.display=(B&&!nativeState.exactAlarm&&S.schedules.some(s=>s.enabled))?"block":"none";
+}
+function renderNext(){
+  let best=null;
+  S.schedules.forEach(s=>{const t=nextOcc(s,Date.now());if(t&&(!best||t<best.t))best={t,s}});
+  $("nextCard").style.display=best?"block":"none";
+  if(best){
+    const d=new Date(best.t),today=new Date();
+    const when=d.toDateString()===today.toDateString()?"היום":
+      d.toDateString()===new Date(Date.now()+864e5).toDateString()?"מחר":DAY_FULL[d.getDay()]+" "+d.toLocaleDateString("he-IL",{day:"numeric",month:"numeric"});
+    $("nextTxt").textContent=actTxt(best.s.action)+" · "+when+" "+best.s.time+(best.s.label?" · "+best.s.label:"");
+  }
+}
+$("sAdd").onclick=()=>{
+  if(!selDays.length){toast("בחר לפחות יום אחד");return}
+  if(!S.number){showModal("חסר מספר","תזמון שולח SMS למספר שהגדרת. הגדר מספר קודם ב״עוד״.","פתח הגדרות",()=>switchTab("more"));return}
+  S.schedules.push({id:"s"+Date.now(),label:$("sLabel").value.trim(),time:$("sTime").value||"19:30",
+    action:$("sAction").value,days:selDays.slice(),enabled:true});
+  $("sLabel").value="";save();renderSched();renderNext();
+  toast("התזמון נוסף ✓");
+  if(B&&!nativeState.sendSms)askPerm("send");
+};
+
+/* ---------- router ---------- */
+const CHECKS=[
+ ["band","נקודה חמה על <b>2.4GHz בלבד</b> (הגדרות ← חיבורים ← נתב אלחוטי ← הגדר ← מתקדם ← תדר)"],
+ ["never","כיבוי אוטומטי כשאין מכשירים: <b>לעולם לא</b>"],
+ ["ron","שגרת הדלקה: אם התקבל SMS עם <b dir=ltr>BOILER_ON</b> ← נקודה חמה: הפעל"],
+ ["roff","שגרת כיבוי: אם התקבל SMS עם <b dir=ltr>BOILER_OFF</b> ← נקודה חמה: כבה"],
+ ["batt","סוללה: האפליקציה ו־Semicom Smart על <b>ללא הגבלה</b>"],
+ ["protect","הגנת סוללה <b>80%</b> + מטען איטי קבוע (5–10W)"],
+ ["sim","קליטה סלולרית פעילה, לא מצב טיסה, לא חיסכון קיצוני"]
+];
+function renderChecks(){
+  const el=$("checkList");el.innerHTML="";
+  CHECKS.forEach(([id,txt])=>{
+    const d=document.createElement("div");d.className="check"+(S.checklist[id]?" done":"");
+    d.innerHTML='<div class="box">'+(S.checklist[id]?"✓":"")+'</div><div class="tx">'+txt+"</div>";
+    d.onclick=()=>{S.checklist[id]=!S.checklist[id];save();renderChecks()};
+    el.appendChild(d);
+  });
+}
+$("wakeBtn").onclick=()=>{
+  if(!B)return;
+  const on=!(nativeState.wakeOn);
+  B.wakeLock(on);toast(on?"שמירת ערנות הופעלה":"שמירת ערנות כובתה");refreshNative();
+};
+$("dimBtn").onclick=()=>{if(B)B.dim(true);$("dim").classList.add("on")};
+let lastTap=0;
+$("dim").onclick=()=>{const n=Date.now();if(n-lastTap<400){$("dim").classList.remove("on");if(B)B.dim(false)}lastTap=n};
+$("autoReplySw").onclick=()=>{
+  if(!S.autoReply){
+    showModal("מענה אוטומטי לבדיקה",
+      "במצב נתב, כשמגיע SMS בדיקה מהמספר שהגדרת (השלט), האפליקציה תחזיר לבד SMS אישור — כך השלט יודע שה־A06 חי.<br><br>צריך: מספר השלט מוגדר ב״עוד״, הרשאות שליחה וקבלה. לא עונה לאף מספר אחר.",
+      "הפעל",()=>{S.autoReply=true;save();renderRouter();
+        if(B&&!nativeState.receiveSms)askPerm("receive");
+        else if(B&&!nativeState.sendSms)askPerm("send")});
+  } else {S.autoReply=false;save();renderRouter()}
+};
+function renderRouter(){
+  $("autoReplySw").classList.toggle("on",!!S.autoReply);
+  const on=nativeState.wakeOn;
+  $("wakeBtn").textContent=on?"כבה שמירת ערנות":"הפעל שמירת ערנות";
+  $("wakeTxt").textContent=on&&nativeState.wakeStart?
+    "ערני כבר "+fmtDur(Date.now()-nativeState.wakeStart):"כבוי כרגע";
+}
+function fmtDur(ms){const m=Math.floor(ms/60000);return m<60?m+" דק׳":Math.floor(m/60)+" שע׳ "+(m%60)+" דק׳"}
+
+/* ---------- more / settings ---------- */
+function fillCfg(){
+  $("number").value=S.number;$("trigOn").value=S.trigOn;$("trigOff").value=S.trigOff;
+  $("trigPing").value=S.trigPing;$("trigAck").value=S.trigAck;$("maxOn").value=String(S.maxOnMin);
+  $("numberLabel").textContent=S.mode==="router"?"מספר השלט (המכשיר ששולח פקודות)":"מספר ה־A06 בבית";
+}
+$("saveCfg").onclick=()=>{
+  S.number=$("number").value.trim();
+  S.trigOn=$("trigOn").value.trim()||"BOILER_ON";S.trigOff=$("trigOff").value.trim()||"BOILER_OFF";
+  S.trigPing=$("trigPing").value.trim()||"BOILER_PING";S.trigAck=$("trigAck").value.trim()||"BOILER_OK";
+  S.maxOnMin=parseInt($("maxOn").value,10)||120;
+  save();renderOrb();renderStatus();toast("נשמר ✓");
+};
+function renderPerms(){
+  const rows=[
+   ["send","שליחת SMS","הלב של האפליקציה — שליחה מתוכה, בלי מעבר להודעות",nativeState.sendSms],
+   ["receive","קבלת אישור (אופציונלי)","זיהוי אישור מהנתב / מענה אוטומטי לבדיקה",nativeState.receiveSms],
+   ["notify","התראות","סטטוס שליחה, אישור ועדכוני אפליקציה",nativeState.notify]];
+  const el=$("permList");el.innerHTML="";
+  rows.forEach(([name,t,d,ok])=>{
+    const r=document.createElement("div");r.className="perm";
+    r.innerHTML='<div class="meta"><b>'+t+'</b><span>'+d+"</span></div>";
+    const b=document.createElement("button");b.className="btn"+(ok?" teal":" primary");
+    b.textContent=ok?"✓ מאושר":"אשר";
+    b.onclick=()=>{if(!ok)askPerm(name)};
+    r.appendChild(b);el.appendChild(r);
+  });
+}
+$("quickBtn").onclick=()=>{
+  if(B&&!nativeState.notify){askPerm("notify");return}
+  if(B)B.quickNotification();toast("ההתראה נוספה לשורת המשימות 🔔");
+};
+$("widgetBtn").onclick=()=>{toast(B&&B.requestPinWidget()?"אשר את הוספת הווידג׳ט":"הוסף ידנית: לחיצה ארוכה על מסך הבית ← ווידג׳טים ← BoilerNode")};
+$("clearHist").onclick=()=>{if(B)B.clearHistory();refreshNative();toast("ההיסטוריה נוקתה")};
+$("exportBtn").onclick=()=>{const t=JSON.stringify(S);if(B)B.copyText(t);toast("הגיבוי הועתק ✓")};
+$("shareBtn").onclick=()=>{if(B)B.shareText(JSON.stringify(S))};
+$("importBtn").onclick=()=>{
+  try{
+    const o=JSON.parse($("importTxt").value);
+    S=Object.assign(defaults(),o);save();fillCfg();renderAll();toast("הגיבוי יובא ✓");
+  }catch(e){toast("הגיבוי לא תקין")}
+};
+$("resetBtn").onclick=()=>showModal("איפוס מלא","כל ההגדרות, התזמונים וההיסטוריה יימחקו מהמכשיר הזה.","אפס הכל",()=>{
+  localStorage.removeItem("boilernode_v3");S=defaults();if(B){B.clearHistory()}save();fillCfg();renderAll();toast("אופס");
+});
+
+/* ---------- history / status ---------- */
+function histHtml(list){
+  if(!list.length)return '<div class="mut">עוד לא נשלח כלום</div>';
+  return list.map(h=>{
+    const d=new Date(h.t);
+    const cls=/✓|נמסר|התקבל/.test(h.status)?"ok":/נכשל|לא נשלח/.test(h.status)?"bad":"wait";
+    const act=h.action==="on"?"🔥 הדלקה":h.action==="off"?"❄️ כיבוי":h.action==="ping"?"📶 בדיקה":"✅ אישור";
+    return "<div><span class=t>"+d.toLocaleDateString("he-IL",{day:"numeric",month:"numeric"})+" "+
+      d.toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"})+"</span><span>"+act+
+      ' <span class=mut>'+esc(h.source||"")+'</span></span><span class="st '+cls+'">'+esc(h.status)+"</span></div>";
+  }).join("");
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function renderStatus(){
+  const p=$("statusPill");
+  if(!S.number){p.textContent="חסר מספר";p.className="pill warn"}
+  else if(B&&!nativeState.sendSms){p.textContent="חסרה הרשאת SMS";p.className="pill warn"}
+  else{p.textContent=S.mode==="router"?"נתב מוכן ✓":"מוכן ✓";p.className="pill ok"}
+  $("headSub").textContent=S.mode==="router"?"מצב נתב · Galaxy A06":"דוד חכם · בלי אינטרנט ביתי";
+}
+function refreshNative(){
+  if(!B)return;
+  try{nativeState=JSON.parse(B.getState()||"{}")}catch(e){}
+  try{history=JSON.parse(B.getHistory()||"[]")}catch(e){history=[]}
+  if(nativeState.versionCode)VC=nativeState.versionCode;
+  $("histMini").innerHTML=histHtml(history.slice(0,4));
+  $("histFull").innerHTML=histHtml(history.slice(0,40));
+  if(awaitingAck){
+    const ack=history.find(h=>h.action==="ack"&&h.t>=awaitingAck-2000);
+    if(ack){banner("okb","✅ אישור התקבל — הנתב בבית חי ועונה.");awaitingAck=0}
+    else if(Date.now()-awaitingAck>90000){banner("warnb","⏳ לא הגיע אישור תוך 90 שניות. בדוק קליטה ב־A06, או חייג אליו.");awaitingAck=0}
+  }
+  renderStatus();renderPerms();renderRouter();renderSched();
+  $("aboutTxt").textContent="BoilerNode גרסה "+(nativeState.versionName||VN)+" · שליחת SMS מתוך האפליקציה, תזמונים, טיימר בטיחות ומענה אוטומטי. ההדלקה בפועל: שגרות Samsung ב־A06.";
+}
+
+/* ---------- tabs / mode / back ---------- */
+function switchTab(tab){
+  curTab=tab;
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+  document.querySelectorAll("main section").forEach(s=>s.classList.toggle("on",s.id==="tab-"+tab));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+document.querySelectorAll("#modeSeg button").forEach(b=>b.onclick=()=>{
+  S.mode=b.dataset.mode;save();renderMode();
+  if(S.mode==="router")switchTab("router");else switchTab("remote");
+});
+function renderMode(){
+  document.querySelectorAll("#modeSeg button").forEach(b=>b.classList.toggle("on",b.dataset.mode===S.mode));
+  fillCfg();renderStatus();
+}
+window.__handleBack=()=>{
+  if($("dim").classList.contains("on")){$("dim").classList.remove("on");if(B)B.dim(false);return true}
+  if($("modal").classList.contains("on")){$("modal").classList.remove("on");return true}
+  if(curTab!=="remote"){switchTab("remote");return true}
+  return false;
+};
+let lastResume=0;
+window.__onAppResume=()=>{refreshNative();if(Date.now()-lastResume>3600000){lastResume=Date.now();checkUpdate(false)}};
+
+/* ---------- tick ---------- */
+setInterval(()=>{
+  const end=nativeState.timerEnd||0;
+  const show=end>Date.now();
+  $("timerCard").style.display=show?"block":"none";
+  if(show){
+    const s=Math.ceil((end-Date.now())/1000);
+    $("timerCount").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+    $("timerLabel").textContent=nativeState.timerLabel||"";
+  }
+  if($("dim").classList.contains("on"))
+    $("dimClk").textContent=new Date().toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"});
+},1000);
+setInterval(()=>{if(!document.hidden)refreshNative()},4000);
+
+/* ---------- update ---------- */
+let pendingUpdate=null;
+async function sha256(buf){const h=await crypto.subtle.digest("SHA-256",buf);
+  return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("")}
+async function checkUpdate(manual){
+  try{
+    const v=await(await fetch("https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/boilernode/version.json?t="+Date.now())).json();
+    if(v.versionCode>VC){
+      pendingUpdate=v;
+      showModal("יש עדכון זמין 🔥","גרסה "+v.versionName+"<br>"+esc(v.changelog||""),"עדכן עכשיו",doUpdate);
+    } else if(manual)toast("האפליקציה מעודכנת ✓");
+  }catch(e){if(manual)toast("לא ניתן לבדוק עדכון כרגע")}
+}
+async function doUpdate(){
+  if(!pendingUpdate||!B)return;
+  toast("מוריד עדכון…");
+  try{
+    let txt="";
+    const parts=pendingUpdate.apkBase64Parts||[pendingUpdate.apkBase64Url];
+    for(const u of parts)txt+=await(await fetch(u+"?t="+Date.now())).text();
+    txt=txt.replace(/\s/g,"");
+    const bin=atob(txt),bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    if(await sha256(bytes.buffer)!==pendingUpdate.sha256){toast("אימות העדכון נכשל");return}
+    B.beginApk("boilernode-app.apk");
+    for(let i=0;i<txt.length;i+=200000)B.appendApkChunk("boilernode-app.apk",txt.slice(i,i+200000));
+    if(!B.canInstall())B.openInstallSettings();
+    B.installSavedApk("boilernode-app.apk");
+  }catch(e){toast("העדכון נכשל, נסו שוב מאוחר יותר")}
+}
+$("updBtn").onclick=()=>checkUpdate(true);
+
+/* ---------- init ---------- */
+function renderAll(){renderMode();renderOrb();renderDays();renderSched();renderNext();renderChecks();renderRouter();refreshNative()}
+syncNative();fillCfg();renderAll();
+if(!S.setupDone){
+  showModal("ברוך הבא ל־BoilerNode 🔥",
+   "השלט שולח SMS מתוך האפליקציה ל־Galaxy A06 בבית, ושגרות Samsung שם מדליקות את הנקודה החמה (2.4GHz) למתג הדוד.<br><br>צעד ראשון: הגדר את מספר ה־A06 ב״עוד״, ואשר שליחת SMS. במכשיר שבבית בחר מצב ״נתב A06״ ועבור על הצ׳קליסט.",
+   "הבנתי — להגדרות",()=>{S.setupDone=true;save();switchTab("more")});
+  S.setupDone=true;save();
+}
+checkUpdate(false);
+</script>
+</body>
+</html>

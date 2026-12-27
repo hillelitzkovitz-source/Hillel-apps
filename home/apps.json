@@ -200,6 +200,17 @@
    "color": "#a97c2f",
    "moment": "shabbat",
    "desc": "שניים מקרא ואחד תרגום, טעמים ותיקון קוראים"
+  },
+  {
+   "id": "boilernode",
+   "name": "BoilerNode",
+   "pkg": "il.boilernode.app",
+   "folder": "boilernode",
+   "repo": "Hillel-Apps",
+   "icon": "🔥",
+   "color": "#e85d04",
+   "moment": "erev",
+   "desc": "דוד חכם בלי אינטרנט ביתי: SMS לנתב, תזמונים וטיימר"
   }
  ]
 }

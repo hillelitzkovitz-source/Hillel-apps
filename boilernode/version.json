@@ -1,0 +1,7 @@
+{
+ "versionCode": 1,
+ "versionName": "3.0.0",
+ "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/boilernode/boilernode-app.apk.b64",
+ "sha256": "d05dff8d9e770eeccb0b1c5fb750a71fb810aa4ce72bd78477c0af39b550044e",
+ "changelog": "BoilerNode חדש: שליחת SMS מתוך האפליקציה, תזמונים אוטומטיים, טיימר עם כיבוי בטיחות, בדיקת זמינות עם אישור חוזר, מצב נתב ל־A06, ווידג׳ט והתראה מהירה."
+}

@@ -1,11 +1,11 @@
 {
- "versionCode": 13,
- "versionName": "2.3.6",
- "changelog": "שיפור ממשק ותיקוני יציבות.",
+ "versionCode": 14,
+ "versionName": "2.3.7",
+ "changelog": "נוספה BoilerNode — דוד חכם בלי אינטרנט ביתי, עם זיהוי והפעלה מהבית.",
  "apkBase64Parts": [
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/home/bayit-app.apk.b64.part1",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/home/bayit-app.apk.b64.part2"
  ],
- "sha256": "530b30b2efba13cc92f27c6e471f5e2ec9a419f6607209c8689ef51cd4328fb4",
+ "sha256": "aac66495275e4e8c6dea7ba3486f772c6fb1028d550a819654d3c5772c3d0b7b",
  "mandatory": false
 }
