@@ -3,6 +3,7 @@
 # Requires: JDK 17 + Android SDK build-tools 34 + platform android-34
 # (installed under ~/workspace/tools by default; override with JAVA_HOME / ANDROID_HOME).
 set -euo pipefail
+KS_PASS="${KS_PASS:?set KS_PASS in the environment; never commit it}"
 cd "$(dirname "$0")"
 export JAVA_HOME="${JAVA_HOME:-$HOME/workspace/tools/jdk17}"
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/workspace/tools/android-sdk}"
