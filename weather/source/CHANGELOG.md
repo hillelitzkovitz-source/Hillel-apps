@@ -3,6 +3,9 @@
 חבילה (package): `il.shamayim.app`
 עדכונים: `weather/version.json` באותו מאגר; האפליקציה בודקת רק אותו.
 
+## 1.1.1 (versionCode 4) · il.shamayim.app · 2026-12-27
+שיפור ממשק ותיקוני יציבות.
+
 ## 1.1.0 (versionCode 3) — 2026-12-27
 
 - מודלים: נוספו 3 מודלים חינמיים דרך Open-Meteo — ECMWF AIFS (מודל הבינה המלאכותית החדש של ECMWF), JMA היפני ו־GEM הקנדי — סך הכול 8 מודלים (עם ECMWF IFS, ICON, UKMO, Météo-France, GFS), באותה בקשה אחת בלי להאט את הטעינה. ECMWF ENS לא נוסף: הוא דורש בקשת ensemble נפרדת וכבדה ומשכפל את ECMWF; BOM האוסטרלי נבדק ואין לו נתונים לישראל.

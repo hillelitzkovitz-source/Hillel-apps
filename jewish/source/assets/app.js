@@ -502,7 +502,7 @@ async function viewHome(){
   app.innerHTML=`
   <section class="hero"><div class="kicker">${esc(hebrewDate(now))}</div>
     <h1>מה לומדים ומתפללים היום?</h1>
-    <p>סידור בכל הנוסחים, תנ״ך, ש״ס בצורת הדף או בקריאה מודרנית, משניות, הלכה וזמני היום — מהיר, יפה, ועובד גם בלי אינטרנט אחרי טעינה ראשונה.</p>
+    
     <div class="hero-meta" id="heroMeta">
       <span class="pill">פרשה: <b id="parsha">טוען…</b></span>
       <span class="pill">דף יומי: <b>${dy?esc(dy.he)+' '+gematria(dy.daf):'—'}</b></span>
@@ -513,23 +513,23 @@ async function viewHome(){
     <a class="btn" href="#/synagogues">בית כנסת קרוב</a></div>
   </section>
   <div class="grid">
-    ${card('#/siddur','i-book','סידור','כל הנוסחים, העתקה והורדה, קריאה לא מקוונת')}
-    ${card('#/library/tanakh','i-book','תנ״ך','כל 24 הספרים, פרק אחר פרק')}
-    ${card('#/library/gemara','i-book','ש״ס וגמרא','צורת הדף הקלאסית או קריאה מודרנית')}
-    ${card('#/library/mishnah','i-book','משניות','שישה סדרים, פרק אחר פרק')}
-    ${card('#/library/halacha','i-book','הלכה','משנה ברורה, שולחן ערוך, בן איש חי ועוד')}
-    ${card('#/library/mussar','i-book','מוסר','מסילת ישרים, חובות הלבבות, שערי תשובה ועוד')}
-    ${card('#/zmanim','i-clock','זמני היום','כל השיטות והאופקים, לפי מיקום')}
-    ${card('#/synagogues','i-pin','בתי כנסת קרובים','לפי מיקום, עם Waze ו־Moovit')}
+    ${card('#/siddur','i-book','סידור','כל הנוסחים')}
+    ${card('#/library/tanakh','i-book','תנ״ך','24 ספרים')}
+    ${card('#/library/gemara','i-book','ש״ס וגמרא','צורת הדף')}
+    ${card('#/library/mishnah','i-book','משניות','שישה סדרים')}
+    ${card('#/library/halacha','i-book','הלכה','משנה ברורה ועוד')}
+    ${card('#/library/mussar','i-book','מוסר','מסילת ישרים ועוד')}
+    ${card('#/zmanim','i-clock','זמני היום','לפי מיקום')}
+    ${card('#/synagogues','i-pin','בתי כנסת קרובים','לפי מיקום')}
     ${card('#/calendar','i-cal','לוח עברי','חגים, מועדים וראשי חודשים')}
-    ${card('#/extras','i-star','כלים נוספים','מצפן ירושלים, תהילים יומי, יארצייט ועוד')}
-    ${card('#/about','i-dl','אודות ועדכונים','גרסה, בדיקת עדכון ושיתוף האפליקציה')}
+    ${card('#/extras','i-star','כלים נוספים','מצפן, תהילים, יארצייט')}
+    ${card('#/about','i-dl','אודות ועדכונים','גרסה ועדכון')}
   </div>
   <h2 class="section-title">זמני היום</h2>
   <div class="card">${z?`<table class="zman-table">${z.slice(0,8).map(x=>`<tr class="${next&&x.name===next.name?'next':''}"><td>${esc(x.name)}</td><td class="time">${fmtTime(x.time)}</td></tr>`).join('')}</table>
   <p class="muted small">מיקום: ${esc(DATA.cities[S.city]?DATA.cities[S.city][0]:'מותאם אישית')} · <a href="#/zmanim" style="color:var(--gold2)">כל הזמנים והשיטות</a></p>`:'<p>לא ניתן לחשב זמנים למיקום זה.</p>'}</div>
   <div id="recentBox"></div>
-  <p class="footer">טקסטים מספריא (Sefaria) וממקורות פתוחים, עם ציון מקור ורישיון בכל מסך.<br>מהדורות מוגנות בזכויות (שוטנשטיין, קהתי, ספרי הרב עובדיה ועוד) אינן מועתקות — הן מופיעות בקטלוג עם קישורים לגיטימיים ואפשרות ייבוא אישי.</p>`;
+  <p class="footer">מקורות פתוחים, עם ציון מקור ורישיון.</p>`;
   tickCountdown();
   const cal=await calendars(now);
   const par=(cal&&cal.calendar_items||[]).find(i=>(i.title&&i.title.he||'').includes('פרשת'));
@@ -3019,7 +3019,7 @@ window.clearCache=async()=>{if(window.caches){await caches.delete('otzrot-texts-
   toast('מטמון הטקסטים נוקה')};
 
 /* About / update / share */
-const APP_VERSION={name:'1.11.1',code:26};
+const APP_VERSION={name:'1.11.2',code:27};
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/version.json';
 let pendingUpdate=null;
 /* אבחון בדיקת עדכון: נשמר במכשיר ומוצג במסך האודות. */
@@ -3063,20 +3063,19 @@ function viewAbout(){
   const url=upd.url||DEFAULT_VERSION_URL;
   app.innerHTML=`<h1 class="section-title" style="margin-top:4px">אודות ועדכונים</h1>
   <div class="hero"><div class="kicker">אוצרות</div><h1 style="font-size:32px">גרסה ${APP_VERSION.name}</h1>
-   <p>קוד גרסה ${APP_VERSION.code} · סידור, תורה, הלכה, זמנים ובתי כנסת — חינם, בלי פרסומות, עובד גם לא מקוון.</p>
+   <p>קוד גרסה ${APP_VERSION.code}</p>
    <div class="toolbar"><button class="btn primary" onclick="shareApp()">שתף את האפליקציה</button>
    <button class="btn" onclick="exportData()">גיבוי לפני עדכון</button></div></div>
-  <h2 class="section-title">עדכונים אוטומטיים מ־GitHub</h2>
+  <h2 class="section-title">עדכונים</h2>
   <div class="card">
-   <p class="muted" style="margin-top:0">לא צריך להדביק כלום — כתובת העדכונים כבר מוגדרת. בהפעלה האפליקציה בודקת בשקט, ואם יש גרסה חדשה יופיע חלון ״יש עדכון זמין״. אפשר גם ללחוץ ״בדוק עדכון״ בכל רגע, והגרסה החדשה תורד, תאומת בחתימת SHA-256 ותיפתח להתקנה מעל הקיים, בלי למחוק נתונים. אנדרואיד יבקש את אישורך להתקנה, וייתכן שתתבקש לאשר פעם אחת ״התקנה מאפליקציה זו״.</p>
+   
    <div class="toolbar"><button class="btn primary" onclick="checkUpdate(true)">בדוק עדכון</button>
    <button class="btn" onclick="exportData()">גיבוי לפני עדכון</button></div>
    <div id="updOut"></div>
    <p class="muted small" id="updateDiag">${esc(updateDiagText())}</p>
    <label style="display:flex;gap:9px;align-items:center;margin:10px 0"><input type="checkbox" id="updAuto" ${upd.auto!==false?'checked':''} onchange="saveUpdateSettings()"> בדוק עדכון אוטומטית בהפעלה והצג חלון עדכון</label>
   </div>
-  <h2 class="section-title">שיתוף לחברים</h2>
-  <div class="notice">שולחים לחבר את קובץ ה־APK או את קישור ההורדה. אצלו: פותחים את הקובץ, מאשרים ״התקנה ממקור זה״ אם אנדרואיד מבקש, ומתקינים. עדכון עתידי מגיע מתוך האפליקציה בלחיצה אחת על ״בדוק עדכון״ — בלי למחוק, והנתונים נשמרים.</div>`;
+  `;
 }
 window.saveUpdateSettings=()=>{store.set('update',{url:DEFAULT_VERSION_URL,auto:$('#updAuto').checked});toast('הגדרת העדכון נשמרה')};
 window.resetUpdateUrl=()=>{store.set('update',{url:DEFAULT_VERSION_URL,auto:true});viewAbout()};

@@ -103,12 +103,12 @@ a{color:var(--rain)}
 <div class="wrap">
 <header>
   <div class="logo">🌦️</div>
-  <div><h1>שָׁמַיִם</h1><div class="sub">תחזית חכמה לכל הארץ · השוואת 8 מודלים</div></div>
+  <div><h1>שָׁמַיִם</h1><div class="sub">תחזית חכמה</div></div>
 </header>
 
 <div class="searchrow">
   <div class="searchbox">
-    <input type="search" id="q" placeholder="חיפוש עיר בעברית או באנגלית…" autocomplete="off">
+    <input type="search" id="q" placeholder="חיפוש עיר…" autocomplete="off">
     <div id="results"></div>
   </div>
   <button class="btn" id="gpsBtn" title="המיקום שלי">📍</button>
@@ -144,8 +144,8 @@ a{color:var(--rain)}
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const VC=3;
-const VN="1.1.0";
+const VC=4;
+const VN="1.1.1";
 let place=JSON.parse(localStorage.getItem("place")||"null")||{name:"פתח תקווה–גבעת שמואל",lat:32.084,lon:34.887};
 let favs=JSON.parse(localStorage.getItem("favs")||"[]");
 let D=null,M=null,AQ=null,updatedAt=null,pending=null,curTab="now";
@@ -445,7 +445,7 @@ function renderAll(stale){
     const pr=H.precipitation_probability[i+1]||0,p=H.precipitation[i+1]||0;
     html+='<div class="hour"><div class="t">'+(i===s?"עכשיו":hh(H.time[i])+(dayDiff(H.time[i])!==0?"<br><small>"+dayName(H.time[i])+"</small>":""))+'</div><div class="i">'+wmo(H.weather_code[i],H.is_day[i]).icon+'</div><div class="v">'+r0(H.temperature_2m[i])+'°</div><div class="r">'+(p>=0.1?"💧"+r1(p):pr>=20?pr+"%":"")+'</div></div>';
   }
-  html+='</div><canvas id="chart"></canvas><div class="small">קו כתום: טמפרטורה · עמודות כחולות: גשם מ״מ לשעה, 24 שעות קדימה</div></div>';
+  html+='</div><canvas id="chart"></canvas><div class="small">טמפרטורה · גשם מ״מ לשעה</div></div>';
 
   const aq=AQ&&AQ.current?AQ.current:null;
   const vis=H.visibility[s]!=null?H.visibility[s]/1000:null;
@@ -492,7 +492,7 @@ function renderTimeline(){
   const H=D.hourly,s=nowIdx();
   let html='<div class="card"><h2>🕐 מה יקרה בפועל · שעה־שעה</h2>';
   html+='<p class="summary">🌧️ '+rainSentence()+'</p>';
-  html+='<div class="small">ביטחון = כמה המודלים מסכימים באותה שעה. פירוט בלשונית מודלים.</div>';
+  html+='';
   for(let i=s;i<Math.min(s+24,H.time.length);i++){
     const mh=modelHour(i),adv=advice(i);
     html+='<div class="tlrow"><div class="tltime">'+(i===s?"עכשיו":hh(H.time[i])+(dayDiff(H.time[i])!==0?"<small>"+dayName(H.time[i])+"</small>":""))+'</div>'+
@@ -508,7 +508,7 @@ function renderTimeline(){
 function renderDays(){
   const dy=D.daily;
   const allMin=Math.min(...dy.temperature_2m_min),allMax=Math.max(...dy.temperature_2m_max),span=Math.max(1,allMax-allMin);
-  let html='<div class="card"><h2>📅 תחזית ל־14 יום · '+esc(place.name)+'</h2><div class="small">לחצו על יום לפירוט. מעבר ל־7 ימים התחזית פחות ודאית.</div>';
+  let html='<div class="card"><h2>📅 תחזית ל־14 יום · '+esc(place.name)+'</h2><div class="small">מעבר ל־7 ימים פחות ודאי.</div>';
   for(let i=0;i<dy.time.length;i++){
     const left=((dy.temperature_2m_min[i]-allMin)/span*100),width=Math.max(4,(dy.temperature_2m_max[i]-dy.temperature_2m_min[i])/span*100);
     const pr=dy.precipitation_probability_max[i]||0,ps=dy.precipitation_sum[i]||0;

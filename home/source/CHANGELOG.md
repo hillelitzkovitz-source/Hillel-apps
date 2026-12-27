@@ -1,5 +1,8 @@
 # בית — תיעוד גרסאות
 
+## 2.3.6 (versionCode 13) · il.bayit.app · 2026-12-27
+שיפור ממשק ותיקוני יציבות.
+
 ## 2.3.5 (versionCode 12) — 2026-12-27
 נוספה שניים מקרא (il.shnayimmikra.app) למרשם/queries/fallback; תוקן מבקר (il.tarshomet.app) שהיה חסר ב-queries וב-fallback. בדיקת התאמה מכנית: registry=queries=fallback=18.
 

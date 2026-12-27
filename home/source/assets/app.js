@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const Bridge=window.AndroidBridge||null;
-const APP_VERSION='2.3.5', APP_VERSION_CODE=12;
+const APP_VERSION='2.3.6', APP_VERSION_CODE=13;
 const GH='https://raw.githubusercontent.com/hillelitzkovitz-source/';
 const VERSION_URL=GH+'Hillel-Apps/main/home/version.json';
 const REGISTRY_URL=GH+'Hillel-Apps/main/home/apps.json';
@@ -391,9 +391,9 @@ function viewHome(){
 
   h+='<button class="scanHero" onclick="go(\'scan\')"><span class="scanHeroIc">📷</span>'+
     '<span class="grow"><span class="scanHeroT">סרוק מוצר אחד, קבל הכל</span>'+
-    '<span class="scanHeroD">כשרות · ערכים תזונתיים · איפה הכי זול קרוב · רעיון בישול</span></span>'+
+    '<span class="scanHeroD">כשרות · מחיר · תזונה</span></span>'+
     '<span class="chev" style="color:#fff">‹</span></button>';
-  h+='<div class="secTitle"><h2>הרגעים של היום</h2><span>לחיצה פותחת</span></div><div class="moments">';
+  h+='<div class="secTitle"><h2>הרגעים של היום</h2></div><div class="moments">';
   for(const m of MOMENTS){
     const apps=momentApps(m.id);
     const names=m.id==='shabbat'?'זמנים · קניות · הכנות':apps.map(a=>a.name).join(' · ');
@@ -409,7 +409,7 @@ function viewHome(){
     const cls=r.time<=now?'past':(nz&&r.name===nz.name&&!nz.tomorrow?'now':'');
     h+='<div class="zcell '+cls+'"><div class="zn">'+esc(r.name)+'</div><div class="zt">'+fmtT(r.time)+'</div></div>';
   }
-  h+='</div><p class="note" style="margin:12px 2px 0">מחושב במכשיר, בלי אינטרנט. הדלקת נרות '+candleMin()+' דקות לפני שקיעה. לזמנים מלאים ובתי כנסת פתח את אוצרות.</p></div>';
+  h+='</div><p class="note" style="margin:12px 2px 0">הדלקת נרות '+candleMin()+' דק׳ לפני שקיעה.</p></div>';
 
   h+='<div class="secTitle"><h2>בבית היום</h2></div><div class="card">'+
     '<button class="appRow" onclick="go(\'tasks\')"><span class="badge" style="background:#4d7c4f">✅</span>'+
@@ -432,7 +432,7 @@ function openMoment(id){
   if(id==='shabbat'){go('shabbat');return}
   const m=MOMENTS.find(x=>x.id===id);
   const apps=momentApps(id);
-  let h='<h2>'+m.icon+' '+m.title+'</h2><p class="note">'+esc(m.desc)+'. לחיצה פותחת את האפליקציה.</p><div style="margin-top:8px">';
+  let h='<h2>'+m.icon+' '+m.title+'</h2><p class="note">'+esc(m.desc)+'</p><div style="margin-top:8px">';
   for(const a of apps)h+=appRowHTML(a);
   if(id==='super')h+='<button class="appRow" onclick="closeModal();go(\'shopping\')"><span class="badge" style="background:#256b4c">🛒</span><span class="grow"><span class="an">רשימת הקניות של הבית</span><span class="ad" style="display:block">מה שצריך לקנות, כאן בבית</span></span><span class="chev">‹</span></button>';
   if(id==='avoda')h+='<button class="appRow" onclick="closeModal();go(\'tasks\')"><span class="badge" style="background:#33415e">✅</span><span class="grow"><span class="an">משימות ותזכורות</span><span class="ad" style="display:block">היום שלך, מסודר</span></span><span class="chev">‹</span></button>';
@@ -604,7 +604,7 @@ function viewUpdates(){
   let h='<div class="secTitle" style="margin-top:4px"><h2>⬆️ כל האפליקציות</h2><span>'+
     APPS.length+' אפליקציות בבית</span></div>'+
     '<div class="card"><p style="margin:0 0 6px"><b>בדיקת עדכונים מרוכזת</b></p>'+
-    '<p class="note" style="margin:0 0 14px">בודק כל אפליקציה מול הגרסה האחרונה שלה, כולל אפליקציות חדשות שנוספו למרשם. '+
+    '<p class="note" style="margin:0 0 14px">'+
     (S.lastUpdateCheck?'בדיקה אחרונה: '+new Date(S.lastUpdateCheck).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})+'.':'')+'</p>'+
     '<button class="btn" style="width:100%" onclick="checkAllUpdates()" '+(updateBusy?'disabled':'')+'>'+
     (updateBusy?'בודק…':'בדוק את כל האפליקציות')+'</button>'+
@@ -623,7 +623,7 @@ function viewUpdates(){
       h+='<div class="row" style="margin:2px 0 12px"><button class="btn small" onclick="installApp(\''+a.id+'\')">'+
         (r.state==='upd'?'עדכן את '+esc(a.name):'התקן את '+esc(a.name))+'</button></div>';
   }
-  h+='</div><p class="note">אפליקציה חדשה שנוספת למרשם תופיע כאן ובכרטיסי הרגעים אוטומטית, בלי לעדכן את הבית.</p>';
+  h+='</div>';
   return h;
 }
 async function checkAllUpdates(){
@@ -652,9 +652,9 @@ async function checkAllUpdates(){
 function viewSettings(){
   const themeBtn=(id,label)=>'<button class="'+(S.theme===id?'on':'')+'" onclick="setTheme(\''+id+'\')">'+label+'</button>';
   return '<div class="secTitle" style="margin-top:4px"><h2>⚙️ הגדרות הבית</h2></div><div class="card">'+
-    '<div class="setRow"><label>שם<span class="hint">איך הבית יברך אותך</span></label>'+
+    '<div class="setRow"><label>שם</label>'+
     '<input type="text" value="'+esc(S.name)+'" onchange="S.name=this.value.trim()||\'הלל\';save();toast(\'נשמר ✓\')"></div>'+
-    '<div class="setRow"><label>עיר לזמנים<span class="hint">הזמנים מחושבים לפי העיר הזו</span></label>'+
+    '<div class="setRow"><label>עיר לזמנים</label>'+
     '<select onchange="S.city=+this.value;S.candleMin=null;save();render()">'+
     CITIES.map((c,i)=>'<option value="'+i+'"'+(S.city===i?' selected':'')+'>'+esc(c.name)+'</option>').join('')+
     '</select></div>'+
@@ -666,13 +666,13 @@ function viewSettings(){
     themeBtn('auto','אוטומטי')+themeBtn('light','בהיר')+themeBtn('dark','כהה')+'</div></div>'+
     '</div>'+
     '<div class="secTitle"><h2>גיבוי</h2></div><div class="card">'+
-    '<p class="note" style="margin-top:0">קניות, משימות, תזכורות, פתק והגדרות נשמרים על המכשיר בלבד.</p>'+
+    '<p class="note" style="margin-top:0">נשמר על המכשיר בלבד.</p>'+
     '<div class="row"><button class="btn ghost" onclick="exportBackup()">ייצא גיבוי</button>'+
     '<button class="btn ghost" onclick="document.getElementById(\'impFile\').click()">שחזר מגיבוי</button></div>'+
     '<input type="file" id="impFile" accept=".json,application/json" class="hidden" onchange="importBackup(this)"></div>'+
     '<div class="secTitle"><h2>על הבית</h2></div><div class="card">'+
     '<p class="note" style="margin-top:0">בית · גרסה '+APP_VERSION+'<br>'+
-    'מסך בית אחד לכל האפליקציות. אפליקציות חדשות מתווספות אוטומטית מהמרשם, בלי עדכון של הבית.</p>'+
+    '</p>'+
     '<div class="row"><button class="btn ghost" onclick="checkUpdate(true)">בדוק עדכון לבית</button></div>'+
     '<p class="note" id="updateStatus" style="margin:10px 2px 0"></p></div>';
 }
@@ -792,7 +792,7 @@ function priceStatusHTML(){
 function viewScan(){
   ensurePrices();
   if(window.BayitScan)BayitScan.loadIlIndex();
-  let h='<div class="secTitle" style="margin-top:4px"><h2>📷 מרכז הסריקה</h2><span>אחד בשביל כולם</span></div>';
+  let h='<div class="secTitle" style="margin-top:4px"><h2>📷 מרכז הסריקה</h2></div>';
   h+='<div class="card scanCard">'+
     '<button class="scanBig" onclick="startScan()"><span style="font-size:44px">📷</span>'+
     '<span>סרוק ברקוד</span><small>כשרות · תזונה · מחיר · בישול</small></button>'+
@@ -816,9 +816,6 @@ function viewScan(){
     h+='<div class="secTitle"><h2>נסרק לאחרונה</h2></div><div class="card">'+
       S.scanHistory.slice(0,12).map(f=>histRowHTML(f)).join('')+'</div>';
   }
-  h+='<p class="note" style="margin:4px 6px">אותם מנועים כמו בפולס, חותם ושווה, בתוך הבית. '+
-    'אנדרואיד לא מאפשר לקרוא נתונים פרטיים מאפליקציה אחרת, אז הסטנדרטים וההיסטוריה כאן הם של הבית; '+
-    'לחיצה על ״פתח ב…״ מעבירה את הברקוד לאפליקציה המתאימה.</p>';
   return h;
 }
 function histRowHTML(f){
@@ -831,7 +828,7 @@ function histRowHTML(f){
 }
 function scanResultsHTML(){
   if(!scanResults.length)return '<div class="card">לא נמצא מוצר בשם הזה. נסה מילה אחת מהשם, או סרוק את הברקוד.</div>';
-  return '<div class="secTitle"><h2>תוצאות</h2><span>לחיצה פותחת כרטיס מלא</span></div><div class="card">'+
+  return '<div class="secTitle"><h2>תוצאות</h2></div><div class="card">'+
     scanResults.map(f=>histRowHTML(f)).join('')+'</div>';
 }
 function startScan(){
