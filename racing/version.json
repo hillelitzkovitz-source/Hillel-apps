@@ -1,7 +1,7 @@
 {
- "versionCode": 12,
- "versionName": "5.2.2",
- "changelog": "דריפט 5.2.2: התראת עדכון בשורת המשימות גם בלי לפתוח את האפליקציה — בדיקה חסכונית בסוללה פעם בכמה שעות, פעם אחת לכל גרסה.",
+ "versionCode": 13,
+ "versionName": "5.2.3",
+ "changelog": "שיפור ממשק ותיקוני יציבות.",
  "apkBase64Parts": [
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part01",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part02",
@@ -13,6 +13,6 @@
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part08",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part09"
  ],
- "sha256": "18fe3ce8243de26a3473e1738badceecc8e043cdc9a9b2ec4074f8a5ef7b4ffa",
+ "sha256": "f6b827a15a07be46b92abb389fc7f9f6f1b98662e542d3d476ab68f98a2922ba",
  "mandatory": false
 }
