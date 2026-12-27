@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='1.2.3',APP_VERSION_CODE=12;
+const APP_VERSION='1.2.4',APP_VERSION_CODE=13;
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/avira/version.json';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -130,6 +130,8 @@ function renderHome(){
  '<div class="hero-txt"><h1>אווירא · צפת</h1><p>'+esc(RESTAURANT.tagline)+'</p></div></div>'+
  '<div class="badges"><span class="badge">🕎 <b>בד״צ צפת</b></span><span class="badge">🍕 טאבון אבן מסורתי</span>'+
  '<span class="badge">⏳ תפיחה 24–48 שעות</span></div>'+
+ '<div class="savta"><img src="img/atmosphere.jpg" alt="המרפסת של סבתא"><div><h3>המרפסת של סבתא</h3>'+
+ '<p>קפה ותה חינם, להרגיש בבית.<br><span class="quote">״אף אחד לא זר״</span> — סבתא אסתר</p></div></div>'+
  '<div class="row"><button class="btn tomato" onclick="go(\'menu\')">להזמנה מהתפריט</button>'+
  '<button class="btn green" onclick="go(\'cart\')">🧾 שתף הזמנה</button></div>'+
  '<div class="row" style="margin-top:10px"><button class="btn ghost" onclick="callRestaurant()">☎ התקשרו '+RESTAURANT.phone+'</button></div>'+
