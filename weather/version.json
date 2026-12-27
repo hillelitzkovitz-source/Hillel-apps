@@ -1,8 +1,8 @@
 {
- "versionCode": 5,
- "versionName": "1.1.2",
+ "versionCode": 6,
+ "versionName": "1.2.0",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/weather/shamayim-app.apk.b64",
- "sha256": "cae8f4d27f599def560147a1c6cc8439f957e38645938156b91e88359513c84f",
+ "sha256": "3eb14be7b2483aa882982c8b5e0a627be86305c35b5b05c3f17f42b73faeb294",
  "mandatory": false,
- "changelog": "נוסף כפתור ״שתף את האפליקציה״: שיתוף קובץ ההתקנה בלחיצה אחת."
+ "changelog": "שיפור ממשק ותיקוני יציבות."
 }
