@@ -138,6 +138,38 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void openUrl(String url) {
             try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch(Exception ignored){}
         }
+        // POST to whitelisted open-data hosts that send no CORS headers
+        // (Overpass), so address interpolation can read street geometry and
+        // known house numbers. Result returns via window.__httpResult(id, ok, body).
+        @JavascriptInterface public void httpPost(String url, String body, String cbId) {
+            new Thread(() -> {
+                boolean ok = false; String out = "";
+                try {
+                    java.net.URL u = new java.net.URL(url);
+                    String host = u.getHost();
+                    if (!"overpass-api.de".equals(host) && !"overpass.kumi.systems".equals(host))
+                        throw new Exception("host not allowed");
+                    java.net.HttpURLConnection c = (java.net.HttpURLConnection) u.openConnection();
+                    c.setRequestMethod("POST");
+                    c.setConnectTimeout(8000); c.setReadTimeout(20000);
+                    c.setDoOutput(true);
+                    c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
+                    c.setRequestProperty("User-Agent", "MaslulApp/1.2 (transit address search)");
+                    try (OutputStream os = c.getOutputStream()) {
+                        os.write((body == null ? "" : body).getBytes("UTF-8"));
+                    }
+                    int code = c.getResponseCode();
+                    InputStream in = code >= 200 && code < 300 ? c.getInputStream() : c.getErrorStream();
+                    StringBuilder sb = new StringBuilder();
+                    if (in != null) try (BufferedReader r = new BufferedReader(new InputStreamReader(in, "UTF-8"))) {
+                        char[] buf = new char[8192]; int n;
+                        while ((n = r.read(buf)) > 0) { sb.append(buf, 0, n); if (sb.length() > 4000000) break; }
+                    }
+                    out = sb.toString(); ok = code >= 200 && code < 300;
+                } catch (Exception e) { out = String.valueOf(e.getMessage()); }
+                js("window.__httpResult&&__httpResult(" + q(cbId) + "," + ok + "," + q(out) + ")");
+            }).start();
+        }
         
         @JavascriptInterface public void shareApk() { ApkShare.share(MainActivity.this); }
         @JavascriptInterface public void requestLocation() { runOnUiThread(() -> startLocation()); }
