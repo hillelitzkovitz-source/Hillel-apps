@@ -1,13 +1,13 @@
 {
- "versionCode": 5,
- "versionName": "1.2.1",
- "changelog": "שיפור ממשק ותיקוני יציבות.",
+ "versionCode": 6,
+ "versionName": "1.2.2",
+ "changelog": "חיפוש כתובת מדויק עם מספר בית.",
  "apkBase64Parts": [
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/maslul-app.apk.b64.part1",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/maslul-app.apk.b64.part2",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/maslul-app.apk.b64.part3",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/maslul-app.apk.b64.part4"
  ],
- "sha256": "2ee10c5c65a918056d6d741d1ef2865584497440d99e81c9f600f043ee947815",
+ "sha256": "2443ec360c1f20db776a666a2081e65af8e0d6321d0ef55047f6cdf66a1b4058",
  "mandatory": false
 }
