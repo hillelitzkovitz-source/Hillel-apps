@@ -48,7 +48,28 @@ details.opt>summary::-webkit-details-marker{display:none}
 .jtitle{font-weight:900;font-size:16px;line-height:1.45}
 .jsub{opacity:.82;font-size:13px;line-height:1.5}
 .same{background:#14532d55;border:1px solid #4ade8066;color:#bbf7d0;border-radius:12px;padding:8px 12px;font-weight:800;margin:6px 0}
-.diff{background:#78350f55;border:1px solid #fbbf2466;color:#fde68a;border-radius:12px;padding:8px 12px;font-weight:800;margin:6px 0}</style></head><body>
+.diff{background:#78350f55;border:1px solid #fbbf2466;color:#fde68a;border-radius:12px;padding:8px 12px;font-weight:800;margin:6px 0}body{font-size:14px;line-height:1.45}header{padding:11px 14px}h1{font-size:24px}.sub{font-size:12px}
+#gpsStatus{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45;overflow-wrap:anywhere}
+main{padding:10px 10px 86px}.card{border-radius:18px;padding:13px;margin:9px 0}
+label{font-size:12px}input,select{padding:11px 12px;border-radius:12px;font-size:15px;margin:4px 0 8px}
+button{border-radius:12px;padding:10px 12px;font-size:14px;min-height:42px}
+nav button{padding:8px 2px;font-size:12px}
+.sug div{padding:9px 11px;line-height:1.45;overflow-wrap:anywhere;white-space:normal}
+.badge{font-size:11px;padding:2px 8px}.line{min-width:34px;padding:3px 7px;border-radius:8px}
+.itin{border-radius:18px;padding:12px;margin:9px 0;background:linear-gradient(165deg,#0d3350,#071c2c 70%);border-color:#2dd4bf3d}
+.big{font-size:18px}.muted{font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.card,.itin,.jtitle,.jsub,.psum,summary,.dep,.vehcard{overflow-wrap:anywhere;white-space:normal}
+.hero{border:1px solid #fbbf2470;background:linear-gradient(165deg,#103a56,#081f33 65%);box-shadow:0 16px 38px #0009,0 0 24px #f59e0b14}
+.leave{font-size:16px;padding:8px 10px;border-radius:12px}
+.tline{margin:10px 0 4px}.seg{border-radius:10px;padding:6px 3px;font-size:12px;min-width:44px}.seg small{font-size:10px}
+.jicon{width:34px;height:34px;font-size:16px}.jbody{margin-right:-19px;padding-right:29px;padding-bottom:12px}
+.jtitle{font-size:14.5px;line-height:1.45}.jsub{font-size:12px;line-height:1.55}
+.same,.diff{padding:6px 10px;border-radius:10px}
+details.opt>summary{border-radius:16px;padding:11px 12px;margin:8px 0;line-height:1.5}
+.psum{line-height:1.5}.reshead{font-size:12px;margin:10px 4px 2px}
+.chip{padding:5px 10px;font-size:13px}summary{padding:8px 4px}
+.legbtns button{min-width:88px}
+</style></head><body>
 <header><h1>המסלול המהיר</h1><div class="sub">תכנון חכם · זמן אמת · בלי פרסומות</div><div id="gpsStatus" class="sub">📍 מזהה מיקום…</div></header>
 <main>
 <section id="tab-plan">
@@ -76,15 +97,12 @@ details.opt>summary::-webkit-details-marker{display:none}
 <section id="tab-more" hidden>
  <div class="card"><div class="big">מועדפים והגדרות</div><div id="favOut"></div>
  <p><button class="sec" onclick="savePlace('home')">שמור מוצא כבית</button> <button class="sec" onclick="savePlace('work')">שמור יעד כעבודה</button></p>
- <div class="big" style="font-size:18px">בית / עבודה ידנית — גם רחוב חדש</div>
- <p class="muted">אם הכתובת לא נמצאת בחיפוש (רחוב חדש), כתוב אותה ידנית ושים סיכה על המפה. נשמר במכשיר, והניווט בהליכה עובד ממנה ואליה.</p>
- <label>שם / כתובת ידנית</label><input id="manualName" placeholder="למשל: רחוב חדש 5, פתח תקווה">
- <div class="row"><button class="sec" onclick="openPin('home')">📍 סיכה לבית</button><button class="sec" onclick="openPin('work')">📍 סיכה לעבודה</button></div>
+ <p class="muted">לחיפוש כתובת מדויקת עם מספר בית הקלד אותה במסך התכנון ובחר מהרשימה, ואז שמור כבית או כעבודה.</p>
  <div id="savedPlaces" class="muted" style="margin-top:8px"></div>
  <p><button onclick="shareApp()">שתף את האפליקציה</button> <button class="ghost" onclick="checkUpdate(true)">בדוק עדכון</button></p>
- <div class="muted" id="upd">גרסה 1.2.2</div></div>
+ <div class="muted" id="upd">גרסה 1.2.3</div></div>
  <div class="card"><div class="big" style="font-size:18px">🚗 עדכוני תנועה רשמיים</div><p class="muted">חסימות ועומסים בכבישים הבין־עירוניים — נתיבי ישראל. אין מקור פתוח לקריאה בתוך האפליקציה, לכן זה נפתח באתר הרשמי.</p><div class="row"><button class="sec" onclick="openOfficial('http://iroads.co.il')">אתר נתיבי ישראל</button><button class="ghost" onclick="openOfficial('tel:*2120')">מוקד ‎*2120</button></div></div>
- <div class="card"><b>מקורות</b><p class="muted">לוחות ומיקומי אוטובוסים: משרד התחבורה, מקור פתוח. ליד כל אוטובוס כתוב לפני כמה דקות דווח. שעות היציאה מתוכננות.</p><div id="diag" class="muted"></div><p><button class="ghost" onclick="copyDiag()">העתק אבחון</button></p></div>
+ <div class="card"><b>מקורות</b><p class="muted">כתובות מדויקות: GovMap, המרכז למיפוי ישראל. לוחות ומיקומי אוטובוסים: משרד התחבורה, מקור פתוח. ליד כל אוטובוס כתוב לפני כמה דקות דווח. שעות היציאה מתוכננות.</p><div id="diag" class="muted"></div><p><button class="ghost" onclick="copyDiag()">העתק אבחון</button></p></div>
 </section>
 </main>
 <nav><button id="n-plan" class="on" onclick="tab('plan')">🧭<br>תכנון</button><button id="n-near" onclick="tab('near')">🚏<br>קרוב אליי</button><button id="n-line" onclick="tab('line')">🛰️<br>קו חי</button><button id="n-more" onclick="tab('more')">⭐<br>עוד</button></nav>
@@ -98,31 +116,25 @@ details.opt>summary::-webkit-details-marker{display:none}
 <div id="walkSteps"></div><div id="streetStrip"></div><div id="photoOut"></div>
 <div class="muted">המסלול והמפה ממפה פתוחה. תמונת הרחוב נפתחת בגוגל מפות.</div>
 </div></div>
-<div class="modal" id="pinModal"><div class="box" style="margin:4vh 10px;max-height:92vh;overflow:auto">
-<div class="row"><div class="big" id="pinTitle">שים סיכה</div><button class="ghost shrink" onclick="closePin()">✕</button></div>
-<p class="muted" id="pinNote">הקש על המפה בדיוק במקום הבית. אפשר לגרור להזיז את המפה, כפתורי +/− לזום.</p>
-<canvas class="map" id="pinMap" style="height:380px;touch-action:none"></canvas>
-<div class="row" style="margin-top:8px"><button class="ghost" onclick="pinZoom(1)">＋</button><button class="ghost" onclick="pinZoom(-1)">－</button><button class="sec" onclick="pinAtGps()">📍 למקום שלי</button></div>
-<div id="pinInfo" class="muted" style="margin:8px 0"></div>
-<button style="width:100%" onclick="savePin()">שמור</button>
-</div></div>
 <div class="modal" id="modal"><div class="box"><div class="big">יש עדכון זמין</div><p id="updText"></p><div class="row"><button onclick="doUpdate()">עדכן עכשיו</button><button class="ghost" onclick="laterUpdate()">אחר כך</button></div></div></div>
 <script src="planner.js"></script><script src="raptor.js"></script><script src="addr.js"></script>
 <script>
-const $=id=>document.getElementById(id), STRIDE='https://open-bus-stride-api.hasadna.org.il', VC=6;
+const $=id=>document.getElementById(id), STRIDE='https://open-bus-stride-api.hasadna.org.il', VC=7;
 let STOPS=[], places={from:null,to:null}, gps=null, gpsTarget=null, pending=null, lastItins=[];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
 function hasHeb(s){return /[\u0590-\u05FF]/.test(String(s||''))}
 function heName(s){let parts=String(s||'').split(',').map(x=>x.trim()).filter(x=>hasHeb(x));return parts.slice(0,3).join(', ')}
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function tab(t){['plan','near','line','more'].forEach(x=>{$('tab-'+x).hidden=x!==t;$('n-'+x).classList.toggle('on',x===t)});if(t==='more'){renderFav();renderSaved()}}
-window.__handleBack=()=>{if($('pinModal').style.display==='block'){closePin();return true}if($('walkModal').style.display==='block'){closeWalk();return true}if($('modal').style.display==='block'){$('modal').style.display='none';return true}if(!$('tab-plan').hidden)return false;tab('plan');return true};
+window.__handleBack=()=>{if($('walkModal').style.display==='block'){closeWalk();return true}if($('modal').style.display==='block'){$('modal').style.display='none';return true}if(!$('tab-plan').hidden)return false;tab('plan');return true};
 function hav(a,b,c,d){let R=6371000,p=Math.PI/180,x=(c-a)*p,y=(d-b)*p,h=Math.sin(x/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 function fmtT(d){return new Date(d).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jerusalem'})}
 function dateIL(d){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem'}).format(d)}
 function mins(a,b){return Math.round((new Date(b)-new Date(a))/60000)}
 async function jget(url,timeoutMs){let c=new AbortController();let t=setTimeout(()=>c.abort(),timeoutMs||9000);
  try{let r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+async function jpost(url,obj,timeoutMs){let c=new AbortController();let t=setTimeout(()=>c.abort(),timeoutMs||8000);
+ try{let r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj),signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
 function stride(path,q){return jget(STRIDE+path+'?'+new URLSearchParams(q))}
 async function loadStops(){try{let d=await jget('stops.json');STOPS=d.stops.map(s=>({code:s[0],lat:s[1],lon:s[2],name:s[3],city:s[4]}));$('diag').textContent='תחנות במאגר: '+STOPS.length.toLocaleString('he-IL')+' · צילום '+d.date}catch(e){}}
 function nearStops(p,radius,limit=10){return STOPS.map(s=>({...s,dist:hav(p.lat,p.lon,s.lat,s.lon)})).filter(s=>s.dist<=radius).sort((a,b)=>a.dist-b.dist).slice(0,limit)}
@@ -132,7 +144,7 @@ function renderSug(which,items,loading){
  sugData[which]=items;
  $(which+'Sug').innerHTML=items.map((p,i)=>`<div role="button" onclick="pickIdx('${which}',${i})">${p.code?'🚏':'📍'} ${esc(p.label||p.name)}${p.code?` <small>תחנה ${p.code}</small>`:''}${p.note?` <small>${esc(p.note)}</small>`:''}</div>`).join('')+(loading?'<div class="muted">מחפש כתובות…</div>':items.length?'':'<div class="muted">לא נמצא. נסה שם תחנה או עיר.</div>');
 }
-function pickIdx(which,i){let p=sugData[which][i];if(!p)return;pick(which,p);if(p.approx)openAdjust(which,p)}
+function pickIdx(which,i){let p=sugData[which][i];if(!p)return;pick(which,p)}
 // Saved pin-adjusted addresses: exact point the user confirmed on the map.
 function savedAddrPins(){return store.get('addrPins',{})}
 function matchSavedPin(q){
@@ -141,39 +153,85 @@ function matchSavedPin(q){
  for(let k in pins){if(k===nq||k.startsWith(nq)||nq.startsWith(k))return{name:pins[k].name,label:pins[k].name,lat:pins[k].lat,lon:pins[k].lon,manual:true,note:'סיכה ששמרת'}}
  return null;
 }
+// GovMap (המרכז למיפוי ישראל) official address search: exact house points,
+// free, no key. Shape is POINT(x y) in Web Mercator (EPSG:3857).
+async function govmapSuggest(q,num){
+ let payload=JSON.stringify({searchText:q});
+ let d;
+ if(window.AndroidBridge&&AndroidBridge.httpPost){
+  d=await new Promise((resolve,reject)=>{
+   let id='g'+(++httpSeq);
+   let timer=setTimeout(()=>{delete httpCbs[id];reject(new Error('timeout'))},9000);
+   httpCbs[id]=(ok,text)=>{clearTimeout(timer);if(!ok)return reject(new Error(text));try{resolve(JSON.parse(text))}catch(e){reject(e)}};
+   AndroidBridge.httpPost('https://www.govmap.gov.il/api/search-service/autocomplete',payload,id);
+  });
+ }else d=await jpost('https://www.govmap.gov.il/api/search-service/autocomplete',{searchText:q},7000);
+ let out=[];
+ let rows=[...(d.results||[]),...(d.suggestions||[])];
+ rows.forEach(r=>{
+  let m=String(r.shape||'').match(/POINT\(([-\d.]+) ([-\d.]+)\)/);
+  if(!m||!r.text||!hasHeb(r.text))return;
+  let x=+m[1],y=+m[2],R=6378137;
+  let lon=x/R*180/Math.PI, lat=Math.atan(Math.sinh(y/R))*180/Math.PI;
+  if(!(lat>29&&lat<34&&lon>34&&lon<36.5))return;
+  let text=String(r.text).trim();
+  if(r.type==='address'){
+   out.push({name:text,label:text,note:'כתובת מדויקת · GovMap',hn:num||Addr.parseHouseNumber(text),lat,lon,gov:true});
+  }else if(r.type==='street'){
+   if(num){
+    // Street known, house number not in the official index: estimate along
+    // the street automatically (refineEstimate), never ask for a manual pin.
+    let street=text.replace(/\s+(פתח תקווה|תל אביב|ירושלים|חיפה|באר שבע|גני תקווה|גבעת שמואל|בני ברק|רמת גן|הרצליה|נתניה|אשדוד|ראשון לציון).*$/,'').trim();
+    out.push({name:text.replace(/^(.*?)\s+(\S+(?: \S+)?)$/,'$1 '+num+' $2'),label:text+' · מספר '+num,
+     note:'מיקום משוער לאורך הרחוב',approx:true,street,city:'',num,hn:null,lat,lon,gov:true});
+   }else out.push({name:text,label:text,note:'רחוב · GovMap',lat,lon,gov:true});
+  }else if(['settlement','neighborhood','poi','junction'].includes(r.type)){
+   out.push({name:text,label:text,note:'GovMap',lat,lon,gov:true});
+  }
+ });
+ return out;
+}
 async function suggest(which){
  let q=$(which).value.trim(), box=$(which+'Sug'); if(q.length<2){box.innerHTML='';sugData[which]=[];return}
  let num=Addr.parseHouseNumber(q);
  let saved=matchSavedPin(q);
  let local=STOPS.filter(s=>(s.name+' '+s.city+' '+s.code).includes(q)).slice(0,5).map(s=>({name:stopLabel(s),label:s.name+(s.city?' · '+s.city:''),lat:s.lat,lon:s.lon,code:s.code}));
  renderSug(which,[...(saved?[saved]:[]),...local],true);
- try{let d=await jget('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&countrycodes=il&accept-language=he&addressdetails=1&q='+encodeURIComponent(q));
-  if($(which).value.trim()!==q)return;
-  let feats=[],seen=new Set();
-  (d||[]).forEach(f=>{
-   let a=f.address||{};
-   let road=a.road||a.pedestrian||a.footway||a.path||'';
-   let city=a.city||a.town||a.village||a.municipality||a.suburb||'';
-   let hn=a.house_number||'';
-   let name,label,note='',approx=false;
-   if(hn&&road){name=road+' '+hn+(city?', '+city:'');label=road+' '+hn+(city?' · '+city:'');
-    if(num&&parseInt(hn,10)===num)note='מספר מדויק';}
-   else if(road&&num&&!hn){name=road+' '+num+(city?', '+city:'');label=road+' '+num+(city?' · '+city:'');
-    note='מיקום משוער — המספר לא במפה, אפשר לכוון סיכה';approx=true;}
-   else{name=heName(f.display_name);label=name;if(road&&!hn)note='רחוב בלבד';}
-   if(!name||!hasHeb(name))return;
-   let key=Addr.normAddr(name)+'@'+(+f.lat).toFixed(3)+','+(+f.lon).toFixed(3);
-   if(seen.has(key))return;seen.add(key);
-   feats.push({name,label,note,approx,street:road,city,num:num||null,hn:hn?parseInt(hn,10):null,lat:+f.lat,lon:+f.lon});
-  });
-  // Exact house number first, then other numbered, then estimates/places.
-  feats.sort((x,y)=>rankAddr(x,num)-rankAddr(y,num));
-  let items=[...(saved?[saved]:[]),...feats.slice(0,6),...local].slice(0,8);
-  renderSug(which,items,false);
-  // Refine the estimate along the real street geometry, in the background.
-  let est=items.find(p=>p.approx);
-  if(est)est._refine=refineEstimate(which,q,est);
- }catch(e){renderSug(which,[...(saved?[saved]:[]),...local],false)}
+ let settled=await Promise.allSettled([
+  govmapSuggest(q,num),
+  jget('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&countrycodes=il&accept-language=he&addressdetails=1&q='+encodeURIComponent(q))
+ ]);
+ if($(which).value.trim()!==q)return;
+ let feats=settled[0].status==='fulfilled'?settled[0].value:[];
+ let d=settled[1].status==='fulfilled'?settled[1].value:[];
+ (d||[]).forEach(f=>{
+  let a=f.address||{};
+  let road=a.road||a.pedestrian||a.footway||a.path||'';
+  let city=a.city||a.town||a.village||a.municipality||a.suburb||'';
+  let hn=a.house_number||'';
+  let name,label,note='',approx=false;
+  if(hn&&road){name=road+' '+hn+(city?', '+city:'');label=road+' '+hn+(city?' · '+city:'');
+   if(num&&parseInt(hn,10)===num)note='מספר מדויק';}
+  else if(road&&num&&!hn){name=road+' '+num+(city?', '+city:'');label=road+' '+num+(city?' · '+city:'');
+   note='מיקום משוער לאורך הרחוב';approx=true;}
+  else{name=heName(f.display_name);label=name;if(road&&!hn)note='רחוב בלבד';}
+  if(!name||!hasHeb(name))return;
+  feats.push({name,label,note,approx,street:road,city,num:num||null,hn:hn?parseInt(hn,10):null,lat:+f.lat,lon:+f.lon});
+ });
+ // Exact house number first (GovMap official point wins), then numbered,
+ // then automatic street estimates, then places. Dedupe near-identical rows.
+ feats.sort((x,y)=>(rankAddr(x,num)-rankAddr(y,num))||((y.gov?1:0)-(x.gov?1:0)));
+ let seen=new Set(),uniq=[];
+ feats.forEach(p=>{
+  let key=Addr.normAddr(p.name).replace(/[,·]/g,' ');
+  for(let u of uniq){if(Addr.normAddr(u.name).replace(/[,·]/g,' ')===key&&hav(u.lat,u.lon,p.lat,p.lon)<250)return}
+  if(seen.has(key)&&p.approx)return;
+  seen.add(key);uniq.push(p);
+ });
+ let items=[...(saved?[saved]:[]),...uniq.slice(0,6),...local].slice(0,8);
+ renderSug(which,items,false);
+ let est=items.find(p=>p.approx);
+ if(est)est._refine=refineEstimate(which,q,est);
 }
 function rankAddr(p,num){
  if(num&&p.hn===num)return 0;
@@ -427,6 +485,7 @@ async function liveByName(line,lat,lon,btn){
  }catch(e){slot.innerHTML='<div class="card">לא ניתן לטעון מיקום חי כרגע.</div>'}
 }
 
+function scrollResults(){requestAnimationFrame(()=>$('results').scrollIntoView({behavior:'smooth',block:'start'}))}
 async function plan(){
  $('planBtn').disabled=true;$('results').innerHTML='<div class="card">מחשב מסלולים מהלוח האמיתי…</div>';
  try{
@@ -438,7 +497,7 @@ async function plan(){
     await enrichRaptor(rr.opts,A,B);
     lastRaptor=rr.opts;
     $('results').innerHTML='<div class="reshead">'+rr.opts.length+' מסלולים · מרחקי הליכה אמיתיים ברחובות · שעות מתוכננות</div>'+rr.opts.map((o,i)=>raptorHtml(o,i,rr.dep,A,B)).join('');
-    drawRaptorMap(rr.opts[0],A,B);
+    drawRaptorMap(rr.opts[0],A,B);scrollResults();
     let rec=store.get('recent',[]);rec.unshift({from:A,to:B});store.set('recent',rec.slice(0,5));renderQuick();
     return;
    }
@@ -460,9 +519,9 @@ async function plan(){
   }));
   if(!r.itins.length){$('results').innerHTML='<div class="card">לא נמצא מסלול בחלון הזמן הזה. נסה טווח הליכה גדול יותר או שעת יציאה אחרת.</div>';return}
   $('results').innerHTML=r.itins.map((it,i)=>itinHtml(it,i)).join('');
-  drawMap(r.itins[0]);
+  drawMap(r.itins[0]);scrollResults();
   let rec=store.get('recent',[]);rec.unshift({from:A,to:B});store.set('recent',rec.slice(0,5));renderQuick();
- }catch(e){$('results').innerHTML='<div class="card">⚠️ '+esc(e.message||e)+'</div>'}
+ }catch(e){$('results').innerHTML='<div class="card">⚠️ '+esc(e.message||e)+'</div>';scrollResults()}
  finally{$('planBtn').disabled=false}
 }
 function stopName(s){return esc(s.gtfs_stop__name||s.name||'')+' <span class="muted">'+esc(s.gtfs_stop__city||s.city||'')+' · '+(s.gtfs_stop__code||s.code)+'</span>'}
@@ -591,6 +650,9 @@ async function searchLine(){
  }catch(e){$('lineOut').innerHTML='שגיאה בחיפוש.'}
 }
 function favStop(s){let f=store.get('favStops',[]);if(!f.some(x=>x.code===s.code))f.unshift(s);store.set('favStops',f.slice(0,20));alert('נשמר במועדפים')}
+function walkSaved(k){let p=store.get(k);if(p)walkToStop(p.lat,p.lon,p.name)}
+function renderSaved(){let h=store.get('home'),w=store.get('work');
+ $('savedPlaces').innerHTML=[['🏠 בית',h,'home'],['💼 עבודה',w,'work']].map(([t,p,k])=>p?`<div class="dep"><div style="flex:1"><b>${t}</b><br><span class="muted">${esc(p.name)}</span></div><button class="ghost shrink" onclick="walkSaved('${k}')">🚶 הליכה אליו</button><button class="ghost shrink" onclick="waze(${p.lat},${p.lon})">ווייז</button></div>`:'').join('')||'טרם נשמר בית/עבודה.'}
 function savePlace(k){let p=k==='home'?places.from:places.to;if(!p)return alert('בחר קודם מקום במסך התכנון');store.set(k,p);renderQuick();renderSaved();alert('נשמר')}
 function saveRoute(){if(!places.from||!places.to)return alert('בחר מוצא ויעד');let f=store.get('favRoutes',[]);f.unshift({from:places.from,to:places.to});store.set('favRoutes',f.slice(0,8));renderQuick();alert('המסלול נשמר')}
 let getOff=null;
@@ -598,65 +660,6 @@ function getOffAlert(i){let o=lastRaptor[i];if(!o||!o.legs.length)return;let las
  getOff={lat:last.alightStop.lat,lon:last.alightStop.lon,name:last.alightStop.name,fired:false};
  if(window.AndroidBridge&&AndroidBridge.startWatch)AndroidBridge.startWatch();
  alert('התראת ירידה פעילה: נתריע כשתתקרב ל'+getOff.name+'. השאר את האפליקציה פתוחה.')}
-let pinKey=null,pinCenter=null,pinZoomLv=16,pinPoint=null;
-function walkSaved(k){let p=store.get(k);if(p)walkToStop(p.lat,p.lon,p.name)}
-function renderSaved(){let h=store.get('home'),w=store.get('work');
- $('savedPlaces').innerHTML=[['🏠 בית',h,'home'],['💼 עבודה',w,'work']].map(([t,p,k])=>p?`<div class="dep"><div style="flex:1"><b>${t}</b><br><span class="muted">${esc(p.name)}</span></div><button class="ghost shrink" onclick="walkSaved('${k}')">🚶 הליכה אליו</button><button class="ghost shrink" onclick="waze(${p.lat},${p.lon})">ווייז</button></div>`:'').join('')||'טרם נשמר בית/עבודה.'}
-function openPin(k){pinKey=k;$('pinTitle').textContent=k==='home'?'📍 סיכה לבית':'📍 סיכה לעבודה';
- $('pinNote').textContent='הקש על המפה בדיוק במקום הבית. אפשר לגרור להזיז את המפה, כפתורי +/− לזום.';
- let cur=store.get(k);pinCenter=cur?{lat:cur.lat,lon:cur.lon}:(gps||places.from||{lat:32.091,lon:34.863});pinPoint=cur?{lat:cur.lat,lon:cur.lon}:null;
- if(cur&&!$('manualName').value)$('manualName').value=cur.name;
- $('pinModal').style.display='block';drawPin();pinInfo()}
-// House number missing from the map: show the estimate on the map and let
-// the user tap the exact building. The confirmed point is saved per address.
-let adjustPlace=null;
-function openAdjust(which,p){
- pinKey='adjust:'+which;adjustPlace=p;
- $('pinTitle').textContent='📍 '+p.name;
- $('pinNote').textContent='הרחוב נמצא אבל מספר הבית לא במפה, אז הסיכה משוערת לאורך הרחוב. הקש על המפה בדיוק על הבניין ושמור — בפעם הבאה הכתובת תימצא מדויק. אם המשוער מספיק, פשוט שמור.';
- pinCenter={lat:p.lat,lon:p.lon};pinPoint={lat:p.lat,lon:p.lon};pinZoomLv=17;
- $('manualName').value=p.name;
- $('pinModal').style.display='block';drawPin();pinInfo();
-}
-function closePin(){$('pinModal').style.display='none'}
-function pinZoom(d){pinZoomLv=Math.max(12,Math.min(19,pinZoomLv+d));drawPin()}
-function pinAtGps(){if(gps){pinCenter={lat:gps.lat,lon:gps.lon};pinPoint={lat:gps.lat,lon:gps.lon};drawPin();pinInfo()}else useGPS(null)}
-function pinInfo(){$('pinInfo').textContent=pinPoint?'הסיכה: '+pinPoint.lat.toFixed(5)+', '+pinPoint.lon.toFixed(5):'טרם שמת סיכה — הקש על המפה'}
-function pinXY(lat,lon,W,H){let world=256*2**pinZoomLv,px=o=>(o+180)/360*world,py=a=>{let q=Math.sin(a*Math.PI/180);return(.5-Math.log((1+q)/(1-q))/(4*Math.PI))*world};
- return[px(lon)-(px(pinCenter.lon)-W/2),py(lat)-(py(pinCenter.lat)-H/2)]}
-function pinLatLon(x,y,W,H){let world=256*2**pinZoomLv,px=o=>(o+180)/360*world,py=a=>{let q=Math.sin(a*Math.PI/180);return(.5-Math.log((1+q)/(1-q))/(4*Math.PI))*world};
- let X=x+(px(pinCenter.lon)-W/2),Y=y+(py(pinCenter.lat)-H/2);
- let lon=X/world*360-180,lat=Math.atan(Math.sinh(Math.PI*(1-2*Y/world)))*180/Math.PI;return{lat,lon}}
-function drawPin(){let c=$('pinMap');if(!c||!pinCenter)return;let W=c.width=c.clientWidth*2,H=c.height=760,ctx=c.getContext('2d');
- let world=256*2**pinZoomLv,px=o=>(o+180)/360*world,py=a=>{let q=Math.sin(a*Math.PI/180);return(.5-Math.log((1+q)/(1-q))/(4*Math.PI))*world};
- let cx=px(pinCenter.lon),cy=py(pinCenter.lat);
- ctx.fillStyle='#dbeafe';ctx.fillRect(0,0,W,H);
- for(let tx=Math.floor((cx-W/2)/256);tx<=Math.floor((cx+W/2)/256);tx++)for(let ty=Math.floor((cy-H/2)/256);ty<=Math.floor((cy+H/2)/256);ty++){
-  let img=new Image();img.crossOrigin='anonymous';
-  img.onload=()=>{ctx.drawImage(img,tx*256-(cx-W/2),ty*256-(cy-H/2));drawPinMark()};
-  img.src=`https://tile.openstreetmap.org/${pinZoomLv}/${tx}/${ty}.png`;}
- function drawPinMark(){if(gps){let[x,y]=pinXY(gps.lat,gps.lon,W,H);ctx.fillStyle='#2563eb';ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke()}
-  if(pinPoint){let[x,y]=pinXY(pinPoint.lat,pinPoint.lon,W,H);ctx.font='52px serif';ctx.textAlign='center';ctx.fillText('📍',x,y)}}
- drawPinMark()}
-let pinDrag=null;
-document.addEventListener('DOMContentLoaded',()=>{let c=$('pinMap');if(!c)return;
- c.addEventListener('pointerdown',e=>{pinDrag={x:e.clientX,y:e.clientY,moved:false}});
- c.addEventListener('pointermove',e=>{if(!pinDrag)return;let dx=e.clientX-pinDrag.x,dy=e.clientY-pinDrag.y;
-  if(Math.abs(dx)+Math.abs(dy)>6){pinDrag.moved=true;let r=c.getBoundingClientRect();
-   pinCenter=pinLatLon(c.width/2-dx*2,c.height/2-dy*2,c.width,c.height);pinDrag.x=e.clientX;pinDrag.y=e.clientY;drawPin()}});
- c.addEventListener('pointerup',e=>{if(pinDrag&&!pinDrag.moved){let r=c.getBoundingClientRect();
-   pinPoint=pinLatLon((e.clientX-r.left)*2,(e.clientY-r.top)*2,c.width,c.height);drawPin();pinInfo()}pinDrag=null})});
-function savePin(){if(!pinPoint)return alert('שים קודם סיכה על המפה');
- if(pinKey&&pinKey.startsWith('adjust:')){
-  let which=pinKey.slice(7);
-  let name=$('manualName').value.trim()||(adjustPlace&&adjustPlace.name)||'כתובת';
-  let p={name,lat:pinPoint.lat,lon:pinPoint.lon,manual:true};
-  let pins=savedAddrPins();pins[Addr.normAddr(name)]=p;store.set('addrPins',pins);
-  pick(which,p);closePin();pinKey=null;adjustPlace=null;return;
- }
- let name=$('manualName').value.trim()||(pinKey==='home'?'הבית':'העבודה');
- let p={name,lat:pinPoint.lat,lon:pinPoint.lon,manual:true};store.set(pinKey,p);closePin();renderQuick();renderSaved();
- alert('נשמר: '+name+'. אפשר לתכנן ממנו/אליו ולהלך בניווט מדויק.')}
 let quickData=[];
 function pickQuick(i){let r=quickData[i];if(!r)return;if(r.from)pick('from',r.from);if(r.to)pick('to',r.to)}
 function renderQuick(){
@@ -699,12 +702,12 @@ function drawMap(it){
   pts.forEach((p,i)=>{let x=px(p[1])-(cx-W/2),y=py(p[0])-(cy-H/2);ctx.fillStyle=i===0?'#16a34a':(i===pts.length-1?'#dc2626':'#f59e0b');ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke()});
  }
 }
-function copyDiag(){let t='המסלול המהיר 1.2.2 · '+($('diag').textContent||'')+' · '+($('gpsStatus').textContent||'');if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText(t);else navigator.clipboard&&navigator.clipboard.writeText(t)}
+function copyDiag(){let t='המסלול המהיר 1.2.3 · '+($('diag').textContent||'')+' · '+($('gpsStatus').textContent||'');if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText(t);else navigator.clipboard&&navigator.clipboard.writeText(t)}
 function openOfficial(u){if(window.AndroidBridge&&AndroidBridge.openUrl)AndroidBridge.openUrl(u);else location.href=u}
 function shareApp(){if(window.AndroidBridge&&AndroidBridge.shareApk)AndroidBridge.shareApk();else if(window.AndroidBridge)AndroidBridge.shareText('המסלול המהיר\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/version.json')}
 async function sha256(buf){let h=await crypto.subtle.digest('SHA-256',buf);return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function checkUpdate(manual){try{let v=await jget('https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/version.json?t='+Date.now());
- $('upd').textContent='גרסה 1.2.2 · בדיקת עדכון אחרונה: '+new Date().toLocaleTimeString('he-IL');
+ $('upd').textContent='גרסה 1.2.3 · בדיקת עדכון אחרונה: '+new Date().toLocaleTimeString('he-IL');
  if(v.versionCode>VC){let sil=store.get('updSilence',{});if(manual||!(sil.vc===v.versionCode&&Date.now()-sil.at<86400000)){pending=v;$('updText').textContent=v.changelog||('גרסה '+v.versionName);$('modal').style.display='block'}}
  else if(manual)alert('האפליקציה מעודכנת')}catch(e){if(manual)alert('לא ניתן לבדוק עדכון כרגע')}}
 function laterUpdate(){if(pending)store.set('updSilence',{vc:pending.versionCode,at:Date.now()});$('modal').style.display='none'}

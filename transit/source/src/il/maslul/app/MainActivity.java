@@ -147,14 +147,22 @@ public class MainActivity extends Activity {
                 try {
                     java.net.URL u = new java.net.URL(url);
                     String host = u.getHost();
-                    if (!"overpass-api.de".equals(host) && !"overpass.kumi.systems".equals(host))
+                    boolean govmap = "www.govmap.gov.il".equals(host);
+                    if (!govmap && !"overpass-api.de".equals(host) && !"overpass.kumi.systems".equals(host))
                         throw new Exception("host not allowed");
                     java.net.HttpURLConnection c = (java.net.HttpURLConnection) u.openConnection();
                     c.setRequestMethod("POST");
                     c.setConnectTimeout(8000); c.setReadTimeout(20000);
                     c.setDoOutput(true);
-                    c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
-                    c.setRequestProperty("User-Agent", "MaslulApp/1.2 (transit address search)");
+                    if (govmap) {
+                        c.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+                        c.setRequestProperty("Origin", "https://www.govmap.gov.il");
+                        c.setRequestProperty("Referer", "https://www.govmap.gov.il/");
+                        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) MaslulApp/1.2");
+                    } else {
+                        c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
+                        c.setRequestProperty("User-Agent", "MaslulApp/1.2 (transit address search)");
+                    }
                     try (OutputStream os = c.getOutputStream()) {
                         os.write((body == null ? "" : body).getBytes("UTF-8"));
                     }
