@@ -1,13 +1,13 @@
 {
- "versionCode": 1,
- "versionName": "1.0.0",
- "changelog": "המסלול המהיר: תכנון חכם, זמן אמת וניווט הליכה.",
+ "versionCode": 2,
+ "versionName": "1.1.0",
+ "changelog": "שיפור ממשק ותיקוני יציבות.",
  "apkBase64Parts": [
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/maslul-app.apk.b64.part1",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/maslul-app.apk.b64.part2",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/maslul-app.apk.b64.part3",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/maslul-app.apk.b64.part4"
  ],
- "sha256": "ea53be87f4cd1608b38e6e5862a0251fd71233540bb6d161987b844ffc6ce498",
+ "sha256": "8e1b49e8e915285d4809977e4b73903d0af3a720d3b9a739dae70b4a789b1512",
  "mandatory": false
 }
