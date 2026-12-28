@@ -1,7 +1,7 @@
 {
- "versionCode": 15,
- "versionName": "6.0.0",
- "changelog": "שיפור ממשק ותיקוני יציבות.",
+ "versionCode": 16,
+ "versionName": "6.0.1",
+ "changelog": "הורדת עדכון עם אחוזי התקדמות ותיקוני יציבות.",
  "apkBase64Parts": [
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part01",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part02",
@@ -13,6 +13,8 @@
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part08",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/racing-game.apk.b64.part09"
  ],
- "sha256": "6fa3e872413d7da15f24e4f1a379ac5fd8896c79b952b38f8c56d984439037be",
- "mandatory": false
+ "sha256": "0ab0bd6d62819e48adc88c5d71c64056c240aedf4f3b034056e3a4eddc09a4e5",
+ "mandatory": false,
+ "apkSize": 5605853,
+ "apkBase64Size": 7474472
 }

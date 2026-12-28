@@ -1,8 +1,10 @@
 {
- "versionCode": 14,
- "versionName": "1.5.0",
- "changelog": "שיפור ממשק ותיקוני יציבות.",
+ "versionCode": 15,
+ "versionName": "1.5.1",
+ "changelog": "הורדת עדכון עם אחוזי התקדמות ותיקוני יציבות.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64",
- "sha256": "6e4558c6487d859b53bef6c32af295b3fc574b6b58cd06123f24134503f118e4",
- "mandatory": false
+ "sha256": "e88bd512e0c8af1ee8874c4e66235824745816e151588a768a61205e48f0e517",
+ "mandatory": false,
+ "apkSize": 1215134,
+ "apkBase64Size": 1620180
 }

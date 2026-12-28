@@ -1,8 +1,10 @@
 {
- "versionCode": 11,
- "versionName": "1.1.0",
- "changelog": "שיפור ממשק ותיקוני יציבות.",
+ "versionCode": 12,
+ "versionName": "1.1.1",
+ "changelog": "הורדת עדכון עם אחוזי התקדמות ותיקוני יציבות.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tax/tax-refund.apk.b64",
- "sha256": "cd809890ceea35ed328838c3f1678e5af70c4436159fbd321b16b3bf82eeef21",
- "mandatory": false
+ "sha256": "2e00492f6180c642a0afc17e9203eec052301b402ed70cdf0f5394c694f970f2",
+ "mandatory": false,
+ "apkSize": 185965,
+ "apkBase64Size": 247956
 }

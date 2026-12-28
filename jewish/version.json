@@ -1,9 +1,11 @@
 {
- "versionCode": 29,
- "versionName": "1.12.0",
+ "versionCode": 30,
+ "versionName": "1.12.1",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
- "sha256": "14157f50b61015fbf9cb18d18e1ab5f1c651c74ebeb8d4776901111b52413c8a",
+ "sha256": "097a98dcd73f64e629aa6cf730bfbee8cebf2f3a836d67009efecf3eb091a3fd",
  "mandatory": false,
- "changelog": "שיפור ממשק ותיקוני יציבות.",
- "apkBase64": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64"
+ "changelog": "הורדת עדכון עם אחוזי התקדמות ותיקוני יציבות.",
+ "apkBase64": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
+ "apkSize": 472878,
+ "apkBase64Size": 630504
 }

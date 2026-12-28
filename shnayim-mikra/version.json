@@ -1,7 +1,9 @@
 {
- "versionCode": 18,
- "versionName": "2.8.6",
+ "versionCode": 19,
+ "versionName": "2.8.7",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/shnayim-mikra/shnayim-mikra-app.apk.b64",
- "sha256": "92c765044e4ab26efb61af1c542f210aa814152d766c28cf8147f0c7a9f026dc",
- "changelog": "שיפור ממשק ותיקוני יציבות."
+ "sha256": "2d53f06800e51dbb70208e75eb9080f5df30f0f4737ba1bdad28c03a91a1f010",
+ "changelog": "הורדת עדכון עם אחוזי התקדמות ותיקוני יציבות.",
+ "apkSize": 997388,
+ "apkBase64Size": 1329852
 }

@@ -1,8 +1,10 @@
 {
- "versionCode": 18,
- "versionName": "2.9.0",
- "changelog": "שיפור ממשק ותיקוני יציבות.",
+ "versionCode": 19,
+ "versionName": "2.9.1",
+ "changelog": "הורדת עדכון עם אחוזי התקדמות ותיקוני יציבות.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/prices/prices-app.apk.b64",
- "sha256": "c496fa8e8a1e154354a6df9ff93dfa93f88935d98bbdc4108a581ef658f7e1c9",
- "mandatory": false
+ "sha256": "8c36e3cf8614d94f66f6bdc05e75acb77b6fc811917649ae953b7e97c64f0abd",
+ "mandatory": false,
+ "apkSize": 382530,
+ "apkBase64Size": 510040
 }

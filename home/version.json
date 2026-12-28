@@ -1,11 +1,13 @@
 {
- "versionCode": 17,
- "versionName": "2.4.1",
- "changelog": "שיפור ממשק ותיקוני יציבות.",
+ "versionCode": 18,
+ "versionName": "2.4.2",
+ "changelog": "הורדת עדכון עם אחוזי התקדמות ותיקוני יציבות.",
  "apkBase64Parts": [
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/home/bayit-app.apk.b64.part1",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/home/bayit-app.apk.b64.part2"
  ],
- "sha256": "800fe9f62d7feb60aaf3ee91be91d1dbe63ba0fabb9cc7426e5f866206ab710d",
- "mandatory": false
+ "sha256": "f80a71863c609e84598907a419f245c583294354413dd9964fbfc8cf6704e4ac",
+ "mandatory": false,
+ "apkSize": 1103626,
+ "apkBase64Size": 1471504
 }

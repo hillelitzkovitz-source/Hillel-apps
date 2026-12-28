@@ -1,8 +1,10 @@
 {
- "versionCode": 11,
- "versionName": "1.4.0",
- "changelog": "שיפור ממשק ותיקוני יציבות.",
+ "versionCode": 12,
+ "versionName": "1.4.1",
+ "changelog": "הורדת עדכון עם אחוזי התקדמות ותיקוני יציבות.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/lashon/lashon-app.apk.b64",
- "sha256": "f702ce76654a0d5a4183cdeee6b346c7d3e79c07464e4760c77412930ec9c4bf",
- "mandatory": false
+ "sha256": "2e2941cffc631f16be737af0b20c2d127de54b4611b7b319a698549e89a684d0",
+ "mandatory": false,
+ "apkSize": 358462,
+ "apkBase64Size": 477952
 }

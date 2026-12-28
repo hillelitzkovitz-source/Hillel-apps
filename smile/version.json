@@ -1,8 +1,10 @@
 {
- "versionCode": 7,
- "versionName": "1.2.0",
- "changelog": "שיפור ממשק ותיקוני יציבות.",
+ "versionCode": 8,
+ "versionName": "1.2.1",
+ "changelog": "הורדת עדכון עם אחוזי התקדמות ותיקוני יציבות.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/smile/smile-app.apk.b64",
- "sha256": "d5ddfdaa8ddf8b2bfa95647e55f25d5ce3afbcb17496e4c0aa77239d7fb0173b",
- "mandatory": false
+ "sha256": "7b9c0a9c7afe8716a851d3389af64416861f779bbafce9c8f90384f3a773eab4",
+ "mandatory": false,
+ "apkSize": 99825,
+ "apkBase64Size": 133100
 }

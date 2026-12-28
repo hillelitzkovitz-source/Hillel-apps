@@ -1,8 +1,10 @@
 {
- "versionCode": 24,
- "versionName": "3.2.0",
- "changelog": "שיפור ממשק ותיקוני יציבות.",
+ "versionCode": 25,
+ "versionName": "3.2.1",
+ "changelog": "הורדת עדכון עם אחוזי התקדמות ותיקוני יציבות.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64",
- "sha256": "40505111b8166c56dcec93c7b4c92ee416368c68b88d2ba136116d024c79b7d0",
- "mandatory": false
+ "sha256": "c68cef43c97c5acbb907338f6c09231040a9def64fc68385b968f30582548634",
+ "mandatory": false,
+ "apkSize": 152952,
+ "apkBase64Size": 203936
 }

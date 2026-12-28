@@ -1,8 +1,10 @@
 {
- "versionCode": 8,
- "versionName": "1.4.0",
- "changelog": "שיפור ממשק ותיקוני יציבות.",
+ "versionCode": 9,
+ "versionName": "1.4.1",
+ "changelog": "הורדת עדכון עם אחוזי התקדמות ותיקוני יציבות.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/lotto/lotto-app.apk.b64",
- "sha256": "3b50065f89b700fb57d9ed4ecebe5a2a5e2b76fa447305cc44ce86f903fa1f5b",
- "mandatory": false
+ "sha256": "5b024cd643476cd97e1355c4066d9ec74cf23a5ae23b4ea1cbb8e0f8fea804ba",
+ "mandatory": false,
+ "apkSize": 189816,
+ "apkBase64Size": 253088
 }

@@ -1,8 +1,10 @@
 {
- "versionCode": 11,
- "versionName": "1.6.0",
- "changelog": "שיפור ממשק ותיקוני יציבות.",
+ "versionCode": 12,
+ "versionName": "1.6.1",
+ "changelog": "הורדת עדכון עם אחוזי התקדמות ותיקוני יציבות.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/fashion/adina-app.apk.b64",
- "sha256": "2d3491ae2219188ee5b90e5122c0287ff37409fa3cac4b743841a466b93f8409",
- "mandatory": false
+ "sha256": "61795ba7d4e00fee9885b05510f5ac50cad71d45007fee4ce4aadea079cc214a",
+ "mandatory": false,
+ "apkSize": 148917,
+ "apkBase64Size": 198556
 }

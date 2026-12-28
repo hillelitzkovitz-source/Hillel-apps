@@ -1,13 +1,15 @@
 {
- "versionCode": 7,
- "versionName": "1.2.3",
- "changelog": "כתובות מדויקות, ממשק נקי יותר.",
+ "versionCode": 8,
+ "versionName": "1.2.4",
+ "changelog": "הורדת עדכון עם אחוזי התקדמות ותיקוני יציבות.",
  "apkBase64Parts": [
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/maslul-app.apk.b64.part1",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/maslul-app.apk.b64.part2",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/maslul-app.apk.b64.part3",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/maslul-app.apk.b64.part4"
  ],
- "sha256": "54a3b12eb4dec7958dfd11023d6f735d7daeadb9435088b5351935dfa940749e",
- "mandatory": false
+ "sha256": "f703777d773b83de7d1704d8242eebb2a3d3777ca17820723b5b512c661cbdc1",
+ "mandatory": false,
+ "apkSize": 4876167,
+ "apkBase64Size": 6501556
 }
