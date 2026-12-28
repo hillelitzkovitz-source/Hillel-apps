@@ -1,0 +1,7 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title></title></head><body><script>
+try{
+  parent.postMessage({atimMigrate:1,
+    state:localStorage.getItem('tahara_zman_state_v2')||localStorage.getItem('tahara_zman_state_v1'),
+    pin:localStorage.getItem('atim_pin_v1')},'https://app.local');
+}catch(e){}
+</script></body></html>

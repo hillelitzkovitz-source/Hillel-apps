@@ -25,7 +25,7 @@ import java.util.Locale;
 
 public class MainActivity extends Activity {
     private WebView web;
-    private static final String ORIGIN = "https://app.atim.local";
+    private static final String ORIGIN = "https://app.local"; // original origin: keeps pre-1.3.0 localStorage data
     private TextToSpeech tts;
     private boolean ttsReady = false;
     private String pendingSaveText = null;
@@ -219,7 +219,7 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest req) {
                 Uri uri = req.getUrl();
-                if (!"app.atim.local".equals(uri.getHost())) return null;
+                if (!"app.local".equals(uri.getHost()) && !"app.atim.local".equals(uri.getHost())) return null; // atim.local only for one-time data migration
                 String path = uri.getPath(); if (path == null || path.equals("/")) path = "/index.html";
                 String asset = path.substring(1);
                 try {

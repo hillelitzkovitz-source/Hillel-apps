@@ -754,7 +754,7 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
           <input type="file" id="restoreFile" accept=".json" style="display:none" />
           <button class="btn btn-sm" style="background:var(--danger-soft); color:var(--danger);" id="resetBtn">🗑 איפוס נתונים</button>
         </div>
-        <small style="color:var(--text-muted);display:block;margin-top:8px">שיתוף ה־APK שולח רק את קובץ ההתקנה — בלי הנתונים שלך. גרסה <span id="verLabel">1.3.0</span></small>
+        <small style="color:var(--text-muted);display:block;margin-top:8px">שיתוף ה־APK שולח רק את קובץ ההתקנה — בלי הנתונים שלך. גרסה <span id="verLabel">1.3.1</span></small>
       </div>
 
       <div class="card">
@@ -859,7 +859,14 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
         const T = H + RA - (0.06571 * t) - 6.622;
         let UT = (T - lngHour) % 24;
         if (UT < 0) UT += 24;
-        const tzOffset = -dateObj.getTimezoneOffset() / 60;
+        // Cities are all in Israel: use Asia/Jerusalem offset, not device TZ.
+        let tzOffset = -dateObj.getTimezoneOffset() / 60;
+        try {
+          const parts = new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Jerusalem',hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(dateObj);
+          const g = t => Number(parts.find(x=>x.type===t).value);
+          const asUTC = Date.UTC(g('year'),g('month')-1,g('day'),g('hour')%24,g('minute'),g('second'));
+          tzOffset = (asUTC - Math.floor(dateObj.getTime()/1000)*1000) / 3600000;
+        } catch(e) {}
         let localT = (UT + tzOffset) % 24;
         if (localT < 0) localT += 24;
         const hrs = Math.floor(localT);
@@ -2043,9 +2050,9 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      installBtn.style.display = 'inline-flex';
+      if (installBtn) installBtn.style.display = 'inline-flex';
     });
-    installBtn.addEventListener('click', async () => {
+    if (installBtn) installBtn.addEventListener('click', async () => {
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
         const choice = await deferredInstallPrompt.userChoice;
@@ -2236,6 +2243,42 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
     if (pToday) pToday.addEventListener('click', () => applySightingPreset(0));
     if (pYest) pYest.addEventListener('click', () => applySightingPreset(-1));
     if (p28) p28.addEventListener('click', () => applySightingPreset(-28));
+
+
+    // One-time recovery: v1.3.0 briefly used a different storage origin
+    // (app.atim.local), hiding the original data. Merge anything entered
+    // there into the original store; existing original data always wins.
+    (function(){
+      try{
+        if(localStorage.getItem('atim_migrated_v131')) return;
+        window.addEventListener('message',function(ev){
+          if(ev.origin!=='https://app.atim.local'||!ev.data||ev.data.atimMigrate!==1) return;
+          try{
+            var changed=false;
+            var raw=ev.data.state;
+            if(raw){
+              var other=JSON.parse(raw);
+              if(other&&Array.isArray(other.cycles)&&other.cycles.length){
+                var seen={};
+                appState.cycles.forEach(function(c){seen[c.startDate+'|'+c.onah]=1});
+                other.cycles.forEach(function(c){
+                  if(c&&c.startDate&&!seen[c.startDate+'|'+c.onah]){appState.cycles.push(c);changed=true;}
+                });
+                if(changed) appState.cycles.sort(function(a,b){return b.startDate.localeCompare(a.startDate)});
+              }
+              if(!appState.cycles.length&&other&&other.settings){appState.settings={...defaultState.settings,...other.settings};changed=true;}
+            }
+            if(ev.data.pin&&!localStorage.getItem('atim_pin_v1')){localStorage.setItem('atim_pin_v1',ev.data.pin);changed=true;}
+            localStorage.setItem('atim_migrated_v131','1');
+            if(changed){persistState();renderAll();showToast('הנתונים שוחזרו ✓');}
+          }catch(e){}
+        });
+        var f=document.createElement('iframe');
+        f.style.display='none';f.src='https://app.atim.local/migrate.html';
+        document.body.appendChild(f);
+        setTimeout(function(){try{localStorage.setItem('atim_migrated_v131','1')}catch(e){}},8000);
+      }catch(e){}
+    })();
 
     try {
       renderAll();
