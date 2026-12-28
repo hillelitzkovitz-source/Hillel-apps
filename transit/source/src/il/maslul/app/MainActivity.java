@@ -562,35 +562,75 @@ public class MainActivity extends Activity {
 
 
     private android.location.LocationListener locListener;
+    private android.location.Location locBest;
+    private boolean locDelivered;
+    private long locStarted;
+    // Exact location: never settle for the first (usually coarse network) fix or a
+    // stale last-known one. Collect fixes from every provider, deliver as soon as
+    // accuracy is good, keep refining and re-deliver improvements for ~20s.
     private void startLocation() {
-        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
-            && checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+        boolean fine = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        boolean coarse = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        if (!fine) { // approximate-only permission puts the user a street away; ask for precise
             requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 21);
-            return;
+            if (!coarse) return;
         }
         try {
-            android.location.LocationManager lm = (android.location.LocationManager) getSystemService(LOCATION_SERVICE);
-            android.location.Location best = null;
+            final android.location.LocationManager lm = (android.location.LocationManager) getSystemService(LOCATION_SERVICE);
+            stopLocation();
+            locBest = null; locDelivered = false; locStarted = System.currentTimeMillis();
+            // Seed with a fresh, accurate last-known fix only (<=60s old, <=30m).
             for (String prov : lm.getProviders(true)) {
                 try { android.location.Location l = lm.getLastKnownLocation(prov);
-                      if (l != null && (best == null || l.getTime() > best.getTime())) best = l; } catch (Exception ignored) {}
+                      if (l != null && locStarted - l.getTime() < 60000 && l.hasAccuracy() && l.getAccuracy() <= 30
+                          && (locBest == null || l.getAccuracy() < locBest.getAccuracy())) locBest = l;
+                } catch (Exception ignored) {}
             }
-            final long started = System.currentTimeMillis();
-            if (best != null && started - best.getTime() < 10 * 60 * 1000) { deliverLocation(best); return; }
+            if (locBest != null) { locDelivered = true; deliverLocation(locBest, false); }
             locListener = new android.location.LocationListener() {
-                public void onLocationChanged(android.location.Location l) { stopLocation(); deliverLocation(l); }
+                public void onLocationChanged(android.location.Location l) {
+                    if (l == null || !l.hasAccuracy()) return;
+                    boolean better = locBest == null || l.getAccuracy() < locBest.getAccuracy()
+                        || (System.currentTimeMillis() - locBest.getTime() > 15000 && l.getAccuracy() <= locBest.getAccuracy() + 10);
+                    if (better) locBest = l;
+                    long waited = System.currentTimeMillis() - locStarted;
+                    if (!locDelivered && (l.getAccuracy() <= 30 || waited > 6000)) {
+                        locDelivered = true; deliverLocation(locBest, false);
+                    } else if (locDelivered && better && l.getAccuracy() <= 30) {
+                        deliverLocation(locBest, false); // refined fix replaces the coarse one
+                    }
+                    if (locBest.getAccuracy() <= 12) { stopLocation(); deliverLocation(locBest, true); }
+                }
                 public void onProviderDisabled(String p) {}
                 public void onProviderEnabled(String p) {}
                 public void onStatusChanged(String p, int st, Bundle b) {}
             };
             boolean any = false;
-            for (String prov : new String[]{android.location.LocationManager.GPS_PROVIDER, android.location.LocationManager.NETWORK_PROVIDER}) {
+            java.util.List<String> provs = new java.util.ArrayList<>(java.util.Arrays.asList(
+                android.location.LocationManager.GPS_PROVIDER, android.location.LocationManager.NETWORK_PROVIDER));
+            if (android.os.Build.VERSION.SDK_INT >= 31) provs.add(android.location.LocationManager.FUSED_PROVIDER);
+            for (String prov : provs) {
                 try { if (lm.isProviderEnabled(prov)) { lm.requestLocationUpdates(prov, 0, 0, locListener); any = true; } } catch (Exception ignored) {}
             }
-            if (!any) { if (best != null) deliverLocation(best); else js("window.__locErr&&__locErr('off')"); return; }
+            if (!any) {
+                if (locBest != null) { deliverLocation(locBest, true); }
+                else { // fall back to any last-known, however old, rather than nothing
+                    android.location.Location fb = null;
+                    for (String prov : lm.getProviders(true)) {
+                        try { android.location.Location l = lm.getLastKnownLocation(prov);
+                              if (l != null && (fb == null || l.getTime() > fb.getTime())) fb = l; } catch (Exception ignored) {}
+                    }
+                    if (fb != null) deliverLocation(fb, true); else js("window.__locErr&&__locErr('off')");
+                }
+                stopLocation(); return;
+            }
             new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
-                if (locListener != null) { stopLocation(); js("window.__locErr&&__locErr('timeout')"); }
-            }, 12000);
+                if (locListener != null) {
+                    stopLocation();
+                    if (locBest != null) deliverLocation(locBest, true);
+                    else if (!locDelivered) js("window.__locErr&&__locErr('timeout')");
+                }
+            }, 20000);
         } catch (Exception e) { js("window.__locErr&&__locErr('error')"); }
     }
     private void stopLocation() {
@@ -608,6 +648,7 @@ public class MainActivity extends Activity {
         android.location.LocationManager lm = (android.location.LocationManager) getSystemService(LOCATION_SERVICE);
         watchListener = new android.location.LocationListener() {
             public void onLocationChanged(android.location.Location l) {
+                if (l.hasAccuracy() && l.getAccuracy() > 80) return;
                 js("window.__gps&&__gps(" + l.getLatitude() + "," + l.getLongitude() + "," +
                    (l.hasAccuracy() ? l.getAccuracy() : -1) + "," + (l.hasBearing() ? l.getBearing() : -1) + ")");
             }
@@ -656,8 +697,8 @@ public class MainActivity extends Activity {
         try { if (sensorMgr != null && compassListener != null) sensorMgr.unregisterListener(compassListener); } catch (Exception ignored) {}
         compassListener = null; lastHeading = -999;
     }
-    private void deliverLocation(android.location.Location l) {
-        js("window.__loc&&__loc(" + l.getLatitude() + "," + l.getLongitude() + "," + (l.hasAccuracy() ? l.getAccuracy() : -1) + ")");
+    private void deliverLocation(android.location.Location l, boolean fin) {
+        js("window.__loc&&__loc(" + l.getLatitude() + "," + l.getLongitude() + "," + (l.hasAccuracy() ? l.getAccuracy() : -1) + "," + fin + ")");
     }
     @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
         super.onRequestPermissionsResult(code, perms, res);
