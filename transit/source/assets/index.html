@@ -23,14 +23,39 @@ a{color:#7dd3fc}.ltr{direction:ltr;unicode-bidi:embed}details{margin:8px 0}summa
 canvas.vehmap{width:100%;height:230px;border-radius:14px;background:#dbeafe;display:block;margin:8px 0}
 .vehcard{border:1px solid #2dd4bf33;border-radius:16px;padding:12px;margin:10px 0;background:#071c2c}
 .legbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.legbtns button{flex:1;min-width:100px}
-.time{direction:ltr;unicode-bidi:embed;font-weight:900}</style></head><body>
+.time{direction:ltr;unicode-bidi:embed;font-weight:900}
+.hero{border:2px solid #fbbf2466;background:linear-gradient(160deg,#0d3a52,#071c2c);box-shadow:0 18px 40px #0009,0 0 0 1px #2dd4bf22}
+.tline{display:flex;gap:4px;align-items:stretch;margin:14px 0 6px;direction:rtl}
+.seg{border-radius:12px;padding:8px 4px;text-align:center;font-weight:900;font-size:13px;min-width:52px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.seg small{font-weight:700;opacity:.85;font-size:11px}
+.seg.walk{background:repeating-linear-gradient(45deg,#78350f,#92400e 8px,#78350f 8px,#92400e 16px);color:#fde68a;border:1px dashed #fbbf2488}
+.seg.bus{background:linear-gradient(135deg,#0f766e,#155e75);color:#ecfeff}
+.seg .ln{background:#fbbf24;color:#111;border-radius:8px;padding:2px 8px;direction:ltr;display:inline-block}
+.wchips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.wchip{background:#f59e0b1f;border:1px solid #fbbf2455;color:#fde68a;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:800}
+.leave{font-size:20px;font-weight:900;color:#fbbf24;background:#f59e0b14;border:1px solid #fbbf2444;border-radius:14px;padding:10px 14px;margin:10px 0;text-align:center}
+.leave.missed{color:#fecaca;background:#7f1d1d33;border-color:#dc262655}
+details.opt>summary{list-style:none;background:linear-gradient(160deg,#0b2c44,#071c2c);border:1px solid #2dd4bf30;border-radius:18px;padding:14px;margin:10px 0;color:#eef7fb}
+details.opt>summary::-webkit-details-marker{display:none}
+.psum{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.reshead{font-size:13px;opacity:.8;margin:14px 4px 2px;font-weight:700}
+.jstep{display:flex;gap:12px;margin:0}
+.jicon{flex:0 0 auto;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;background:#0f766e33;border:2px solid #2dd4bf66;z-index:1}
+.jicon.walk{background:#92400e44;border-color:#fbbf2488}
+.jicon.end{background:#7f1d1d44;border-color:#f8717188}
+.jbody{flex:1;padding:2px 0 16px;border-right:2px dashed #2dd4bf33;margin-right:-23px;padding-right:35px}
+.jstep:last-child .jbody{border-right-color:transparent;padding-bottom:4px}
+.jtitle{font-weight:900;font-size:16px;line-height:1.45}
+.jsub{opacity:.82;font-size:13px;line-height:1.5}
+.same{background:#14532d55;border:1px solid #4ade8066;color:#bbf7d0;border-radius:12px;padding:8px 12px;font-weight:800;margin:6px 0}
+.diff{background:#78350f55;border:1px solid #fbbf2466;color:#fde68a;border-radius:12px;padding:8px 12px;font-weight:800;margin:6px 0}</style></head><body>
 <header><h1>המסלול המהיר</h1><div class="sub">תכנון חכם · זמן אמת · בלי פרסומות</div><div id="gpsStatus" class="sub">📍 מזהה מיקום…</div></header>
 <main>
 <section id="tab-plan">
  <div class="card">
   <label>מאיפה</label><div class="row"><input id="from" placeholder="כתובת, תחנה או מקום" autocomplete="off"><button class="sec shrink" onclick="useGPS('from')" title="המיקום שלי">📍</button></div><div class="sug" id="fromSug"></div>
   <label>לאן</label><div class="row"><input id="to" placeholder="כתובת, תחנה או מקום" autocomplete="off"><button class="sec shrink" onclick="useGPS('to')" title="המיקום שלי">📍</button><button class="sec shrink" onclick="swap()">⇅</button></div><div class="sug" id="toSug"></div>
-  <details><summary>אפשרויות נוספות</summary><div class="row"><div><label>יציאה</label><select id="when"><option value="0">עכשיו</option><option value="15">בעוד 15 דק׳</option><option value="30">בעוד 30 דק׳</option><option value="60">בעוד שעה</option></select></div>
+  <details><summary>⚙️ אפשרויות</summary><div class="row"><div><label>יציאה</label><select id="when"><option value="0">עכשיו</option><option value="15">בעוד 15 דק׳</option><option value="30">בעוד 30 דק׳</option><option value="60">בעוד שעה</option></select></div>
   <div><label>או שעה מדויקת</label><input id="exactTime" type="time" style="direction:ltr"></div>
   <div><label>מצב זמן</label><select id="timeMode"><option value="depart">לצאת בשעה</option><option value="arrive">להגיע עד</option></select></div>
   <div><label>החלפות עד</label><select id="maxLegs"><option value="1">ישיר בלבד</option><option value="2">החלפה אחת</option><option value="4" selected>עד 3 החלפות</option></select></div>
@@ -57,7 +82,7 @@ canvas.vehmap{width:100%;height:230px;border-radius:14px;background:#dbeafe;disp
  <div class="row"><button class="sec" onclick="openPin('home')">📍 סיכה לבית</button><button class="sec" onclick="openPin('work')">📍 סיכה לעבודה</button></div>
  <div id="savedPlaces" class="muted" style="margin-top:8px"></div>
  <p><button onclick="shareApp()">שתף את האפליקציה</button> <button class="ghost" onclick="checkUpdate(true)">בדוק עדכון</button></p>
- <div class="muted" id="upd">גרסה 1.1.1</div></div>
+ <div class="muted" id="upd">גרסה 1.2.0</div></div>
  <div class="card"><div class="big" style="font-size:18px">🚗 עדכוני תנועה רשמיים</div><p class="muted">חסימות ועומסים בכבישים הבין־עירוניים — נתיבי ישראל. אין מקור פתוח לקריאה בתוך האפליקציה, לכן זה נפתח באתר הרשמי.</p><div class="row"><button class="sec" onclick="openOfficial('http://iroads.co.il')">אתר נתיבי ישראל</button><button class="ghost" onclick="openOfficial('tel:*2120')">מוקד ‎*2120</button></div></div>
  <div class="card"><b>מקורות</b><p class="muted">לוחות ומיקומי אוטובוסים: משרד התחבורה, מקור פתוח. ליד כל אוטובוס כתוב לפני כמה דקות דווח. שעות היציאה מתוכננות.</p><div id="diag" class="muted"></div><p><button class="ghost" onclick="copyDiag()">העתק אבחון</button></p></div>
 </section>
@@ -84,7 +109,7 @@ canvas.vehmap{width:100%;height:230px;border-radius:14px;background:#dbeafe;disp
 <div class="modal" id="modal"><div class="box"><div class="big">יש עדכון זמין</div><p id="updText"></p><div class="row"><button onclick="doUpdate()">עדכן עכשיו</button><button class="ghost" onclick="laterUpdate()">אחר כך</button></div></div></div>
 <script src="planner.js"></script><script src="raptor.js"></script>
 <script>
-const $=id=>document.getElementById(id), STRIDE='https://open-bus-stride-api.hasadna.org.il', VC=3;
+const $=id=>document.getElementById(id), STRIDE='https://open-bus-stride-api.hasadna.org.il', VC=4;
 let STOPS=[], places={from:null,to:null}, gps=null, gpsTarget=null, pending=null, lastItins=[];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
 function hasHeb(s){return /[\u0590-\u05FF]/.test(String(s||''))}
@@ -96,7 +121,8 @@ function hav(a,b,c,d){let R=6371000,p=Math.PI/180,x=(c-a)*p,y=(d-b)*p,h=Math.sin
 function fmtT(d){return new Date(d).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jerusalem'})}
 function dateIL(d){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem'}).format(d)}
 function mins(a,b){return Math.round((new Date(b)-new Date(a))/60000)}
-async function jget(url){let r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json()}
+async function jget(url,timeoutMs){let c=new AbortController();let t=setTimeout(()=>c.abort(),timeoutMs||9000);
+ try{let r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
 function stride(path,q){return jget(STRIDE+path+'?'+new URLSearchParams(q))}
 async function loadStops(){try{let d=await jget('stops.json');STOPS=d.stops.map(s=>({code:s[0],lat:s[1],lon:s[2],name:s[3],city:s[4]}));$('diag').textContent='תחנות במאגר: '+STOPS.length.toLocaleString('he-IL')+' · צילום '+d.date}catch(e){}}
 function nearStops(p,radius,limit=10){return STOPS.map(s=>({...s,dist:hav(p.lat,p.lon,s.lat,s.lon)})).filter(s=>s.dist<=radius).sort((a,b)=>a.dist-b.dist).slice(0,limit)}
@@ -122,7 +148,11 @@ async function onGps(lat,lon,acc){gps={lat,lon,name:'המיקום שלי'};let n
  $('gpsStatus').textContent='📍 מיקום זוהה'+(acc&&acc>0?' · דיוק כ-'+Math.round(acc)+' מ׳':'')+(near?' · תחנה קרובה: '+near.name+' ('+Math.round(near.dist)+' מ׳)':'');
  try{let d=await jget('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&accept-language=he&lat='+lat+'&lon='+lon);
   let nm=heName(d&&d.display_name);
-  if(nm){gps.name='המיקום שלי · '+nm;$('gpsStatus').textContent='📍 '+nm+(near?' · תחנה קרובה: '+near.name+' ('+Math.round(near.dist)+' מ׳)':'')}}catch(e){}
+  if(nm){gps.name='המיקום שלי · '+nm;$('gpsStatus').textContent='📍 '+nm}}catch(e){}
+ if(STOPS.length){try{let cand=nearStops(gps,1500,5);let ws=await realWalks(gps,cand);
+  let bi=ws.reduce((b,w,i)=>w.dist<ws[b].dist?i:b,0);
+  if(cand[bi])$('gpsStatus').textContent+=' · 🚏 '+cand[bi].name+' · 🚶 '+fmtDist(ws[bi].dist)+' · '+paceMin(ws[bi].dist)+' דק׳';
+ }catch(e){}}
  if(gpsTarget==='walk'){gpsTarget=null;startWalk(gps)}else if(gpsTarget==='near'){gpsTarget=null;renderNearby()}
  else if(gpsTarget){pick(gpsTarget,gps);gpsTarget=null}
  else if(!places.from){pick('from',gps)}
@@ -135,6 +165,50 @@ async function departures(code,from,hours=2.5,limit=250,extra){
 async function rideStops(rideId){let d=await stride('/gtfs_ride_stops/list',{limit:300,gtfs_ride_ids:rideId});return d.sort((a,b)=>a.stop_sequence-b.stop_sequence)}
 function legFrom(dep,board,alight){return{line:dep.gtfs_route__route_short_name,agency:dep.gtfs_route__agency_name,lineRef:dep.gtfs_route__line_ref,rideId:dep.gtfs_ride_id,board,alight,depTime:board.departure_time||board.arrival_time,arrTime:alight.arrival_time,long:dep.gtfs_route__route_long_name,type:dep.gtfs_route__route_type}}
 function walkMin(m){return Math.max(1,Math.round(m*1.3/80))}
+function fmtDist(m){return m>=1000?(m/1000).toFixed(1).replace(/\.0$/,'')+' ק״מ':Math.max(10,Math.round(m/10)*10)+' מ׳'}
+function paceMin(m){return Math.max(1,Math.round(m/80))}
+const walkCache={};
+async function realWalk(a,b){
+ let straight=hav(a.lat,a.lon,b.lat,b.lon);
+ if(straight<30)return{dist:straight,real:true};
+ let k=a.lat.toFixed(4)+','+a.lon.toFixed(4)+'>'+b.lat.toFixed(4)+','+b.lon.toFixed(4);
+ if(walkCache[k])return walkCache[k];
+ try{
+  let d=await jget('https://router.project-osrm.org/route/v1/foot/'+a.lon+','+a.lat+';'+b.lon+','+b.lat+'?overview=false',4500);
+  let r=d.routes&&d.routes[0];
+  if(r&&r.distance>0){let out={dist:r.distance,real:true};walkCache[k]=out;return out}
+ }catch(e){}
+ return{dist:straight*1.3,real:false};
+}
+async function realWalks(from,pts){
+ try{
+  let coords=[from,...pts].map(p=>p.lon+','+p.lat).join(';');
+  let d=await jget('https://router.project-osrm.org/table/v1/foot/'+coords+'?sources=0&annotations=distance',4500);
+  let row=d.distances&&d.distances[0];
+  if(row)return pts.map((p,i)=>row[i+1]!=null?{dist:row[i+1],real:true}:{dist:hav(from.lat,from.lon,p.lat,p.lon)*1.3,real:false});
+ }catch(e){}
+ return Promise.all(pts.map(p=>realWalk(from,p)));
+}
+async function enrichRaptor(opts,A,B){
+ await Promise.all(opts.map(async o=>{
+  if(!o.legs.length)return;
+  let pts=[A];
+  o.legs.forEach(l=>{pts.push({lat:l.boardStop.lat,lon:l.boardStop.lon});pts.push({lat:l.alightStop.lat,lon:l.alightStop.lon})});
+  pts.push(B);
+  let segs=[];
+  for(let i=0;i<pts.length-1;i+=2)segs.push(await realWalk(pts[i],pts[i+1]));
+  o.walkSegs=segs;
+  o.realWalkM=segs.reduce((t,x)=>t+x.dist,0);
+  o.allReal=segs.every(x=>x.real);
+  o.leaveBySec=o.legs[0].depTime-paceMin(segs[0].dist)*60;
+  let estEgress=walkMin(hav(o.legs[o.legs.length-1].alightStop.lat,o.legs[o.legs.length-1].alightStop.lon,B.lat,B.lon));
+  o.arriveRealSec=o.arriveSec+(paceMin(segs[segs.length-1].dist)-estEgress)*60;
+  o.missed=o.leaveBySec<nowSecIL(0)-30&&o.legs[0].depTime<nowSecIL(0)+7200;
+ }));
+ let pref=$('pref').value;
+ opts.sort((a,b)=>((a.missed?1:0)-(b.missed?1:0))||(pref==='walk'?(a.realWalkM-b.realWalkM)||(a.arriveRealSec-b.arriveRealSec):pref==='direct'?(a.legs.length-b.legs.length)||(a.arriveRealSec-b.arriveRealSec):(a.arriveRealSec-b.arriveRealSec)));
+ return opts;
+}
 
 // ---- local GTFS RAPTOR (stage 3 engine) + reliability + leave-now ----
 let GTFS=null, REL=null, gtfsLabel='';
@@ -166,26 +240,80 @@ async function planRaptor(A,B){
  else opts.sort((a,b)=>(a.adjustedArriveSec||a.arriveSec)-(b.adjustedArriveSec||b.arriveSec));
  return {opts,dep};
 }
-function raptorHtml(o,i,dep,A,B){
- let first=o.legs[0];
- let walk1=first?Math.round(hav(A.lat,A.lon,first.boardStop.lat,first.boardStop.lon)):0;
- let walk2=o.legs.length?Math.round(hav(o.legs[o.legs.length-1].alightStop.lat,o.legs[o.legs.length-1].alightStop.lon,B.lat,B.lon)):0;
- let rel=first&&first.reliability;
- let ln=first?Raptor.leaveNow({nowSec:nowSecIL(0),depSec:first.depTime,walkMin:Math.max(1,Math.round(walk1*1.3/80)),reliabilityScore:rel?rel.score:null}):null;
- let legs=o.legs.map((l,j)=>{
+function timelineHtml(o){
+ let segs=o.walkSegs||[];
+ let parts=[];
+ o.legs.forEach((l,j)=>{
+  let w=segs[j];
+  if(w)parts.push({cls:'walk',flex:Math.max(1,paceMin(w.dist)),html:'🚶<small>'+fmtDist(w.dist)+' · '+paceMin(w.dist)+' דק׳</small>'});
+  let ride=Math.max(1,Math.round((l.arrTime-l.depTime)/60));
+  parts.push({cls:'bus',flex:Math.max(2,ride),html:'<span class="ln">'+esc(l.line)+'</span><small>'+ride+' דק׳</small>'});
+ });
+ let last=segs[segs.length-1];
+ if(last)parts.push({cls:'walk',flex:Math.max(1,paceMin(last.dist)),html:'🚶<small>'+fmtDist(last.dist)+' · '+paceMin(last.dist)+' דק׳</small>'});
+ return '<div class="tline">'+parts.map(p=>'<div class="seg '+p.cls+'" style="flex:'+p.flex+'">'+p.html+'</div>').join('')+'</div>';
+}
+
+function jstep(icon,cls,title,sub,extra){
+ return '<div class="jstep"><div class="jicon '+cls+'">'+icon+'</div><div class="jbody"><div class="jtitle">'+title+'</div>'+(sub?'<div class="jsub">'+sub+'</div>':'')+(extra||'')+'</div></div>';
+}
+function journeyHtml(o,A,B){
+ let segs=o.walkSegs||[], out=[];
+ let first=o.legs[0], w0=segs[0];
+ if(w0)out.push(jstep('🚶','walk',
+  'הולכים לתחנת '+esc(first.boardStop.name),
+  fmtDist(w0.dist)+' ברחובות · כ-'+paceMin(w0.dist)+' דק׳'+(w0.real?'':' (הערכה)')+' · לצאת עד <span class="time">'+secFmt(o.leaveBySec)+'</span>',
+  '<div class="legbtns"><button class="ghost" onclick="walkToStop('+first.boardStop.lat+','+first.boardStop.lon+',\''+esc(first.boardStop.name)+'\','+A.lat+','+A.lon+',\''+esc(A.name||'המוצא')+'\')">🧭 הליכה צעד־צעד לתחנה</button></div>'));
+ o.legs.forEach((l,j)=>{
   let r=l.reliability;
-  return `<div class="leg"><div class="dot"></div><div style="flex:1"><span class="line">${esc(l.line)}</span> <b>${secFmt(l.depTime)}</b> ${esc(l.boardStop.name)} <span class="muted">${esc(l.boardStop.city||'')} · ${l.boardStop.code}</span><br>
-  <span class="muted">${esc(l.agency||'')} · ${l.stopsCount} תחנות${r?' · אמינות '+Math.round(r.score*100)+'%':''}</span><br>
-  ⬇ <b>${secFmt(l.arrTime)}</b> ${esc(l.alightStop.name)} <span class="muted">${esc(l.alightStop.city||'')}</span>
-  <div class="legbtns"><button class="sec" onclick="liveByName('${esc(l.line)}',${l.boardStop.lat},${l.boardStop.lon},this)">🚌 איפה הקו</button><button class="ghost" onclick="walkToStop(${l.boardStop.lat},${l.boardStop.lon},'${esc(l.boardStop.name)}')">🚶 הליכה לתחנה</button><button class="ghost" onclick="waze(${l.boardStop.lat},${l.boardStop.lon})">🧭 ווייז</button></div>
-  <details><summary>עוד על התחנה</summary><div class="legbtns"><button class="ghost" onclick="stationPhotos(${l.boardStop.lat},${l.boardStop.lon},'${esc(l.boardStop.name)}')">📷 תמונות</button><button class="ghost" onclick="streetView(${l.boardStop.lat},${l.boardStop.lon})">👁️ תמונת רחוב</button></div>${r?'<div class="muted">אמינות לפי '+r.actual+' מתוך '+r.planned+' נסיעות ב־14 יום</div>':''}</details>
-  <div class="liveSlot"></div></div></div>`}).join('<div class="muted" style="margin-right:22px">🔁 החלפה</div>');
- return `<div class="itin">${i===0?'<span class="badge">המומלץ</span>':''}
- <div class="row"><div class="big">${first?secFmt(first.depTime):''} ← ${secFmt(o.arriveSec)}</div><div class="shrink"><span class="badge">${Math.round((o.arriveSec-dep)/60)} דק׳</span> ${o.legs.length>1?'<span class="badge warn">'+o.legs.length+' קווים</span>':'<span class="badge">ישיר</span>'}</div></div>
- ${ln&&i===0?'<div class="big" style="color:#fbbf24">'+esc(ln.text)+'</div>':''}
- <div class="muted">הליכה כ-${walk1} מ׳ לתחנה · כ-${walk2} מ׳ ליעד · שעות מתוכננות</div>${legs}
- ${i===0?'<canvas class="map" id="map"></canvas><div class="muted">מפה פתוחה</div>':''}
- <div class="row"><button class="ghost" onclick="shareRaptor(${i})">שתף מסלול</button><button class="ghost" onclick="saveRoute()">⭐ שמור מסלול</button><button class="ghost" onclick="getOffAlert(${i})">🔔 התראת ירידה</button></div></div>`;
+  out.push(jstep('🚌','',
+   'עולים על קו <span class="line">'+esc(l.line)+'</span> בשעה <span class="time">'+secFmt(l.depTime)+'</span>',
+   'מתחנת '+esc(l.boardStop.name)+(l.boardStop.city?' · '+esc(l.boardStop.city):'')+'<br>יורדים בתחנת <b>'+esc(l.alightStop.name)+'</b>'+(l.alightStop.city?' · '+esc(l.alightStop.city):'')+' בשעה <span class="time">'+secFmt(l.arrTime)+'</span> · '+l.stopsCount+' תחנות'+(r?' · אמינות '+Math.round(r.score*100)+'%':''),
+   '<div class="legbtns"><button class="sec" onclick="liveByName(\''+esc(l.line)+'\','+l.boardStop.lat+','+l.boardStop.lon+',this)">🚌 איפה הקו עכשיו</button></div><div class="liveSlot"></div>'));
+  let next=o.legs[j+1];
+  if(next){
+   let w=segs[j+1];
+   let same=(l.alightStop.code&&next.boardStop.code&&l.alightStop.code===next.boardStop.code)||(w&&w.dist<40);
+   let waitMin=Math.round((next.depTime-l.arrTime)/60);
+   if(same){
+    out.push(jstep('🔁','',
+     'יורדים ונשארים באותה תחנה',
+     '<div class="same">✅ אותה תחנה: '+esc(l.alightStop.name)+' — לא הולכים לשום מקום</div>מחכים שם לקו '+esc(next.line)+' שיוצא בשעה <span class="time">'+secFmt(next.depTime)+'</span> · המתנה כ-'+waitMin+' דק׳'));
+   }else{
+    let buf=waitMin-(w?paceMin(w.dist):0);
+    out.push(jstep('🚶','walk',
+     'יורדים ועוברים לתחנה אחרת',
+     '<div class="diff">⚠️ תחנה אחרת: יורדים ב'+esc(l.alightStop.name)+', הולכים לתחנת '+esc(next.boardStop.name)+'</div>הליכה '+(w?fmtDist(w.dist)+' ברחובות · כ-'+paceMin(w.dist)+' דק׳':'')+' · קו '+esc(next.line)+' יוצא בשעה <span class="time">'+secFmt(next.depTime)+'</span>'+(buf>=0?' · נשאר מרווח של כ-'+buf+' דק׳':' · <b>חיבור צמוד!</b>'),
+     '<div class="legbtns"><button class="ghost" onclick="walkToStop('+next.boardStop.lat+','+next.boardStop.lon+',\''+esc(next.boardStop.name)+'\','+l.alightStop.lat+','+l.alightStop.lon+',\''+esc(l.alightStop.name)+'\')">🧭 הליכת ההחלפה צעד־צעד</button></div>'));
+   }
+  }
+ });
+ let last=o.legs[o.legs.length-1], wl=segs[segs.length-1];
+ if(wl)out.push(jstep('🏁','end',
+  'יורדים והולכים עד היעד',
+  'יורדים בתחנת '+esc(last.alightStop.name)+' בשעה <span class="time">'+secFmt(last.arrTime)+'</span><br>הולכים '+fmtDist(wl.dist)+' ברחובות · כ-'+paceMin(wl.dist)+' דק׳ עד <b>'+esc(B.name||'היעד')+'</b> · הגעה כ-<span class="time">'+secFmt(o.arriveRealSec||o.arriveSec)+'</span>',
+  '<div class="legbtns"><button class="ghost" onclick="walkToStop('+B.lat+','+B.lon+',\''+esc(B.name||'היעד')+'\','+last.alightStop.lat+','+last.alightStop.lon+',\''+esc(last.alightStop.name)+'\')">🧭 הליכה ליעד צעד־צעד</button></div>'));
+ return out.join('');
+}
+
+function raptorHtml(o,i,dep,A,B){
+ let first=o.legs[0], segs=o.walkSegs||[];
+ let rel=first&&first.reliability;
+ let ln=first?Raptor.leaveNow({nowSec:nowSecIL(0),depSec:first.depTime,walkMin:segs[0]?paceMin(segs[0].dist):1,reliabilityScore:rel?rel.score:null}):null;
+ let totalMin=Math.round(((o.arriveRealSec||o.arriveSec)-dep)/60);
+ let body=`
+ ${ln&&i===0?'<div class="leave'+(o.missed?' missed':'')+'">'+esc(ln.text)+' · לצאת עד <span class="time">'+secFmt(o.leaveBySec)+'</span></div>':''}
+ ${timelineHtml(o)}
+ ${journeyHtml(o,A,B)}
+ ${i===0?'<canvas class="map" id="map" style="height:240px"></canvas>':''}
+ <div class="row"><button class="ghost" onclick="shareRaptor(${i})">שתף</button><button class="ghost" onclick="saveRoute()">⭐ שמור</button><button class="ghost" onclick="getOffAlert(${i})">🔔 התראת ירידה</button></div>`;
+ if(i===0){
+  return `<div class="itin hero"><span class="badge">⭐ המומלץ</span>
+  <div class="row"><div class="big"><span class="time">${first?secFmt(first.depTime):''}</span> ← <span class="time">${secFmt(o.arriveRealSec||o.arriveSec)}</span></div><div class="shrink"><span class="badge">${totalMin} דק׳</span> ${o.legs.length>1?'<span class="badge warn">'+o.legs.length+' קווים</span>':'<span class="badge">ישיר</span>'}</div></div>
+  ${body}</div>`;
+ }
+ return `<details class="opt"><summary><span class="psum"><span><span class="time">${first?secFmt(first.depTime):''}</span> ← <span class="time">${secFmt(o.arriveRealSec||o.arriveSec)}</span> · ${o.legs.map(l=>'קו '+esc(l.line)).join(' + ')}</span><span><span class="badge">${totalMin} דק׳</span> <span class="badge warn">🚶 ${fmtDist(o.realWalkM||0)}</span></span></span></summary>
+ <div class="itin">${body}</div></details>`;
 }
 let lastRaptor=[];
 function shareRaptor(i){let o=lastRaptor[i];if(!o)return;
@@ -211,8 +339,10 @@ async function plan(){
   try{
    let rr=await planRaptor(A,B);
    if(rr.opts.length&&rr.opts[0].legs.length){
+    rr.opts=rr.opts.slice(0,4);
+    await enrichRaptor(rr.opts,A,B);
     lastRaptor=rr.opts;
-    $('results').innerHTML=rr.opts.map((o,i)=>raptorHtml(o,i,rr.dep,A,B)).join('');
+    $('results').innerHTML='<div class="reshead">'+rr.opts.length+' מסלולים · מרחקי הליכה אמיתיים ברחובות · שעות מתוכננות</div>'+rr.opts.map((o,i)=>raptorHtml(o,i,rr.dep,A,B)).join('');
     drawRaptorMap(rr.opts[0],A,B);
     let rec=store.get('recent',[]);rec.unshift({from:A,to:B});store.set('recent',rec.slice(0,5));renderQuick();
     return;
@@ -222,7 +352,17 @@ async function plan(){
   let api={departures:(code,from,h,l,x)=>departures(code,from,h,l,x),rideStops:id=>rideStops(id)};
   let r=await Planner.planRoutes({api,origin:A,dest:B,stops:STOPS,start,radius,pref:$('pref').value});
   if(r.error==='no-stops')throw new Error('לא נמצאו תחנות בטווח ההליכה. הגדל טווח.');
-  lastItins=r.itins;
+  lastItins=r.itins.slice(0,3);
+  await Promise.all(lastItins.map(async it=>{
+   let f=it.legs[0],l=it.legs[it.legs.length-1];
+   let w1=await realWalk(A,{lat:f.board.gtfs_stop__lat,lon:f.board.gtfs_stop__lon});
+   let w2=await realWalk({lat:l.alight.gtfs_stop__lat,lon:l.alight.gtfs_stop__lon},B);
+   it.walk1=w1.dist;it.walk2=w2.dist;it.walkReal=w1.real&&w2.real;
+   it.transferWalks=[];
+   for(let j=0;j<it.legs.length-1;j++){let a=it.legs[j].alight,b=it.legs[j+1].board;
+    it.transferWalks.push(await realWalk({lat:a.gtfs_stop__lat,lon:a.gtfs_stop__lon},{lat:b.gtfs_stop__lat,lon:b.gtfs_stop__lon}))}
+   it.leaveBy=new Date(new Date(f.depTime).getTime()-paceMin(w1.dist)*60000);
+  }));
   if(!r.itins.length){$('results').innerHTML='<div class="card">לא נמצא מסלול בחלון הזמן הזה. נסה טווח הליכה גדול יותר או שעת יציאה אחרת.</div>';return}
   $('results').innerHTML=r.itins.map((it,i)=>itinHtml(it,i)).join('');
   drawMap(r.itins[0]);
@@ -232,12 +372,34 @@ async function plan(){
 }
 function stopName(s){return esc(s.gtfs_stop__name||s.name||'')+' <span class="muted">'+esc(s.gtfs_stop__city||s.city||'')+' · '+(s.gtfs_stop__code||s.code)+'</span>'}
 function itinHtml(it,i){
- let legs=it.legs.map((l,j)=>`<div class="leg"><div class="dot"></div><div><span class="line">${esc(l.line)}</span> <b>${fmtT(l.depTime)}</b> ${stopName(l.board)}<br><span class="muted">${esc(l.agency||'')} · ${esc((l.long||'').split('<->')[1]||'')}</span><br>⬇ <b>${fmtT(l.arrTime)}</b> ${stopName(l.alight)}
- <div class="row" style="margin-top:6px"><button class="sec" onclick="waze(${l.board.gtfs_stop__lat},${l.board.gtfs_stop__lon})">🧭 ווייז לתחנה</button><button class="ghost" onclick="liveLine(${l.lineRef},'${esc(l.line)}',${l.board.gtfs_stop__lat},${l.board.gtfs_stop__lon})">🛰️ איפה הקו</button><button class="ghost" onclick="walkToStop(${l.board.gtfs_stop__lat},${l.board.gtfs_stop__lon},'${esc(l.board.gtfs_stop__name||'')}')">🚶 הליכה לתחנה</button><button class="ghost" onclick="streetView(${l.board.gtfs_stop__lat},${l.board.gtfs_stop__lon})">👁️ תמונת רחוב</button></div></div></div>`).join('<div class="muted" style="margin-right:22px">🔁 החלפה</div>');
- return `<div class="itin">${it.label?'<span class="badge">'+esc(it.label)+'</span>':''}<div class="row"><div class="big">${fmtT(it.legs[0].depTime)} ← ${fmtT(it.arr)}</div><div class="shrink"><span class="badge">${it.total} דק׳</span> ${it.legs.length>1?'<span class="badge warn">החלפה אחת</span>':'<span class="badge">ישיר</span>'}</div></div>
- <div class="muted">לצאת עד ${fmtT(it.leaveBy)} · הליכה ${walkMin(it.walk1)} דק׳ לתחנה${it.walkTransfer>30?' · החלפה בהליכה '+Math.round(it.walkTransfer)+' מ׳':''}${it.buffers&&it.buffers.length?' · מרווח החלפה '+it.buffers[0]+' דק׳':''} · ${walkMin(it.walk2)} דק׳ מהתחנה ליעד · שעות מתוכננות</div>${legs}
- ${i===0?'<canvas class="map" id="map"></canvas><div class="muted">מפה פתוחה</div>':''}
- <div class="row"><button class="ghost" onclick="shareItin(${i})">שתף מסלול</button><button class="ghost" onclick="drawMap(lastItins[${i}])">מפה</button></div><div id="live-${it.legs[0].lineRef}"></div></div>`;
+ let A=places.from,B=places.to;
+ let steps=[];
+ steps.push(jstep('🚶','walk','הולכים לתחנת '+esc(it.legs[0].board.gtfs_stop__name||''),
+  fmtDist(it.walk1)+' ברחובות · כ-'+paceMin(it.walk1)+' דק׳ · לצאת עד <span class="time">'+fmtT(it.leaveBy)+'</span>',
+  '<div class="legbtns"><button class="ghost" onclick="walkToStop('+it.legs[0].board.gtfs_stop__lat+','+it.legs[0].board.gtfs_stop__lon+',\''+esc(it.legs[0].board.gtfs_stop__name||'')+'\','+A.lat+','+A.lon+')">🧭 הליכה צעד־צעד לתחנה</button></div>'));
+ it.legs.forEach((l,j)=>{
+  steps.push(jstep('🚌','','עולים על קו <span class="line">'+esc(l.line)+'</span> בשעה <span class="time">'+fmtT(l.depTime)+'</span>',
+   'מתחנת '+stopName(l.board)+'<br>יורדים בתחנת <b>'+stopName(l.alight)+'</b> בשעה <span class="time">'+fmtT(l.arrTime)+'</span>',
+   '<div class="legbtns"><button class="sec" onclick="liveLine('+l.lineRef+',\''+esc(l.line)+'\','+l.board.gtfs_stop__lat+','+l.board.gtfs_stop__lon+')">🚌 איפה הקו עכשיו</button></div><div id="live-'+l.lineRef+'"></div>'));
+  let next=it.legs[j+1];
+  if(next){
+   let w=(it.transferWalks||[])[j];
+   let same=(l.alight.gtfs_stop__code&&next.board.gtfs_stop__code&&l.alight.gtfs_stop__code===next.board.gtfs_stop__code)||(w&&w.dist<40);
+   if(same)steps.push(jstep('🔁','','יורדים ונשארים באותה תחנה',
+    '<div class="same">✅ אותה תחנה: '+esc(l.alight.gtfs_stop__name||'')+' — לא הולכים לשום מקום</div>מחכים שם לקו '+esc(next.line)+' בשעה <span class="time">'+fmtT(next.depTime)+'</span>'));
+   else steps.push(jstep('🚶','walk','יורדים ועוברים לתחנה אחרת',
+    '<div class="diff">⚠️ תחנה אחרת: יורדים ב'+esc(l.alight.gtfs_stop__name||'')+', הולכים לתחנת '+esc(next.board.gtfs_stop__name||'')+'</div>הליכה '+(w?fmtDist(w.dist)+' ברחובות · כ-'+paceMin(w.dist)+' דק׳':'')+' · קו '+esc(next.line)+' יוצא בשעה <span class="time">'+fmtT(next.depTime)+'</span>',
+    '<div class="legbtns"><button class="ghost" onclick="walkToStop('+next.board.gtfs_stop__lat+','+next.board.gtfs_stop__lon+',\''+esc(next.board.gtfs_stop__name||'')+'\','+l.alight.gtfs_stop__lat+','+l.alight.gtfs_stop__lon+')">🧭 הליכת ההחלפה צעד־צעד</button></div>'));
+  }
+ });
+ let last=it.legs[it.legs.length-1];
+ steps.push(jstep('🏁','end','יורדים והולכים עד היעד',
+  'יורדים בתחנת '+esc(last.alight.gtfs_stop__name||'')+' בשעה <span class="time">'+fmtT(last.arrTime)+'</span><br>הולכים '+fmtDist(it.walk2)+' ברחובות · כ-'+paceMin(it.walk2)+' דק׳ עד <b>'+esc(B.name||'היעד')+'</b>',
+  '<div class="legbtns"><button class="ghost" onclick="walkToStop('+B.lat+','+B.lon+',\''+esc(B.name||'היעד')+'\','+last.alight.gtfs_stop__lat+','+last.alight.gtfs_stop__lon+')">🧭 הליכה ליעד צעד־צעד</button></div>'));
+ return `<div class="itin">${it.label?'<span class="badge">'+esc(it.label)+'</span>':''}<div class="row"><div class="big"><span class="time">${fmtT(it.legs[0].depTime)}</span> ← <span class="time">${fmtT(it.arr)}</span></div><div class="shrink"><span class="badge">${it.total} דק׳</span> ${it.legs.length>1?'<span class="badge warn">החלפה אחת</span>':'<span class="badge">ישיר</span>'}</div></div>
+ ${steps.join('')}
+ ${i===0?'<canvas class="map" id="map" style="height:240px"></canvas>':''}
+ <div class="row"><button class="ghost" onclick="shareItin(${i})">שתף</button></div></div>`;
 }
 function waze(lat,lon){let u='https://waze.com/ul?ll='+lat+','+lon+'&navigate=yes';if(window.AndroidBridge&&AndroidBridge.openUrl)AndroidBridge.openUrl(u);else window.open(u)}
 function shareItin(i){let it=lastItins[i],t='המסלול המהיר: '+it.legs.map(l=>'קו '+l.line+' '+fmtT(l.depTime)+' מ'+l.board.gtfs_stop__name+' ל'+l.alight.gtfs_stop__name).join(' ← ')+' · הגעה '+fmtT(it.arr);
@@ -302,8 +464,13 @@ async function liveLine(lineRef,line,lat,lon){
 function nearby(){if(gps)renderNearby();else useGPS(null),gpsTarget='near'}
 /* GPS handled by onGps above */
 async function renderNearby(){
- let stops=nearStops(gps,1200,10);
- $('nearOut').innerHTML=stops.map(s=>`<div class="dep"><div style="flex:1"><b>${esc(s.name)}</b><br><span class="muted">${esc(s.city)} · תחנה ${s.code} · ${Math.round(s.dist)} מ׳</span></div><button class="sec shrink" onclick="board(${s.code},this)">לוח</button><button class="ghost shrink" onclick="waze(${s.lat},${s.lon})">ווייז</button><button class="ghost shrink" onclick="walkToStop(${s.lat},${s.lon},'${esc(s.name)}')">🚶</button><button class="ghost shrink" onclick="favStop(${JSON.stringify(s)})">⭐</button></div><div id="board-${s.code}"></div>`).join('')||'<p>אין תחנות בטווח.</p>';
+ let cand=nearStops(gps,1500,15);
+ $('nearOut').innerHTML='<p class="muted">מחשב מרחקי הליכה אמיתיים…</p>';
+ let walks=await realWalks(gps,cand);
+ cand.forEach((st,i)=>{st.walkDist=walks[i].dist;st.walkReal=walks[i].real});
+ cand.sort((a,b)=>a.walkDist-b.walkDist);
+ let stops=cand.slice(0,10);
+ $('nearOut').innerHTML=stops.map(s=>`<div class="dep"><div style="flex:1"><b>${esc(s.name)}</b><br><span class="wchip">🚶 ${fmtDist(s.walkDist)} · ${paceMin(s.walkDist)} דק׳${s.walkReal?'':' (הערכה)'}</span> <span class="muted">${esc(s.city)} · תחנה ${s.code}</span></div><button class="sec shrink" onclick="board(${s.code},this)">לוח</button><button class="ghost shrink" onclick="walkToStop(${s.lat},${s.lon},'${esc(s.name)}')">🚶</button><button class="ghost shrink" onclick="favStop(${JSON.stringify(s)})">⭐</button></div><div id="board-${s.code}"></div>`).join('')||'<p>אין תחנות בטווח.</p>';
 }
 async function board(code,btn){
  let el=$('board-'+code);el.innerHTML='טוען…';
@@ -379,7 +546,7 @@ function renderQuick(){
  let h=store.get('home'),w=store.get('work'),rec=store.get('recent',[]),fav=store.get('favRoutes',[]);
  $('quick').innerHTML=(h?`<span class="chip" onclick='pick("from",${JSON.stringify(h)})'>🏠 בית</span>`:'')+(w?`<span class="chip" onclick='pick("to",${JSON.stringify(w)})'>💼 עבודה</span>`:'')+
   fav.map(r=>`<span class="chip" onclick='pick("from",${JSON.stringify(r.from)});pick("to",${JSON.stringify(r.to)})'>⭐ ${esc(r.from.name.split(',')[0])} ← ${esc(r.to.name.split(',')[0])}</span>`).join('')+
-  rec.map(r=>`<span class="chip" onclick='pick("from",${JSON.stringify(r.from)});pick("to",${JSON.stringify(r.to)})'>↺ ${esc(r.from.name.split(',')[0])} ← ${esc(r.to.name.split(',')[0])}</span>`).join('');
+  rec.slice(0,3).map(r=>`<span class="chip" onclick='pick("from",${JSON.stringify(r.from)});pick("to",${JSON.stringify(r.to)})'>↺ ${esc(r.from.name.split(',')[0])} ← ${esc(r.to.name.split(',')[0])}</span>`).join('');
 }
 function renderFav(){
  let f=store.get('favStops',[]);
@@ -411,12 +578,12 @@ function drawMap(it){
   pts.forEach((p,i)=>{let x=px(p[1])-(cx-W/2),y=py(p[0])-(cy-H/2);ctx.fillStyle=i===0?'#16a34a':(i===pts.length-1?'#dc2626':'#f59e0b');ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke()});
  }
 }
-function copyDiag(){let t='המסלול המהיר 1.1.1 · '+($('diag').textContent||'')+' · '+($('gpsStatus').textContent||'');if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText(t);else navigator.clipboard&&navigator.clipboard.writeText(t)}
+function copyDiag(){let t='המסלול המהיר 1.2.0 · '+($('diag').textContent||'')+' · '+($('gpsStatus').textContent||'');if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText(t);else navigator.clipboard&&navigator.clipboard.writeText(t)}
 function openOfficial(u){if(window.AndroidBridge&&AndroidBridge.openUrl)AndroidBridge.openUrl(u);else location.href=u}
 function shareApp(){if(window.AndroidBridge&&AndroidBridge.shareApk)AndroidBridge.shareApk();else if(window.AndroidBridge)AndroidBridge.shareText('המסלול המהיר\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/version.json')}
 async function sha256(buf){let h=await crypto.subtle.digest('SHA-256',buf);return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function checkUpdate(manual){try{let v=await jget('https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/version.json?t='+Date.now());
- $('upd').textContent='גרסה 1.1.1 · בדיקת עדכון אחרונה: '+new Date().toLocaleTimeString('he-IL');
+ $('upd').textContent='גרסה 1.2.0 · בדיקת עדכון אחרונה: '+new Date().toLocaleTimeString('he-IL');
  if(v.versionCode>VC){let sil=store.get('updSilence',{});if(manual||!(sil.vc===v.versionCode&&Date.now()-sil.at<86400000)){pending=v;$('updText').textContent=v.changelog||('גרסה '+v.versionName);$('modal').style.display='block'}}
  else if(manual)alert('האפליקציה מעודכנת')}catch(e){if(manual)alert('לא ניתן לבדוק עדכון כרגע')}}
 function laterUpdate(){if(pending)store.set('updSilence',{vc:pending.versionCode,at:Date.now()});$('modal').style.display='none'}
@@ -445,12 +612,14 @@ function stepHebrew(st){
  if(t==='merge')return 'השתלב'+name;
  return 'המשך'+name;
 }
-async function walkToStop(lat,lon,name){
+let walkFixedFrom=null;
+async function walkToStop(lat,lon,name,fromLat,fromLon,fromName){
  walkDest={lat,lon,name:name||'התחנה'};
+ walkFixedFrom=(fromLat!=null)?{lat:fromLat,lon:fromLon,name:fromName||''}:null;
  $('walkModal').style.display='block';$('walkTitle').textContent='🚶 הליכה אל '+walkDest.name;
  $('walkSteps').innerHTML='מחשב מסלול הליכה…';$('photoOut').innerHTML='';
  if(window.AndroidBridge){AndroidBridge.startWatch&&AndroidBridge.startWatch();AndroidBridge.startCompass&&AndroidBridge.startCompass()}
- let from=gps||places.from;
+ let from=walkFixedFrom||gps||places.from;
  if(!from){$('walkHead').textContent='מחכה למיקום…';useGPS(null);gpsTarget='walk';return}
  startWalk(from);
 }
@@ -458,9 +627,9 @@ async function startWalk(from){
  walkFrom=from;
  try{
   let u=`https://router.project-osrm.org/route/v1/foot/${from.lon},${from.lat};${walkDest.lon},${walkDest.lat}?overview=full&geometries=geojson&steps=true`;
-  let d=await jget(u); if(!d.routes||!d.routes.length)throw new Error('no route');
+  let d=await jget(u,7000); if(!d.routes||!d.routes.length)throw new Error('no route');
   let r=d.routes[0]; walkRoute=r;
-  $('walkHead').textContent='מרחק הליכה '+Math.round(r.distance)+' מ׳ · כ-'+walkMin(r.distance/1.3)+' דק׳ · יעד: '+walkDest.name;
+  $('walkHead').innerHTML='<span class="wchip">🚶 '+fmtDist(r.distance)+' ברחובות · כ-'+paceMin(r.distance)+' דק׳ הליכה</span> יעד: '+esc(walkDest.name);
   let steps=r.legs[0].steps;
   $('walkSteps').innerHTML=steps.map((st,i)=>`<div class="dep"><div style="font-size:22px">${st.maneuver.type==='arrive'?'🏁':st.maneuver.type==='depart'?'🚶':(st.maneuver.modifier||'').includes('left')?'⬅️':(st.maneuver.modifier||'').includes('right')?'➡️':'⬆️'}</div><div style="flex:1"><b>${esc(stepHebrew(st))}</b><br><span class="muted">${st.distance>=10?Math.round(st.distance)+' מ׳':''}</span></div></div>`).join('');
   updateNextStep(from); drawWalkMap(); streetStrip(r.geometry.coordinates);
@@ -488,12 +657,12 @@ window.__compassErr=()=>{$('compassTxt').textContent='אין חיישן מצפן
 let lastGpsDraw=0,lastGpsPos=null,lastCompass=0;
 window.__gps=(lat,lon,acc,bear)=>{gps={lat,lon,name:'המיקום שלי'};
  if(getOff&&!getOff.fired&&hav(lat,lon,getOff.lat,getOff.lon)<400){getOff.fired=true;try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}alert('🔔 מתקרבים ל'+getOff.name+' — להתכונן לרדת!')}
- if($('walkModal').style.display==='block'&&walkDest){if(!walkRoute)startWalk(gps);
+ if($('walkModal').style.display==='block'&&walkDest&&!(walkFixedFrom&&hav(lat,lon,walkFixedFrom.lat,walkFixedFrom.lon)>300)){if(!walkRoute)startWalk(gps);
   else if(Date.now()-lastGpsDraw>10000||!lastGpsPos||hav(lat,lon,lastGpsPos.lat,lastGpsPos.lon)>20){lastGpsDraw=Date.now();lastGpsPos={lat,lon};updateNextStep(gps);drawWalkMap()}}};
 function drawWalkMap(){
  let c=$('walkMap');if(!c||!walkRoute)return;
  let coords=walkRoute.geometry.coordinates.map(p=>[p[1],p[0]]);
- let pts=coords.concat([[walkDest.lat,walkDest.lon]]); if(gps)pts.push([gps.lat,gps.lon]);
+ let pts=coords.concat([[walkDest.lat,walkDest.lon]]); if(gps&&hav(gps.lat,gps.lon,walkDest.lat,walkDest.lon)<3000)pts.push([gps.lat,gps.lon]);
  let lats=pts.map(p=>p[0]),lons=pts.map(p=>p[1]);
  let minLat=Math.min(...lats),maxLat=Math.max(...lats),minLon=Math.min(...lons),maxLon=Math.max(...lons);
  let span=Math.max(maxLat-minLat,(maxLon-minLon)*.8,.004)*1.35,clat=(minLat+maxLat)/2,clon=(minLon+maxLon)/2;
@@ -525,7 +694,7 @@ function drawWalkMap(){
   img.src=`https://tile.openstreetmap.org/${z}/${tx}/${ty}.png`;
  }
 }
-function closeWalk(){$('walkModal').style.display='none';walkRoute=null;
+function closeWalk(){$('walkModal').style.display='none';walkRoute=null;walkFixedFrom=null;
  if(window.AndroidBridge){AndroidBridge.stopWatch&&AndroidBridge.stopWatch();AndroidBridge.stopCompass&&AndroidBridge.stopCompass()}}
 function streetView(lat,lon){
  let u='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+lat+','+lon;
