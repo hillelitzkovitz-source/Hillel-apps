@@ -1,7 +1,7 @@
 {
- "versionCode": 9,
- "versionName": "1.2.5",
- "changelog": "הורדת עדכון מהירה ואמינה עם אחוזי התקדמות.",
+ "versionCode": 10,
+ "versionName": "1.2.6",
+ "changelog": "מיקום מדויק יותר: האפליקציה מחכה לדיוק טוב ומשפרת את המיקום, במקום לקחת את הראשון שמגיע.",
  "apkBase64Parts": [
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/maslul-app.apk.b64.part1",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/maslul-app.apk.b64.part2",
@@ -36,8 +36,8 @@
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/maslul-app.apk.b64.part31",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/maslul-app.apk.b64.part32"
  ],
- "sha256": "fa57b82ec04744c3ff8cfc83e5bd5a5f335f3219bd735295f4b37478f1ffa6c4",
+ "sha256": "4a530b5e28884bce1bf5294102eb60289bb58d75922975fe1c38205bf4e5ab97",
  "mandatory": false,
- "apkSize": 4876167,
- "apkBase64Size": 6501556
+ "apkSize": 4880263,
+ "apkBase64Size": 6507020
 }
