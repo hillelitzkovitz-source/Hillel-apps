@@ -79,14 +79,58 @@ details.opt>summary{border-radius:16px;padding:11px 12px;margin:8px 0;line-heigh
 .cmp b{font-size:15px}
 .cmp .win{border-color:#4ade8088;background:#14532d44}
 .seg.car{background:linear-gradient(135deg,#7c2d12,#92400e);color:#ffedd5}
+
+/* ===== integrated design: A live map + B countdown/timeline + C dashboard ===== */
+header{position:relative;overflow:hidden;padding:18px 16px 44px;background:#08131f;border-bottom:none;box-shadow:none}
+#heroMap{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+header .hgrad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,19,31,.55),rgba(8,19,31,.25) 55%,#050f1a)}
+header .hwrap{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+header h1{font-size:26px}
+.livechip{display:inline-flex;align-items:center;gap:6px;background:rgba(10,30,44,.8);border:1px solid rgba(64,224,208,.5);color:#5ff0dd;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800;white-space:nowrap}
+.livechip i{width:8px;height:8px;border-radius:50%;background:#2ee6c8;box-shadow:0 0 10px #2ee6c8;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+main{padding-top:0}
+.sheet{margin-top:-34px;position:relative;z-index:3;background:rgba(13,29,44,.92);border:1px solid rgba(140,190,230,.25);border-radius:26px;backdrop-filter:blur(14px);box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.sheet label{color:#8fa9bf}
+.sheet input,.sheet select{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:15px}
+.dayseg{display:flex;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:4px;gap:4px;margin:2px 0 8px}
+.dayseg .daychip{flex:1;border:none;background:transparent;color:#9fb4c8;font-size:16px;font-weight:700;padding:11px 0;border-radius:12px;white-space:nowrap;min-height:44px}
+.dayseg .daychip.on{background:linear-gradient(135deg,#ffb02e,#ff8a1e);color:#1a1206;box-shadow:0 4px 16px rgba(255,160,40,.35)}
+.timerow{display:flex;gap:8px;margin:0 0 8px}
+.timerow input,.timerow select{flex:1;margin:0;width:auto;text-align:center;font-weight:800}
+#carChip{width:100%;border-radius:16px}
+#planBtn{font-size:17px;padding:15px;border-radius:18px;background:linear-gradient(135deg,#ffb02e,#ff8a1e);color:#1a1206;box-shadow:0 10px 28px rgba(255,150,30,.35)}
+.count{text-align:center;padding:6px 0 2px}
+.count small{font-size:13.5px;color:#8fa9bf;font-weight:700}
+.count .big2{font-size:52px;font-weight:800;letter-spacing:-1.5px;line-height:1.08;color:#eaf3fb}
+.count .big2 b{color:#ffb02e}
+.count .dest{font-size:14px;color:#cfe2f2;font-weight:600;line-height:1.5}
+.count.missed .big2{color:#fecaca}
+.bcards{display:flex;gap:10px;margin:12px 0 4px}
+.bcard{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:12px}
+.bcard small{font-size:12px;color:#8fa9bf;font-weight:700;display:block}
+.bcard b{font-size:20px;display:block;margin-top:2px}
+.bcard span{font-size:12.5px;color:#5ff0dd;font-weight:700}
+.dash{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:12px 0}
+.dcard{background:linear-gradient(180deg,#ffffff,#eef3f9);color:#0e1c2c;border-radius:22px;padding:15px;box-shadow:0 10px 26px rgba(0,0,0,.35);cursor:pointer;text-align:right;font-weight:400}
+.dcard .ic2{width:38px;height:38px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:9px}
+.dcard small{font-size:12px;color:#8496a9;font-weight:700;display:block}
+.dcard b{font-size:16.5px;display:block;margin-top:2px;line-height:1.3}
+.dcard span{font-size:12.5px;font-weight:700;color:#0a9d84;display:block;line-height:1.45}
+nav{background:rgba(8,20,32,.96);border-top:1px solid rgba(140,190,230,.16)}
+nav button{color:#7e97ad}nav button.on{color:#ffb02e;text-shadow:none}
+.jicon{background:#0d2133;border:2px solid #2ee6c8}
+.jicon.walk{border-color:#ffb02e;background:#2a1d08}
+.jicon.end{border-color:#ff6b81;background:#2a1016}
+.jbody{border-right:3px solid transparent;border-image:linear-gradient(#2ee6c8,#ffb02e) 1}
 </style></head><body>
-<header><h1>המסלול המהיר</h1><div class="sub">תכנון חכם · זמן אמת · בלי פרסומות</div><div id="gpsStatus" class="sub">📍 מזהה מיקום…</div></header>
+<header><canvas id="heroMap"></canvas><div class="hgrad"></div><div class="hwrap"><div><h1>המסלול המהיר</h1><div class="sub">תכנון חכם · זמן אמת · בלי פרסומות</div><div id="gpsStatus" class="sub">📍 מזהה מיקום…</div></div><span class="livechip"><i></i>חי</span></div></header>
 <main>
 <section id="tab-plan">
- <div class="card">
+ <div class="card sheet">
   <label>מאיפה</label><div class="row"><input id="from" placeholder="כתובת, תחנה או מקום" autocomplete="off"><button class="sec shrink" onclick="useGPS('from')" title="המיקום שלי">📍</button></div><div class="sug" id="fromSug"></div>
   <label>לאן</label><div class="row"><input id="to" placeholder="כתובת, תחנה או מקום" autocomplete="off"><button class="sec shrink" onclick="useGPS('to')" title="המיקום שלי">📍</button><button class="sec shrink" onclick="swap()">⇅</button></div><div class="sug" id="toSug"></div>
-  <div class="dayrow"><button id="day0" class="daychip on" onclick="setDay(0)">היום</button><button id="day1" class="daychip" onclick="setDay(1)">מחר</button><input id="exactTime" type="time" style="direction:ltr" title="שעה (ריק = עכשיו)"><select id="timeMode"><option value="depart">לצאת ב־</option><option value="arrive">להגיע עד</option></select></div>
+  <div class="dayseg"><button id="day0" class="daychip on" onclick="setDay(0)">היום</button><button id="day1" class="daychip" onclick="setDay(1)">מחר</button></div><div class="timerow"><select id="timeMode"><option value="depart">לצאת ב־</option><option value="arrive">להגיע עד</option></select><input id="exactTime" type="time" style="direction:ltr" title="שעה (ריק = עכשיו)"></div>
   <div class="dayrow"><button id="carChip" class="daychip" onclick="toggleCar()">🚗 יש לי רכב — חנה וסע</button></div>
   <details><summary>⚙️ אפשרויות</summary><div class="row"><div><label>יציאה</label><select id="when"><option value="0">עכשיו</option><option value="15">בעוד 15 דק׳</option><option value="30">בעוד 30 דק׳</option><option value="60">בעוד שעה</option></select></div>
   <div><label>החלפות עד</label><select id="maxLegs"><option value="1">ישיר בלבד</option><option value="2">החלפה אחת</option><option value="4" selected>עד 3 החלפות</option></select></div>
@@ -95,6 +139,7 @@ details.opt>summary{border-radius:16px;padding:11px 12px;margin:8px 0;line-heigh
   <button style="width:100%" id="planBtn" onclick="plan()">מצא את המסלול המהיר</button>
   <div id="quick"></div><div id="plannedOut"></div>
  </div>
+ <div class="dash" id="dash"></div>
  <div id="results"></div>
 </section>
 <section id="tab-near" hidden>
@@ -113,7 +158,7 @@ details.opt>summary{border-radius:16px;padding:11px 12px;margin:8px 0;line-heigh
  <div><label>מחיר ליטר (₪)</label><input id="fuelPrice" type="number" inputmode="decimal" step="0.1" style="direction:ltr" onchange="saveFuel()"></div></div>
  <div id="plannedMore"></div>
  <p><button onclick="shareApp()">שתף את האפליקציה</button> <button class="ghost" onclick="checkUpdate(true)">בדוק עדכון</button></p>
- <div class="muted" id="upd">גרסה 1.3.0</div></div>
+ <div class="muted" id="upd">גרסה 1.4.0</div></div>
  <div class="card"><div class="big" style="font-size:18px">🚗 עדכוני תנועה רשמיים</div><p class="muted">חסימות ועומסים בכבישים הבין־עירוניים — נתיבי ישראל. אין מקור פתוח לקריאה בתוך האפליקציה, לכן זה נפתח באתר הרשמי.</p><div class="row"><button class="sec" onclick="openOfficial('http://iroads.co.il')">אתר נתיבי ישראל</button><button class="ghost" onclick="openOfficial('tel:*2120')">מוקד ‎*2120</button></div></div>
  <div class="card"><b>מקורות</b><p class="muted">כתובות מדויקות: GovMap, המרכז למיפוי ישראל. לוחות ומיקומי אוטובוסים: משרד התחבורה, מקור פתוח. ליד כל אוטובוס כתוב לפני כמה דקות דווח. שעות היציאה מתוכננות.</p><div id="diag" class="muted"></div><p><button class="ghost" onclick="copyDiag()">העתק אבחון</button></p></div>
 </section>
@@ -132,7 +177,7 @@ details.opt>summary{border-radius:16px;padding:11px 12px;margin:8px 0;line-heigh
 <div class="modal" id="modal"><div class="box"><div class="big">יש עדכון זמין</div><p id="updText"></p><div id="updProgWrap" style="display:none;height:8px;border-radius:99px;background:rgba(120,120,120,.25);overflow:hidden;margin:10px 0"><div id="updProgBar" style="height:100%;width:0%;background:#0b8a7a;transition:width .2s"></div></div><div class="row"><button id="updDoBtn" onclick="doUpdate()">עדכן עכשיו</button><button class="ghost" id="updLaterBtn" onclick="laterUpdate()">אחר כך</button></div></div></div>
 <script src="planner.js"></script><script src="raptor.js"></script><script src="addr.js"></script>
 <script>
-const $=id=>document.getElementById(id), STRIDE='https://open-bus-stride-api.hasadna.org.il', VC=11;
+const $=id=>document.getElementById(id), STRIDE='https://open-bus-stride-api.hasadna.org.il', VC=12;
 let STOPS=[], places={from:null,to:null}, gps=null, gpsTarget=null, pending=null, lastItins=[];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
 function hasHeb(s){return /[\u0590-\u05FF]/.test(String(s||''))}
@@ -331,6 +376,7 @@ async function onGps(lat,lon,acc,fin){
  if(gpsTarget==='walk'){gpsTarget=null;startWalk(gps)}else if(gpsTarget==='near'){gpsTarget=null;renderNearby()}
  else if(gpsTarget){pick(gpsTarget,gps);gpsTarget=null}
  else if(!places.from){pick('from',gps)}
+ drawHeroMap();renderDash();
  if(!$('tab-near').hidden&&Date.now()-(window._nearAt||0)>20000){window._nearAt=Date.now();renderNearby()}}
 async function resolve(which){if(places[which])return places[which];await suggest(which);
  if(sugData[which].length){let p=sugData[which][0];
@@ -502,13 +548,93 @@ function journeyHtml(o,A,B){
  return out.join('');
 }
 
+
+function countHtml(o,A,B,ln){
+ let first=o.legs[0],rel=first&&first.reliability;
+ let walkTot=o.realWalkM||0;
+ let head;
+ if(planDay===1){
+  head='<small>מחר · לצאת מהבית עד</small><div class="big2"><span class="time">'+secFmt(o.leaveBySec)+'</span></div>';
+ }else{
+  let diff=Math.round((o.leaveBySec-nowSecIL(0))/60);
+  if(diff>90)head='<small>לצאת מהבית עד</small><div class="big2"><span class="time">'+secFmt(o.leaveBySec)+'</span></div>';
+  else if(diff>0)head='<small>לצאת מהבית בעוד</small><div class="big2">'+diff+' <b>דק׳</b></div>';
+  else if(diff>=-2)head='<small>לצאת מהבית</small><div class="big2"><b>עכשיו!</b></div>';
+  else head='<small>המסלול הזה כבר יצא · הבא אחריו</small><div class="big2"><span class="time">'+secFmt(o.leaveBySec)+'</span></div>';
+ }
+ return '<div class="count'+(o.missed?' missed':'')+'">'+head
+  +'<div class="dest">'+esc(A.name||'המוצא')+' ← '+esc(B.name||'היעד')+' · הגעה <span class="time">'+secFmt(o.arriveRealSec||o.arriveSec)+'</span>'+(planDay===0&&ln?' · '+esc(ln.text):'')+'</div></div>'
+  +'<div class="bcards">'
+  +'<div class="bcard"><small>אמינות הקו הראשון</small><b>'+(rel?Math.round(rel.score*100)+'%':'—')+'</b><span>'+(rel?'מתוך '+rel.planned+' נסיעות':'אין מדגם לקו')+'</span></div>'
+  +'<div class="bcard"><small>הליכה במסלול</small><b>'+fmtDist(walkTot)+'</b><span>כ-'+paceMin(Math.max(walkTot,1))+' דק׳ ברחובות</span></div>'
+  +'</div>';
+}
+function renderDash(){
+ let el=$('dash');if(!el)return;
+ let near=(gps&&STOPS.length)?nearStops(gps,2000,1)[0]:null;
+ let trips=plannedTrips();
+ let h=store.get('home'),w=store.get('work');
+ el.innerHTML=
+  '<button class="dcard" onclick="tab(\'near\');nearby()"><div class="ic2" style="background:#e8eefc">🚏</div><small>תחנה קרובה</small><b>'+(near?esc(near.name):'מחפש מיקום…')+'</b><span>'+(near?fmtDist(near.dist)+' ממך · הקש ללוח החי':'הקש לתחנות לידך')+'</span></button>'
+  +'<button class="dcard" onclick="toggleCar()"><div class="ic2" style="background:#fff1dc">🚗</div><small>חנה וסע</small><b>'+(carMode?'פעיל ✓':'כבוי')+'</b><span>'+(carMode?'משווה רכב + אוטובוס בכל תכנון':'הקש להפעיל השוואת רכב')+'</span></button>'
+  +'<button class="dcard" onclick="document.getElementById(\'plannedOut\').scrollIntoView({behavior:\'smooth\'})"><div class="ic2" style="background:#fde8ec">🔔</div><small>תזכורת יציאה</small><b>'+(trips.length?esc(trips[0].whenLabel)+' '+fmtT(trips[0].remindAt):'אין תזכורת')+'</b><span>'+(trips.length?esc(trips[0].title):'נקבעת מהמסלול המומלץ')+'</span></button>'
+  +'<button class="dcard" onclick="dashHomeWork()"><div class="ic2" style="background:#e2f7f2">🏠</div><small>בית ← עבודה</small><b>'+(h&&w?'מסלול בלחיצה':'טרם נשמר')+'</b><span>'+(h&&w?esc(h.name.split(',')[0])+' ← '+esc(w.name.split(',')[0]):'שמור ב״עוד״')+'</span></button>';
+}
+function dashHomeWork(){
+ let h=store.get('home'),w=store.get('work');
+ if(h&&w){pick('from',h);pick('to',w);plan()}
+ else tab('more');
+}
+let heroPts=null;
+function drawHeroMap(){
+ let c=$('heroMap');if(!c)return;
+ let W=c.width=c.clientWidth*2||800,H=c.height=c.clientHeight*2||440,ctx=c.getContext('2d');
+ ctx.fillStyle='#0a1a29';ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='#1d3d57';ctx.lineWidth=14;
+ for(let x=60;x<W;x+=170){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+ for(let y=50;y<H;y+=130){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ let pts=heroPts&&heroPts.length?heroPts:(gps?[[gps.lat,gps.lon]]:null);
+ if(!pts){ctx.fillStyle='#2ee6c8';ctx.beginPath();ctx.arc(W/2,H/2,10,0,7);ctx.fill();return}
+ let lats=pts.map(p=>p[0]),lons=pts.map(p=>p[1]);
+ let minLat=Math.min(...lats),maxLat=Math.max(...lats),minLon=Math.min(...lons),maxLon=Math.max(...lons);
+ let span=Math.max(maxLat-minLat,(maxLon-minLon)*.8,.012)*1.5,clat=(minLat+maxLat)/2,clon=(minLon+maxLon)/2;
+ let z=Math.max(10,Math.min(16,Math.floor(Math.log2(360/(span*2.2)))));
+ let world=256*2**z,px=lon=>(lon+180)/360*world,py=lat=>{let q=Math.sin(lat*Math.PI/180);return(.5-Math.log((1+q)/(1-q))/(4*Math.PI))*world};
+ let cx=px(clon),cy=py(clat),X=p=>px(p[1])-(cx-W/2),Y=p=>py(p[0])-(cy-H/2);
+ function marks(){
+  if(pts.length>1){
+   ctx.strokeStyle='rgba(255,176,46,.35)';ctx.lineWidth=16;ctx.lineJoin='round';ctx.beginPath();
+   pts.forEach((p,i)=>i?ctx.lineTo(X(p),Y(p)):ctx.moveTo(X(p),Y(p)));ctx.stroke();
+   ctx.strokeStyle='#ffb02e';ctx.lineWidth=6;ctx.setLineDash([2,14]);ctx.lineCap='round';ctx.beginPath();
+   pts.forEach((p,i)=>i?ctx.lineTo(X(p),Y(p)):ctx.moveTo(X(p),Y(p)));ctx.stroke();ctx.setLineDash([]);
+  }
+  pts.forEach((p,i)=>{
+   let x=X(p),y=Y(p);
+   ctx.fillStyle=i===0?'rgba(46,230,200,.25)':'rgba(255,176,46,.25)';
+   ctx.beginPath();ctx.arc(x,y,30,0,7);ctx.fill();
+   ctx.fillStyle=i===0?'#2ee6c8':'#ffb02e';ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fill();
+   ctx.strokeStyle='#06231e';ctx.lineWidth=4;ctx.stroke();
+  });
+ }
+ let pendingTiles=0;
+ for(let tx=Math.floor((cx-W/2)/256);tx<=Math.floor((cx+W/2)/256);tx++)
+  for(let ty=Math.floor((cy-H/2)/256);ty<=Math.floor((cy+H/2)/256);ty++){
+   pendingTiles++;
+   let img=new Image();img.crossOrigin='anonymous';
+   img.onload=()=>{ctx.globalAlpha=.75;ctx.drawImage(img,tx*256-(cx-W/2),ty*256-(cy-H/2));ctx.globalAlpha=1;marks()};
+   img.onerror=()=>marks();
+   img.src='https://tile.openstreetmap.org/'+z+'/'+tx+'/'+ty+'.png';
+  }
+ marks();
+}
+
 function raptorHtml(o,i,dep,A,B){
  let first=o.legs[0], segs=o.walkSegs||[];
  let rel=first&&first.reliability;
  let ln=first?Raptor.leaveNow({nowSec:nowSecIL(0),depSec:first.depTime,walkMin:segs[0]?paceMin(segs[0].dist):1,reliabilityScore:rel?rel.score:null}):null;
  let totalMin=Math.round(((o.arriveRealSec||o.arriveSec)-dep)/60);
  let body=`
- ${i===0?'<div class="leave'+(o.missed?' missed':'')+'">'+(planDay===0&&ln?esc(ln.text)+' · ':'')+'לצאת מהבית עד <span class="time">'+secFmt(o.leaveBySec)+'</span>'+(planDay===1?' מחר':'')+'</div>':''}
+ ${i===0?countHtml(o,A,B,ln):''}
  ${timelineHtml(o)}
  ${journeyHtml(o,A,B)}
  ${i===0?'<canvas class="map" id="map" style="height:240px"></canvas>':''}
@@ -546,7 +672,7 @@ function saveFuel(){store.set('fuelCons',+$('fuelCons').value||12);store.set('fu
 function fuelCost(km){let f=fuelCfg();return km/f.cons*f.price}
 function toggleCar(){carMode=!carMode;store.set('carMode',carMode);renderCarChip();
  if(carMode)alert('מצב רכב פעיל: בכל תכנון נשווה גם חנה וסע — נוסעים ברכב לתחנה עם חניה, ומשם באוטובוס/רכבת.')}
-function renderCarChip(){$('carChip').classList.toggle('on',carMode);
+function renderCarChip(){$('carChip').classList.toggle('on',carMode);if(typeof renderDash==='function')renderDash();
  $('carChip').textContent=carMode?'🚗 חנה וסע פעיל ✓':'🚗 יש לי רכב — חנה וסע'}
 async function driveRoute(a,b){
  let d=await jget('https://router.project-osrm.org/route/v1/driving/'+a.lon+','+a.lat+';'+b.lon+','+b.lat+'?overview=false',6000);
@@ -640,6 +766,7 @@ function renderPlanned(){
   `<div class="dep"><div style="flex:1"><b>${esc(t.title)}</b><br><span class="muted">${esc(t.whenLabel)} · תזכורת ב-<span class="time">${fmtT(t.remindAt)}</span></span></div><button class="ghost shrink" onclick="cancelPlanned(${t.id})">בטל</button></div>`).join(''):'';
  $('plannedOut').innerHTML=html;
  let pm=$('plannedMore');if(pm)pm.innerHTML=html;
+ if(typeof renderDash==='function')renderDash();
 }
 function cancelPlanned(id){
  if(window.AndroidBridge&&AndroidBridge.cancelReminder)AndroidBridge.cancelReminder(id);
@@ -692,6 +819,7 @@ async function plan(){
     await enrichRaptor(rr.opts,A,B);
     lastRaptor=rr.opts;lastPlanCtx={day:rr.day,dep:rr.dep};
     $('results').innerHTML='<div class="reshead">'+dayLabelIL(rr.day)+' · '+rr.opts.length+' מסלולים · מרחקי הליכה אמיתיים · שעות מתוכננות</div><div id="parkSlot"></div>'+rr.opts.map((o,i)=>raptorHtml(o,i,rr.dep,A,B)).join('');
+    heroPts=[[A.lat,A.lon]];rr.opts[0].legs.forEach(l=>{heroPts.push([l.boardStop.lat,l.boardStop.lon]);heroPts.push([l.alightStop.lat,l.alightStop.lon])});heroPts.push([B.lat,B.lon]);drawHeroMap();
     drawRaptorMap(rr.opts[0],A,B);scrollResults();
     if(carMode){$('parkSlot').innerHTML='<div class="card muted">🚗 מחשב חנה וסע…</div>';
      parkRide(A,B,rr.dep,rr.day,rr.opts[0]).then(pr=>{
@@ -903,12 +1031,12 @@ function drawMap(it){
   pts.forEach((p,i)=>{let x=px(p[1])-(cx-W/2),y=py(p[0])-(cy-H/2);ctx.fillStyle=i===0?'#16a34a':(i===pts.length-1?'#dc2626':'#f59e0b');ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke()});
  }
 }
-function copyDiag(){let t='המסלול המהיר 1.3.0 · '+($('diag').textContent||'')+' · '+($('gpsStatus').textContent||'');if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText(t);else navigator.clipboard&&navigator.clipboard.writeText(t)}
+function copyDiag(){let t='המסלול המהיר 1.4.0 · '+($('diag').textContent||'')+' · '+($('gpsStatus').textContent||'');if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText(t);else navigator.clipboard&&navigator.clipboard.writeText(t)}
 function openOfficial(u){if(window.AndroidBridge&&AndroidBridge.openUrl)AndroidBridge.openUrl(u);else location.href=u}
 function shareApp(){if(window.AndroidBridge&&AndroidBridge.shareApk)AndroidBridge.shareApk();else if(window.AndroidBridge)AndroidBridge.shareText('המסלול המהיר\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/version.json')}
 async function sha256(buf){let h=await crypto.subtle.digest('SHA-256',buf);return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function checkUpdate(manual){try{let v=await jget('https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/version.json?t='+Date.now());
- $('upd').textContent='גרסה 1.3.0 · בדיקת עדכון אחרונה: '+new Date().toLocaleTimeString('he-IL');
+ $('upd').textContent='גרסה 1.4.0 · בדיקת עדכון אחרונה: '+new Date().toLocaleTimeString('he-IL');
  if(v.versionCode>VC){let sil=store.get('updSilence',{});if(manual||!(sil.vc===v.versionCode&&Date.now()-sil.at<86400000)){pending=v;updResetUi();$('updText').textContent=v.changelog||('גרסה '+v.versionName);$('modal').style.display='block'}}
  else if(manual)alert('האפליקציה מעודכנת')}catch(e){if(manual)alert('לא ניתן לבדוק עדכון כרגע')}}
 function laterUpdate(){if(updBusy)return;if(pending)store.set('updSilence',{vc:pending.versionCode,at:Date.now()});$('modal').style.display='none'}
@@ -1180,8 +1308,8 @@ async function stationPhotos(lat,lon,name){
  }catch(e){el.innerHTML='לא ניתן לטעון תמונות כרגע.'}
 }
 
-loadStops().then(()=>{if(!new URLSearchParams(location.search).get('demo'))useGPS(null)});renderQuick();checkUpdate(false);
-renderCarChip();renderPlanned();
+loadStops().then(()=>{renderDash();if(!new URLSearchParams(location.search).get('demo'))useGPS(null)});renderQuick();checkUpdate(false);
+renderCarChip();renderPlanned();renderDash();drawHeroMap();
 (function(){let f=fuelCfg();$('fuelCons').value=f.cons;$('fuelPrice').value=f.price})();
 if(new URLSearchParams(location.search).get('demo')){
  pick('from',{name:'גבעת שמואל',lat:32.0700,lon:34.8509});

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=412">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Noto Sans Hebrew","Noto Sans",sans-serif;-webkit-font-smoothing:antialiased}
+body{background:#000}
+.phone{width:412px;height:915px;position:relative;overflow:hidden;display:none}
+.phone.on{display:block}
+svg.ic{width:20px;height:20px;flex:none}
+/* ---------- shared bits ---------- */
+.seg{display:flex;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:4px;gap:4px}
+.seg div{flex:1;text-align:center;padding:10px 0;border-radius:12px;font-size:16px;font-weight:600;color:#9fb4c8;white-space:nowrap}
+.seg div.act{background:linear-gradient(135deg,#ffb02e,#ff8a1e);color:#1a1206;box-shadow:0 4px 16px rgba(255,160,40,.35)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;font-size:13.5px;font-weight:600;white-space:nowrap}
+
+/* ---------- concept A : live map ---------- */
+#A{background:#0a1622;color:#eaf3fb}
+#A .map{position:absolute;inset:0}
+#A .topbar{position:absolute;top:0;right:0;left:0;padding:22px 20px 0;display:flex;justify-content:space-between;align-items:flex-start;z-index:3}
+#A .logo{font-size:21px;font-weight:800;letter-spacing:-.3px}
+#A .logo b{color:#ffb02e}
+#A .loc{font-size:12.5px;color:#a9c2d8;margin-top:3px}
+#A .live{background:rgba(10,30,44,.78);border:1px solid rgba(64,224,208,.45);color:#5ff0dd;backdrop-filter:blur(8px)}
+#A .live i{width:8px;height:8px;border-radius:50%;background:#2ee6c8;box-shadow:0 0 10px #2ee6c8}
+#A .sheet{position:absolute;right:14px;left:14px;bottom:86px;z-index:3;background:rgba(13,29,44,.86);border:1px solid rgba(140,190,230,.22);border-radius:28px;padding:18px;backdrop-filter:blur(14px);box-shadow:0 24px 60px rgba(0,0,0,.55)}
+#A .route{display:flex;gap:12px}
+#A .rail{display:flex;flex-direction:column;align-items:center;padding:6px 0}
+#A .dot{width:12px;height:12px;border-radius:50%;border:3px solid #2ee6c8;background:#0a1622}
+#A .dot.end{border-color:#ffb02e;border-radius:3px}
+#A .rail .line{width:2px;flex:1;background:repeating-linear-gradient(#3d6079 0 5px,transparent 5px 10px);margin:4px 0}
+#A .fields{flex:1;display:flex;flex-direction:column;gap:10px}
+#A .field{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:12px 15px}
+#A .field small{display:block;font-size:11.5px;color:#8fa9bf;font-weight:600;margin-bottom:2px}
+#A .field span{font-size:17px;font-weight:700;white-space:nowrap}
+#A .swap{align-self:center;width:42px;height:42px;border-radius:14px;background:rgba(46,230,200,.14);border:1px solid rgba(46,230,200,.4);display:flex;align-items:center;justify-content:center;color:#5ff0dd;font-size:19px}
+#A .when{display:flex;gap:10px;margin-top:14px}
+#A .when .seg{flex:1.35}
+#A .time{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:16px;font-size:17px;font-weight:700}
+#A .time small{color:#8fa9bf;font-size:12px;font-weight:600}
+#A .cta{margin-top:14px;background:linear-gradient(135deg,#ffb02e,#ff8a1e);color:#1a1206;text-align:center;font-size:18px;font-weight:800;padding:16px;border-radius:18px;box-shadow:0 10px 28px rgba(255,150,30,.35)}
+#A .sub{display:flex;gap:8px;margin-top:12px}
+#A .sub .chip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#cfe2f2}
+#A .sub .chip.on{background:rgba(46,230,200,.15);border-color:rgba(46,230,200,.45);color:#5ff0dd}
+.nav{position:absolute;right:0;left:0;bottom:0;height:72px;display:flex;z-index:4}
+.nav div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600}
+#A .nav{background:rgba(8,20,32,.92);border-top:1px solid rgba(140,190,230,.16);color:#7e97ad}
+#A .nav .act{color:#ffb02e}
+
+/* ---------- concept B : timeline ---------- */
+#B{background:radial-gradient(120% 70% at 85% -10%,#123a4d 0%,#08131f 55%);color:#eaf3fb;padding:26px 20px 0}
+#B .head{display:flex;justify-content:space-between;align-items:center}
+#B .logo{font-size:20px;font-weight:800}#B .logo b{color:#2ee6c8}
+#B .bell{width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:18px}
+#B .count{margin-top:26px;text-align:center}
+#B .count small{font-size:14px;color:#8fa9bf;font-weight:600}
+#B .count .big{font-size:64px;font-weight:800;letter-spacing:-1.5px;line-height:1.05}
+#B .count .big b{color:#ffb02e}
+#B .count .dest{font-size:15px;color:#cfe2f2;font-weight:600}
+#B .seg{margin-top:22px}
+#B .tl{margin-top:26px;position:relative;padding-right:8px}
+#B .tl:before{content:"";position:absolute;right:27px;top:14px;bottom:14px;width:3px;border-radius:3px;background:linear-gradient(#2ee6c8,#ffb02e)}
+#B .step{display:flex;gap:16px;align-items:flex-start;padding:11px 0;position:relative}
+#B .node{width:40px;height:40px;flex:none;border-radius:50%;background:#0d2133;border:2px solid #2ee6c8;display:flex;align-items:center;justify-content:center;font-size:17px;z-index:1}
+#B .node.bus{border-color:#ffb02e;background:#2a1d08}
+#B .node.end{border-color:#ff6b81;background:#2a1016}
+#B .step .t{flex:1}
+#B .step .t b{font-size:16.5px;display:block}
+#B .step .t span{font-size:13.5px;color:#8fa9bf;font-weight:500}
+#B .step .clock{font-size:16px;font-weight:800;color:#cfe2f2;padding-top:2px}
+#B .cards{display:flex;gap:10px;margin-top:22px}
+#B .card{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:14px}
+#B .card small{font-size:12px;color:#8fa9bf;font-weight:700;display:block}
+#B .card b{font-size:21px;display:block;margin-top:3px}
+#B .card span{font-size:12.5px;color:#5ff0dd;font-weight:700}
+#B .cta{margin-top:16px;background:linear-gradient(135deg,#2ee6c8,#12b5a5);color:#04231e;text-align:center;font-size:17.5px;font-weight:800;padding:16px;border-radius:18px;box-shadow:0 10px 28px rgba(46,230,200,.28)}
+#B .nav{background:rgba(6,16,26,.94);border-top:1px solid rgba(140,190,230,.14);color:#7e97ad}
+#B .nav .act{color:#2ee6c8}
+
+/* ---------- concept C : dashboard light ---------- */
+#C{background:linear-gradient(180deg,#f4f7fb,#e9eff6);color:#0e1c2c;padding:26px 20px 0}
+#C .head{display:flex;justify-content:space-between;align-items:center}
+#C .hi small{font-size:13px;color:#6b7f93;font-weight:600;display:block}
+#C .hi b{font-size:22px;font-weight:800;letter-spacing:-.3px}
+#C .avatar{width:46px;height:46px;border-radius:16px;background:linear-gradient(135deg,#0e2a44,#14507e);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800}
+#C .search{margin-top:20px;background:#fff;border-radius:22px;padding:8px;box-shadow:0 14px 34px rgba(14,42,68,.12)}
+#C .srow{display:flex;align-items:center;gap:12px;padding:11px 12px}
+#C .srow+.srow{border-top:1px solid #edf1f6}
+#C .pin{width:34px;height:34px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:15px}
+#C .pin.a{background:#e2f7f2}#C .pin.b{background:#fff1dc}
+#C .srow small{display:block;font-size:11.5px;color:#8496a9;font-weight:700}
+#C .srow b{font-size:16.5px;white-space:nowrap}
+#C .seg{background:#e3eaf2;border:none;margin-top:14px}
+#C .seg div{color:#63788e}
+#C .seg div.act{background:#0e2a44;color:#fff;box-shadow:0 6px 16px rgba(14,42,68,.3)}
+#C .when{display:flex;gap:10px;margin-top:12px}
+#C .when .seg{flex:1.35;margin-top:0}
+#C .time{flex:1;background:#fff;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:16.5px;font-weight:800;box-shadow:0 6px 16px rgba(14,42,68,.07)}
+#C .time small{color:#8496a9;font-size:12px;font-weight:700}
+#C .cta{margin-top:14px;background:linear-gradient(135deg,#ffb02e,#ff8a1e);color:#1a1206;text-align:center;font-size:18px;font-weight:800;padding:16px;border-radius:18px;box-shadow:0 12px 26px rgba(255,150,30,.35)}
+#C .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+#C .card{background:#fff;border-radius:22px;padding:16px;box-shadow:0 10px 26px rgba(14,42,68,.08)}
+#C .card .ic2{width:38px;height:38px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:10px}
+#C .card small{font-size:12px;color:#8496a9;font-weight:700;display:block}
+#C .card b{font-size:18px;display:block;margin-top:2px;line-height:1.25}
+#C .card span{font-size:12.5px;font-weight:700;color:#0a9d84}
+#C .nav{background:rgba(255,255,255,.94);border-top:1px solid #e2eaf2;color:#8496a9}
+#C .nav .act{color:#ff8a1e}
+</style>
+</head>
+<body>
+
+<!-- ===== A : מפה חיה ===== -->
+<section class="phone" id="A">
+  <svg class="map" viewBox="0 0 412 915" preserveAspectRatio="xMidYMid slice">
+    <rect width="412" height="915" fill="#0a1a29"/>
+    <g fill="#0e2438">
+      <rect x="-20" y="60" width="150" height="110" rx="14"/><rect x="180" y="40" width="170" height="90" rx="14"/>
+      <rect x="30" y="230" width="120" height="130" rx="14"/><rect x="250" y="200" width="180" height="120" rx="14"/>
+      <rect x="-30" y="420" width="170" height="120" rx="14"/><rect x="270" y="390" width="160" height="110" rx="14"/>
+      <rect x="60" y="600" width="150" height="120" rx="14"/><rect x="300" y="570" width="140" height="130" rx="14"/>
+    </g>
+    <g stroke="#1d3d57" stroke-width="13" stroke-linecap="round">
+      <path d="M-10 200 H422"/><path d="M-10 380 H422"/><path d="M-10 560 H422"/><path d="M-10 750 H422"/>
+      <path d="M110 -10 V925"/><path d="M235 -10 V925"/><path d="M350 -10 V925"/>
+    </g>
+    <g stroke="#27506f" stroke-width="5" stroke-linecap="round">
+      <path d="M-10 290 H422"/><path d="M-10 470 H422"/><path d="M-10 655 H422"/>
+      <path d="M45 -10 V925"/><path d="M175 -10 V925"/><path d="M295 -10 V925"/>
+    </g>
+    <path d="M70 700 C70 560 175 560 175 470 C175 380 295 380 295 290 C295 215 350 210 350 150" fill="none" stroke="#ffb02e" stroke-width="7" stroke-linecap="round" opacity=".28"/>
+    <path d="M70 700 C70 560 175 560 175 470 C175 380 295 380 295 290 C295 215 350 210 350 150" fill="none" stroke="#ffb02e" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 9"/>
+    <circle cx="70" cy="700" r="26" fill="#2ee6c8" opacity=".18"/><circle cx="70" cy="700" r="9" fill="#2ee6c8" stroke="#06231e" stroke-width="3"/>
+    <circle cx="350" cy="150" r="11" fill="#ffb02e" stroke="#241503" stroke-width="3"/>
+    <g transform="translate(196,448)"><rect x="-21" y="-16" width="42" height="32" rx="11" fill="#ffb02e"/><text y="6" text-anchor="middle" font-size="16" font-weight="800" fill="#1a1206">472</text></g>
+  </svg>
+  <div class="topbar">
+    <div><div class="logo">המסלול <b>המהיר</b></div><div class="loc">📍 לובה אליאב, פתח תקווה · דיוק 5 מ׳</div></div>
+    <span class="chip live"><i></i>קו 472 · בעוד 6 דק׳</span>
+  </div>
+  <div class="sheet">
+    <div class="route">
+      <div class="rail"><div class="dot"></div><div class="line"></div><div class="dot end"></div></div>
+      <div class="fields">
+        <div class="field"><small>מאיפה</small><span>לובה אליאב 14, פתח תקווה</span></div>
+        <div class="field"><small>לאן</small><span>הברזל 32, תל אביב-יפו</span></div>
+      </div>
+      <div class="swap">⇅</div>
+    </div>
+    <div class="when">
+      <div class="seg"><div>היום</div><div class="act">מחר</div></div>
+      <div class="time"><small>לצאת ב־</small>08:00</div>
+    </div>
+    <div class="cta">מצא את המסלול המהיר</div>
+    <div class="sub">
+      <span class="chip on">🚗 חנה וסע פעיל</span><span class="chip">🏠 בית</span><span class="chip">💼 עבודה</span>
+    </div>
+  </div>
+  <div class="nav"><div class="act">🧭<span>תכנון</span></div><div>🚏<span>קרוב אליי</span></div><div>🚌<span>קו חי</span></div><div>⭐<span>עוד</span></div></div>
+</section>
+
+<!-- ===== B : ציר זמן ===== -->
+<section class="phone" id="B">
+  <div class="head"><div class="logo">המסלול <b>המהיר</b></div><div class="bell">🔔</div></div>
+  <div class="count">
+    <small>מחר · לצאת מהבית בעוד</small>
+    <div class="big">12 <b>דק׳</b></div>
+    <div class="dest">לובה אליאב 14 ← הברזל 32, תל אביב · הגעה 08:47</div>
+  </div>
+  <div class="seg"><div>היום</div><div class="act">מחר</div></div>
+  <div class="tl">
+    <div class="step"><div class="node">🚶</div><div class="t"><b>הליכה 200 מ׳ · 3 דק׳</b><span>לתחנת עוזי חיטמן / הנשיא</span></div><div class="clock">08:00</div></div>
+    <div class="step"><div class="node bus">🚌</div><div class="t"><b>קו 472 · 38 דק׳</b><span>יורדים ברכבת מרכז, אותה תחנה</span></div><div class="clock">08:05</div></div>
+    <div class="step"><div class="node">🚶</div><div class="t"><b>הליכה 450 מ׳ · 6 דק׳</b><span>עד הברזל 32</span></div><div class="clock">08:47</div></div>
+  </div>
+  <div class="cards">
+    <div class="card"><small>אמינות הקו</small><b>96%</b><span>מתוך 381 נסיעות</span></div>
+    <div class="card"><small>חנה וסע</small><b>חוסך ₪18</b><span>ו־9 דק׳ מול רכב</span></div>
+  </div>
+  <div class="cta">🔔 הזכר לי לצאת ב־07:55</div>
+  <div style="margin-top:24px;font-size:13px;color:#8fa9bf;font-weight:700">חלופות</div>
+  <div style="display:flex;gap:10px;margin-top:10px">
+    <div class="card" style="flex:1"><small>קו 292 + רכבת</small><b style="font-size:17px">54 דק׳</b><span>הגעה 08:54</span></div>
+    <div class="card" style="flex:1"><small>חנה וסע · רכבת</small><b style="font-size:17px">41 דק׳</b><span>הגעה 08:41</span></div>
+  </div>
+  <div class="nav"><div class="act">🧭<span>תכנון</span></div><div>🚏<span>קרוב אליי</span></div><div>🚌<span>קו חי</span></div><div>⭐<span>עוד</span></div></div>
+</section>
+
+<!-- ===== C : לוח בקרה ===== -->
+<section class="phone" id="C">
+  <div class="head">
+    <div class="hi"><small>ערב טוב</small><b>לאן נוסעים מחר?</b></div>
+    <div class="avatar">ה</div>
+  </div>
+  <div class="search">
+    <div class="srow"><div class="pin a">📍</div><div><small>מאיפה</small><b>לובה אליאב 14, פתח תקווה</b></div></div>
+    <div class="srow"><div class="pin b">🏁</div><div><small>לאן</small><b>הברזל 32, תל אביב-יפו</b></div></div>
+  </div>
+  <div class="when">
+    <div class="seg"><div>היום</div><div class="act">מחר</div></div>
+    <div class="time"><small>לצאת ב־</small>08:00</div>
+  </div>
+  <div class="cta">מצא את המסלול המהיר</div>
+  <div class="grid">
+    <div class="card"><div class="ic2" style="background:#e2f7f2">🚌</div><small>המסלול המומלץ</small><b>קו 472 · 47 דק׳</b><span>הגעה 08:47 · ישיר</span></div>
+    <div class="card"><div class="ic2" style="background:#fff1dc">🚗</div><small>חנה וסע</small><b>חוסך ₪18</b><span>ו־9 דק׳ מול רכב</span></div>
+    <div class="card"><div class="ic2" style="background:#e8eefc">🚏</div><small>תחנה קרובה</small><b>200 מ׳ · 3 דק׳</b><span>קו 472 בעוד 6 דק׳</span></div>
+    <div class="card"><div class="ic2" style="background:#fde8ec">🔔</div><small>תזכורת יציאה</small><b>מחר 07:55</b><span>עם קו ותחנה</span></div>
+  </div>
+  <div style="margin-top:22px;font-size:13px;color:#8496a9;font-weight:700">נסיעות אחרונות</div>
+  <div style="background:#fff;border-radius:20px;margin-top:10px;padding:6px 16px;box-shadow:0 10px 26px rgba(14,42,68,.08)">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #edf1f6"><b style="font-size:15px">לובה אליאב ← הגליל 39, גני תקווה</b><span style="color:#8496a9;font-size:13px;font-weight:700">↺</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0"><b style="font-size:15px">מחנה יפתח ← מחלף אור עקיבא</b><span style="color:#8496a9;font-size:13px;font-weight:700">↺</span></div>
+  </div>
+  <div class="nav"><div class="act">🧭<span>תכנון</span></div><div>🚏<span>קרוב אליי</span></div><div>🚌<span>קו חי</span></div><div>⭐<span>עוד</span></div></div>
+</section>
+
+<script>
+var h=(location.hash||'#A').slice(1).toUpperCase();
+document.getElementById(h).classList.add('on');
+</script>
+</body>
+</html>
