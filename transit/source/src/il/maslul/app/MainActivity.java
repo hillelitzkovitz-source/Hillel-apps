@@ -22,6 +22,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import org.json.JSONObject;
+import org.json.JSONArray;
 import java.io.*;
 import java.util.ArrayList;
 import java.util.Locale;
@@ -116,6 +117,114 @@ public class MainActivity extends Activity {
                 i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(i); return "ok";
             } catch (Exception e) { return "err:" + e.getMessage(); }
+        }
+
+        // ---- native update download: parallel parts, retries, real progress.
+        // WebView fetch of multi-MB base64 stalled on devices (2026-12-28);
+        // native HttpURLConnection with small parts + retries is reliable.
+        private volatile String updState = "idle"; // idle|downloading|verifying|done|error
+        private volatile long updGot = 0, updTotal = 0;
+        private volatile String updError = "";
+        @JavascriptInterface public String updateStatus() {
+            try { JSONObject o = new JSONObject();
+                o.put("state", updState); o.put("got", updGot); o.put("total", updTotal);
+                o.put("error", updError); return o.toString();
+            } catch (Exception e) { return "{\"state\":\"error\"}"; }
+        }
+        @JavascriptInterface public String startUpdateDownload(String urlsJson, String sha256, long totalB64) {
+            if ("downloading".equals(updState) || "verifying".equals(updState)) return "busy";
+            updState = "downloading"; updGot = 0; updTotal = totalB64; updError = "";
+            new Thread(() -> {
+                try {
+                    JSONArray arr = new JSONArray(urlsJson);
+                    int n = arr.length();
+                    File dir = new File(getCacheDir(), "updates"); dir.mkdirs();
+                    File[] parts = new File[n];
+                    String[] errs = new String[n];
+                    java.util.concurrent.ExecutorService pool =
+                        java.util.concurrent.Executors.newFixedThreadPool(Math.min(6, n));
+                    java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(n);
+                    for (int i = 0; i < n; i++) {
+                        final int idx = i; final String url = arr.getString(i);
+                        parts[idx] = new File(dir, "upd-part" + idx + ".b64");
+                        pool.execute(() -> {
+                            try { downloadPart(url, parts[idx]); }
+                            catch (Exception e) { errs[idx] = String.valueOf(e.getMessage()); }
+                            latch.countDown();
+                        });
+                    }
+                    latch.await(); pool.shutdown();
+                    for (int i = 0; i < n; i++)
+                        if (errs[i] != null) throw new Exception("חלק " + (i+1) + " נכשל: " + errs[i]);
+                    updState = "verifying";
+                    File apk = apkFile("maslul-app.apk");
+                    java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+                    try (FileOutputStream out = new FileOutputStream(apk)) {
+                        StringBuilder carry = new StringBuilder();
+                        byte[] buf = new byte[65536];
+                        for (File part : parts) {
+                            try (InputStream in = new FileInputStream(part)) {
+                                int r; while ((r = in.read(buf)) > 0) {
+                                    for (int k = 0; k < r; k++) {
+                                        char ch = (char) buf[k];
+                                        if (!Character.isWhitespace(ch)) carry.append(ch);
+                                    }
+                                    int usable = (carry.length() / 4) * 4;
+                                    // keep last group for possible padding at very end
+                                    if (usable > 4) {
+                                        String chunk = carry.substring(0, usable - 4);
+                                        carry.delete(0, usable - 4);
+                                        byte[] dec = Base64.decode(chunk, Base64.DEFAULT);
+                                        out.write(dec); md.update(dec);
+                                    }
+                                }
+                            }
+                            part.delete();
+                        }
+                        if (carry.length() > 0) {
+                            byte[] dec = Base64.decode(carry.toString(), Base64.DEFAULT);
+                            out.write(dec); md.update(dec);
+                        }
+                    }
+                    StringBuilder hex = new StringBuilder();
+                    for (byte b : md.digest()) hex.append(String.format("%02x", b));
+                    if (sha256 != null && !sha256.isEmpty() && !hex.toString().equalsIgnoreCase(sha256))
+                        throw new Exception("אימות העדכון נכשל — הקובץ פגום");
+                    updState = "done";
+                } catch (Exception e) {
+                    updError = String.valueOf(e.getMessage()); updState = "error";
+                }
+            }).start();
+            return "ok";
+        }
+        private void downloadPart(String url, File dest) throws Exception {
+            Exception last = null;
+            for (int attempt = 0; attempt < 5; attempt++) {
+                long before = 0;
+                try {
+                    String u = url + (url.contains("?") ? "&" : "?") + "t=" + System.currentTimeMillis();
+                    java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
+                    c.setConnectTimeout(15000); c.setReadTimeout(30000);
+                    c.setRequestProperty("User-Agent", "MaslulApp updater");
+                    int code = c.getResponseCode();
+                    if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
+                    try (InputStream in = c.getInputStream();
+                         FileOutputStream out = new FileOutputStream(dest)) {
+                        byte[] buf = new byte[32768]; int r;
+                        while ((r = in.read(buf)) > 0) {
+                            out.write(buf, 0, r); before += r;
+                            synchronized (this) { updGot += r; }
+                        }
+                    }
+                    if (before == 0) throw new Exception("חלק ריק");
+                    return;
+                } catch (Exception e) {
+                    last = e;
+                    synchronized (this) { updGot = Math.max(0, updGot - before); }
+                    try { Thread.sleep(800L * (attempt + 1)); } catch (InterruptedException ignored) {}
+                }
+            }
+            throw last == null ? new Exception("הורדה נכשלה") : last;
         }
         @JavascriptInterface public boolean canInstall() {
             return Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls();

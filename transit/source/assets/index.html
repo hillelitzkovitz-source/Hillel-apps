@@ -100,7 +100,7 @@ details.opt>summary{border-radius:16px;padding:11px 12px;margin:8px 0;line-heigh
  <p class="muted">לחיפוש כתובת מדויקת עם מספר בית הקלד אותה במסך התכנון ובחר מהרשימה, ואז שמור כבית או כעבודה.</p>
  <div id="savedPlaces" class="muted" style="margin-top:8px"></div>
  <p><button onclick="shareApp()">שתף את האפליקציה</button> <button class="ghost" onclick="checkUpdate(true)">בדוק עדכון</button></p>
- <div class="muted" id="upd">גרסה 1.2.4</div></div>
+ <div class="muted" id="upd">גרסה 1.2.5</div></div>
  <div class="card"><div class="big" style="font-size:18px">🚗 עדכוני תנועה רשמיים</div><p class="muted">חסימות ועומסים בכבישים הבין־עירוניים — נתיבי ישראל. אין מקור פתוח לקריאה בתוך האפליקציה, לכן זה נפתח באתר הרשמי.</p><div class="row"><button class="sec" onclick="openOfficial('http://iroads.co.il')">אתר נתיבי ישראל</button><button class="ghost" onclick="openOfficial('tel:*2120')">מוקד ‎*2120</button></div></div>
  <div class="card"><b>מקורות</b><p class="muted">כתובות מדויקות: GovMap, המרכז למיפוי ישראל. לוחות ומיקומי אוטובוסים: משרד התחבורה, מקור פתוח. ליד כל אוטובוס כתוב לפני כמה דקות דווח. שעות היציאה מתוכננות.</p><div id="diag" class="muted"></div><p><button class="ghost" onclick="copyDiag()">העתק אבחון</button></p></div>
 </section>
@@ -119,7 +119,7 @@ details.opt>summary{border-radius:16px;padding:11px 12px;margin:8px 0;line-heigh
 <div class="modal" id="modal"><div class="box"><div class="big">יש עדכון זמין</div><p id="updText"></p><div id="updProgWrap" style="display:none;height:8px;border-radius:99px;background:rgba(120,120,120,.25);overflow:hidden;margin:10px 0"><div id="updProgBar" style="height:100%;width:0%;background:#0b8a7a;transition:width .2s"></div></div><div class="row"><button id="updDoBtn" onclick="doUpdate()">עדכן עכשיו</button><button class="ghost" id="updLaterBtn" onclick="laterUpdate()">אחר כך</button></div></div></div>
 <script src="planner.js"></script><script src="raptor.js"></script><script src="addr.js"></script>
 <script>
-const $=id=>document.getElementById(id), STRIDE='https://open-bus-stride-api.hasadna.org.il', VC=8;
+const $=id=>document.getElementById(id), STRIDE='https://open-bus-stride-api.hasadna.org.il', VC=9;
 let STOPS=[], places={from:null,to:null}, gps=null, gpsTarget=null, pending=null, lastItins=[];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
 function hasHeb(s){return /[\u0590-\u05FF]/.test(String(s||''))}
@@ -702,12 +702,12 @@ function drawMap(it){
   pts.forEach((p,i)=>{let x=px(p[1])-(cx-W/2),y=py(p[0])-(cy-H/2);ctx.fillStyle=i===0?'#16a34a':(i===pts.length-1?'#dc2626':'#f59e0b');ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke()});
  }
 }
-function copyDiag(){let t='המסלול המהיר 1.2.4 · '+($('diag').textContent||'')+' · '+($('gpsStatus').textContent||'');if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText(t);else navigator.clipboard&&navigator.clipboard.writeText(t)}
+function copyDiag(){let t='המסלול המהיר 1.2.5 · '+($('diag').textContent||'')+' · '+($('gpsStatus').textContent||'');if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText(t);else navigator.clipboard&&navigator.clipboard.writeText(t)}
 function openOfficial(u){if(window.AndroidBridge&&AndroidBridge.openUrl)AndroidBridge.openUrl(u);else location.href=u}
 function shareApp(){if(window.AndroidBridge&&AndroidBridge.shareApk)AndroidBridge.shareApk();else if(window.AndroidBridge)AndroidBridge.shareText('המסלול המהיר\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/version.json')}
 async function sha256(buf){let h=await crypto.subtle.digest('SHA-256',buf);return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function checkUpdate(manual){try{let v=await jget('https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/version.json?t='+Date.now());
- $('upd').textContent='גרסה 1.2.4 · בדיקת עדכון אחרונה: '+new Date().toLocaleTimeString('he-IL');
+ $('upd').textContent='גרסה 1.2.5 · בדיקת עדכון אחרונה: '+new Date().toLocaleTimeString('he-IL');
  if(v.versionCode>VC){let sil=store.get('updSilence',{});if(manual||!(sil.vc===v.versionCode&&Date.now()-sil.at<86400000)){pending=v;updResetUi();$('updText').textContent=v.changelog||('גרסה '+v.versionName);$('modal').style.display='block'}}
  else if(manual)alert('האפליקציה מעודכנת')}catch(e){if(manual)alert('לא ניתן לבדוק עדכון כרגע')}}
 function laterUpdate(){if(updBusy)return;if(pending)store.set('updSilence',{vc:pending.versionCode,at:Date.now()});$('modal').style.display='none'}
@@ -723,6 +723,28 @@ async function doUpdate(){if(!pending||updBusy)return;updBusy=true;updResetUi();
  $('updDoBtn').disabled=true;$('updLaterBtn').disabled=true;
  try{
   let urls=pending.apkBase64Parts||[pending.apkBase64Url];
+  let Bn=window.AndroidBridge;
+  if(Bn&&Bn.startUpdateDownload){
+    updSetProg(0,'מוריד עדכון… 0%');
+    let total=pending.apkBase64Size||0;
+    if(Bn.startUpdateDownload(JSON.stringify(urls),pending.sha256||'',total)!=='ok'&&Bn.startUpdateDownload)
+      throw new Error('ההורדה לא התחילה');
+    for(;;){
+      await new Promise(r=>setTimeout(r,250));
+      let st=JSON.parse(Bn.updateStatus());
+      if(st.state==='downloading'){
+        let pct=st.total?Math.min(99,Math.round(st.got/st.total*100)):0;
+        updSetProg(pct,'מוריד עדכון… '+pct+'%');
+      }else if(st.state==='verifying'){updSetProg(99,'מאמת עדכון…')}
+      else if(st.state==='done')break;
+      else if(st.state==='error')throw new Error(st.error||'הורדת העדכון נכשלה');
+    }
+    updSetProg(100,'פותח התקנה…');
+    if(Bn.canInstall&&!Bn.canInstall())Bn.openInstallSettings();
+    if(Bn.installSavedApk('maslul-app.apk')!=='ok')throw new Error('לא ניתן לפתוח את ההתקנה');
+    updResetUi();$('updText').textContent='ההתקנה נפתחה — אשר כדי לעדכן.';
+    return;
+  }
   updSetProg(0,'מוריד עדכון… 0%');
   let clean=await updDownloadB64(urls,(pct,retry)=>updSetProg(pct,'מוריד עדכון… '+pct+'%'+(retry?' (מנסה שוב)':'')));
   updSetProg(0,'מאמת עדכון… 0%');
