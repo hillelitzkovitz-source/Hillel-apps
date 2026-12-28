@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const Bridge=window.AndroidBridge||null;
-const APP_VERSION='2.4.0', APP_VERSION_CODE=16;
+const APP_VERSION='2.4.1', APP_VERSION_CODE=17;
 const GH='https://raw.githubusercontent.com/hillelitzkovitz-source/';
 const VERSION_URL=GH+'Hillel-Apps/main/home/version.json';
 const REGISTRY_URL=GH+'Hillel-Apps/main/home/apps.json';
@@ -31,6 +31,7 @@ const EMBEDDED_APPS=[
  {id:'shnayim-mikra',name:'שניים מקרא',pkg:'il.shnayimmikra.app',folder:'shnayim-mikra',repo:'Hillel-Apps',icon:'📜',color:'#a97c2f',moment:'shabbat',desc:'שניים מקרא ואחד תרגום, טעמים ותיקון קוראים'},
  {id:'mevaker',name:'מְבַקֵּר',pkg:'il.tarshomet.app',folder:'tarshomet',repo:'Hillel-Apps',icon:'🎙️',color:'#33415e',moment:'avoda',desc:'תמלול, תרשומת ודוח ביקורת'},
  {id:'boilernode',name:'מקלחת חמה',pkg:'il.boilernode.app',folder:'boilernode',repo:'Hillel-Apps',icon:'🔥',color:'#e85d04',moment:'erev',desc:'דוד חכם בלי אינטרנט ביתי: SMS לנתב, תזמונים וטיימר'},
+ {id:'transit',name:'המסלול המהיר',pkg:'il.maslul.app',folder:'transit',repo:'Hillel-Apps',icon:'🚌',color:'#0b5e63',moment:'boker',desc:'תכנון חכם, זמן אמת וניווט הליכה לתחנה'},
  {id:'lotto',name:'טור מנצח',pkg:'il.lotto.app',folder:'lotto',repo:'Hillel-Apps',icon:'🎱',color:'#5b3df0',moment:'erev',desc:'מחולל לוטו, סטטיסטיקות ובדיקת טפסים'}
 ];
 const MOMENTS=[
