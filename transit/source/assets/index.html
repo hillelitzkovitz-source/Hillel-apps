@@ -291,15 +291,27 @@ async function refineEstimate(which,q,est){
 function pick(which,p){places[which]=p;$(which).value=p.name;$(which+'Sug').innerHTML='';sugData[which]=[]}
 let deb={};['from','to'].forEach(w=>$(w).addEventListener('input',()=>{places[w]=null;clearTimeout(deb[w]);deb[w]=setTimeout(()=>suggest(w),350)}));
 function swap(){[places.from,places.to]=[places.to,places.from];[$('from').value,$('to').value]=[$('to').value,$('from').value]}
-function useGPS(which){gpsTarget=which;if(window.AndroidBridge&&AndroidBridge.requestLocation)AndroidBridge.requestLocation();else navigator.geolocation?.getCurrentPosition(p=>window.__loc(p.coords.latitude,p.coords.longitude,p.coords.accuracy),()=>alert('אין מיקום'))}
-window.__loc=(lat,lon,acc)=>{onGps(lat,lon,acc)};
+function useGPS(which){gpsTarget=which;$('gpsStatus').textContent='📍 מאתר מיקום מדויק…';if(window.AndroidBridge&&AndroidBridge.requestLocation)AndroidBridge.requestLocation();else navigator.geolocation?.getCurrentPosition(p=>window.__loc(p.coords.latitude,p.coords.longitude,p.coords.accuracy,true),()=>alert('אין מיקום'),{enableHighAccuracy:true,timeout:15000,maximumAge:0})}
+window.__loc=(lat,lon,acc,fin)=>{onGps(lat,lon,acc,fin)};
 window.__locErr=why=>{$('gpsStatus').textContent='📍 מיקום לא זוהה — אפשר להזין כתובת ידנית';if(gpsTarget)alert('לא הצלחתי לקבל מיקום. בדוק הרשאת מיקום.');gpsTarget=null};
-async function onGps(lat,lon,acc){gps={lat,lon,name:'המיקום שלי'};let near=STOPS.length?nearStops(gps,1500,1)[0]:null;
- $('gpsStatus').textContent='📍 מיקום זוהה'+(acc&&acc>0?' · דיוק כ-'+Math.round(acc)+' מ׳':'')+(near?' · תחנה קרובה: '+near.name+' ('+Math.round(near.dist)+' מ׳)':'');
- try{let d=await jget('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&accept-language=he&lat='+lat+'&lon='+lon);
-  let nm=heName(d&&d.display_name);
-  if(nm){gps.name='המיקום שלי · '+nm;$('gpsStatus').textContent='📍 '+nm}}catch(e){}
- if(STOPS.length){try{let cand=nearStops(gps,1500,5);let ws=await realWalks(gps,cand);
+let gpsAcc=1e9;
+async function onGps(lat,lon,acc,fin){
+ // Refinement of an already-delivered fix: update the picked place in place,
+ // never move the user to a worse fix.
+ if(gps&&acc&&acc>gpsAcc+15&&!fin)return;
+ let moved=gps?hav(gps.lat,gps.lon,lat,lon):1e9;
+ if(!gps)gps={lat,lon,name:'המיקום שלי'};else{gps.lat=lat;gps.lon=lon}
+ if(acc&&acc>0)gpsAcc=Math.min(gpsAcc,acc);
+ let near=STOPS.length?nearStops(gps,1500,1)[0]:null;
+ $('gpsStatus').textContent='📍 מיקום זוהה'+(acc&&acc>0?' · דיוק כ-'+Math.round(acc)+' מ׳':'')+(fin?'':' · מדייק…')+(near?' · תחנה קרובה: '+near.name+' ('+Math.round(near.dist)+' מ׳)':'');
+ if(moved>40||fin){try{let d=await jget('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=he&lat='+lat+'&lon='+lon);
+  let a=d&&d.address||{},nm='';
+  if(a.road&&hasHeb(a.road))nm=a.road+(a.house_number?' '+a.house_number:'')+((a.city||a.town||a.village)?', '+(a.city||a.town||a.village):'');
+  if(!nm)nm=heName(d&&d.display_name);
+  if(nm){gps.name='המיקום שלי · '+nm;
+   ['from','to'].forEach(w=>{if(places[w]===gps)$(w).value=gps.name});
+   $('gpsStatus').textContent='📍 '+nm+(acc&&acc>0?' · דיוק כ-'+Math.round(acc)+' מ׳':'')}}catch(e){}}
+ if(STOPS.length&&(moved>40||fin)){try{let cand=nearStops(gps,1500,5);let ws=await realWalks(gps,cand);
   let bi=ws.reduce((b,w,i)=>w.dist<ws[b].dist?i:b,0);
   if(cand[bi])$('gpsStatus').textContent+=' · 🚏 '+cand[bi].name+' · 🚶 '+fmtDist(ws[bi].dist)+' · '+paceMin(ws[bi].dist)+' דק׳';
  }catch(e){}}
