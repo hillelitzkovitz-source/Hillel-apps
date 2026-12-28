@@ -1677,8 +1677,8 @@ function wipeAll(){try{localStorage.removeItem(LS);}catch(e){}
  pendingUpdate=null;closeSheet();go("diary");toast("כל הנתונים נמחקו");}
 function ensureSync(){/* replaced by sync script below if present */}
 /* ================= אודות ועדכונים מ־GitHub ================= */
-const APP_VERSION="1.5.0";
-const APP_VERSION_CODE=13;
+const APP_VERSION="1.5.1";
+const APP_VERSION_CODE=15;
 const DEFAULT_VERSION_URL="https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/version.json";
 let pendingUpdate=null;
 /* אבחון בדיקת עדכון: נשמר במכשיר ומוצג בכרטיס האודות, כדי שאפשר יהיה
@@ -1745,7 +1745,7 @@ function showUpdatePopup(v){
   ${v.changelog?`<p class="muted">${esc(v.changelog)}</p>`:""}
   ${mandatory?`<p class="muted"><b>זהו עדכון חובה</b> — כדי להמשיך להשתמש באפליקציה צריך לעדכן עכשיו.</p>`:""}
   <button class="btn block" id="dlUpdateBtn" style="margin-top:14px;font-size:17px" onclick="downloadUpdate()">עדכן עכשיו</button>
-  ${mandatory?"":`<button class="btn ghost block" style="margin-top:10px" onclick="dismissUpdatePopup()">אחר כך</button>`}
+  ${mandatory?"":`<button class="btn ghost block" id="dlLaterBtn" style="margin-top:10px" onclick="dismissUpdatePopup()">אחר כך</button>`}
   <div id="updateProgress" style="margin-top:10px"></div>
   <p class="muted small" style="margin-top:10px"></p>
  </div>`);
@@ -1829,41 +1829,119 @@ function bytesToB64(bytes){
  for(let i=0;i<bytes.length;i+=CH)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));
  return btoa(bin);
 }
+/* ===== מעדכן: אחוזים אמיתיים, timeout בלי התקדמות, ניסיון חוזר ===== */
+const UPD_STALL_MS=60000; /* אין התקדמות בהורדה במשך דקה -> ניסיון חוזר/שגיאה */
+function updTick(){return new Promise(r=>setTimeout(r,0));} /* yield ל־UI בין chunks כבדים */
+async function fetchUpdatePart(url,onBytes,onRetry){
+ for(let attempt=0;attempt<2;attempt++){
+  const ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+  let timer=null,stalled=false;
+  const arm=()=>{if(timer)clearTimeout(timer);
+   timer=setTimeout(()=>{stalled=true;if(ctrl)ctrl.abort();},UPD_STALL_MS);};
+  try{
+   arm();
+   const r=await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now(),
+    {cache:'no-store',signal:ctrl?ctrl.signal:undefined});
+   if(!r.ok)throw new Error('הורדה נכשלה (HTTP '+r.status+')');
+   const total=+r.headers.get('content-length')||0;
+   if(r.body&&r.body.getReader){
+    const reader=r.body.getReader(),chunks=[];let got=0;
+    for(;;){const{done,value}=await reader.read();if(done)break;
+     arm();chunks.push(value);got+=value.length;onBytes(got,total);}
+    if(timer)clearTimeout(timer);
+    const all=new Uint8Array(got);let off=0;
+    for(const c of chunks){all.set(c,off);off+=c.length;}
+    return all;
+   }
+   const buf=new Uint8Array(await r.arrayBuffer());
+   if(timer)clearTimeout(timer);
+   onBytes(buf.length,total||buf.length);
+   return buf;
+  }catch(e){
+   if(timer)clearTimeout(timer);
+   if(attempt===0){if(onRetry)onRetry();await updTick();continue;}
+   throw new Error(stalled
+    ?'ההורדה נתקעה — אין התקדמות מהרשת. בדקו חיבור ונסו שוב.'
+    :'ההורדה נכשלה: '+(e&&e.message?e.message:String(e)));
+  }
+ }
+}
+/* מוריד את כל החלקים ב־streaming; האחוז לפי bytes שהתקבלו מתוך סך
+   הגדלים (content-length של כל חלק; חלק שטרם התחיל מוערך לפי ממוצע
+   החלקים הידועים, כי החלקים שווים בגודלם חוץ מהאחרון). */
+async function downloadUpdateParts(urls,setProg){
+ const sizes=new Array(urls.length).fill(0),texts=[];
+ let doneBytes=0,lastPct=-1,lastAt=0;
+ const show=got=>{
+  let known=0,knownN=0;
+  for(const s of sizes)if(s>0){known+=s;knownN++;}
+  const est=knownN?known+(known/knownN)*(urls.length-knownN):0;
+  const received=doneBytes+got,now=Date.now();
+  if(est>0){
+   const pct=Math.min(99,Math.round(100*received/Math.max(est,received)));
+   if(pct!==lastPct||now-lastAt>250){lastPct=pct;lastAt=now;
+    setProg(Math.round(70*pct/100),'מוריד עדכון… '+pct+'%');}
+  }else if(now-lastAt>250){lastAt=now;
+   setProg(5,'מוריד עדכון… '+(received/1048576).toFixed(1)+' MB');}
+ };
+ setProg(0,'מוריד עדכון… 0%');
+ for(let i=0;i<urls.length;i++){
+  const part=await fetchUpdatePart(urls[i],
+   (got,total)=>{if(total)sizes[i]=total;show(got);},
+   ()=>setProg(Math.round(70*i/urls.length),'ההורדה נתקעה — מנסה שוב…'));
+  sizes[i]=part.length;doneBytes+=part.length;
+  texts.push(new TextDecoder().decode(part));
+  await updTick();
+ }
+ setProg(70,'מוריד עדכון… 100%');
+ return texts.join('');
+}
+/* פענוח base64 בפרוסות מיושרות ל־4, עם אחוזים ו־yield — לא מקפיא UI.
+   מסיר כל whitespace לפני החיתוך, כדי שגבולות לא ישברו קבוצות base64. */
+async function b64ToBytesProgress(b64,setProg){
+ const clean=b64.replace(/\s+/g,'');
+ const pad=clean.endsWith('==')?2:clean.endsWith('=')?1:0;
+ const out=new Uint8Array(Math.floor(clean.length/4)*3-pad);
+ const SLICE=399996; /* כפולה של 4 */
+ let off=0;
+ for(let i=0;i<clean.length;i+=SLICE){
+  const bin=atob(clean.slice(i,i+SLICE));
+  for(let j=0;j<bin.length;j++)out[off++]=bin.charCodeAt(j);
+  const pct=Math.min(100,Math.round(100*Math.min(clean.length,i+SLICE)/clean.length));
+  setProg(70+Math.round(8*pct/100),'מאמת את הקובץ… '+pct+'%');
+  await updTick();
+ }
+ return out.subarray(0,off);
+}
+function closeUpdateError(){
+ if(updatePopupEl()){document.getElementById("overlay").innerHTML="";
+  backStack=backStack.filter(e=>e.type!=="sheet");}
+ else{const p=document.getElementById("updateProgress");if(p)p.innerHTML="";}
+}
 async function downloadUpdate(){
  const v=pendingUpdate;if(!v){toast("קודם לחצו ״בדיקת עדכון״");return;}
+ if(updateDownloading)return;
  const prog=document.querySelector("#overlay #updateProgress")||document.getElementById("updateProgress");
  const btn=document.querySelector("#overlay #dlUpdateBtn")||document.getElementById("dlUpdateBtn");
+ const later=document.querySelector("#overlay #dlLaterBtn");
  const setProg=(pct,msg)=>{if(prog)prog.innerHTML=
   `<p class="muted small">${esc(msg)}</p><div class="bar"><i class="macro-w" style="width:${pct}%"></i></div>`;};
+ const showErr=msg=>{if(prog)prog.innerHTML=
+  `<p class="muted small">העדכון נכשל: ${esc(msg)}</p>`+
+  `<button class="btn block" style="margin-top:10px" onclick="downloadUpdate()">נסה שוב</button>`+
+  `<button class="btn ghost block" style="margin-top:8px" onclick="closeUpdateError()">סגור</button>`;};
  updateDownloading=true;
  try{
-  if(btn)btn.disabled=true;
+  if(btn)btn.disabled=true;if(later)later.disabled=true;
   if(window.AndroidBridge&&AndroidBridge.canInstallApks&&!AndroidBridge.canInstallApks()){
    setProg(0,"צריך לאשר פעם אחת התקנה מתזונה חכמה. נפתח מסך ההגדרות — אשרו שם וחזרו לכאן.");
-   AndroidBridge.openInstallSettings();
-   if(btn)btn.disabled=false;
-   updateDownloading=false;
-   return;
+   AndroidBridge.openInstallSettings();return;
   }
   if(v.apkBase64Url!==EXPECTED_APK_URL||!v.sha256)
    throw new Error("קובץ הגרסה אינו תקין (מקור או חתימה חסרים) — העדכון בוטל");
-  let bytes=null;
-  {
-   setProg(5,"מוריד את העדכון…");
-   const r=await fetchT(v.apkBase64Url+"?t="+Date.now(),90000);
-   if(!r.ok)throw new Error("ההורדה נכשלה (HTTP "+r.status+")");
-   const total=+r.headers.get("content-length")||0;
-   if(r.body&&r.body.getReader){
-    const reader=r.body.getReader();const chunks=[];let got=0;
-    for(;;){const{done,value}=await reader.read();if(done)break;chunks.push(value);got+=value.length;
-     if(total)setProg(5+Math.round(70*got/total),"מוריד את העדכון… "+Math.round(100*got/total)+"%");}
-    const all=new Uint8Array(got);let off=0;for(const c of chunks){all.set(c,off);off+=c.length;}
-    bytes=b64ToBytes(new TextDecoder().decode(all));
-   }else{
-    bytes=b64ToBytes(await r.text());
-   }
-  }
-  setProg(80,"מאמת את הקובץ…");
+  const b64=await downloadUpdateParts([v.apkBase64Url],setProg);
+  const bytes=await b64ToBytesProgress(b64,setProg);
+  setProg(79,"מאמת את הקובץ… 100%");
   const hex=await sha256Hex(bytes);
   if(hex.toLowerCase()!==String(v.sha256).toLowerCase())
    throw new Error("אימות הקובץ נכשל — ההורדה פגומה. נסו שוב.");
@@ -1872,22 +1950,26 @@ async function downloadUpdate(){
   const name="nutrition-app-"+(v.versionName||"update")+".apk";
   let res=AndroidBridge.beginApk(name);
   if(res!=="ok")throw new Error("לא ניתן לשמור את הקובץ במכשיר");
-  const CHUNK=49152;
+  const CHUNK=149997; /* bytes -> base64 באורך 199996, מיושר ל־4 */
   for(let i=0;i<bytes.length;i+=CHUNK){
-   res=AndroidBridge.appendApkChunk(name,bytesToB64(bytes.subarray(i,i+CHUNK)));
+   res=AndroidBridge.appendApkChunk(name,bytesToB64(bytes.subarray(i,Math.min(bytes.length,i+CHUNK))));
    if(res!=="ok")throw new Error("שמירת הקובץ נכשלה");
-   setProg(80+Math.round(15*Math.min(bytes.length,i+CHUNK)/bytes.length),"מכין להתקנה…");
+   const pct=Math.min(100,Math.round(100*Math.min(bytes.length,i+CHUNK)/bytes.length));
+   setProg(80+Math.round(19*pct/100),"מכין התקנה… "+pct+"%");
+   await updTick();
   }
   setProg(100,"פותח את ההתקנה — אשרו כדי לעדכן מעל הקיים. הנתונים נשמרים.");
   res=AndroidBridge.installSavedApk(name);
   if(res!=="ok")throw new Error("לא ניתן לפתוח את ההתקנה");
  }catch(e){
-  setProg(0,"העדכון נכשל: "+e.message);
+  showErr(e&&e.message?e.message:String(e));
   toast("העדכון נכשל");
-  if(btn)btn.disabled=false;
+ }finally{
+  updateDownloading=false;
+  if(btn)btn.disabled=false;if(later)later.disabled=false;
  }
- updateDownloading=false;
 }
+
 /* ================= Init ================= */
 document.getElementById("fab").onclick=()=>{
  if(!S.profile){toast("קודם ממלאים פרופיל קצר 🙂");return;}

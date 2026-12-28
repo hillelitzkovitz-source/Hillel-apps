@@ -100,7 +100,7 @@ details.opt>summary{border-radius:16px;padding:11px 12px;margin:8px 0;line-heigh
  <p class="muted">לחיפוש כתובת מדויקת עם מספר בית הקלד אותה במסך התכנון ובחר מהרשימה, ואז שמור כבית או כעבודה.</p>
  <div id="savedPlaces" class="muted" style="margin-top:8px"></div>
  <p><button onclick="shareApp()">שתף את האפליקציה</button> <button class="ghost" onclick="checkUpdate(true)">בדוק עדכון</button></p>
- <div class="muted" id="upd">גרסה 1.2.3</div></div>
+ <div class="muted" id="upd">גרסה 1.2.4</div></div>
  <div class="card"><div class="big" style="font-size:18px">🚗 עדכוני תנועה רשמיים</div><p class="muted">חסימות ועומסים בכבישים הבין־עירוניים — נתיבי ישראל. אין מקור פתוח לקריאה בתוך האפליקציה, לכן זה נפתח באתר הרשמי.</p><div class="row"><button class="sec" onclick="openOfficial('http://iroads.co.il')">אתר נתיבי ישראל</button><button class="ghost" onclick="openOfficial('tel:*2120')">מוקד ‎*2120</button></div></div>
  <div class="card"><b>מקורות</b><p class="muted">כתובות מדויקות: GovMap, המרכז למיפוי ישראל. לוחות ומיקומי אוטובוסים: משרד התחבורה, מקור פתוח. ליד כל אוטובוס כתוב לפני כמה דקות דווח. שעות היציאה מתוכננות.</p><div id="diag" class="muted"></div><p><button class="ghost" onclick="copyDiag()">העתק אבחון</button></p></div>
 </section>
@@ -116,10 +116,10 @@ details.opt>summary{border-radius:16px;padding:11px 12px;margin:8px 0;line-heigh
 <div id="walkSteps"></div><div id="streetStrip"></div><div id="photoOut"></div>
 <div class="muted">המסלול והמפה ממפה פתוחה. תמונת הרחוב נפתחת בגוגל מפות.</div>
 </div></div>
-<div class="modal" id="modal"><div class="box"><div class="big">יש עדכון זמין</div><p id="updText"></p><div class="row"><button onclick="doUpdate()">עדכן עכשיו</button><button class="ghost" onclick="laterUpdate()">אחר כך</button></div></div></div>
+<div class="modal" id="modal"><div class="box"><div class="big">יש עדכון זמין</div><p id="updText"></p><div id="updProgWrap" style="display:none;height:8px;border-radius:99px;background:rgba(120,120,120,.25);overflow:hidden;margin:10px 0"><div id="updProgBar" style="height:100%;width:0%;background:#0b8a7a;transition:width .2s"></div></div><div class="row"><button id="updDoBtn" onclick="doUpdate()">עדכן עכשיו</button><button class="ghost" id="updLaterBtn" onclick="laterUpdate()">אחר כך</button></div></div></div>
 <script src="planner.js"></script><script src="raptor.js"></script><script src="addr.js"></script>
 <script>
-const $=id=>document.getElementById(id), STRIDE='https://open-bus-stride-api.hasadna.org.il', VC=7;
+const $=id=>document.getElementById(id), STRIDE='https://open-bus-stride-api.hasadna.org.il', VC=8;
 let STOPS=[], places={from:null,to:null}, gps=null, gpsTarget=null, pending=null, lastItins=[];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
 function hasHeb(s){return /[\u0590-\u05FF]/.test(String(s||''))}
@@ -702,22 +702,112 @@ function drawMap(it){
   pts.forEach((p,i)=>{let x=px(p[1])-(cx-W/2),y=py(p[0])-(cy-H/2);ctx.fillStyle=i===0?'#16a34a':(i===pts.length-1?'#dc2626':'#f59e0b');ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke()});
  }
 }
-function copyDiag(){let t='המסלול המהיר 1.2.3 · '+($('diag').textContent||'')+' · '+($('gpsStatus').textContent||'');if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText(t);else navigator.clipboard&&navigator.clipboard.writeText(t)}
+function copyDiag(){let t='המסלול המהיר 1.2.4 · '+($('diag').textContent||'')+' · '+($('gpsStatus').textContent||'');if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText(t);else navigator.clipboard&&navigator.clipboard.writeText(t)}
 function openOfficial(u){if(window.AndroidBridge&&AndroidBridge.openUrl)AndroidBridge.openUrl(u);else location.href=u}
 function shareApp(){if(window.AndroidBridge&&AndroidBridge.shareApk)AndroidBridge.shareApk();else if(window.AndroidBridge)AndroidBridge.shareText('המסלול המהיר\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/version.json')}
 async function sha256(buf){let h=await crypto.subtle.digest('SHA-256',buf);return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function checkUpdate(manual){try{let v=await jget('https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/version.json?t='+Date.now());
- $('upd').textContent='גרסה 1.2.3 · בדיקת עדכון אחרונה: '+new Date().toLocaleTimeString('he-IL');
- if(v.versionCode>VC){let sil=store.get('updSilence',{});if(manual||!(sil.vc===v.versionCode&&Date.now()-sil.at<86400000)){pending=v;$('updText').textContent=v.changelog||('גרסה '+v.versionName);$('modal').style.display='block'}}
+ $('upd').textContent='גרסה 1.2.4 · בדיקת עדכון אחרונה: '+new Date().toLocaleTimeString('he-IL');
+ if(v.versionCode>VC){let sil=store.get('updSilence',{});if(manual||!(sil.vc===v.versionCode&&Date.now()-sil.at<86400000)){pending=v;updResetUi();$('updText').textContent=v.changelog||('גרסה '+v.versionName);$('modal').style.display='block'}}
  else if(manual)alert('האפליקציה מעודכנת')}catch(e){if(manual)alert('לא ניתן לבדוק עדכון כרגע')}}
-function laterUpdate(){if(pending)store.set('updSilence',{vc:pending.versionCode,at:Date.now()});$('modal').style.display='none'}
-async function doUpdate(){if(!pending)return;$('updText').textContent='מוריד עדכון…';
- let urls=pending.apkBase64Parts||[pending.apkBase64Url],txt='';
- for(let u of urls)txt+=await(await fetch(u+'?t='+Date.now())).text();
- let bin=atob(txt.replace(/\s/g,'')),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
- if(await sha256(bytes.buffer)!==pending.sha256)return alert('אימות העדכון נכשל');
- let B=window.AndroidBridge,clean=txt.replace(/\s/g,'');if(B.beginApk('maslul-app.apk')!=='ok')return alert('שמירת העדכון נכשלה');for(let i=0;i<clean.length;i+=199996){if(B.appendApkChunk('maslul-app.apk',clean.slice(i,i+199996))!=='ok')return alert('שמירת העדכון נכשלה')}
- if(!B.canInstall())B.openInstallSettings();B.installSavedApk('maslul-app.apk')}
+function laterUpdate(){if(updBusy)return;if(pending)store.set('updSilence',{vc:pending.versionCode,at:Date.now()});$('modal').style.display='none'}
+let updBusy=false;
+function updSetProg(pct,msg){$('updText').textContent=msg;$('updProgWrap').style.display='block';$('updProgBar').style.width=pct+'%'}
+function updResetUi(){$('updProgWrap').style.display='none';$('updProgBar').style.width='0%';
+ let d=$('updDoBtn'),l=$('updLaterBtn');d.disabled=false;l.disabled=false;d.textContent='עדכן עכשיו';l.textContent='אחר כך';
+ d.onclick=doUpdate;l.onclick=laterUpdate}
+function updErrorUi(msg){$('updProgWrap').style.display='none';$('updText').textContent='העדכון נכשל: '+msg;
+ let d=$('updDoBtn'),l=$('updLaterBtn');d.disabled=false;l.disabled=false;d.textContent='נסה שוב';l.textContent='סגור';
+ d.onclick=doUpdate;l.onclick=()=>{$('modal').style.display='none'}}
+async function doUpdate(){if(!pending||updBusy)return;updBusy=true;updResetUi();
+ $('updDoBtn').disabled=true;$('updLaterBtn').disabled=true;
+ try{
+  let urls=pending.apkBase64Parts||[pending.apkBase64Url];
+  updSetProg(0,'מוריד עדכון… 0%');
+  let clean=await updDownloadB64(urls,(pct,retry)=>updSetProg(pct,'מוריד עדכון… '+pct+'%'+(retry?' (מנסה שוב)':'')));
+  updSetProg(0,'מאמת עדכון… 0%');
+  await updVerifyB64(clean,pending.sha256,pct=>updSetProg(pct,'מאמת עדכון… '+pct+'%'));
+  let B=window.AndroidBridge;if(!B||!B.beginApk)throw new Error('התקנה זמינה רק באפליקציה');
+  updSetProg(0,'מכין התקנה… 0%');
+  await updWriteApk(B,'maslul-app.apk',clean,pct=>updSetProg(pct,'מכין התקנה… '+pct+'%'));
+  updSetProg(100,'פותח התקנה…');
+  if(B.canInstall&&!B.canInstall())B.openInstallSettings();
+  if(B.installSavedApk('maslul-app.apk')!=='ok')throw new Error('לא ניתן לפתוח את ההתקנה');
+  updResetUi();$('updText').textContent='ההתקנה נפתחה — אשר כדי לעדכן.';
+ }catch(e){updErrorUi(e&&e.message?e.message:String(e))}
+ finally{updBusy=false}}
+
+/* ---- update download: real byte progress, 60s no-progress timeout per
+   part + one retry, yields so the UI never freezes ---- */
+const updYield=()=>new Promise(r=>setTimeout(r,0));
+async function updFetchPart(url,onProg){
+  let lastErr=null;
+  for(let attempt=0;attempt<2;attempt++){
+    const ctrl=new AbortController();let timer=null;
+    const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>ctrl.abort(),60000)};
+    try{
+      arm();
+      const r=await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store',signal:ctrl.signal});
+      if(!r.ok)throw new Error('הורדה נכשלה (HTTP '+r.status+')');
+      const total=Number(r.headers.get('content-length'))||0;
+      if(!r.body||!r.body.getReader){const t=await r.text();clearTimeout(timer);onProg(t.length,total||t.length,false);return t}
+      const reader=r.body.getReader(),dec=new TextDecoder();let got=0,out='';
+      for(;;){const res=await reader.read();if(res.done)break;arm();got+=res.value.byteLength;
+        out+=dec.decode(res.value,{stream:true});onProg(got,total,false);await updYield()}
+      out+=dec.decode();clearTimeout(timer);onProg(got,total||got,false);return out;
+    }catch(e){clearTimeout(timer);
+      lastErr=(e&&e.name==='AbortError')?new Error('ההורדה נתקעה — אין התקדמות כבר דקה'):e;
+      if(attempt===0){onProg(0,0,true);await updYield()}}
+  }
+  throw lastErr||new Error('הורדת העדכון נכשלה');
+}
+async function updDownloadB64(urls,onPct){
+  let sizes=null;
+  try{const hs=await Promise.all(urls.map(async u=>{const c=new AbortController();
+      const t=setTimeout(()=>c.abort(),15000);
+      try{const r=await fetch(u,{method:'HEAD',cache:'no-store',signal:c.signal});
+        return Number(r.headers.get('content-length'))||0}finally{clearTimeout(t)}}));
+    if(hs.every(s=>s>0))sizes=hs}catch(e){}
+  const grand=sizes?sizes.reduce((a,b)=>a+b,0):0;
+  let doneBytes=0,txt='';
+  for(let i=0;i<urls.length;i++){
+    const part=await updFetchPart(urls[i],(got,total,retry)=>{
+      let pct;
+      if(grand)pct=Math.min(100,Math.round((doneBytes+got)/grand*100));
+      else if(total)pct=Math.round((i+Math.min(1,got/total))/urls.length*100);
+      else pct=Math.round(i/urls.length*100);
+      onPct(pct,retry);
+    });
+    txt+=part;doneBytes+=sizes?sizes[i]:part.length;
+    onPct(grand?Math.min(100,Math.round(doneBytes/grand*100)):Math.round((i+1)/urls.length*100),false);
+    await updYield();
+  }
+  return txt.replace(/\s/g,'');
+}
+async function updVerifyB64(clean,expectedSha,onPct){
+  const pad=clean.endsWith('==')?2:clean.endsWith('=')?1:0;
+  const bytes=new Uint8Array(Math.max(0,Math.floor(clean.length*3/4)-pad));let off=0;
+  for(let i=0;i<clean.length;i+=199996){
+    const bin=atob(clean.slice(i,i+199996));
+    for(let j=0;j<bin.length;j++)bytes[off++]=bin.charCodeAt(j);
+    onPct(Math.round(Math.min(1,(i+199996)/clean.length)*90));await updYield();
+  }
+  onPct(95);
+  const h=await crypto.subtle.digest('SHA-256',bytes.buffer);
+  const hex=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  onPct(100);
+  if(expectedSha&&hex.toLowerCase()!==String(expectedSha).toLowerCase())
+    throw new Error('אימות העדכון נכשל — הקובץ פגום');
+  return hex;
+}
+async function updWriteApk(bridge,name,clean,onPct){
+  if(bridge.beginApk(name)!=='ok')throw new Error('שמירת העדכון נכשלה');
+  for(let i=0;i<clean.length;i+=199996){
+    if(bridge.appendApkChunk(name,clean.slice(i,i+199996))!=='ok')throw new Error('שמירת העדכון נכשלה');
+    onPct(Math.min(100,Math.round((i+199996)/clean.length*100)));await updYield();
+  }
+}
+
 // ---- walking navigation (OSRM foot, OSM data) + compass + street photos ----
 let walkDest=null, walkRoute=null, heading=null, walkFrom=null;
 function bearing(a,b,c,d){let p=Math.PI/180,y=Math.sin((d-b)*p)*Math.cos(c*p),x=Math.cos(a*p)*Math.sin(c*p)-Math.sin(a*p)*Math.cos(c*p)*Math.cos((d-b)*p);return (Math.atan2(y,x)*180/Math.PI+360)%360}

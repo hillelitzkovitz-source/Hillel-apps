@@ -290,7 +290,7 @@ input[type=time]{width:auto;padding:9px 11px}
     </div>
     <div class="card">
       <h2>אודות</h2>
-      <div class="row"><span>גרסה</span><b id="verName">2.8.6</b></div>
+      <div class="row"><span>גרסה</span><b id="verName">2.8.7</b></div>
       <div class="row"><span id="upd">עדכון</span><button class="btn sec" id="updBtn">בדיקה</button></div>
       <button class="btn" id="shareApkBtn" style="width:100%">שתף את האפליקציה</button>
       <div class="row"><small>מקרא על פי המסורה · אונקלוס · גופני סת״ם: פרויקט קולמוס</small></div>
@@ -306,6 +306,7 @@ input[type=time]{width:auto;padding:9px 11px}
 <div id="modal"><div class="box">
   <h2>יש עדכון זמין</h2>
   <p id="updText"></p>
+  <div id="updProgWrap" style="display:none;height:8px;border-radius:99px;background:rgba(120,120,120,.25);overflow:hidden;margin:10px 0"><div id="updProgBar" style="height:100%;width:0%;background:#0b8a7a;transition:width .2s"></div></div>
   <button class="btn" id="doUpd" style="width:100%">עדכן עכשיו</button>
   <button class="btn sec" id="laterUpd" style="width:100%;margin-top:8px">אחר כך</button>
 </div></div>
@@ -1085,7 +1086,7 @@ $("restoreBtn").onclick=()=>{runLegacyRestore(true);renderParList();renderCont()
 
 // ---- updates (own version.json only, SHA-256 verified) ----
 // Installed versionCode comes from Android itself; the constant is only a fallback.
-const VC=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||18;
+const VC=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||19;
 let pending=null, autoChecked=false;
 async function sha256(buf){const h=await crypto.subtle.digest("SHA-256",buf);
   return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}
@@ -1099,33 +1100,117 @@ async function checkUpdate(manual){
       let snoozed=false;
       try{const s=JSON.parse(localStorage.getItem("sm2-upd-snooze")||"null");
         snoozed=!!(s&&s.vc===v.versionCode&&Date.now()-s.at<864e5)}catch(e){}
-      if(manual||!snoozed){pending=v;$("updText").textContent=v.changelog||"גרסה חדשה";
+      if(manual||!snoozed){pending=v;updResetUi();$("updText").textContent=v.changelog||"גרסה חדשה";
         $("modal").style.display="flex"}
     }
     else if(manual)toast("האפליקציה מעודכנת ✓");
   }catch(e){if(manual)toast("בדיקת העדכון נכשלה")}
 }
+let updBusy=false;
+function updSetProg(pct,msg){$("updText").textContent=msg;$("updProgWrap").style.display="block";$("updProgBar").style.width=pct+"%"}
+function updResetUi(){$("updProgWrap").style.display="none";$("updProgBar").style.width="0%";
+  const d=$("doUpd"),l=$("laterUpd");d.disabled=false;l.disabled=false;
+  d.textContent="עדכן עכשיו";l.textContent="אחר כך";d.onclick=doUpdate;l.onclick=window.__dismissUpdate}
+function updErrorUi(msg){$("updProgWrap").style.display="none";$("updText").textContent="העדכון נכשל: "+msg;
+  const d=$("doUpd"),l=$("laterUpd");d.disabled=false;l.disabled=false;
+  d.textContent="נסה שוב";l.textContent="סגור";d.onclick=doUpdate;
+  l.onclick=()=>{$("modal").style.display="none"}}
 async function doUpdate(){
-  if(!pending)return; $("updText").textContent="מוריד עדכון…";
+  if(!pending||updBusy)return;updBusy=true;updResetUi();
+  $("doUpd").disabled=true;$("laterUpd").disabled=true;
   try{
-    let txt="";
     const parts=pending.apkBase64Parts||[pending.apkBase64Url];
-    for(const u of parts)txt+=await(await fetch(u+"?t="+Date.now())).text();
-    txt=txt.replace(/\s/g,"");
-    const bin=atob(txt); const bytes=new Uint8Array(bin.length);
-    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-    if(await sha256(bytes.buffer)!==pending.sha256){toast("אימות העדכון נכשל");return}
-    const B=window.AndroidBridge;
-    B.beginApk("shnayim-mikra-app.apk");
-    for(let i=0;i<txt.length;i+=199996)B.appendApkChunk("shnayim-mikra-app.apk",txt.slice(i,i+199996));
-    if(!B.canInstall())B.openInstallSettings();
-    B.installSavedApk("shnayim-mikra-app.apk");
-  }catch(e){toast("הורדת העדכון נכשלה")}
+    updSetProg(0,"מוריד עדכון… 0%");
+    const clean=await updDownloadB64(parts,(pct,retry)=>
+      updSetProg(pct,"מוריד עדכון… "+pct+"%"+(retry?" (מנסה שוב)":"")));
+    updSetProg(0,"מאמת עדכון… 0%");
+    await updVerifyB64(clean,pending.sha256,pct=>updSetProg(pct,"מאמת עדכון… "+pct+"%"));
+    const B=window.AndroidBridge;if(!B||!B.beginApk)throw new Error("התקנה זמינה רק באפליקציה");
+    updSetProg(0,"מכין התקנה… 0%");
+    await updWriteApk(B,"shnayim-mikra-app.apk",clean,pct=>updSetProg(pct,"מכין התקנה… "+pct+"%"));
+    updSetProg(100,"פותח התקנה…");
+    if(B.canInstall&&!B.canInstall())B.openInstallSettings();
+    if(B.installSavedApk("shnayim-mikra-app.apk")!=="ok")throw new Error("לא ניתן לפתוח את ההתקנה");
+    updResetUi();$("updText").textContent="ההתקנה נפתחה — אשר כדי לעדכן.";
+  }catch(e){updErrorUi(e&&e.message?e.message:String(e))}
+  finally{updBusy=false}
 }
+
+/* ---- update download: real byte progress, 60s no-progress timeout per
+   part + one retry, yields so the UI never freezes ---- */
+const updYield=()=>new Promise(r=>setTimeout(r,0));
+async function updFetchPart(url,onProg){
+  let lastErr=null;
+  for(let attempt=0;attempt<2;attempt++){
+    const ctrl=new AbortController();let timer=null;
+    const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>ctrl.abort(),60000)};
+    try{
+      arm();
+      const r=await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store',signal:ctrl.signal});
+      if(!r.ok)throw new Error('הורדה נכשלה (HTTP '+r.status+')');
+      const total=Number(r.headers.get('content-length'))||0;
+      if(!r.body||!r.body.getReader){const t=await r.text();clearTimeout(timer);onProg(t.length,total||t.length,false);return t}
+      const reader=r.body.getReader(),dec=new TextDecoder();let got=0,out='';
+      for(;;){const res=await reader.read();if(res.done)break;arm();got+=res.value.byteLength;
+        out+=dec.decode(res.value,{stream:true});onProg(got,total,false);await updYield()}
+      out+=dec.decode();clearTimeout(timer);onProg(got,total||got,false);return out;
+    }catch(e){clearTimeout(timer);
+      lastErr=(e&&e.name==='AbortError')?new Error('ההורדה נתקעה — אין התקדמות כבר דקה'):e;
+      if(attempt===0){onProg(0,0,true);await updYield()}}
+  }
+  throw lastErr||new Error('הורדת העדכון נכשלה');
+}
+async function updDownloadB64(urls,onPct){
+  let sizes=null;
+  try{const hs=await Promise.all(urls.map(async u=>{const c=new AbortController();
+      const t=setTimeout(()=>c.abort(),15000);
+      try{const r=await fetch(u,{method:'HEAD',cache:'no-store',signal:c.signal});
+        return Number(r.headers.get('content-length'))||0}finally{clearTimeout(t)}}));
+    if(hs.every(s=>s>0))sizes=hs}catch(e){}
+  const grand=sizes?sizes.reduce((a,b)=>a+b,0):0;
+  let doneBytes=0,txt='';
+  for(let i=0;i<urls.length;i++){
+    const part=await updFetchPart(urls[i],(got,total,retry)=>{
+      let pct;
+      if(grand)pct=Math.min(100,Math.round((doneBytes+got)/grand*100));
+      else if(total)pct=Math.round((i+Math.min(1,got/total))/urls.length*100);
+      else pct=Math.round(i/urls.length*100);
+      onPct(pct,retry);
+    });
+    txt+=part;doneBytes+=sizes?sizes[i]:part.length;
+    onPct(grand?Math.min(100,Math.round(doneBytes/grand*100)):Math.round((i+1)/urls.length*100),false);
+    await updYield();
+  }
+  return txt.replace(/\s/g,'');
+}
+async function updVerifyB64(clean,expectedSha,onPct){
+  const pad=clean.endsWith('==')?2:clean.endsWith('=')?1:0;
+  const bytes=new Uint8Array(Math.max(0,Math.floor(clean.length*3/4)-pad));let off=0;
+  for(let i=0;i<clean.length;i+=199996){
+    const bin=atob(clean.slice(i,i+199996));
+    for(let j=0;j<bin.length;j++)bytes[off++]=bin.charCodeAt(j);
+    onPct(Math.round(Math.min(1,(i+199996)/clean.length)*90));await updYield();
+  }
+  onPct(95);
+  const h=await crypto.subtle.digest('SHA-256',bytes.buffer);
+  const hex=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  onPct(100);
+  if(expectedSha&&hex.toLowerCase()!==String(expectedSha).toLowerCase())
+    throw new Error('אימות העדכון נכשל — הקובץ פגום');
+  return hex;
+}
+async function updWriteApk(bridge,name,clean,onPct){
+  if(bridge.beginApk(name)!=='ok')throw new Error('שמירת העדכון נכשלה');
+  for(let i=0;i<clean.length;i+=199996){
+    if(bridge.appendApkChunk(name,clean.slice(i,i+199996))!=='ok')throw new Error('שמירת העדכון נכשלה');
+    onPct(Math.min(100,Math.round((i+199996)/clean.length*100)));await updYield();
+  }
+}
+
 $("updBtn").onclick=()=>checkUpdate(true);
 $("shareApkBtn").onclick=()=>{if(window.AndroidBridge&&AndroidBridge.shareApk)AndroidBridge.shareApk();else if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText("שניים מקרא\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/shnayim-mikra/version.json")};
 $("doUpd").onclick=doUpdate;
-window.__dismissUpdate=function(){$("modal").style.display="none";
+window.__dismissUpdate=function(){if(updBusy)return;$("modal").style.display="none";
   if(pending)try{localStorage.setItem("sm2-upd-snooze",JSON.stringify({vc:pending.versionCode,at:Date.now()}))}catch(e){}};
 $("laterUpd").onclick=window.__dismissUpdate;
 $("notifyBtn").onclick=()=>{

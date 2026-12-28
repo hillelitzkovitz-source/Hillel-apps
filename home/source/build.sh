@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Signing: keep the keystore locally; set KEYSTORE_PASS and KEY_ALIAS in the environment.
 # Build a debug-signed installable APK without Gradle.
 # Requires: JDK 17 + Android SDK build-tools 34 + platform android-34
 # (installed under ~/workspace/tools by default; override with JAVA_HOME / ANDROID_HOME).
@@ -41,11 +40,11 @@ echo "== zipalign =="
 
 echo "== debug keystore + sign =="
 if [ ! -f debug.keystore ]; then
-  keytool -genkeypair -v -keystore debug.keystore -storepass "$KEYSTORE_PASS" -keypass "$KEYSTORE_PASS" \
-    -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
+  keytool -genkeypair -v -keystore debug.keystore -storepass android -keypass android \
+    -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
     -dname "CN=Android Debug,O=Bayit,C=IL" >/dev/null
 fi
-"$BT/apksigner" sign --ks debug.keystore --ks-pass "pass:$KEYSTORE_PASS" --key-pass "pass:$KEYSTORE_PASS" \
+"$BT/apksigner" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android \
   --out build/bayit-app.apk build/app-aligned.apk
 
 echo "== verify =="

@@ -3016,7 +3016,7 @@ window.clearCache=async()=>{if(window.caches){await caches.delete('otzrot-texts-
   toast('מטמון הטקסטים נוקה')};
 
 /* About / update / share */
-const APP_VERSION={name:'1.12.0',code:29};
+const APP_VERSION={name:'1.12.1',code:30};
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/version.json';
 let pendingUpdate=null;
 /* אבחון בדיקת עדכון: נשמר במכשיר ומוצג במסך האודות. */
@@ -3173,12 +3173,15 @@ function bytesToB64(bytes){
 window.downloadUpdate=async()=>{
   if(updateDownloading)return;
   updateDownloading=true;
+  $$('.dl-update-btn').forEach(b=>b.disabled=true);
   const dismissBtn=$('#updateModal .dismiss-update-btn');if(dismissBtn)dismissBtn.disabled=true;
   try{await downloadUpdateInner()}
   finally{updateDownloading=false;
-    const d=$('#updateModal .dismiss-update-btn');if(d)d.disabled=false;
-    const b=$('#updateModal .dl-update-btn')||$('#dlUpdateBtn');if(b)b.disabled=false;}
+    $$('.dl-update-btn').forEach(b=>b.disabled=false);
+    const d=$('#updateModal .dismiss-update-btn');if(d)d.disabled=false;}
 };
+window.closeUpdateError=()=>{dismissUpdatePopup(true);
+  const p=$('#updateProgress');if(p)p.innerHTML=''};
 /* Normalize every manifest shape version.json has ever used. Root cause
    of the 27.12 bug: the manifest field was apkBase64 (and apkUrl pointed
    at the .b64 file) while the code only read apkBase64Url, fell through
@@ -3204,78 +3207,177 @@ async function downloadUpdateInner(){
   const v=pendingUpdate;
   if(!v){toast('קודם לחץ ״בדוק עדכון״');return}
   const prog=$('#updateModal .update-progress')||$('#updateProgress');
-  const btn=$('#updateModal .dl-update-btn')||$('#dlUpdateBtn');
   const setProg=(pct,msg)=>{if(prog)prog.innerHTML='<p class="muted">'+esc(msg)+'</p><div style="height:8px;border-radius:99px;background:rgba(212,175,55,.18);overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#d4af37,#f0d98c);transition:width .2s"></div></div>'};
   try{
-    if(btn)btn.disabled=true;
     if(window.AndroidBridge&&AndroidBridge.canInstallApks&&!AndroidBridge.canInstallApks()){
-      setProg(0,'צריך לאשר פעם אחת התקנה מאוצרות. נפתח מסך ההגדרות — אשר שם וחזור לכאן ולחץ שוב ״הורד והתקן״.');
+      setProg(0,'צריך לאשר פעם אחת התקנה מהבית היהודי. נפתח מסך ההגדרות — אשר שם וחזור לכאן ולחץ שוב ״הורד והתקן״.');
       AndroidBridge.openInstallSettings();
-      if(btn)btn.disabled=false;
       return;
     }
     const norm=normalizeUpdate(v);
     if(!norm.urls.length)throw new Error('אין קישור הורדה בקובץ הגרסה');
-    /* Preferred: native download + base64 decode + SHA-256 + installer,
-       all in Java. No browser, no .b64 URL ever opened. */
-    if(window.AndroidBridge&&AndroidBridge.downloadAndInstallUpdate){
-      setProg(5,'מוריד את העדכון…');
-      await new Promise((resolve,reject)=>{
-        window.__updateProgress=(pct,msg)=>setProg(pct,msg);
-        window.__updateDone=(ok,msg)=>{window.__updateProgress=null;window.__updateDone=null;
-          ok?resolve():reject(new Error(msg||'העדכון נכשל'))};
-        AndroidBridge.downloadAndInstallUpdate(JSON.stringify(v));
-      });
-      return;
-    }
-    /* Fallback (older shell / web): fetch + decode here, verify SHA,
-       then hand bytes to the native installer in chunks. Still never
-       opens the payload URL. */
-    let bytes=null;
-    const chunks=[];
-    for(let i=0;i<norm.urls.length;i++){
-      setProg(5+Math.round(60*i/norm.urls.length),'מוריד את העדכון…');
-      const r=await fetch(norm.urls[i]+(norm.urls[i].includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});
-      if(!r.ok)throw new Error('הורדה נכשלה (HTTP '+r.status+')');
-      chunks.push(norm.base64?await r.text():new Uint8Array(await r.arrayBuffer()));
-    }
-    if(norm.base64)bytes=b64ToBytes(chunks.join(''));
-    else{const total=chunks.reduce((a,c)=>a+c.length,0);bytes=new Uint8Array(total);
-      let off=0;for(const c of chunks){bytes.set(c,off);off+=c.length}}
-    setProg(80,'מאמת את הקובץ…');
-    if(v.sha256){
-      const hex=await sha256Hex(bytes);
-      if(hex.toLowerCase()!==String(v.sha256).toLowerCase())
-        throw new Error('אימות הקובץ נכשל — ההורדה פגומה. נסה שוב.');
+    /* Streaming JS download for every payload shape: real byte progress,
+       60s no-progress timeout per part + one retry, yields between
+       chunks. A payload URL is never opened in a browser. */
+    let clean=null,bytes=null;
+    if(norm.base64){
+      setProg(0,'מוריד עדכון… 0%');
+      clean=await updDownloadB64(norm.urls,(pct,retry)=>
+        setProg(pct,'מוריד עדכון… '+pct+'%'+(retry?' (מנסה שוב)':'')));
+      setProg(0,'מאמת עדכון… 0%');
+      await updVerifyB64(clean,v.sha256,pct=>setProg(pct,'מאמת עדכון… '+pct+'%'));
+    }else{
+      setProg(0,'מוריד עדכון… 0%');
+      const chunks=[];let totalGot=0;
+      for(let i=0;i<norm.urls.length;i++){
+        const buf=await updFetchPartBytes(norm.urls[i],(got,total,retry)=>{
+          const pct=total?Math.round((i+Math.min(1,got/total))/norm.urls.length*100)
+                         :Math.round(i/norm.urls.length*100);
+          setProg(pct,'מוריד עדכון… '+pct+'%'+(retry?' (מנסה שוב)':''))});
+        chunks.push(buf);totalGot+=buf.length;
+      }
+      bytes=new Uint8Array(totalGot);let off=0;
+      for(const c of chunks){bytes.set(c,off);off+=c.length}
+      setProg(50,'מאמת עדכון… 50%');
+      if(v.sha256){
+        const hex=await sha256Hex(bytes);
+        if(hex.toLowerCase()!==String(v.sha256).toLowerCase())
+          throw new Error('אימות העדכון נכשל — הקובץ פגום');
+      }
+      setProg(100,'מאמת עדכון… 100%');
     }
     if(!window.AndroidBridge||!AndroidBridge.beginApk){
-      /* Web only: save the decoded APK as a file download. */
+      if(!bytes){const bin=atob(clean);bytes=new Uint8Array(bin.length);
+        for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i)}
       const a=document.createElement('a');
       a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));
       a.download='otzrot-'+(v.versionName||'update')+'.apk';a.click();
       setTimeout(()=>URL.revokeObjectURL(a.href),4000);
       setProg(100,'קובץ ההתקנה הורד — פתח אותו כדי להתקין מעל הקיים.');
-      if(btn)btn.disabled=false;
       return;
     }
     const name='otzrot-'+(v.versionName||'update')+'.apk';
-    let res=AndroidBridge.beginApk(name);
-    if(res!=='ok')throw new Error('לא ניתן לשמור את הקובץ במכשיר');
-    const CHUNK=49152;
-    for(let i=0;i<bytes.length;i+=CHUNK){
-      res=AndroidBridge.appendApkChunk(name,bytesToB64(bytes.subarray(i,i+CHUNK)));
-      if(res!=='ok')throw new Error('שמירת הקובץ נכשלה');
-      setProg(80+Math.round(15*Math.min(1,(i+CHUNK)/bytes.length)),'מכין להתקנה…');
+    setProg(0,'מכין התקנה… 0%');
+    if(clean){
+      await updWriteApk(AndroidBridge,name,clean,pct=>setProg(pct,'מכין התקנה… '+pct+'%'));
+    }else{
+      if(AndroidBridge.beginApk(name)!=='ok')throw new Error('שמירת העדכון נכשלה');
+      const CH=149997; /* -> 199996 base64 chars, aligned */
+      for(let i=0;i<bytes.length;i+=CH){
+        if(AndroidBridge.appendApkChunk(name,bytesToB64(bytes.subarray(i,i+CH)))!=='ok')
+          throw new Error('שמירת העדכון נכשלה');
+        setProg(Math.min(100,Math.round((i+CH)/bytes.length*100)),
+          'מכין התקנה… '+Math.min(100,Math.round((i+CH)/bytes.length*100))+'%');
+        await updYield();
+      }
     }
     setProg(100,'פותח את ההתקנה — אשר כדי לעדכן מעל הקיים. הנתונים נשמרים.');
-    res=AndroidBridge.installSavedApk(name);
-    if(res!=='ok')throw new Error('לא ניתן לפתוח את ההתקנה');
+    if(AndroidBridge.installSavedApk(name)!=='ok')throw new Error('לא ניתן לפתוח את ההתקנה');
   }catch(e){
-    setProg(0,'העדכון נכשל: '+e.message);
+    if(prog)prog.innerHTML='<p class="muted">העדכון נכשל: '+esc(e&&e.message?e.message:String(e))+'</p>'+
+      '<div class="toolbar" style="margin-bottom:0">'+
+      '<button class="btn primary" onclick="downloadUpdate()">נסה שוב</button>'+
+      '<button class="btn" onclick="closeUpdateError()">סגור</button></div>';
     toast('העדכון נכשל');
-    if(btn)btn.disabled=false;
   }
 }
+async function updFetchPartBytes(url,onProg){
+  let lastErr=null;
+  for(let attempt=0;attempt<2;attempt++){
+    const ctrl=new AbortController();let timer=null;
+    const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>ctrl.abort(),60000)};
+    try{
+      arm();
+      const r=await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store',signal:ctrl.signal});
+      if(!r.ok)throw new Error('הורדה נכשלה (HTTP '+r.status+')');
+      const total=Number(r.headers.get('content-length'))||0;
+      if(!r.body||!r.body.getReader){const b=new Uint8Array(await r.arrayBuffer());
+        clearTimeout(timer);onProg(b.length,total||b.length,false);return b}
+      const reader=r.body.getReader();const parts=[];let got=0;
+      for(;;){const res=await reader.read();if(res.done)break;arm();
+        got+=res.value.byteLength;parts.push(res.value);onProg(got,total,false);await updYield()}
+      clearTimeout(timer);
+      const out=new Uint8Array(got);let off=0;
+      for(const c of parts){out.set(c,off);off+=c.length}
+      onProg(got,total||got,false);return out;
+    }catch(e){clearTimeout(timer);
+      lastErr=(e&&e.name==='AbortError')?new Error('ההורדה נתקעה — אין התקדמות כבר דקה'):e;
+      if(attempt===0){onProg(0,0,true);await updYield()}}
+  }
+  throw lastErr||new Error('הורדת העדכון נכשלה');
+}
+
+/* ---- update download: real byte progress, 60s no-progress timeout per
+   part + one retry, yields so the UI never freezes ---- */
+const updYield=()=>new Promise(r=>setTimeout(r,0));
+async function updFetchPart(url,onProg){
+  let lastErr=null;
+  for(let attempt=0;attempt<2;attempt++){
+    const ctrl=new AbortController();let timer=null;
+    const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>ctrl.abort(),60000)};
+    try{
+      arm();
+      const r=await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store',signal:ctrl.signal});
+      if(!r.ok)throw new Error('הורדה נכשלה (HTTP '+r.status+')');
+      const total=Number(r.headers.get('content-length'))||0;
+      if(!r.body||!r.body.getReader){const t=await r.text();clearTimeout(timer);onProg(t.length,total||t.length,false);return t}
+      const reader=r.body.getReader(),dec=new TextDecoder();let got=0,out='';
+      for(;;){const res=await reader.read();if(res.done)break;arm();got+=res.value.byteLength;
+        out+=dec.decode(res.value,{stream:true});onProg(got,total,false);await updYield()}
+      out+=dec.decode();clearTimeout(timer);onProg(got,total||got,false);return out;
+    }catch(e){clearTimeout(timer);
+      lastErr=(e&&e.name==='AbortError')?new Error('ההורדה נתקעה — אין התקדמות כבר דקה'):e;
+      if(attempt===0){onProg(0,0,true);await updYield()}}
+  }
+  throw lastErr||new Error('הורדת העדכון נכשלה');
+}
+async function updDownloadB64(urls,onPct){
+  let sizes=null;
+  try{const hs=await Promise.all(urls.map(async u=>{const c=new AbortController();
+      const t=setTimeout(()=>c.abort(),15000);
+      try{const r=await fetch(u,{method:'HEAD',cache:'no-store',signal:c.signal});
+        return Number(r.headers.get('content-length'))||0}finally{clearTimeout(t)}}));
+    if(hs.every(s=>s>0))sizes=hs}catch(e){}
+  const grand=sizes?sizes.reduce((a,b)=>a+b,0):0;
+  let doneBytes=0,txt='';
+  for(let i=0;i<urls.length;i++){
+    const part=await updFetchPart(urls[i],(got,total,retry)=>{
+      let pct;
+      if(grand)pct=Math.min(100,Math.round((doneBytes+got)/grand*100));
+      else if(total)pct=Math.round((i+Math.min(1,got/total))/urls.length*100);
+      else pct=Math.round(i/urls.length*100);
+      onPct(pct,retry);
+    });
+    txt+=part;doneBytes+=sizes?sizes[i]:part.length;
+    onPct(grand?Math.min(100,Math.round(doneBytes/grand*100)):Math.round((i+1)/urls.length*100),false);
+    await updYield();
+  }
+  return txt.replace(/\s/g,'');
+}
+async function updVerifyB64(clean,expectedSha,onPct){
+  const pad=clean.endsWith('==')?2:clean.endsWith('=')?1:0;
+  const bytes=new Uint8Array(Math.max(0,Math.floor(clean.length*3/4)-pad));let off=0;
+  for(let i=0;i<clean.length;i+=199996){
+    const bin=atob(clean.slice(i,i+199996));
+    for(let j=0;j<bin.length;j++)bytes[off++]=bin.charCodeAt(j);
+    onPct(Math.round(Math.min(1,(i+199996)/clean.length)*90));await updYield();
+  }
+  onPct(95);
+  const h=await crypto.subtle.digest('SHA-256',bytes.buffer);
+  const hex=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  onPct(100);
+  if(expectedSha&&hex.toLowerCase()!==String(expectedSha).toLowerCase())
+    throw new Error('אימות העדכון נכשל — הקובץ פגום');
+  return hex;
+}
+async function updWriteApk(bridge,name,clean,onPct){
+  if(bridge.beginApk(name)!=='ok')throw new Error('שמירת העדכון נכשלה');
+  for(let i=0;i<clean.length;i+=199996){
+    if(bridge.appendApkChunk(name,clean.slice(i,i+199996))!=='ok')throw new Error('שמירת העדכון נכשלה');
+    onPct(Math.min(100,Math.round((i+199996)/clean.length*100)));await updYield();
+  }
+}
+
 window.shareApp=async()=>{
   if(window.AndroidBridge&&AndroidBridge.shareApk){AndroidBridge.shareApk();return}
   const text='הבית היהודי\n'+DEFAULT_VERSION_URL;

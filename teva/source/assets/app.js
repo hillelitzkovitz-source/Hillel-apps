@@ -2,7 +2,7 @@
 /* קנייה אורגנית 1.2.0 — השוואה לחנויות טבע ומוצרים אורגניים, על מנוע שווה.
    מחירים אוטומטיים רק מרשתות שמפרסמות קבצי שקיפות; חנויות טבע בלי קובץ
    ציבורי הן קישור לאתר הרשמי + מחיר ידני, בלי להמציא מחירים. */
-const APP_VERSION='1.3.0', APP_VERSION_CODE=6;
+const APP_VERSION='1.3.1', APP_VERSION_CODE=7;
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/version.json';
 /* הלל 21.12: ״מה הקשר של כל החנויות ששמת בקנייה אורגנית?״ — צודק.
    כאן רק חנויות טבע/אורגני. המקור האוטומטי היחיד הוא שופרסל גרין,
@@ -1446,7 +1446,7 @@ function showAutoUpdatePopup(v){
   (v.changelog?'<br>'+esc(v.changelog):'')+'</p>'+
   (mandatory?'<p class="note">זהו עדכון חובה.</p>':'')+
   '<div class="row" style="margin-top:16px"><button class="btn" id="dlUpdateBtn" onclick="downloadUpdate()">עדכן עכשיו</button>'+
-  (mandatory?'':'<button class="btn ghost" onclick="closeModal()">אחר כך</button>')+'</div><div id="updateProgress"></div>');
+  (mandatory?'':'<button class="btn ghost" id="dlLaterBtn" onclick="closeModal()">אחר כך</button>')+'</div><div id="updateProgress"></div>');
  $('#modal').style.zIndex='999';
 }
 async function sha256Hex(bytes){
@@ -1462,44 +1462,129 @@ function bytesToB64(bytes){
  for(let i=0;i<bytes.length;i+=CH)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));
  return btoa(bin);
 }
+/* ===== מעדכן: אחוזים אמיתיים, timeout בלי התקדמות, ניסיון חוזר ===== */
+const UPD_STALL_MS=60000; /* אין התקדמות בהורדה במשך דקה -> ניסיון חוזר/שגיאה */
+function updTick(){return new Promise(r=>setTimeout(r,0));} /* yield ל־UI בין chunks כבדים */
+async function fetchUpdatePart(url,onBytes,onRetry){
+ for(let attempt=0;attempt<2;attempt++){
+  const ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+  let timer=null,stalled=false;
+  const arm=()=>{if(timer)clearTimeout(timer);
+   timer=setTimeout(()=>{stalled=true;if(ctrl)ctrl.abort();},UPD_STALL_MS);};
+  try{
+   arm();
+   const r=await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now(),
+    {cache:'no-store',signal:ctrl?ctrl.signal:undefined});
+   if(!r.ok)throw new Error('הורדה נכשלה (HTTP '+r.status+')');
+   const total=+r.headers.get('content-length')||0;
+   if(r.body&&r.body.getReader){
+    const reader=r.body.getReader(),chunks=[];let got=0;
+    for(;;){const{done,value}=await reader.read();if(done)break;
+     arm();chunks.push(value);got+=value.length;onBytes(got,total);}
+    if(timer)clearTimeout(timer);
+    const all=new Uint8Array(got);let off=0;
+    for(const c of chunks){all.set(c,off);off+=c.length;}
+    return all;
+   }
+   const buf=new Uint8Array(await r.arrayBuffer());
+   if(timer)clearTimeout(timer);
+   onBytes(buf.length,total||buf.length);
+   return buf;
+  }catch(e){
+   if(timer)clearTimeout(timer);
+   if(attempt===0){if(onRetry)onRetry();await updTick();continue;}
+   throw new Error(stalled
+    ?'ההורדה נתקעה — אין התקדמות מהרשת. בדקו חיבור ונסו שוב.'
+    :'ההורדה נכשלה: '+(e&&e.message?e.message:String(e)));
+  }
+ }
+}
+/* מוריד את כל החלקים ב־streaming; האחוז לפי bytes שהתקבלו מתוך סך
+   הגדלים (content-length של כל חלק; חלק שטרם התחיל מוערך לפי ממוצע
+   החלקים הידועים, כי החלקים שווים בגודלם חוץ מהאחרון). */
+async function downloadUpdateParts(urls,setProg){
+ const sizes=new Array(urls.length).fill(0),texts=[];
+ let doneBytes=0,lastPct=-1,lastAt=0;
+ const show=got=>{
+  let known=0,knownN=0;
+  for(const s of sizes)if(s>0){known+=s;knownN++;}
+  const est=knownN?known+(known/knownN)*(urls.length-knownN):0;
+  const received=doneBytes+got,now=Date.now();
+  if(est>0){
+   const pct=Math.min(99,Math.round(100*received/Math.max(est,received)));
+   if(pct!==lastPct||now-lastAt>250){lastPct=pct;lastAt=now;
+    setProg(Math.round(70*pct/100),'מוריד עדכון… '+pct+'%');}
+  }else if(now-lastAt>250){lastAt=now;
+   setProg(5,'מוריד עדכון… '+(received/1048576).toFixed(1)+' MB');}
+ };
+ setProg(0,'מוריד עדכון… 0%');
+ for(let i=0;i<urls.length;i++){
+  const part=await fetchUpdatePart(urls[i],
+   (got,total)=>{if(total)sizes[i]=total;show(got);},
+   ()=>setProg(Math.round(70*i/urls.length),'ההורדה נתקעה — מנסה שוב…'));
+  sizes[i]=part.length;doneBytes+=part.length;
+  texts.push(new TextDecoder().decode(part));
+  await updTick();
+ }
+ setProg(70,'מוריד עדכון… 100%');
+ return texts.join('');
+}
+/* פענוח base64 בפרוסות מיושרות ל־4, עם אחוזים ו־yield — לא מקפיא UI.
+   מסיר כל whitespace לפני החיתוך, כדי שגבולות לא ישברו קבוצות base64. */
+async function b64ToBytesProgress(b64,setProg){
+ const clean=b64.replace(/\s+/g,'');
+ const pad=clean.endsWith('==')?2:clean.endsWith('=')?1:0;
+ const out=new Uint8Array(Math.floor(clean.length/4)*3-pad);
+ const SLICE=399996; /* כפולה של 4 */
+ let off=0;
+ for(let i=0;i<clean.length;i+=SLICE){
+  const bin=atob(clean.slice(i,i+SLICE));
+  for(let j=0;j<bin.length;j++)out[off++]=bin.charCodeAt(j);
+  const pct=Math.min(100,Math.round(100*Math.min(clean.length,i+SLICE)/clean.length));
+  setProg(70+Math.round(8*pct/100),'מאמת את הקובץ… '+pct+'%');
+  await updTick();
+ }
+ return out.subarray(0,off);
+}
+let updateDownloading=false;
 async function downloadUpdate(){
  const v=pendingUpdate;if(!v){toast('קודם לחץ ״בדוק עדכון״');return;}
- const prog=$('#updateProgress'),btn=$('#dlUpdateBtn');
+ if(updateDownloading)return;
+ const prog=$('#updateProgress'),btn=$('#dlUpdateBtn'),later=$('#dlLaterBtn');
  const setProg=(pct,msg)=>{if(prog)prog.innerHTML='<p class="note">'+esc(msg)+'</p><div class="progress"><i style="width:'+pct+'%"></i></div>';};
+ const showErr=msg=>{if(prog)prog.innerHTML='<p class="note">העדכון נכשל: '+esc(msg)+'</p><div class="row" style="margin-top:10px"><button class="btn" onclick="downloadUpdate()">נסה שוב</button><button class="btn ghost" onclick="closeModal()">סגור</button></div>';};
+ updateDownloading=true;
  try{
-  if(btn)btn.disabled=true;
+  if(btn)btn.disabled=true;if(later)later.disabled=true;
   if(Bridge&&Bridge.canInstallApks&&!Bridge.canInstallApks()){
    setProg(0,'צריך לאשר פעם אחת התקנה מקנייה אורגנית. נפתח מסך ההגדרות — אשר שם וחזור לכאן.');
-   Bridge.openInstallSettings();if(btn)btn.disabled=false;return;
+   Bridge.openInstallSettings();return;
   }
-  let b64='';
   const urls=v.apkBase64Parts||(v.apkBase64Url?[v.apkBase64Url]:[]);
   if(!urls.length)throw new Error('אין קישור הורדה בקובץ הגרסה');
-  for(let i=0;i<urls.length;i++){
-   setProg(5+Math.round(65*i/urls.length),'מוריד את העדכון…');
-   const r=await fetch(urls[i]+(urls[i].includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});
-   if(!r.ok)throw new Error('הורדה נכשלה (HTTP '+r.status+')');
-   b64+=await r.text();
-  }
-  const bytes=b64ToBytes(b64);
-  setProg(78,'מאמת את הקובץ…');
+  const b64=await downloadUpdateParts(urls,setProg);
+  const bytes=await b64ToBytesProgress(b64,setProg);
+  setProg(79,'מאמת את הקובץ… 100%');
   if(!v.sha256)throw new Error('חסר אימות בקובץ הגרסה');
   const hex=await sha256Hex(bytes);
-  if(hex.toLowerCase()!==String(v.sha256).toLowerCase())throw new Error('אימות הקובץ נכשל — נסה שוב');
+  if(hex.toLowerCase()!==String(v.sha256).toLowerCase())throw new Error('אימות הקובץ נכשל — ההורדה פגומה. נסה שוב.');
   if(!Bridge||!Bridge.beginApk)throw new Error('התקנה מתוך האפליקציה זמינה רק באנדרואיד');
   const name='kniya-organit-'+(v.versionName||'update')+'.apk';
   let res=Bridge.beginApk(name);if(res!=='ok')throw new Error('לא ניתן לשמור את הקובץ');
-  const CHUNK=49152;
+  const CHUNK=149997; /* bytes -> base64 באורך 199996, מיושר ל־4 */
   for(let i=0;i<bytes.length;i+=CHUNK){
-   res=Bridge.appendApkChunk(name,bytesToB64(bytes.subarray(i,i+CHUNK)));
+   res=Bridge.appendApkChunk(name,bytesToB64(bytes.subarray(i,Math.min(bytes.length,i+CHUNK))));
    if(res!=='ok')throw new Error('שמירת הקובץ נכשלה');
-   setProg(80+Math.round(15*(i+CHUNK)/bytes.length),'מכין להתקנה…');
+   const pct=Math.min(100,Math.round(100*Math.min(bytes.length,i+CHUNK)/bytes.length));
+   setProg(80+Math.round(19*pct/100),'מכין התקנה… '+pct+'%');
+   await updTick();
   }
   setProg(100,'פותח את ההתקנה — אשר כדי לעדכן מעל הקיים. הנתונים נשמרים.');
   res=Bridge.installSavedApk(name);if(res!=='ok')throw new Error('לא ניתן לפתוח את ההתקנה');
-  if(btn)btn.disabled=false;
- }catch(e){setProg(0,'העדכון נכשל: '+e.message);if(btn)btn.disabled=false;}
+ }catch(e){showErr(e&&e.message?e.message:String(e));}
+ finally{updateDownloading=false;if(btn)btn.disabled=false;if(later)later.disabled=false;}
 }
+
 function ingestPendingAlerts(){
  if(!Bridge||!Bridge.getPendingAlerts)return;
  try{const arr=JSON.parse(Bridge.getPendingAlerts()||'[]');

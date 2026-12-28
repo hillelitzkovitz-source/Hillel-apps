@@ -50,6 +50,8 @@
     /* Update Banner */
     #updateBanner {
       display: none;
+      flex-wrap: wrap;
+      gap: 8px;
       position: fixed;
       top: 0;
       left: 0;
@@ -446,9 +448,10 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
   <div id="lock" hidden><img src="./icon-192.png" alt=""><div id="lockMsg"></div><div id="lockDots"></div><div id="lockPad"></div><button id="lockForgot">שכחתי את הקוד</button></div>
 
   <div id="updateBanner">
-    <span>גרסה חדשה זמינה לאפליקציה</span>
+    <span id="updBannerText">גרסה חדשה זמינה לאפליקציה</span>
     <button id="reloadBtn">עדכן עכשיו</button>
     <button id="updateLaterBtn">אחר כך</button>
+    <div id="updProgWrap" style="display:none;flex-basis:100%;height:8px;border-radius:99px;background:rgba(255,255,255,.35);overflow:hidden"><div id="updProgBar" style="height:100%;width:0%;background:#fff;transition:width .2s"></div></div>
   </div>
 
   <header>
@@ -754,7 +757,7 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
           <input type="file" id="restoreFile" accept=".json" style="display:none" />
           <button class="btn btn-sm" style="background:var(--danger-soft); color:var(--danger);" id="resetBtn">🗑 איפוס נתונים</button>
         </div>
-        <small style="color:var(--text-muted);display:block;margin-top:8px">שיתוף ה־APK שולח רק את קובץ ההתקנה — בלי הנתונים שלך. גרסה <span id="verLabel">1.3.1</span></small>
+        <small style="color:var(--text-muted);display:block;margin-top:8px">שיתוף ה־APK שולח רק את קובץ ההתקנה — בלי הנתונים שלך. גרסה <span id="verLabel">1.3.2</span></small>
       </div>
 
       <div class="card">
@@ -2196,14 +2199,119 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
       let autoUpdateChecked=false,pendingVc=0;
       const laterBtn=document.getElementById('updateLaterBtn');
       if(laterBtn)laterBtn.onclick=function(){
+        if(updBusy)return;
         document.getElementById('updateBanner').style.display='none';
         if(pendingVc)try{localStorage.setItem('atim-upd-snooze',JSON.stringify({vc:pendingVc,at:Date.now()}))}catch(e){}
       };
+      let updBusy=false;
+      function updSetProg(pct,msg){document.getElementById('updBannerText').textContent=msg;
+        document.getElementById('updProgWrap').style.display='block';
+        document.getElementById('updProgBar').style.width=pct+'%'}
+      async function doAtimUpdate(v){
+        if(updBusy)return;updBusy=true;
+        const rb=document.getElementById('reloadBtn'),lb=document.getElementById('updateLaterBtn');
+        rb.disabled=true;lb.disabled=true;
+        try{
+          const parts=v.apkBase64Parts||[v.apkBase64Url];
+          updSetProg(0,'מוריד עדכון… 0%');
+          const clean=await updDownloadB64(parts,(pct,retry)=>
+            updSetProg(pct,'מוריד עדכון… '+pct+'%'+(retry?' (מנסה שוב)':'')));
+          updSetProg(0,'מאמת עדכון… 0%');
+          await updVerifyB64(clean,v.sha256,pct=>updSetProg(pct,'מאמת עדכון… '+pct+'%'));
+          const B=window.AndroidBridge;if(!B||!B.beginApk)throw new Error('התקנה זמינה רק באפליקציה');
+          updSetProg(0,'מכין התקנה… 0%');
+          await updWriteApk(B,'atim-app.apk',clean,pct=>updSetProg(pct,'מכין התקנה… '+pct+'%'));
+          updSetProg(100,'פותח התקנה…');
+          if(B.canInstall&&!B.canInstall())B.openInstallSettings();
+          if(B.installSavedApk('atim-app.apk')!=='ok')throw new Error('לא ניתן לפתוח את ההתקנה');
+          document.getElementById('updBannerText').textContent='ההתקנה נפתחה — אשר כדי לעדכן.';
+          rb.disabled=false;lb.disabled=false;rb.textContent='עדכן עכשיו';lb.textContent='אחר כך';
+          rb.onclick=()=>doAtimUpdate(v);
+        }catch(e){
+          document.getElementById('updProgWrap').style.display='none';
+          document.getElementById('updBannerText').textContent='העדכון נכשל: '+(e&&e.message?e.message:String(e));
+          rb.disabled=false;lb.disabled=false;rb.textContent='נסה שוב';lb.textContent='סגור';
+          rb.onclick=()=>doAtimUpdate(v);
+          lb.onclick=()=>{document.getElementById('updateBanner').style.display='none'};
+        }finally{updBusy=false}
+      }
+
+/* ---- update download: real byte progress, 60s no-progress timeout per
+   part + one retry, yields so the UI never freezes ---- */
+const updYield=()=>new Promise(r=>setTimeout(r,0));
+async function updFetchPart(url,onProg){
+  let lastErr=null;
+  for(let attempt=0;attempt<2;attempt++){
+    const ctrl=new AbortController();let timer=null;
+    const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>ctrl.abort(),60000)};
+    try{
+      arm();
+      const r=await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store',signal:ctrl.signal});
+      if(!r.ok)throw new Error('הורדה נכשלה (HTTP '+r.status+')');
+      const total=Number(r.headers.get('content-length'))||0;
+      if(!r.body||!r.body.getReader){const t=await r.text();clearTimeout(timer);onProg(t.length,total||t.length,false);return t}
+      const reader=r.body.getReader(),dec=new TextDecoder();let got=0,out='';
+      for(;;){const res=await reader.read();if(res.done)break;arm();got+=res.value.byteLength;
+        out+=dec.decode(res.value,{stream:true});onProg(got,total,false);await updYield()}
+      out+=dec.decode();clearTimeout(timer);onProg(got,total||got,false);return out;
+    }catch(e){clearTimeout(timer);
+      lastErr=(e&&e.name==='AbortError')?new Error('ההורדה נתקעה — אין התקדמות כבר דקה'):e;
+      if(attempt===0){onProg(0,0,true);await updYield()}}
+  }
+  throw lastErr||new Error('הורדת העדכון נכשלה');
+}
+async function updDownloadB64(urls,onPct){
+  let sizes=null;
+  try{const hs=await Promise.all(urls.map(async u=>{const c=new AbortController();
+      const t=setTimeout(()=>c.abort(),15000);
+      try{const r=await fetch(u,{method:'HEAD',cache:'no-store',signal:c.signal});
+        return Number(r.headers.get('content-length'))||0}finally{clearTimeout(t)}}));
+    if(hs.every(s=>s>0))sizes=hs}catch(e){}
+  const grand=sizes?sizes.reduce((a,b)=>a+b,0):0;
+  let doneBytes=0,txt='';
+  for(let i=0;i<urls.length;i++){
+    const part=await updFetchPart(urls[i],(got,total,retry)=>{
+      let pct;
+      if(grand)pct=Math.min(100,Math.round((doneBytes+got)/grand*100));
+      else if(total)pct=Math.round((i+Math.min(1,got/total))/urls.length*100);
+      else pct=Math.round(i/urls.length*100);
+      onPct(pct,retry);
+    });
+    txt+=part;doneBytes+=sizes?sizes[i]:part.length;
+    onPct(grand?Math.min(100,Math.round(doneBytes/grand*100)):Math.round((i+1)/urls.length*100),false);
+    await updYield();
+  }
+  return txt.replace(/\s/g,'');
+}
+async function updVerifyB64(clean,expectedSha,onPct){
+  const pad=clean.endsWith('==')?2:clean.endsWith('=')?1:0;
+  const bytes=new Uint8Array(Math.max(0,Math.floor(clean.length*3/4)-pad));let off=0;
+  for(let i=0;i<clean.length;i+=199996){
+    const bin=atob(clean.slice(i,i+199996));
+    for(let j=0;j<bin.length;j++)bytes[off++]=bin.charCodeAt(j);
+    onPct(Math.round(Math.min(1,(i+199996)/clean.length)*90));await updYield();
+  }
+  onPct(95);
+  const h=await crypto.subtle.digest('SHA-256',bytes.buffer);
+  const hex=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  onPct(100);
+  if(expectedSha&&hex.toLowerCase()!==String(expectedSha).toLowerCase())
+    throw new Error('אימות העדכון נכשל — הקובץ פגום');
+  return hex;
+}
+async function updWriteApk(bridge,name,clean,onPct){
+  if(bridge.beginApk(name)!=='ok')throw new Error('שמירת העדכון נכשלה');
+  for(let i=0;i<clean.length;i+=199996){
+    if(bridge.appendApkChunk(name,clean.slice(i,i+199996))!=='ok')throw new Error('שמירת העדכון נכשלה');
+    onPct(Math.min(100,Math.round((i+199996)/clean.length*100)));await updYield();
+  }
+}
+
       window.apkCheck=async function(manual){
         if(!manual){if(autoUpdateChecked)return;autoUpdateChecked=true;}
         try{
           const v=await (await fetch('https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/atim/version.json?t='+Date.now(),{cache:'no-store'})).json();
-          const installedVc=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||5;
+          const installedVc=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||8;
           if(v.versionCode>installedVc){
             let snoozed=false;
             try{const s=JSON.parse(localStorage.getItem('atim-upd-snooze')||'null');
@@ -2211,26 +2319,11 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
             if(!manual&&snoozed)return;
             pendingVc=v.versionCode;
             const bn=document.getElementById('updateBanner');
-            bn.querySelector('span').textContent='יש עדכון זמין: גרסה '+v.versionName;
-            document.getElementById('reloadBtn').textContent='עדכן עכשיו';
-            document.getElementById('reloadBtn').onclick=async()=>{
-              document.getElementById('reloadBtn').textContent='מוריד…';
-              try{
-                let txt=''; const parts=v.apkBase64Parts||[v.apkBase64Url];
-                for(const u of parts) txt+=await (await fetch(u+'?t='+Date.now())).text();
-                txt=txt.replace(/\s/g,'');
-                const bin=atob(txt); const bytes=new Uint8Array(bin.length);
-                for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-                const h=await crypto.subtle.digest('SHA-256',bytes.buffer);
-                const hex=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');
-                if(hex!==v.sha256){showToast('אימות העדכון נכשל — לא הותקן');return}
-                const B=window.AndroidBridge;
-                B.beginApk('atim-app.apk');
-                for(let i=0;i<txt.length;i+=200000)B.appendApkChunk('atim-app.apk',txt.slice(i,i+200000));
-                if(!B.canInstall())B.openInstallSettings();
-                B.installSavedApk('atim-app.apk');
-              }catch(e){showToast('הורדת העדכון נכשלה')}
-            };
+            document.getElementById('updBannerText').textContent='יש עדכון זמין: גרסה '+v.versionName;
+            const rb=document.getElementById('reloadBtn'),lb=document.getElementById('updateLaterBtn');
+            rb.disabled=false;lb.disabled=false;rb.textContent='עדכן עכשיו';lb.textContent='אחר כך';
+            document.getElementById('updProgWrap').style.display='none';
+            rb.onclick=()=>doAtimUpdate(v);
             bn.style.display='flex';
           } else if(manual) showToast('האפליקציה מעודכנת ✓');
         }catch(e){ if(manual) showToast('לא ניתן לבדוק עדכון כרגע'); }

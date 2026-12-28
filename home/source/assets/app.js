@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const Bridge=window.AndroidBridge||null;
-const APP_VERSION='2.4.1', APP_VERSION_CODE=17;
+const APP_VERSION='2.4.2', APP_VERSION_CODE=18;
 const GH='https://raw.githubusercontent.com/hillelitzkovitz-source/';
 const VERSION_URL=GH+'Hillel-Apps/main/home/version.json';
 const REGISTRY_URL=GH+'Hillel-Apps/main/home/apps.json';
@@ -261,57 +261,143 @@ function openApp(id){
   openModal('<div style="text-align:center"><div style="font-size:52px">'+esc(a.icon)+'</div>'+
     '<h2>'+esc(a.name)+' לא מותקנת כאן</h2>'+
     '<p>אפשר להתקין אותה עכשיו מהבית, בלי קישורים. ההתקנה תיפתח כרגיל.</p>'+
-    '<p class="note" id="instStatus"></p>'+
-    '<div class="row"><button class="btn" onclick="installApp(\''+a.id+'\')">התקן את '+esc(a.name)+'</button>'+
-    '<button class="btn ghost" onclick="closeModal()">אחר כך</button></div></div>');
+    '<p class="note" id="updStatus"></p>'+'<div id="updProgWrap" style="display:none;height:8px;border-radius:99px;background:rgba(120,120,120,.25);overflow:hidden;margin:10px 0"><div id="updProgBar" style="height:100%;width:0%;background:#0b8a7a;transition:width .2s"></div></div>'+
+    '<div class="row"><button class="btn" id="updDoBtn" onclick="installApp(\''+a.id+'\')">התקן את '+esc(a.name)+'</button>'+
+    '<button class="btn ghost" id="updLaterBtn" onclick="closeModal()">אחר כך</button></div></div>');
+}
+let updBusy=false;
+function updSay(msg,pct){
+  const st=$('#updStatus');if(st)st.textContent=msg;
+  const wrap=$('#updProgWrap'),bar=$('#updProgBar');
+  if(wrap&&bar){if(pct==null){wrap.style.display='none'}else{wrap.style.display='block';bar.style.width=pct+'%'}}
+}
+function updSetButtons(disabled){
+  const d=$('#updDoBtn'),l=$('#updLaterBtn');
+  if(d)d.disabled=disabled;if(l)l.disabled=disabled;
+}
+function updErrorUi(msg,retryFn){
+  updSay('העדכון נכשל: '+msg,null);updSetButtons(false);
+  const d=$('#updDoBtn'),l=$('#updLaterBtn');
+  if(d){d.textContent='נסה שוב';d.onclick=retryFn}
+  if(l){l.textContent='סגור';l.onclick=closeModal}
+}
+function updEnsureModal(title){
+  if($('#updStatus'))return;
+  openModal('<div style="text-align:center"><h2>'+esc(title)+'</h2>'+
+    '<p class="note" id="updStatus"></p>'+'<div id="updProgWrap" style="display:none;height:8px;border-radius:99px;background:rgba(120,120,120,.25);overflow:hidden;margin:10px 0"><div id="updProgBar" style="height:100%;width:0%;background:#0b8a7a;transition:width .2s"></div></div>'+
+    '<div class="row"><button class="btn" id="updDoBtn" disabled>עדכן עכשיו</button>'+
+    '<button class="btn ghost" id="updLaterBtn" onclick="closeModal()">סגור</button></div></div>');
 }
 async function installApp(id){
-  const a=appById(id);if(!a)return;
-  const st=$('#instStatus');const say=t=>{if(st)st.textContent=t};
+  const a=appById(id);if(!a||updBusy)return;
+  updEnsureModal(a.name);
   try{
-    say('בודק גרסה…');
+    updSay('בודק גרסה…',null);
     const r=await fetch(versionUrlOf(a)+'?t='+Date.now(),{cache:'no-store'});
     if(!r.ok)throw new Error('HTTP '+r.status);
     const v=await r.json();
-    await downloadAndInstall(a,v,say);
-  }catch(e){say('ההתקנה נכשלה ('+e.message+'). בדוק חיבור ונסה שוב.')}
+    await downloadAndInstall(a,v);
+  }catch(e){updErrorUi(e&&e.message?e.message:String(e),()=>installApp(id))}
 }
-async function downloadAndInstall(a,v,say){
-  say=say||(()=>{});
-  if(Bridge&&Bridge.canInstallApks&&!Bridge.canInstallApks()){
-    say('צריך לאשר התקנה מהבית בהגדרות, ואז לנסות שוב.');
-    if(Bridge.openInstallSettings)Bridge.openInstallSettings();
-    return;
-  }
-  say('מוריד…');
-  let b64='';
-  const parts=v.apkBase64Parts||(v.apkBase64Url?[v.apkBase64Url]:[]);
-  if(!parts.length)throw new Error('אין קובץ התקנה');
-  for(let i=0;i<parts.length;i++){
-    say('מוריד… חלק '+(i+1)+' מתוך '+parts.length);
-    const r=await fetch(parts[i]+(parts[i].includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    b64+=(await r.text()).replace(/\s/g,'');
-  }
-  const bin=atob(b64);const bytes=new Uint8Array(bin.length);
-  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-  if(v.sha256){
-    say('מאמת את הקובץ…');
-    const h=await crypto.subtle.digest('SHA-256',bytes.buffer);
-    const hex=Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');
-    if(hex.toLowerCase()!==String(v.sha256).toLowerCase())throw new Error('הקובץ לא עבר אימות');
-  }
-  if(!Bridge||!Bridge.beginApk)throw new Error('התקנה זמינה רק באפליקציה');
-  const name=(a.id||'app')+'-install.apk';
-  if(Bridge.beginApk(name)!=='ok')throw new Error('שמירה נכשלה');
-  const CH=180000;
-  for(let i=0;i<b64.length;i+=CH)
-    if(Bridge.appendApkChunk(name,b64.slice(i,i+CH))!=='ok')throw new Error('שמירה נכשלה');
-  say('פותח התקנה…');
-  const res=Bridge.installSavedApk(name);
-  if(res!=='ok')throw new Error(String(res));
-  closeModal();
+async function downloadAndInstall(a,v){
+  if(updBusy)return;updBusy=true;updSetButtons(true);
+  try{
+    if(Bridge&&Bridge.canInstallApks&&!Bridge.canInstallApks()){
+      updSay('צריך לאשר התקנה מהבית בהגדרות, ואז לנסות שוב.',null);
+      if(Bridge.openInstallSettings)Bridge.openInstallSettings();
+      updSetButtons(false);return;
+    }
+    const parts=v.apkBase64Parts||(v.apkBase64Url?[v.apkBase64Url]:[]);
+    if(!parts.length)throw new Error('אין קובץ התקנה');
+    updSay('מוריד עדכון… 0%',0);
+    const b64=await updDownloadB64(parts,(pct,retry)=>
+      updSay('מוריד עדכון… '+pct+'%'+(retry?' (מנסה שוב)':''),pct));
+    if(v.sha256){
+      updSay('מאמת עדכון… 0%',0);
+      await updVerifyB64(b64,v.sha256,pct=>updSay('מאמת עדכון… '+pct+'%',pct));
+    }
+    if(!Bridge||!Bridge.beginApk)throw new Error('התקנה זמינה רק באפליקציה');
+    const name=(a.id||'app')+'-install.apk';
+    updSay('מכין התקנה… 0%',0);
+    await updWriteApk(Bridge,name,b64,pct=>updSay('מכין התקנה… '+pct+'%',pct));
+    updSay('פותח התקנה…',100);
+    const res=Bridge.installSavedApk(name);
+    if(res!=='ok')throw new Error(String(res));
+    closeModal();
+  }finally{updBusy=false;updSetButtons(false)}
 }
+
+/* ---- update download: real byte progress, 60s no-progress timeout per
+   part + one retry, yields so the UI never freezes ---- */
+const updYield=()=>new Promise(r=>setTimeout(r,0));
+async function updFetchPart(url,onProg){
+  let lastErr=null;
+  for(let attempt=0;attempt<2;attempt++){
+    const ctrl=new AbortController();let timer=null;
+    const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>ctrl.abort(),60000)};
+    try{
+      arm();
+      const r=await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store',signal:ctrl.signal});
+      if(!r.ok)throw new Error('הורדה נכשלה (HTTP '+r.status+')');
+      const total=Number(r.headers.get('content-length'))||0;
+      if(!r.body||!r.body.getReader){const t=await r.text();clearTimeout(timer);onProg(t.length,total||t.length,false);return t}
+      const reader=r.body.getReader(),dec=new TextDecoder();let got=0,out='';
+      for(;;){const res=await reader.read();if(res.done)break;arm();got+=res.value.byteLength;
+        out+=dec.decode(res.value,{stream:true});onProg(got,total,false);await updYield()}
+      out+=dec.decode();clearTimeout(timer);onProg(got,total||got,false);return out;
+    }catch(e){clearTimeout(timer);
+      lastErr=(e&&e.name==='AbortError')?new Error('ההורדה נתקעה — אין התקדמות כבר דקה'):e;
+      if(attempt===0){onProg(0,0,true);await updYield()}}
+  }
+  throw lastErr||new Error('הורדת העדכון נכשלה');
+}
+async function updDownloadB64(urls,onPct){
+  let sizes=null;
+  try{const hs=await Promise.all(urls.map(async u=>{const c=new AbortController();
+      const t=setTimeout(()=>c.abort(),15000);
+      try{const r=await fetch(u,{method:'HEAD',cache:'no-store',signal:c.signal});
+        return Number(r.headers.get('content-length'))||0}finally{clearTimeout(t)}}));
+    if(hs.every(s=>s>0))sizes=hs}catch(e){}
+  const grand=sizes?sizes.reduce((a,b)=>a+b,0):0;
+  let doneBytes=0,txt='';
+  for(let i=0;i<urls.length;i++){
+    const part=await updFetchPart(urls[i],(got,total,retry)=>{
+      let pct;
+      if(grand)pct=Math.min(100,Math.round((doneBytes+got)/grand*100));
+      else if(total)pct=Math.round((i+Math.min(1,got/total))/urls.length*100);
+      else pct=Math.round(i/urls.length*100);
+      onPct(pct,retry);
+    });
+    txt+=part;doneBytes+=sizes?sizes[i]:part.length;
+    onPct(grand?Math.min(100,Math.round(doneBytes/grand*100)):Math.round((i+1)/urls.length*100),false);
+    await updYield();
+  }
+  return txt.replace(/\s/g,'');
+}
+async function updVerifyB64(clean,expectedSha,onPct){
+  const pad=clean.endsWith('==')?2:clean.endsWith('=')?1:0;
+  const bytes=new Uint8Array(Math.max(0,Math.floor(clean.length*3/4)-pad));let off=0;
+  for(let i=0;i<clean.length;i+=199996){
+    const bin=atob(clean.slice(i,i+199996));
+    for(let j=0;j<bin.length;j++)bytes[off++]=bin.charCodeAt(j);
+    onPct(Math.round(Math.min(1,(i+199996)/clean.length)*90));await updYield();
+  }
+  onPct(95);
+  const h=await crypto.subtle.digest('SHA-256',bytes.buffer);
+  const hex=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  onPct(100);
+  if(expectedSha&&hex.toLowerCase()!==String(expectedSha).toLowerCase())
+    throw new Error('אימות העדכון נכשל — הקובץ פגום');
+  return hex;
+}
+async function updWriteApk(bridge,name,clean,onPct){
+  if(bridge.beginApk(name)!=='ok')throw new Error('שמירת העדכון נכשלה');
+  for(let i=0;i<clean.length;i+=199996){
+    if(bridge.appendApkChunk(name,clean.slice(i,i+199996))!=='ok')throw new Error('שמירת העדכון נכשלה');
+    onPct(Math.min(100,Math.round((i+199996)/clean.length*100)));await updYield();
+  }
+}
+
 
 /* ---------- modal / navigation ---------- */
 let screen='home', modalOpen=false;
@@ -737,18 +823,17 @@ async function checkUpdate(manual){
       openModal('<div style="text-align:center"><div style="font-size:52px">🏠✨</div>'+
         '<h2>יש עדכון זמין</h2><p>בית '+esc(v.versionName||'')+' מוכן להתקנה.</p>'+
         (v.changelog?'<p class="note">'+esc(v.changelog)+'</p>':'')+
-        '<p class="note" id="updStatus"></p>'+
-        '<div class="row"><button class="btn" onclick="doSelfUpdate()">עדכן עכשיו</button>'+
-        '<button class="btn ghost" onclick="closeModal()">אחר כך</button></div></div>');
+        '<p class="note" id="updStatus"></p>'+'<div id="updProgWrap" style="display:none;height:8px;border-radius:99px;background:rgba(120,120,120,.25);overflow:hidden;margin:10px 0"><div id="updProgBar" style="height:100%;width:0%;background:#0b8a7a;transition:width .2s"></div></div>'+
+        '<div class="row"><button class="btn" id="updDoBtn" onclick="doSelfUpdate()">עדכן עכשיו</button>'+
+        '<button class="btn ghost" id="updLaterBtn" onclick="closeModal()">אחר כך</button></div></div>');
     }else if(manual){if(st)st.textContent='הגרסה עדכנית ✓ ('+APP_VERSION+')';toast('הבית מעודכן ✓')}
   }catch(e){if(manual&&st)st.textContent='בדיקת העדכון נכשלה, בדוק חיבור.'}
 }
 async function doSelfUpdate(){
-  const v=pendingUpdate;if(!v)return;
-  const st=$('#updStatus');
+  const v=pendingUpdate;if(!v||updBusy)return;
   try{
-    await downloadAndInstall({id:'bayit',name:'בית'},v,t=>{if(st)st.textContent=t});
-  }catch(e){if(st)st.textContent='העדכון נכשל ('+e.message+'). נסה שוב מאוחר יותר.'}
+    await downloadAndInstall({id:'bayit',name:'בית'},v);
+  }catch(e){updErrorUi(e&&e.message?e.message:String(e),doSelfUpdate)}
 }
 window.__onAppResume=function(){applyTheme();checkUpdate(false);loadRegistry();loadParsha();
   if(screen==='home'||screen==='shabbat'||screen==='quiet')render()};
