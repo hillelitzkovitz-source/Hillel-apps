@@ -157,7 +157,7 @@ a{color:#96703c}
 </nav>
 <div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
 <script>
-const APP_VERSION='1.6.0',APP_VERSION_CODE=11;
+const APP_VERSION='1.6.1',APP_VERSION_CODE=12;
 const INSTALLED_VC=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||APP_VERSION_CODE;
 const VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/fashion/version.json';
 const $=id=>document.getElementById(id);
@@ -417,24 +417,110 @@ async function checkUpdate(manual){
     localStorage.setItem('adina_last_check',new Date().toLocaleString('he-IL'));
     $('updateStatus').textContent='גרסה '+APP_VERSION+' · בדיקה אחרונה: '+localStorage.getItem('adina_last_check');
     if(v.versionCode>INSTALLED_VC){if(!manual&&updateSnoozed(v.versionCode))return;pendingUpdate=v;window.__updShowing=true;
-      $('modalBox').innerHTML='<h2>יש עדכון זמין</h2><p class="note">גרסה '+esc(v.versionName||'')+'<br>'+esc(v.changelog||'')+'</p><p class="note" id="updStatus"></p><div class="row"><button class="btn gold grow" onclick="doUpdate()">עדכן עכשיו</button><button class="btn ghost grow" onclick="closeModal()">אחר כך</button></div>';
+      $('modalBox').innerHTML='<h2>יש עדכון זמין</h2><p class="note">גרסה '+esc(v.versionName||'')+'<br>'+esc(v.changelog||'')+'</p><p class="note" id="updStatus"></p><div class="row"><button class="btn gold grow" id="updNow" onclick="doUpdate()">עדכן עכשיו</button><button class="btn ghost grow" id="updLater" onclick="closeModal()">אחר כך</button></div>';
       $('modal').classList.add('on');
     }else if(manual)alertMsg('הסטייליסטית מעודכנת','גרסה '+APP_VERSION+' היא החדשה ביותר.');
   }catch(e){if(manual)alertMsg('לא הצלחתי לבדוק','בדקו חיבור לאינטרנט ונסו שוב.');}
 }
+/* --- מעדכן: אחוזים אמיתיים, timeout בלי התקדמות, ניסיון חוזר --- */
+let updBusy=false;
+const updYield=()=>new Promise(r=>setTimeout(r,0));
+function updBarHTML(pct){const p=Math.max(0,Math.min(100,pct));return '<div style="height:8px;border-radius:99px;background:rgba(127,127,127,.28);overflow:hidden;margin:10px 0"><div style="height:100%;width:'+p+'%;background:linear-gradient(90deg,#ffb35c,#ff7a1a);transition:width .2s"></div></div>';}
+async function updFetchPart(url,onProgress){
+ let lastErr=null;
+ for(let attempt=0;attempt<2;attempt++){
+  const ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+  let timedOut=false,timer=null;
+  const arm=()=>{if(timer)clearTimeout(timer);timer=setTimeout(()=>{timedOut=true;if(ctrl)try{ctrl.abort();}catch(e){}},60000);};
+  try{
+   arm();
+   const r=await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store',signal:ctrl?ctrl.signal:undefined});
+   if(!r.ok)throw new Error('HTTP '+r.status);
+   const total=+r.headers.get('content-length')||0;
+   if(onProgress)onProgress(0,total,false);
+   let text='';
+   if(r.body&&r.body.getReader){
+    const reader=r.body.getReader(),dec=new TextDecoder(),chunks=[];let got=0;
+    for(;;){const res=await reader.read();if(res.done)break;arm();got+=res.value.length;chunks.push(dec.decode(res.value,{stream:true}));if(onProgress)onProgress(got,total,false);}
+    chunks.push(dec.decode());text=chunks.join('');
+   }else{text=await r.text();if(onProgress)onProgress(total||text.length,total||text.length,false);}
+   if(timer)clearTimeout(timer);
+   return {text:text.replace(/\s/g,''),size:total};
+  }catch(e){
+   if(timer)clearTimeout(timer);
+   lastErr=timedOut?new Error('ההורדה נתקעה — אין התקדמות כבר דקה'):e;
+   if(attempt===0){if(onProgress)onProgress(0,0,true);await updYield();}
+  }
+ }
+ throw lastErr||new Error('ההורדה נכשלה');
+}
+async function updDownloadParts(parts,setProg,expectedTotal){
+ const sizes=new Array(parts.length).fill(0),doneBytes=new Array(parts.length).fill(0),texts=[];let maxPct=0;
+ const report=(i,suffix)=>{
+  const known=sizes.filter(x=>x>0),assumed=known.length?Math.max.apply(null,known):0;
+  const totalEst=expectedTotal>0?expectedTotal:sizes.reduce((s,x)=>s+(x||assumed),0);
+  const gotEst=expectedTotal>0?doneBytes.reduce((s,x)=>s+x,0):doneBytes.reduce((s,x,j)=>s+Math.min(x,sizes[j]||assumed||x),0);
+  let pct=totalEst>0?Math.round(100*gotEst/totalEst):Math.round(100*i/parts.length);
+  pct=Math.max(maxPct,Math.max(0,Math.min(99,pct)));maxPct=pct;
+  const partLabel=parts.length>1?' (חלק '+(i+1)+' מתוך '+parts.length+')':'';
+  setProg(pct,'מוריד עדכון… '+pct+'%'+partLabel+(suffix||''));
+ };
+ for(let i=0;i<parts.length;i++){
+  report(i,'');
+  const part=await updFetchPart(parts[i],(got,total,retry)=>{
+   if(retry){doneBytes[i]=0;report(i,' — מנסה שוב');return;}
+   if(total)sizes[i]=total;doneBytes[i]=got;report(i,'');
+  });
+  if(!sizes[i])sizes[i]=part.text.length;
+  doneBytes[i]=Math.max(doneBytes[i],sizes[i]);
+  texts.push(part.text);report(i,'');await updYield();
+ }
+ setProg(100,'מוריד עדכון… 100%');
+ return texts.join('');
+}
+async function updVerifyAndWrite(b64,shaHex,bridge,name,setProg,shaFn){
+ const pad=b64.endsWith('==')?2:(b64.endsWith('=')?1:0);
+ const bytes=new Uint8Array(Math.max(0,Math.floor(b64.length/4)*3-pad));
+ let off=0;const CH=399992;
+ for(let i=0;i<b64.length;i+=CH){
+  const bin=atob(b64.slice(i,i+CH));
+  for(let j=0;j<bin.length&&off<bytes.length;j++)bytes[off++]=bin.charCodeAt(j);
+  const pct=Math.min(99,Math.round(100*Math.min(b64.length,i+CH)/b64.length));
+  setProg(pct,'מאמת… '+pct+'%');await updYield();
+ }
+ if(shaHex){
+  setProg(100,'מאמת… 100%');
+  const hex=await shaFn(off===bytes.length?bytes:bytes.subarray(0,off));
+  if(String(hex).toLowerCase()!==String(shaHex).toLowerCase())throw new Error('אימות הקובץ נכשל — ההורדה פגומה');
+ }
+ if(!bridge||!bridge.beginApk)throw new Error('התקנה מתוך האפליקציה אינה זמינה כאן');
+ const bres=bridge.beginApk(name);if(bres&&bres!=='ok')throw new Error('לא ניתן לשמור את הקובץ במכשיר');
+ for(let i=0;i<b64.length;i+=199996){
+  const res=bridge.appendApkChunk(name,b64.slice(i,i+199996));
+  if(res&&res!=='ok')throw new Error('שמירת הקובץ נכשלה');
+  const pct=Math.round(100*Math.min(b64.length,i+199996)/b64.length);
+  setProg(pct,'מכין התקנה… '+pct+'%');await updYield();
+ }
+}
+function updExpectedTotal(v){return (v&&(+v.apkBase64Size||(v.apkSize?Math.ceil(v.apkSize/3)*4:0)||+v.size))||0;}
 async function doUpdate(){
-  const st=$('updStatus');try{
-    st.textContent='מוריד עדכון…';
-    const urls=pendingUpdate.apkBase64Parts||[pendingUpdate.apkBase64Url];
-    AndroidBridge.beginApk('update.apk');
-    let all='';
-    for(const u of urls){const r=await fetch(u+'?t='+Date.now(),{cache:'no-store'});all+=(await r.text()).replace(/\s/g,'');}
-    const bin=atob(all);const bytes=new Uint8Array(bin.length);
-    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-    if(pendingUpdate.sha256&&(await sha256(bytes.buffer))!==pendingUpdate.sha256.toLowerCase()){st.textContent='הקובץ לא עבר אימות. נסו שוב.';return;}
-    for(let i=0;i<all.length;i+=200000)AndroidBridge.appendApkChunk('update.apk',all.slice(i,i+200000));
-    st.textContent='פותח התקנה…';AndroidBridge.installSavedApk('update.apk');
-  }catch(e){st.textContent='העדכון נכשל. נסו שוב.';}
+  if(!pendingUpdate||updBusy)return;updBusy=true;
+  const now=$('updNow'),later=$('updLater');
+  if(now)now.disabled=true;if(later)later.disabled=true;
+  const setProg=(pct,msg)=>{const st=$('updStatus');if(st)st.innerHTML=esc(msg)+updBarHTML(pct);};
+  try{
+    const urls=(pendingUpdate.apkBase64Parts&&pendingUpdate.apkBase64Parts.length)?pendingUpdate.apkBase64Parts:[pendingUpdate.apkBase64Url];
+    if(!urls[0])throw new Error('אין קישור הורדה בעדכון');
+    const all=await updDownloadParts(urls,setProg,updExpectedTotal(pendingUpdate));
+    await updVerifyAndWrite(all,pendingUpdate.sha256,window.AndroidBridge,'update.apk',setProg,buf=>sha256(buf));
+    setProg(100,'פותח התקנה… 100%');
+    const res=AndroidBridge.installSavedApk('update.apk');
+    if(res&&res!=='ok')throw new Error('לא ניתן לפתוח את ההתקנה');
+  }catch(e){
+    setProg(0,'העדכון נכשל: '+((e&&e.message)||e)+'. בדקו חיבור ונסו שוב.');
+    if(now){now.disabled=false;now.textContent='נסה שוב';}
+    if(later){later.disabled=false;later.textContent='סגור';}
+  }finally{updBusy=false;}
 }
 window.__onAppResume=function(){}; // auto update check runs once per launch only
 window.addEventListener('error',function(){var r=$('results');if(r&&!r.innerHTML)r.innerHTML='<p class="note">הייתה תקלה קטנה והאפליקציה התאוששה. נסו שוב.</p>';});

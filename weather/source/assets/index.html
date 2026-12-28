@@ -160,17 +160,18 @@ th,td{border-bottom:1px solid var(--line)}
 <div id="modal"><div class="box">
   <h2 style="margin-top:0">יש עדכון זמין 🎉</h2>
   <p id="updText" class="summary"></p>
+  <div id="updProg"></div>
   <div style="display:flex;gap:10px">
-    <button class="btn" style="flex:1;background:var(--acc);color:#20303f;font-weight:800" onclick="doUpdate()">עדכן עכשיו</button>
-    <button class="btn" style="flex:1" onclick="document.getElementById('modal').style.display='none'">אחר כך</button>
+    <button class="btn" id="updNowBtn" style="flex:1;background:var(--acc);color:#20303f;font-weight:800" onclick="doUpdate()">עדכן עכשיו</button>
+    <button class="btn" id="updLaterBtn" style="flex:1" onclick="document.getElementById('modal').style.display='none'">אחר כך</button>
   </div>
 </div></div>
 
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const VC=6;
-const VN="1.2.0";
+const VC=7;
+const VN="1.2.1";
 let place=JSON.parse(localStorage.getItem("place")||"null")||{name:"פתח תקווה–גבעת שמואל",lat:32.084,lon:34.887};
 let favs=JSON.parse(localStorage.getItem("favs")||"[]");
 let D=null,M=null,AQ=null,updatedAt=null,pending=null,curTab="now";
@@ -657,30 +658,145 @@ window.__onAppResume=()=>{if(Date.now()-lastResumeCheck>3600000){lastResumeCheck
 async function sha256(buf){const h=await crypto.subtle.digest("SHA-256",buf);return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("")}
 async function checkUpdate(manual){
   try{
-    const v=await(await fetch("https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/weather/version.json?t="+Date.now())).json();
+    const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),15000);let v;
+    try{v=await(await fetch("https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/weather/version.json?t="+Date.now(),{cache:"no-store",signal:ctrl.signal})).json();}
+    finally{clearTimeout(tm);}
     const el=$("upd");if(el)el.textContent="גרסה "+VN+" · בדיקת עדכון אחרונה: "+new Date().toLocaleTimeString("he-IL");
-    if(v.versionCode>VC){pending=v;$("updText").textContent=v.changelog||("גרסה "+v.versionName);$("modal").style.display="block"}
+    if(v.versionCode>VC){pending=v;$("updText").textContent=v.changelog||("גרסה "+v.versionName);$("updProg").innerHTML="";$("updNowBtn").textContent="עדכן עכשיו";$("updLaterBtn").textContent="אחר כך";$("modal").style.display="block"}
     else if(manual)alert("האפליקציה מעודכנת ✅");
   }catch(e){if(manual)alert("לא ניתן לבדוק עדכון כרגע")}
 }
-async function doUpdate(){
-  if(!pending)return;
-  $("updText").textContent="מוריד עדכון…";
+/* ===== מעדכן: אחוזים אמיתיים, timeout בלי התקדמות, ניסיון חוזר ===== */
+const UPD_STALL_MS=60000; /* אין התקדמות בהורדה במשך דקה -> ניסיון חוזר/שגיאה */
+function updTick(){return new Promise(r=>setTimeout(r,0));} /* yield ל־UI בין chunks כבדים */
+async function fetchUpdatePart(url,onBytes,onRetry){
+ for(let attempt=0;attempt<2;attempt++){
+  const ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+  let timer=null,stalled=false;
+  const arm=()=>{if(timer)clearTimeout(timer);
+   timer=setTimeout(()=>{stalled=true;if(ctrl)ctrl.abort();},UPD_STALL_MS);};
   try{
-    let txt="";
-    const parts=pending.apkBase64Parts||[pending.apkBase64Url];
-    for(const u of parts)txt+=await(await fetch(u+"?t="+Date.now())).text();
-    txt=txt.replace(/\s/g,"");
-    const bin=atob(txt),bytes=new Uint8Array(bin.length);
-    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-    if(await sha256(bytes.buffer)!==pending.sha256){alert("אימות העדכון נכשל");return}
-    const B=window.AndroidBridge;
-    B.beginApk("shamayim-app.apk");
-    for(let i=0;i<txt.length;i+=200000)B.appendApkChunk("shamayim-app.apk",txt.slice(i,i+200000));
-    if(!B.canInstall())B.openInstallSettings();
-    B.installSavedApk("shamayim-app.apk");
-  }catch(e){alert("העדכון נכשל, נסו שוב מאוחר יותר")}
+   arm();
+   const r=await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now(),
+    {cache:'no-store',signal:ctrl?ctrl.signal:undefined});
+   if(!r.ok)throw new Error('הורדה נכשלה (HTTP '+r.status+')');
+   const total=+r.headers.get('content-length')||0;
+   if(r.body&&r.body.getReader){
+    const reader=r.body.getReader(),chunks=[];let got=0;
+    for(;;){const{done,value}=await reader.read();if(done)break;
+     arm();chunks.push(value);got+=value.length;onBytes(got,total);}
+    if(timer)clearTimeout(timer);
+    const all=new Uint8Array(got);let off=0;
+    for(const c of chunks){all.set(c,off);off+=c.length;}
+    return all;
+   }
+   const buf=new Uint8Array(await r.arrayBuffer());
+   if(timer)clearTimeout(timer);
+   onBytes(buf.length,total||buf.length);
+   return buf;
+  }catch(e){
+   if(timer)clearTimeout(timer);
+   if(attempt===0){if(onRetry)onRetry();await updTick();continue;}
+   throw new Error(stalled
+    ?'ההורדה נתקעה — אין התקדמות מהרשת. בדקו חיבור ונסו שוב.'
+    :'ההורדה נכשלה: '+(e&&e.message?e.message:String(e)));
+  }
+ }
 }
+/* מוריד את כל החלקים ב־streaming; האחוז לפי bytes שהתקבלו מתוך סך
+   הגדלים (content-length של כל חלק; חלק שטרם התחיל מוערך לפי ממוצע
+   החלקים הידועים, כי החלקים שווים בגודלם חוץ מהאחרון). */
+async function downloadUpdateParts(urls,setProg){
+ const sizes=new Array(urls.length).fill(0),texts=[];
+ let doneBytes=0,lastPct=-1,lastAt=0;
+ const show=got=>{
+  let known=0,knownN=0;
+  for(const s of sizes)if(s>0){known+=s;knownN++;}
+  const est=knownN?known+(known/knownN)*(urls.length-knownN):0;
+  const received=doneBytes+got,now=Date.now();
+  if(est>0){
+   const pct=Math.min(99,Math.round(100*received/Math.max(est,received)));
+   if(pct!==lastPct||now-lastAt>250){lastPct=pct;lastAt=now;
+    setProg(Math.round(70*pct/100),'מוריד עדכון… '+pct+'%');}
+  }else if(now-lastAt>250){lastAt=now;
+   setProg(5,'מוריד עדכון… '+(received/1048576).toFixed(1)+' MB');}
+ };
+ setProg(0,'מוריד עדכון… 0%');
+ for(let i=0;i<urls.length;i++){
+  const part=await fetchUpdatePart(urls[i],
+   (got,total)=>{if(total)sizes[i]=total;show(got);},
+   ()=>setProg(Math.round(70*i/urls.length),'ההורדה נתקעה — מנסה שוב…'));
+  sizes[i]=part.length;doneBytes+=part.length;
+  texts.push(new TextDecoder().decode(part));
+  await updTick();
+ }
+ setProg(70,'מוריד עדכון… 100%');
+ return texts.join('');
+}
+/* פענוח base64 בפרוסות מיושרות ל־4, עם אחוזים ו־yield — לא מקפיא UI.
+   מסיר כל whitespace לפני החיתוך, כדי שגבולות לא ישברו קבוצות base64. */
+async function b64ToBytesProgress(b64,setProg){
+ const clean=b64.replace(/\s+/g,'');
+ const pad=clean.endsWith('==')?2:clean.endsWith('=')?1:0;
+ const out=new Uint8Array(Math.floor(clean.length/4)*3-pad);
+ const SLICE=399996; /* כפולה של 4 */
+ let off=0;
+ for(let i=0;i<clean.length;i+=SLICE){
+  const bin=atob(clean.slice(i,i+SLICE));
+  for(let j=0;j<bin.length;j++)out[off++]=bin.charCodeAt(j);
+  const pct=Math.min(100,Math.round(100*Math.min(clean.length,i+SLICE)/clean.length));
+  setProg(70+Math.round(8*pct/100),'מאמת את הקובץ… '+pct+'%');
+  await updTick();
+ }
+ return out.subarray(0,off);
+}
+let updDownloading=false;
+async function doUpdate(){
+  if(!pending||updDownloading)return;
+  const nowBtn=$("updNowBtn"),laterBtn=$("updLaterBtn");
+  const setProg=(pct,msg)=>{$("updText").textContent=msg;
+    $("updProg").innerHTML='<div style="height:8px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin:10px 0"><div style="height:100%;width:'+pct+'%;background:var(--acc);transition:width .2s"></div></div>';};
+  updDownloading=true;
+  nowBtn.disabled=true;laterBtn.disabled=true;
+  nowBtn.textContent="עדכן עכשיו";laterBtn.textContent="אחר כך";
+  try{
+    const B=window.AndroidBridge;
+    if(!B||!B.beginApk)throw new Error("התקנה מתוך האפליקציה זמינה רק באפליקציית האנדרואיד");
+    if(B.canInstall&&!B.canInstall()){
+      setProg(0,"צריך לאשר פעם אחת התקנה מרוחות השמיים. נפתח מסך ההגדרות — אשרו שם וחזרו לכאן.");
+      B.openInstallSettings();return;
+    }
+    const parts=(pending.apkBase64Parts&&pending.apkBase64Parts.length)?pending.apkBase64Parts
+      :(pending.apkBase64Url?[pending.apkBase64Url]:[]);
+    if(!parts.length)throw new Error("אין קישור הורדה בקובץ הגרסה");
+    const txt=await downloadUpdateParts(parts,setProg);
+    const clean=txt.replace(/\s+/g,"");
+    const bytes=await b64ToBytesProgress(clean,setProg);
+    setProg(79,"מאמת את הקובץ… 100%");
+    if(!pending.sha256)throw new Error("חסר אימות בקובץ הגרסה");
+    if(await sha256(bytes)!==String(pending.sha256).toLowerCase())
+      throw new Error("אימות הקובץ נכשל — ההורדה פגומה. נסו שוב.");
+    let res=B.beginApk("shamayim-app.apk");
+    if(res!=="ok")throw new Error("לא ניתן לשמור את הקובץ במכשיר");
+    for(let i=0;i<clean.length;i+=199996){ /* chunk מיושר ל־4 */
+      res=B.appendApkChunk("shamayim-app.apk",clean.slice(i,i+199996));
+      if(res!=="ok")throw new Error("שמירת הקובץ נכשלה");
+      const pct=Math.min(100,Math.round(100*Math.min(clean.length,i+199996)/clean.length));
+      setProg(80+Math.round(19*pct/100),"מכין התקנה… "+pct+"%");
+      await updTick();
+    }
+    setProg(100,"פותח את ההתקנה — אשרו כדי לעדכן מעל הקיים. הנתונים נשמרים.");
+    res=B.installSavedApk("shamayim-app.apk");
+    if(res!=="ok")throw new Error("לא ניתן לפתוח את ההתקנה");
+  }catch(e){
+    $("updText").textContent="העדכון נכשל: "+(e&&e.message?e.message:String(e));
+    $("updProg").innerHTML="";
+    nowBtn.textContent="נסה שוב";laterBtn.textContent="סגור";
+  }finally{
+    updDownloading=false;nowBtn.disabled=false;laterBtn.disabled=false;
+  }
+}
+
 load();checkUpdate(false);
 
 </script>

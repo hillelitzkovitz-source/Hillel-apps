@@ -319,7 +319,7 @@ nav button.on{color:var(--org);background:#f0e8fc}
 "use strict";
 const B=window.AndroidBridge||null;
 const $=id=>document.getElementById(id);
-const VN="3.1.0"; let VC=1;
+const VN="3.1.1"; let VC=1;
 const DAY_HE=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","שבת"];
 const DAY_FULL=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 let S=load();
@@ -796,22 +796,114 @@ async function checkUpdate(manual){
     } else if(manual)toast("האפליקציה מעודכנת ✓");
   }catch(e){if(manual)toast("לא ניתן לבדוק עדכון כרגע")}
 }
-async function doUpdate(){
-  if(!pendingUpdate||!B)return;
-  toast("מוריד עדכון…");
+/* --- מעדכן: אחוזים אמיתיים, timeout בלי התקדמות, ניסיון חוזר --- */
+let updBusy=false;
+const updYield=()=>new Promise(r=>setTimeout(r,0));
+function updBarHTML(pct){const p=Math.max(0,Math.min(100,pct));return '<div style="height:8px;border-radius:99px;background:rgba(127,127,127,.28);overflow:hidden;margin:10px 0"><div style="height:100%;width:'+p+'%;background:linear-gradient(90deg,#ffb35c,#ff7a1a);transition:width .2s"></div></div>';}
+async function updFetchPart(url,onProgress){
+ let lastErr=null;
+ for(let attempt=0;attempt<2;attempt++){
+  const ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+  let timedOut=false,timer=null;
+  const arm=()=>{if(timer)clearTimeout(timer);timer=setTimeout(()=>{timedOut=true;if(ctrl)try{ctrl.abort();}catch(e){}},60000);};
   try{
-    let txt="";
-    const parts=pendingUpdate.apkBase64Parts||[pendingUpdate.apkBase64Url];
-    for(const u of parts)txt+=await(await fetch(u+"?t="+Date.now())).text();
-    txt=txt.replace(/\s/g,"");
-    const bin=atob(txt),bytes=new Uint8Array(bin.length);
-    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-    if(await sha256(bytes.buffer)!==pendingUpdate.sha256){toast("אימות העדכון נכשל");return}
-    B.beginApk("boilernode-app.apk");
-    for(let i=0;i<txt.length;i+=200000)B.appendApkChunk("boilernode-app.apk",txt.slice(i,i+200000));
-    if(!B.canInstall())B.openInstallSettings();
-    B.installSavedApk("boilernode-app.apk");
-  }catch(e){toast("העדכון נכשל, נסו שוב מאוחר יותר")}
+   arm();
+   const r=await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store',signal:ctrl?ctrl.signal:undefined});
+   if(!r.ok)throw new Error('HTTP '+r.status);
+   const total=+r.headers.get('content-length')||0;
+   if(onProgress)onProgress(0,total,false);
+   let text='';
+   if(r.body&&r.body.getReader){
+    const reader=r.body.getReader(),dec=new TextDecoder(),chunks=[];let got=0;
+    for(;;){const res=await reader.read();if(res.done)break;arm();got+=res.value.length;chunks.push(dec.decode(res.value,{stream:true}));if(onProgress)onProgress(got,total,false);}
+    chunks.push(dec.decode());text=chunks.join('');
+   }else{text=await r.text();if(onProgress)onProgress(total||text.length,total||text.length,false);}
+   if(timer)clearTimeout(timer);
+   return {text:text.replace(/\s/g,''),size:total};
+  }catch(e){
+   if(timer)clearTimeout(timer);
+   lastErr=timedOut?new Error('ההורדה נתקעה — אין התקדמות כבר דקה'):e;
+   if(attempt===0){if(onProgress)onProgress(0,0,true);await updYield();}
+  }
+ }
+ throw lastErr||new Error('ההורדה נכשלה');
+}
+async function updDownloadParts(parts,setProg,expectedTotal){
+ const sizes=new Array(parts.length).fill(0),doneBytes=new Array(parts.length).fill(0),texts=[];let maxPct=0;
+ const report=(i,suffix)=>{
+  const known=sizes.filter(x=>x>0),assumed=known.length?Math.max.apply(null,known):0;
+  const totalEst=expectedTotal>0?expectedTotal:sizes.reduce((s,x)=>s+(x||assumed),0);
+  const gotEst=expectedTotal>0?doneBytes.reduce((s,x)=>s+x,0):doneBytes.reduce((s,x,j)=>s+Math.min(x,sizes[j]||assumed||x),0);
+  let pct=totalEst>0?Math.round(100*gotEst/totalEst):Math.round(100*i/parts.length);
+  pct=Math.max(maxPct,Math.max(0,Math.min(99,pct)));maxPct=pct;
+  const partLabel=parts.length>1?' (חלק '+(i+1)+' מתוך '+parts.length+')':'';
+  setProg(pct,'מוריד עדכון… '+pct+'%'+partLabel+(suffix||''));
+ };
+ for(let i=0;i<parts.length;i++){
+  report(i,'');
+  const part=await updFetchPart(parts[i],(got,total,retry)=>{
+   if(retry){doneBytes[i]=0;report(i,' — מנסה שוב');return;}
+   if(total)sizes[i]=total;doneBytes[i]=got;report(i,'');
+  });
+  if(!sizes[i])sizes[i]=part.text.length;
+  doneBytes[i]=Math.max(doneBytes[i],sizes[i]);
+  texts.push(part.text);report(i,'');await updYield();
+ }
+ setProg(100,'מוריד עדכון… 100%');
+ return texts.join('');
+}
+async function updVerifyAndWrite(b64,shaHex,bridge,name,setProg,shaFn){
+ const pad=b64.endsWith('==')?2:(b64.endsWith('=')?1:0);
+ const bytes=new Uint8Array(Math.max(0,Math.floor(b64.length/4)*3-pad));
+ let off=0;const CH=399992;
+ for(let i=0;i<b64.length;i+=CH){
+  const bin=atob(b64.slice(i,i+CH));
+  for(let j=0;j<bin.length&&off<bytes.length;j++)bytes[off++]=bin.charCodeAt(j);
+  const pct=Math.min(99,Math.round(100*Math.min(b64.length,i+CH)/b64.length));
+  setProg(pct,'מאמת… '+pct+'%');await updYield();
+ }
+ if(shaHex){
+  setProg(100,'מאמת… 100%');
+  const hex=await shaFn(off===bytes.length?bytes:bytes.subarray(0,off));
+  if(String(hex).toLowerCase()!==String(shaHex).toLowerCase())throw new Error('אימות הקובץ נכשל — ההורדה פגומה');
+ }
+ if(!bridge||!bridge.beginApk)throw new Error('התקנה מתוך האפליקציה אינה זמינה כאן');
+ const bres=bridge.beginApk(name);if(bres&&bres!=='ok')throw new Error('לא ניתן לשמור את הקובץ במכשיר');
+ for(let i=0;i<b64.length;i+=199996){
+  const res=bridge.appendApkChunk(name,b64.slice(i,i+199996));
+  if(res&&res!=='ok')throw new Error('שמירת הקובץ נכשלה');
+  const pct=Math.round(100*Math.min(b64.length,i+199996)/b64.length);
+  setProg(pct,'מכין התקנה… '+pct+'%');await updYield();
+ }
+}
+function updExpectedTotal(v){return (v&&(+v.apkBase64Size||(v.apkSize?Math.ceil(v.apkSize/3)*4:0)||+v.size))||0;}
+async function doUpdate(){
+  if(!pendingUpdate||!B||updBusy)return;updBusy=true;
+  /* החלונית נסגרה בלחיצה על ״עדכן עכשיו״ — פותחים אותה מחדש עם התקדמות */
+  $("mTitle").textContent="מוריד עדכון…";
+  $("mBody").innerHTML='<span id="updStatus"></span>';
+  $("mExtra").innerHTML="";
+  const now=$("mOk"),later=$("mCancel");
+  now.textContent="עדכן עכשיו";later.textContent="אחר כך";
+  now.disabled=true;later.disabled=true;modalCb=doUpdate;
+  $("modal").classList.add("on");
+  const setProg=(pct,msg)=>{const e=$("updStatus");if(e)e.innerHTML=esc(msg)+updBarHTML(pct);};
+  try{
+    const parts=(pendingUpdate.apkBase64Parts&&pendingUpdate.apkBase64Parts.length)?pendingUpdate.apkBase64Parts:[pendingUpdate.apkBase64Url];
+    if(!parts[0])throw new Error('אין קישור הורדה בעדכון');
+    const txt=await updDownloadParts(parts,setProg,updExpectedTotal(pendingUpdate));
+    await updVerifyAndWrite(txt,pendingUpdate.sha256,B,"boilernode-app.apk",setProg,buf=>sha256(buf));
+    setProg(100,'פותח התקנה… 100%');
+    if(B.canInstall&&!B.canInstall())B.openInstallSettings();
+    const res=B.installSavedApk("boilernode-app.apk");
+    if(res&&res!=="ok")throw new Error('לא ניתן לפתוח את ההתקנה');
+    $("modal").classList.remove("on");
+  }catch(e){
+    $("mTitle").textContent="העדכון נכשל";
+    setProg(0,'העדכון נכשל: '+((e&&e.message)||e)+'. בדקו חיבור ונסו שוב.');
+    now.disabled=false;now.textContent='נסה שוב';modalCb=doUpdate;
+    later.disabled=false;later.textContent='סגור';
+  }finally{updBusy=false;}
 }
 $("updBtn").onclick=()=>checkUpdate(true);
 $("shareApkBtn").onclick=()=>{try{if(B&&B.shareApk){B.shareApk();return;}}catch(e){}try{B.shareText("מקלחת חמה\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/boilernode/version.json");}catch(e){}};

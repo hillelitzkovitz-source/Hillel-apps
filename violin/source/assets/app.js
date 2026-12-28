@@ -1,5 +1,5 @@
 
-const APP_VERSION='1.3.0',APP_VERSION_CODE=9;
+const APP_VERSION='1.3.1',APP_VERSION_CODE=10;
 const INSTALLED_VC=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||APP_VERSION_CODE;
 const VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/version.json';
 const Bridge=window.AndroidBridge||null;
@@ -492,7 +492,7 @@ function playPhrase(){
 }
 
 
-/* ===== מיתרי חנה 1.3.0 — סדנת הצליל: שיעור מודרך, אחיזה/יציבה, שומעים־שרים־מנגנים,
+/* ===== מיתרי חנה 1.3.1 — סדנת הצליל: שיעור מודרך, אחיזה/יציבה, שומעים־שרים־מנגנים,
    מפת אצבעות, בדיקת צליל עדינה במיקרופון, חזרה חכמה, דוח למורה/הורים ===== */
 function ensureLearning(){if(!S.lesson)S.lesson={step:0,done:{},posture:{}};
  if(!S.review)S.review={};if(!S.micChecks)S.micChecks=[];return S}
@@ -715,18 +715,112 @@ async function checkUpdate(manual){
  if(updateChecking)return;updateChecking=true;
  try{const r=await fetch(VERSION_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);const v=await r.json();
   if(v.versionCode>INSTALLED_VC){if(!manual&&updateSnoozed(v.versionCode))return;pendingUpdate=v;window.__updShowing=true;saveUpdateStatus('יש עדכון '+ (v.versionName||''));
-   openModal('<div style="text-align:center"><div class="big-emoji">🎻✨</div><h2>יש עדכון זמין</h2><p>גרסה '+esc(v.versionName||'')+'</p>'+(v.changelog?'<p class="note">'+esc(v.changelog)+'</p>':'')+'<div class="row"><button class="btn gold grow" onclick="doUpdate()">עדכן עכשיו</button><button class="btn ghost grow" onclick="closeModal()">אחר כך</button></div><p class="note" id="updStatus"></p></div>')}
+   openModal('<div style="text-align:center"><div class="big-emoji">🎻✨</div><h2>יש עדכון זמין</h2><p>גרסה '+esc(v.versionName||'')+'</p>'+(v.changelog?'<p class="note">'+esc(v.changelog)+'</p>':'')+'<div class="row"><button class="btn gold grow" id="updNow" onclick="doUpdate()">עדכן עכשיו</button><button class="btn ghost grow" id="updLater" onclick="closeModal()">אחר כך</button></div><p class="note" id="updStatus"></p></div>')}
   else{saveUpdateStatus('הגרסה עדכנית ✓');if(manual)toast('הגרסה עדכנית ✓')}}
  catch(e){saveUpdateStatus('הבדיקה נכשלה');
    if(manual)toast('בדיקת עדכון נכשלה')}
  finally{updateChecking=false}}
-async function doUpdate(){const v=pendingUpdate;if(!v||updateBusy)return;updateBusy=true;const say=t=>{const e=$('#updStatus');if(e)e.textContent=t};
- try{say('מוריד עדכון…');let b64='';const parts=v.apkBase64Parts||(v.apkBase64Url?[v.apkBase64Url]:[]);
- for(let i=0;i<parts.length;i++){const r=await fetch(parts[i]+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('http');b64+=(await r.text()).replace(/\s/g,'')}
- const bin=atob(b64),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
- if(v.sha256&&(await sha256Hex(bytes.buffer)).toLowerCase()!==String(v.sha256).toLowerCase())throw new Error('sha');
- const name='kinor-update.apk';Bridge.beginApk(name);for(let i=0;i<b64.length;i+=180000)Bridge.appendApkChunk(name,b64.slice(i,i+180000));
- say('פותח התקנה…');Bridge.installSavedApk(name);window.__updShowing=false;closeModal()}catch(e){say('העדכון נכשל, נסי שוב מאוחר יותר')}updateBusy=false}
+/* --- מעדכן: אחוזים אמיתיים, timeout בלי התקדמות, ניסיון חוזר --- */
+let updBusy=false;
+const updYield=()=>new Promise(r=>setTimeout(r,0));
+function updBarHTML(pct){const p=Math.max(0,Math.min(100,pct));return '<div style="height:8px;border-radius:99px;background:rgba(127,127,127,.28);overflow:hidden;margin:10px 0"><div style="height:100%;width:'+p+'%;background:linear-gradient(90deg,#ffb35c,#ff7a1a);transition:width .2s"></div></div>';}
+async function updFetchPart(url,onProgress){
+ let lastErr=null;
+ for(let attempt=0;attempt<2;attempt++){
+  const ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+  let timedOut=false,timer=null;
+  const arm=()=>{if(timer)clearTimeout(timer);timer=setTimeout(()=>{timedOut=true;if(ctrl)try{ctrl.abort();}catch(e){}},60000);};
+  try{
+   arm();
+   const r=await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store',signal:ctrl?ctrl.signal:undefined});
+   if(!r.ok)throw new Error('HTTP '+r.status);
+   const total=+r.headers.get('content-length')||0;
+   if(onProgress)onProgress(0,total,false);
+   let text='';
+   if(r.body&&r.body.getReader){
+    const reader=r.body.getReader(),dec=new TextDecoder(),chunks=[];let got=0;
+    for(;;){const res=await reader.read();if(res.done)break;arm();got+=res.value.length;chunks.push(dec.decode(res.value,{stream:true}));if(onProgress)onProgress(got,total,false);}
+    chunks.push(dec.decode());text=chunks.join('');
+   }else{text=await r.text();if(onProgress)onProgress(total||text.length,total||text.length,false);}
+   if(timer)clearTimeout(timer);
+   return {text:text.replace(/\s/g,''),size:total};
+  }catch(e){
+   if(timer)clearTimeout(timer);
+   lastErr=timedOut?new Error('ההורדה נתקעה — אין התקדמות כבר דקה'):e;
+   if(attempt===0){if(onProgress)onProgress(0,0,true);await updYield();}
+  }
+ }
+ throw lastErr||new Error('ההורדה נכשלה');
+}
+async function updDownloadParts(parts,setProg,expectedTotal){
+ const sizes=new Array(parts.length).fill(0),doneBytes=new Array(parts.length).fill(0),texts=[];let maxPct=0;
+ const report=(i,suffix)=>{
+  const known=sizes.filter(x=>x>0),assumed=known.length?Math.max.apply(null,known):0;
+  const totalEst=expectedTotal>0?expectedTotal:sizes.reduce((s,x)=>s+(x||assumed),0);
+  const gotEst=expectedTotal>0?doneBytes.reduce((s,x)=>s+x,0):doneBytes.reduce((s,x,j)=>s+Math.min(x,sizes[j]||assumed||x),0);
+  let pct=totalEst>0?Math.round(100*gotEst/totalEst):Math.round(100*i/parts.length);
+  pct=Math.max(maxPct,Math.max(0,Math.min(99,pct)));maxPct=pct;
+  const partLabel=parts.length>1?' (חלק '+(i+1)+' מתוך '+parts.length+')':'';
+  setProg(pct,'מוריד עדכון… '+pct+'%'+partLabel+(suffix||''));
+ };
+ for(let i=0;i<parts.length;i++){
+  report(i,'');
+  const part=await updFetchPart(parts[i],(got,total,retry)=>{
+   if(retry){doneBytes[i]=0;report(i,' — מנסה שוב');return;}
+   if(total)sizes[i]=total;doneBytes[i]=got;report(i,'');
+  });
+  if(!sizes[i])sizes[i]=part.text.length;
+  doneBytes[i]=Math.max(doneBytes[i],sizes[i]);
+  texts.push(part.text);report(i,'');await updYield();
+ }
+ setProg(100,'מוריד עדכון… 100%');
+ return texts.join('');
+}
+async function updVerifyAndWrite(b64,shaHex,bridge,name,setProg,shaFn){
+ const pad=b64.endsWith('==')?2:(b64.endsWith('=')?1:0);
+ const bytes=new Uint8Array(Math.max(0,Math.floor(b64.length/4)*3-pad));
+ let off=0;const CH=399992;
+ for(let i=0;i<b64.length;i+=CH){
+  const bin=atob(b64.slice(i,i+CH));
+  for(let j=0;j<bin.length&&off<bytes.length;j++)bytes[off++]=bin.charCodeAt(j);
+  const pct=Math.min(99,Math.round(100*Math.min(b64.length,i+CH)/b64.length));
+  setProg(pct,'מאמת… '+pct+'%');await updYield();
+ }
+ if(shaHex){
+  setProg(100,'מאמת… 100%');
+  const hex=await shaFn(off===bytes.length?bytes:bytes.subarray(0,off));
+  if(String(hex).toLowerCase()!==String(shaHex).toLowerCase())throw new Error('אימות הקובץ נכשל — ההורדה פגומה');
+ }
+ if(!bridge||!bridge.beginApk)throw new Error('התקנה מתוך האפליקציה אינה זמינה כאן');
+ const bres=bridge.beginApk(name);if(bres&&bres!=='ok')throw new Error('לא ניתן לשמור את הקובץ במכשיר');
+ for(let i=0;i<b64.length;i+=199996){
+  const res=bridge.appendApkChunk(name,b64.slice(i,i+199996));
+  if(res&&res!=='ok')throw new Error('שמירת הקובץ נכשלה');
+  const pct=Math.round(100*Math.min(b64.length,i+199996)/b64.length);
+  setProg(pct,'מכין התקנה… '+pct+'%');await updYield();
+ }
+}
+function updExpectedTotal(v){return (v&&(+v.apkBase64Size||(v.apkSize?Math.ceil(v.apkSize/3)*4:0)||+v.size))||0;}
+async function doUpdate(){
+ const v=pendingUpdate;if(!v||updateBusy||updBusy)return;updateBusy=true;updBusy=true;
+ const now=$('#updNow'),later=$('#updLater');
+ if(now)now.disabled=true;if(later)later.disabled=true;
+ const setProg=(pct,msg)=>{const e=$('#updStatus');if(e)e.innerHTML=esc(msg)+updBarHTML(pct);};
+ try{
+  const parts=(v.apkBase64Parts&&v.apkBase64Parts.length)?v.apkBase64Parts:(v.apkBase64Url?[v.apkBase64Url]:[]);
+  if(!parts.length)throw new Error('אין קישור הורדה בעדכון');
+  const b64=await updDownloadParts(parts,setProg,updExpectedTotal(v));
+  await updVerifyAndWrite(b64,v.sha256,Bridge,'kinor-update.apk',setProg,buf=>sha256Hex(buf));
+  setProg(100,'פותח התקנה… 100%');
+  const res=Bridge.installSavedApk('kinor-update.apk');
+  if(res&&res!=='ok')throw new Error('לא ניתן לפתוח את ההתקנה');
+  window.__updShowing=false;closeModal();
+ }catch(e){
+  setProg(0,'העדכון נכשל: '+((e&&e.message)||e)+'. בדקו חיבור ונסו שוב.');
+  if(now){now.disabled=false;now.textContent='נסה שוב';}
+  if(later){later.disabled=false;later.textContent='סגור';}
+ }finally{updateBusy=false;updBusy=false;}
+}
 window.__onAppResume=function(){}; // auto update check runs once per launch only
 render();scheduleReminder();setTimeout(()=>checkUpdate(false),600);
 

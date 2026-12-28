@@ -2,7 +2,7 @@
    כלי תיעוד, הזנת ציונים ופענוח מסייע. אינו מכיל פריטי מבחן או נורמות
    של מבחנים תקניים; ההעברה בחומרים המורשים והאבחנה באחריות המאבחנת. */
 'use strict';
-const APP_VERSION='1.0.7',APP_VERSION_CODE=8;
+const APP_VERSION='1.0.8',APP_VERSION_CODE=9;
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/ivchun/version.json';
 const LS_KEY='ivchunbayit_v1';
 const $=s=>document.querySelector(s);
