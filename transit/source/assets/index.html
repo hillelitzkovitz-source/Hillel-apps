@@ -82,7 +82,7 @@ details.opt>summary::-webkit-details-marker{display:none}
  <div class="row"><button class="sec" onclick="openPin('home')">📍 סיכה לבית</button><button class="sec" onclick="openPin('work')">📍 סיכה לעבודה</button></div>
  <div id="savedPlaces" class="muted" style="margin-top:8px"></div>
  <p><button onclick="shareApp()">שתף את האפליקציה</button> <button class="ghost" onclick="checkUpdate(true)">בדוק עדכון</button></p>
- <div class="muted" id="upd">גרסה 1.2.0</div></div>
+ <div class="muted" id="upd">גרסה 1.2.1</div></div>
  <div class="card"><div class="big" style="font-size:18px">🚗 עדכוני תנועה רשמיים</div><p class="muted">חסימות ועומסים בכבישים הבין־עירוניים — נתיבי ישראל. אין מקור פתוח לקריאה בתוך האפליקציה, לכן זה נפתח באתר הרשמי.</p><div class="row"><button class="sec" onclick="openOfficial('http://iroads.co.il')">אתר נתיבי ישראל</button><button class="ghost" onclick="openOfficial('tel:*2120')">מוקד ‎*2120</button></div></div>
  <div class="card"><b>מקורות</b><p class="muted">לוחות ומיקומי אוטובוסים: משרד התחבורה, מקור פתוח. ליד כל אוטובוס כתוב לפני כמה דקות דווח. שעות היציאה מתוכננות.</p><div id="diag" class="muted"></div><p><button class="ghost" onclick="copyDiag()">העתק אבחון</button></p></div>
 </section>
@@ -109,7 +109,7 @@ details.opt>summary::-webkit-details-marker{display:none}
 <div class="modal" id="modal"><div class="box"><div class="big">יש עדכון זמין</div><p id="updText"></p><div class="row"><button onclick="doUpdate()">עדכן עכשיו</button><button class="ghost" onclick="laterUpdate()">אחר כך</button></div></div></div>
 <script src="planner.js"></script><script src="raptor.js"></script>
 <script>
-const $=id=>document.getElementById(id), STRIDE='https://open-bus-stride-api.hasadna.org.il', VC=4;
+const $=id=>document.getElementById(id), STRIDE='https://open-bus-stride-api.hasadna.org.il', VC=5;
 let STOPS=[], places={from:null,to:null}, gps=null, gpsTarget=null, pending=null, lastItins=[];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
 function hasHeb(s){return /[\u0590-\u05FF]/.test(String(s||''))}
@@ -127,18 +127,23 @@ function stride(path,q){return jget(STRIDE+path+'?'+new URLSearchParams(q))}
 async function loadStops(){try{let d=await jget('stops.json');STOPS=d.stops.map(s=>({code:s[0],lat:s[1],lon:s[2],name:s[3],city:s[4]}));$('diag').textContent='תחנות במאגר: '+STOPS.length.toLocaleString('he-IL')+' · צילום '+d.date}catch(e){}}
 function nearStops(p,radius,limit=10){return STOPS.map(s=>({...s,dist:hav(p.lat,p.lon,s.lat,s.lon)})).filter(s=>s.dist<=radius).sort((a,b)=>a.dist-b.dist).slice(0,limit)}
 function stopLabel(s){return s.name+(s.city?' · '+s.city:'')+' · '+s.code}
-async function suggest(which){
- let q=$(which).value.trim(), box=$(which+'Sug'); if(q.length<2){box.innerHTML='';return}
- let local=STOPS.filter(s=>(s.name+' '+s.city+' '+s.code).includes(q)).slice(0,5);
- box.innerHTML=local.map(s=>`<div onclick='pick("${which}",${JSON.stringify({name:stopLabel(s),lat:s.lat,lon:s.lon,code:s.code})})'>🚏 ${esc(s.name)} <small>${esc(s.city)} · תחנה ${s.code}</small></div>`).join('')+'<div class="muted">מחפש כתובות…</div>';
- try{let d=await jget('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=il&accept-language=he&q='+encodeURIComponent(q));
-  let feats=(d||[]).map(f=>({name:heName(f.display_name),lat:+f.lat,lon:+f.lon})).filter(f=>f.name);
-  box.innerHTML=local.map(s=>`<div onclick='pick("${which}",${JSON.stringify({name:stopLabel(s),lat:s.lat,lon:s.lon,code:s.code})})'>🚏 ${esc(s.name)} <small>${esc(s.city)} · תחנה ${s.code}</small></div>`).join('')+
-   feats.map(f=>`<div onclick='pick("${which}",${JSON.stringify(f)})'>📍 ${esc(f.name)}</div>`).join('')+
-   ((local.length||feats.length)?'':'<div class="muted">לא נמצא. נסה שם תחנה או עיר.</div>');
- }catch(e){}
+let sugData={from:[],to:[]};
+function renderSug(which,items,loading){
+ sugData[which]=items;
+ $(which+'Sug').innerHTML=items.map((p,i)=>`<div role="button" onclick="pickIdx('${which}',${i})">${p.code?'🚏':'📍'} ${esc(p.label||p.name)}${p.code?` <small>תחנה ${p.code}</small>`:''}</div>`).join('')+(loading?'<div class="muted">מחפש כתובות…</div>':items.length?'':'<div class="muted">לא נמצא. נסה שם תחנה או עיר.</div>');
 }
-function pick(which,p){places[which]=p;$(which).value=p.name;$(which+'Sug').innerHTML=''}
+function pickIdx(which,i){let p=sugData[which][i];if(p)pick(which,p)}
+async function suggest(which){
+ let q=$(which).value.trim(), box=$(which+'Sug'); if(q.length<2){box.innerHTML='';sugData[which]=[];return}
+ let local=STOPS.filter(s=>(s.name+' '+s.city+' '+s.code).includes(q)).slice(0,5).map(s=>({name:stopLabel(s),label:s.name+(s.city?' · '+s.city:''),lat:s.lat,lon:s.lon,code:s.code}));
+ renderSug(which,local,true);
+ try{let d=await jget('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=il&accept-language=he&q='+encodeURIComponent(q));
+  if($(which).value.trim()!==q)return;
+  let feats=(d||[]).map(f=>({name:heName(f.display_name),lat:+f.lat,lon:+f.lon})).filter(f=>f.name);
+  renderSug(which,[...local,...feats],false);
+ }catch(e){renderSug(which,local,false)}
+}
+function pick(which,p){places[which]=p;$(which).value=p.name;$(which+'Sug').innerHTML='';sugData[which]=[]}
 let deb={};['from','to'].forEach(w=>$(w).addEventListener('input',()=>{places[w]=null;clearTimeout(deb[w]);deb[w]=setTimeout(()=>suggest(w),350)}));
 function swap(){[places.from,places.to]=[places.to,places.from];[$('from').value,$('to').value]=[$('to').value,$('from').value]}
 function useGPS(which){gpsTarget=which;if(window.AndroidBridge&&AndroidBridge.requestLocation)AndroidBridge.requestLocation();else navigator.geolocation?.getCurrentPosition(p=>window.__loc(p.coords.latitude,p.coords.longitude,p.coords.accuracy),()=>alert('אין מיקום'))}
@@ -157,7 +162,7 @@ async function onGps(lat,lon,acc){gps={lat,lon,name:'המיקום שלי'};let n
  else if(gpsTarget){pick(gpsTarget,gps);gpsTarget=null}
  else if(!places.from){pick('from',gps)}
  if(!$('tab-near').hidden&&Date.now()-(window._nearAt||0)>20000){window._nearAt=Date.now();renderNearby()}}
-async function resolve(which){if(places[which])return places[which];await suggest(which);let first=$(which+'Sug').querySelector('div');if(first){first.click();return places[which]}return null}
+async function resolve(which){if(places[which])return places[which];await suggest(which);if(sugData[which].length){pickIdx(which,0);return places[which]}return null}
 async function departures(code,from,hours=2.5,limit=250,extra){
  let to=new Date(from.getTime()+hours*3600e3);
  return stride('/gtfs_ride_stops/list',{limit,gtfs_stop__code:code,gtfs_stop__date_from:dateIL(from),gtfs_stop__date_to:dateIL(to),arrival_time_from:from.toISOString(),arrival_time_to:to.toISOString(),order_by:'arrival_time',...(extra||{})});
@@ -469,8 +474,8 @@ async function renderNearby(){
  let walks=await realWalks(gps,cand);
  cand.forEach((st,i)=>{st.walkDist=walks[i].dist;st.walkReal=walks[i].real});
  cand.sort((a,b)=>a.walkDist-b.walkDist);
- let stops=cand.slice(0,10);
- $('nearOut').innerHTML=stops.map(s=>`<div class="dep"><div style="flex:1"><b>${esc(s.name)}</b><br><span class="wchip">🚶 ${fmtDist(s.walkDist)} · ${paceMin(s.walkDist)} דק׳${s.walkReal?'':' (הערכה)'}</span> <span class="muted">${esc(s.city)} · תחנה ${s.code}</span></div><button class="sec shrink" onclick="board(${s.code},this)">לוח</button><button class="ghost shrink" onclick="walkToStop(${s.lat},${s.lon},'${esc(s.name)}')">🚶</button><button class="ghost shrink" onclick="favStop(${JSON.stringify(s)})">⭐</button></div><div id="board-${s.code}"></div>`).join('')||'<p>אין תחנות בטווח.</p>';
+ let stops=cand.slice(0,10);window._nearStops=stops;
+ $('nearOut').innerHTML=stops.map((s,i)=>`<div class="dep"><div style="flex:1"><b>${esc(s.name)}</b><br><span class="wchip">🚶 ${fmtDist(s.walkDist)} · ${paceMin(s.walkDist)} דק׳${s.walkReal?'':' (הערכה)'}</span> <span class="muted">${esc(s.city)} · תחנה ${s.code}</span></div><button class="sec shrink" onclick="board(${s.code},this)">לוח</button><button class="ghost shrink" onclick="walkToStop(_nearStops[${i}].lat,_nearStops[${i}].lon,_nearStops[${i}].name)">🚶</button><button class="ghost shrink" onclick="favStop(_nearStops[${i}])">⭐</button></div><div id="board-${s.code}"></div>`).join('')||'<p>אין תחנות בטווח.</p>';
 }
 async function board(code,btn){
  let el=$('board-'+code);el.innerHTML='טוען…';
@@ -504,8 +509,9 @@ function getOffAlert(i){let o=lastRaptor[i];if(!o||!o.legs.length)return;let las
  if(window.AndroidBridge&&AndroidBridge.startWatch)AndroidBridge.startWatch();
  alert('התראת ירידה פעילה: נתריע כשתתקרב ל'+getOff.name+'. השאר את האפליקציה פתוחה.')}
 let pinKey=null,pinCenter=null,pinZoomLv=16,pinPoint=null;
+function walkSaved(k){let p=store.get(k);if(p)walkToStop(p.lat,p.lon,p.name)}
 function renderSaved(){let h=store.get('home'),w=store.get('work');
- $('savedPlaces').innerHTML=[['🏠 בית',h,'home'],['💼 עבודה',w,'work']].map(([t,p,k])=>p?`<div class="dep"><div style="flex:1"><b>${t}</b><br><span class="muted">${esc(p.name)}</span></div><button class="ghost shrink" onclick="walkToStop(${p.lat},${p.lon},'${esc(p.name)}')">🚶 הליכה אליו</button><button class="ghost shrink" onclick="waze(${p.lat},${p.lon})">ווייז</button></div>`:'').join('')||'טרם נשמר בית/עבודה.'}
+ $('savedPlaces').innerHTML=[['🏠 בית',h,'home'],['💼 עבודה',w,'work']].map(([t,p,k])=>p?`<div class="dep"><div style="flex:1"><b>${t}</b><br><span class="muted">${esc(p.name)}</span></div><button class="ghost shrink" onclick="walkSaved('${k}')">🚶 הליכה אליו</button><button class="ghost shrink" onclick="waze(${p.lat},${p.lon})">ווייז</button></div>`:'').join('')||'טרם נשמר בית/עבודה.'}
 function openPin(k){pinKey=k;$('pinTitle').textContent=k==='home'?'📍 סיכה לבית':'📍 סיכה לעבודה';
  let cur=store.get(k);pinCenter=cur?{lat:cur.lat,lon:cur.lon}:(gps||places.from||{lat:32.091,lon:34.863});pinPoint=cur?{lat:cur.lat,lon:cur.lon}:null;
  if(cur&&!$('manualName').value)$('manualName').value=cur.name;
@@ -542,11 +548,17 @@ function savePin(){if(!pinPoint)return alert('שים קודם סיכה על המ
  let name=$('manualName').value.trim()||(pinKey==='home'?'הבית':'העבודה');
  let p={name,lat:pinPoint.lat,lon:pinPoint.lon,manual:true};store.set(pinKey,p);closePin();renderQuick();renderSaved();
  alert('נשמר: '+name+'. אפשר לתכנן ממנו/אליו ולהלך בניווט מדויק.')}
+let quickData=[];
+function pickQuick(i){let r=quickData[i];if(!r)return;if(r.from)pick('from',r.from);if(r.to)pick('to',r.to)}
 function renderQuick(){
  let h=store.get('home'),w=store.get('work'),rec=store.get('recent',[]),fav=store.get('favRoutes',[]);
- $('quick').innerHTML=(h?`<span class="chip" onclick='pick("from",${JSON.stringify(h)})'>🏠 בית</span>`:'')+(w?`<span class="chip" onclick='pick("to",${JSON.stringify(w)})'>💼 עבודה</span>`:'')+
-  fav.map(r=>`<span class="chip" onclick='pick("from",${JSON.stringify(r.from)});pick("to",${JSON.stringify(r.to)})'>⭐ ${esc(r.from.name.split(',')[0])} ← ${esc(r.to.name.split(',')[0])}</span>`).join('')+
-  rec.slice(0,3).map(r=>`<span class="chip" onclick='pick("from",${JSON.stringify(r.from)});pick("to",${JSON.stringify(r.to)})'>↺ ${esc(r.from.name.split(',')[0])} ← ${esc(r.to.name.split(',')[0])}</span>`).join('');
+ quickData=[];
+ let chips=[];
+ if(h){quickData.push({from:h});chips.push(`<span class="chip" onclick="pickQuick(${quickData.length-1})">🏠 בית</span>`)}
+ if(w){quickData.push({to:w});chips.push(`<span class="chip" onclick="pickQuick(${quickData.length-1})">💼 עבודה</span>`)}
+ fav.forEach(r=>{quickData.push(r);chips.push(`<span class="chip" onclick="pickQuick(${quickData.length-1})">⭐ ${esc(r.from.name.split(',')[0])} ← ${esc(r.to.name.split(',')[0])}</span>`)});
+ rec.slice(0,3).forEach(r=>{quickData.push(r);chips.push(`<span class="chip" onclick="pickQuick(${quickData.length-1})">↺ ${esc(r.from.name.split(',')[0])} ← ${esc(r.to.name.split(',')[0])}</span>`)});
+ $('quick').innerHTML=chips.join('');
 }
 function renderFav(){
  let f=store.get('favStops',[]);
@@ -578,12 +590,12 @@ function drawMap(it){
   pts.forEach((p,i)=>{let x=px(p[1])-(cx-W/2),y=py(p[0])-(cy-H/2);ctx.fillStyle=i===0?'#16a34a':(i===pts.length-1?'#dc2626':'#f59e0b');ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke()});
  }
 }
-function copyDiag(){let t='המסלול המהיר 1.2.0 · '+($('diag').textContent||'')+' · '+($('gpsStatus').textContent||'');if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText(t);else navigator.clipboard&&navigator.clipboard.writeText(t)}
+function copyDiag(){let t='המסלול המהיר 1.2.1 · '+($('diag').textContent||'')+' · '+($('gpsStatus').textContent||'');if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText(t);else navigator.clipboard&&navigator.clipboard.writeText(t)}
 function openOfficial(u){if(window.AndroidBridge&&AndroidBridge.openUrl)AndroidBridge.openUrl(u);else location.href=u}
 function shareApp(){if(window.AndroidBridge&&AndroidBridge.shareApk)AndroidBridge.shareApk();else if(window.AndroidBridge)AndroidBridge.shareText('המסלול המהיר\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/version.json')}
 async function sha256(buf){let h=await crypto.subtle.digest('SHA-256',buf);return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function checkUpdate(manual){try{let v=await jget('https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/version.json?t='+Date.now());
- $('upd').textContent='גרסה 1.2.0 · בדיקת עדכון אחרונה: '+new Date().toLocaleTimeString('he-IL');
+ $('upd').textContent='גרסה 1.2.1 · בדיקת עדכון אחרונה: '+new Date().toLocaleTimeString('he-IL');
  if(v.versionCode>VC){let sil=store.get('updSilence',{});if(manual||!(sil.vc===v.versionCode&&Date.now()-sil.at<86400000)){pending=v;$('updText').textContent=v.changelog||('גרסה '+v.versionName);$('modal').style.display='block'}}
  else if(manual)alert('האפליקציה מעודכנת')}catch(e){if(manual)alert('לא ניתן לבדוק עדכון כרגע')}}
 function laterUpdate(){if(pending)store.set('updSilence',{vc:pending.versionCode,at:Date.now()});$('modal').style.display='none'}
