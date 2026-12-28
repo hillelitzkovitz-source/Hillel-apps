@@ -288,6 +288,25 @@ public class MainActivity extends Activity {
             }).start();
         }
         
+        // ---- departure reminders (AlarmManager, persisted, boot-safe) ----
+        @JavascriptInterface public String scheduleReminder(int id, long atMs, String title, String body) {
+            return ReminderReceiver.schedule(MainActivity.this, id, atMs, title, body);
+        }
+        @JavascriptInterface public void cancelReminder(int id) {
+            ReminderReceiver.cancel(MainActivity.this, id);
+        }
+        @JavascriptInterface public boolean canExactAlarm() {
+            if (Build.VERSION.SDK_INT < 31) return true;
+            android.app.AlarmManager am = (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
+            return am != null && am.canScheduleExactAlarms();
+        }
+        @JavascriptInterface public void openExactAlarmSettings() {
+            try {
+                if (Build.VERSION.SDK_INT >= 31)
+                    startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                            Uri.parse("package:" + getPackageName())));
+            } catch (Exception ignored) {}
+        }
         @JavascriptInterface public void shareApk() { ApkShare.share(MainActivity.this); }
         @JavascriptInterface public void requestLocation() { runOnUiThread(() -> startLocation()); }
         @JavascriptInterface public void startWatch() { runOnUiThread(() -> startWatchNative()); }

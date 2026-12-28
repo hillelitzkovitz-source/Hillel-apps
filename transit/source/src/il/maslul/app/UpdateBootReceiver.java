@@ -7,6 +7,7 @@ public class UpdateBootReceiver extends BroadcastReceiver {
         if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())
                 || "android.intent.action.QUICKBOOT_POWERON".equals(intent.getAction())) {
             UpdateCheckJobService.scheduleOnceAfterBoot(ctx);
+            ReminderReceiver.rescheduleAll(ctx);
             
         }
     }

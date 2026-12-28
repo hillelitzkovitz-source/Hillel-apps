@@ -69,6 +69,16 @@ details.opt>summary{border-radius:16px;padding:11px 12px;margin:8px 0;line-heigh
 .psum{line-height:1.5}.reshead{font-size:12px;margin:10px 4px 2px}
 .chip{padding:5px 10px;font-size:13px}summary{padding:8px 4px}
 .legbtns button{min-width:88px}
+.dayrow{display:flex;gap:8px;align-items:stretch;margin:2px 0 8px}
+.daychip{flex:1;background:#ffffff10;border:1px solid #ffffff26;color:#eef7fb;box-shadow:none}
+.daychip.on{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#111827}
+.dayrow input,.dayrow select{margin:0;width:auto}
+.dayrow input{flex:1.1}.dayrow select{flex:1}
+.cmp{display:flex;gap:6px;margin:8px 0}
+.cmp div{flex:1;text-align:center;background:#ffffff0d;border:1px solid #ffffff1f;border-radius:12px;padding:8px 4px;font-size:12px;line-height:1.5}
+.cmp b{font-size:15px}
+.cmp .win{border-color:#4ade8088;background:#14532d44}
+.seg.car{background:linear-gradient(135deg,#7c2d12,#92400e);color:#ffedd5}
 </style></head><body>
 <header><h1>המסלול המהיר</h1><div class="sub">תכנון חכם · זמן אמת · בלי פרסומות</div><div id="gpsStatus" class="sub">📍 מזהה מיקום…</div></header>
 <main>
@@ -76,14 +86,14 @@ details.opt>summary{border-radius:16px;padding:11px 12px;margin:8px 0;line-heigh
  <div class="card">
   <label>מאיפה</label><div class="row"><input id="from" placeholder="כתובת, תחנה או מקום" autocomplete="off"><button class="sec shrink" onclick="useGPS('from')" title="המיקום שלי">📍</button></div><div class="sug" id="fromSug"></div>
   <label>לאן</label><div class="row"><input id="to" placeholder="כתובת, תחנה או מקום" autocomplete="off"><button class="sec shrink" onclick="useGPS('to')" title="המיקום שלי">📍</button><button class="sec shrink" onclick="swap()">⇅</button></div><div class="sug" id="toSug"></div>
+  <div class="dayrow"><button id="day0" class="daychip on" onclick="setDay(0)">היום</button><button id="day1" class="daychip" onclick="setDay(1)">מחר</button><input id="exactTime" type="time" style="direction:ltr" title="שעה (ריק = עכשיו)"><select id="timeMode"><option value="depart">לצאת ב־</option><option value="arrive">להגיע עד</option></select></div>
+  <div class="dayrow"><button id="carChip" class="daychip" onclick="toggleCar()">🚗 יש לי רכב — חנה וסע</button></div>
   <details><summary>⚙️ אפשרויות</summary><div class="row"><div><label>יציאה</label><select id="when"><option value="0">עכשיו</option><option value="15">בעוד 15 דק׳</option><option value="30">בעוד 30 דק׳</option><option value="60">בעוד שעה</option></select></div>
-  <div><label>או שעה מדויקת</label><input id="exactTime" type="time" style="direction:ltr"></div>
-  <div><label>מצב זמן</label><select id="timeMode"><option value="depart">לצאת בשעה</option><option value="arrive">להגיע עד</option></select></div>
   <div><label>החלפות עד</label><select id="maxLegs"><option value="1">ישיר בלבד</option><option value="2">החלפה אחת</option><option value="4" selected>עד 3 החלפות</option></select></div>
   <div><label>הליכה עד</label><select id="walk"><option value="600">600 מ׳</option><option value="1000" selected>1 ק״מ</option><option value="1500">1.5 ק״מ</option></select></div>
   <div><label>העדפה</label><select id="pref"><option value="fast">הכי מהיר</option><option value="direct">פחות החלפות</option><option value="walk">פחות הליכה</option></select></div></div></details>
   <button style="width:100%" id="planBtn" onclick="plan()">מצא את המסלול המהיר</button>
-  <div id="quick"></div>
+  <div id="quick"></div><div id="plannedOut"></div>
  </div>
  <div id="results"></div>
 </section>
@@ -99,8 +109,11 @@ details.opt>summary{border-radius:16px;padding:11px 12px;margin:8px 0;line-heigh
  <p><button class="sec" onclick="savePlace('home')">שמור מוצא כבית</button> <button class="sec" onclick="savePlace('work')">שמור יעד כעבודה</button></p>
  <p class="muted">לחיפוש כתובת מדויקת עם מספר בית הקלד אותה במסך התכנון ובחר מהרשימה, ואז שמור כבית או כעבודה.</p>
  <div id="savedPlaces" class="muted" style="margin-top:8px"></div>
+ <div class="row"><div><label>צריכת דלק (ק״מ לליטר)</label><input id="fuelCons" type="number" inputmode="decimal" style="direction:ltr" onchange="saveFuel()"></div>
+ <div><label>מחיר ליטר (₪)</label><input id="fuelPrice" type="number" inputmode="decimal" step="0.1" style="direction:ltr" onchange="saveFuel()"></div></div>
+ <div id="plannedMore"></div>
  <p><button onclick="shareApp()">שתף את האפליקציה</button> <button class="ghost" onclick="checkUpdate(true)">בדוק עדכון</button></p>
- <div class="muted" id="upd">גרסה 1.2.5</div></div>
+ <div class="muted" id="upd">גרסה 1.3.0</div></div>
  <div class="card"><div class="big" style="font-size:18px">🚗 עדכוני תנועה רשמיים</div><p class="muted">חסימות ועומסים בכבישים הבין־עירוניים — נתיבי ישראל. אין מקור פתוח לקריאה בתוך האפליקציה, לכן זה נפתח באתר הרשמי.</p><div class="row"><button class="sec" onclick="openOfficial('http://iroads.co.il')">אתר נתיבי ישראל</button><button class="ghost" onclick="openOfficial('tel:*2120')">מוקד ‎*2120</button></div></div>
  <div class="card"><b>מקורות</b><p class="muted">כתובות מדויקות: GovMap, המרכז למיפוי ישראל. לוחות ומיקומי אוטובוסים: משרד התחבורה, מקור פתוח. ליד כל אוטובוס כתוב לפני כמה דקות דווח. שעות היציאה מתוכננות.</p><div id="diag" class="muted"></div><p><button class="ghost" onclick="copyDiag()">העתק אבחון</button></p></div>
 </section>
@@ -119,13 +132,13 @@ details.opt>summary{border-radius:16px;padding:11px 12px;margin:8px 0;line-heigh
 <div class="modal" id="modal"><div class="box"><div class="big">יש עדכון זמין</div><p id="updText"></p><div id="updProgWrap" style="display:none;height:8px;border-radius:99px;background:rgba(120,120,120,.25);overflow:hidden;margin:10px 0"><div id="updProgBar" style="height:100%;width:0%;background:#0b8a7a;transition:width .2s"></div></div><div class="row"><button id="updDoBtn" onclick="doUpdate()">עדכן עכשיו</button><button class="ghost" id="updLaterBtn" onclick="laterUpdate()">אחר כך</button></div></div></div>
 <script src="planner.js"></script><script src="raptor.js"></script><script src="addr.js"></script>
 <script>
-const $=id=>document.getElementById(id), STRIDE='https://open-bus-stride-api.hasadna.org.il', VC=9;
+const $=id=>document.getElementById(id), STRIDE='https://open-bus-stride-api.hasadna.org.il', VC=11;
 let STOPS=[], places={from:null,to:null}, gps=null, gpsTarget=null, pending=null, lastItins=[];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
 function hasHeb(s){return /[\u0590-\u05FF]/.test(String(s||''))}
 function heName(s){let parts=String(s||'').split(',').map(x=>x.trim()).filter(x=>hasHeb(x));return parts.slice(0,3).join(', ')}
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function tab(t){['plan','near','line','more'].forEach(x=>{$('tab-'+x).hidden=x!==t;$('n-'+x).classList.toggle('on',x===t)});if(t==='more'){renderFav();renderSaved()}}
+function tab(t){['plan','near','line','more'].forEach(x=>{$('tab-'+x).hidden=x!==t;$('n-'+x).classList.toggle('on',x===t)});if(t==='more'){renderFav();renderSaved();renderPlanned()}}
 window.__handleBack=()=>{if($('walkModal').style.display==='block'){closeWalk();return true}if($('modal').style.display==='block'){$('modal').style.display='none';return true}if(!$('tab-plan').hidden)return false;tab('plan');return true};
 function hav(a,b,c,d){let R=6371000,p=Math.PI/180,x=(c-a)*p,y=(d-b)*p,h=Math.sin(x/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 function fmtT(d){return new Date(d).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jerusalem'})}
@@ -368,7 +381,7 @@ async function enrichRaptor(opts,A,B){
   o.leaveBySec=o.legs[0].depTime-paceMin(segs[0].dist)*60;
   let estEgress=walkMin(hav(o.legs[o.legs.length-1].alightStop.lat,o.legs[o.legs.length-1].alightStop.lon,B.lat,B.lon));
   o.arriveRealSec=o.arriveSec+(paceMin(segs[segs.length-1].dist)-estEgress)*60;
-  o.missed=o.leaveBySec<nowSecIL(0)-30&&o.legs[0].depTime<nowSecIL(0)+7200;
+  o.missed=planDay===0&&o.leaveBySec<nowSecIL(0)-30&&o.legs[0].depTime<nowSecIL(0)+7200;
  }));
  let pref=$('pref').value;
  opts.sort((a,b)=>((a.missed?1:0)-(b.missed?1:0))||(pref==='walk'?(a.realWalkM-b.realWalkM)||(a.arriveRealSec-b.arriveRealSec):pref==='direct'?(a.legs.length-b.legs.length)||(a.arriveRealSec-b.arriveRealSec):(a.arriveRealSec-b.arriveRealSec)));
@@ -376,24 +389,52 @@ async function enrichRaptor(opts,A,B){
 }
 
 // ---- local GTFS RAPTOR (stage 3 engine) + reliability + leave-now ----
-let GTFS=null, REL=null, gtfsLabel='';
-async function loadGtfs(){
- if(GTFS)return GTFS;
- let dow=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jerusalem'})).getDay();
- let file=dow===5?'gtfs/20270101.bin':dow===6?'gtfs/20270102.bin':'gtfs/20261229.bin';
- gtfsLabel=dow===5?'לוח יום שישי':dow===6?'לוח שבת':'לוח יום חול';
+let GTFS=null, REL=null, gtfsLabel='', gtfsCache={};
+function ilYMD(offsetDays){
+ let parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+ let y=+parts.find(x=>x.type==='year').value,m=+parts.find(x=>x.type==='month').value,d=+parts.find(x=>x.type==='day').value;
+ let t=new Date(Date.UTC(y,m-1,d)+(offsetDays||0)*86400000);
+ return {y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate(),dow:t.getUTCDay()};
+}
+function dayLabelIL(offsetDays){
+ let t=ilYMD(offsetDays);
+ let dowName=['יום ראשון','יום שני','יום שלישי','יום רביעי','יום חמישי','יום שישי','שבת'][t.dow];
+ let mon=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'][t.m-1];
+ return (offsetDays===0?'היום':offsetDays===1?'מחר':'')+' · '+dowName+' '+t.d+' ב'+mon;
+}
+// Epoch ms for a wall-clock second-of-day in Asia/Jerusalem, offsetDays from today.
+function ilEpochMs(offsetDays,secOfDay){
+ let t=ilYMD(offsetDays);
+ let guess=Date.UTC(t.y,t.m-1,t.d)+secOfDay*1000;
+ for(let i=0;i<2;i++){
+  let parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date(guess));
+  let g={};parts.forEach(x=>g[x.type]=+x.value);
+  let shown=Date.UTC(g.year,g.month-1,g.day,g.hour%24,g.minute,g.second);
+  guess+= (Date.UTC(t.y,t.m-1,t.d)+secOfDay*1000)-shown;
+ }
+ return guess;
+}
+async function loadGtfs(offsetDays){
+ let t=ilYMD(offsetDays||0);
+ let file=t.dow===5?'gtfs/20270101.bin':t.dow===6?'gtfs/20270102.bin':'gtfs/20261229.bin';
+ gtfsLabel=t.dow===5?'לוח יום שישי':t.dow===6?'לוח שבת':'לוח יום חול';
+ if(gtfsCache[file]){GTFS=gtfsCache[file];return GTFS}
  let buf=await (await fetch(file)).arrayBuffer();
- GTFS=Raptor.parseIndex(buf);
- try{REL=(await jget('reliability.json')).lines}catch(e){REL={}}
+ GTFS=Raptor.parseIndex(buf);gtfsCache[file]=GTFS;
+ if(!REL){try{REL=(await jget('reliability.json')).lines}catch(e){REL={}}}
  return GTFS;
 }
 function secFmt(sec){sec=((sec%86400)+86400)%86400;return String(Math.floor(sec/3600)).padStart(2,'0')+':'+String(Math.floor(sec%3600/60)).padStart(2,'0')}
 function nowSecIL(offsetMin){let d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jerusalem'}));
  return d.getHours()*3600+d.getMinutes()*60+d.getSeconds()+(offsetMin||0)*60}
+let planDay=0;
+function setDay(d){planDay=d;$('day0').classList.toggle('on',d===0);$('day1').classList.toggle('on',d===1);
+ if(d===1&&!$('exactTime').value)$('exactTime').value='08:00';
+ if(d===0&&$('exactTime').value==='08:00')$('exactTime').value='';}
 async function planRaptor(A,B){
- let idx=await loadGtfs();
- let dep=nowSecIL(+$('when').value);
- let et=$('exactTime').value; if(et){let[h,m]=et.split(':').map(Number);dep=h*3600+m*60; if(dep<nowSecIL(0)-3600)dep+=86400}
+ let idx=await loadGtfs(planDay);
+ let dep=planDay===0?nowSecIL(+$('when').value):8*3600;
+ let et=$('exactTime').value; if(et){let[h,m]=et.split(':').map(Number);dep=h*3600+m*60}
  let opts=Raptor.plan(idx,A,B,dep,{maxLegs:+$('maxLegs').value,accessM:+$('walk').value});
  if(et&&$('timeMode').value==='arrive'){let target=dep,best=null;
   for(let back=180;back>=0;back-=15){let o=Raptor.plan(idx,A,B,target-back*60,{maxLegs:+$('maxLegs').value,accessM:+$('walk').value});
@@ -403,7 +444,7 @@ async function planRaptor(A,B){
  if($('pref').value==='direct')opts.sort((a,b)=>(a.legs.length-b.legs.length)||(a.arriveSec-b.arriveSec));
  else if($('pref').value==='walk')opts.sort((a,b)=>((a.walkAccessM||0)+(a.walkEgressM||0))-((b.walkAccessM||0)+(b.walkEgressM||0))||a.arriveSec-b.arriveSec);
  else opts.sort((a,b)=>(a.adjustedArriveSec||a.arriveSec)-(b.adjustedArriveSec||b.arriveSec));
- return {opts,dep};
+ return {opts,dep,day:planDay};
 }
 function timelineHtml(o){
  let segs=o.walkSegs||[];
@@ -467,11 +508,11 @@ function raptorHtml(o,i,dep,A,B){
  let ln=first?Raptor.leaveNow({nowSec:nowSecIL(0),depSec:first.depTime,walkMin:segs[0]?paceMin(segs[0].dist):1,reliabilityScore:rel?rel.score:null}):null;
  let totalMin=Math.round(((o.arriveRealSec||o.arriveSec)-dep)/60);
  let body=`
- ${ln&&i===0?'<div class="leave'+(o.missed?' missed':'')+'">'+esc(ln.text)+' · לצאת עד <span class="time">'+secFmt(o.leaveBySec)+'</span></div>':''}
+ ${i===0?'<div class="leave'+(o.missed?' missed':'')+'">'+(planDay===0&&ln?esc(ln.text)+' · ':'')+'לצאת מהבית עד <span class="time">'+secFmt(o.leaveBySec)+'</span>'+(planDay===1?' מחר':'')+'</div>':''}
  ${timelineHtml(o)}
  ${journeyHtml(o,A,B)}
  ${i===0?'<canvas class="map" id="map" style="height:240px"></canvas>':''}
- <div class="row"><button class="ghost" onclick="shareRaptor(${i})">שתף</button><button class="ghost" onclick="saveRoute()">⭐ שמור</button><button class="ghost" onclick="getOffAlert(${i})">🔔 התראת ירידה</button></div>`;
+ <div class="row">${i===0?'<button onclick="remindLeave()">🔔 הזכר לי לצאת</button>':''}<button class="ghost" onclick="shareRaptor(${i})">שתף</button><button class="ghost" onclick="saveRoute()">⭐ שמור</button><button class="ghost" onclick="getOffAlert(${i})">🔔 התראת ירידה</button></div>`;
  if(i===0){
   return `<div class="itin hero"><span class="badge">⭐ המומלץ</span>
   <div class="row"><div class="big"><span class="time">${first?secFmt(first.depTime):''}</span> ← <span class="time">${secFmt(o.arriveRealSec||o.arriveSec)}</span></div><div class="shrink"><span class="badge">${totalMin} דק׳</span> ${o.legs.length>1?'<span class="badge warn">'+o.legs.length+' קווים</span>':'<span class="badge">ישיר</span>'}</div></div>
@@ -497,6 +538,148 @@ async function liveByName(line,lat,lon,btn){
  }catch(e){slot.innerHTML='<div class="card">לא ניתן לטעון מיקום חי כרגע.</div>'}
 }
 
+
+// ---- car mode: park & ride (חנה וסע) + fuel/time comparison ----
+let carMode=!!store.get('carMode',false), lastPark=null, lastPlanCtx=null;
+function fuelCfg(){return{cons:+(store.get('fuelCons',12))||12,price:+(store.get('fuelPrice',7.2))||7.2}}
+function saveFuel(){store.set('fuelCons',+$('fuelCons').value||12);store.set('fuelPrice',+$('fuelPrice').value||7.2)}
+function fuelCost(km){let f=fuelCfg();return km/f.cons*f.price}
+function toggleCar(){carMode=!carMode;store.set('carMode',carMode);renderCarChip();
+ if(carMode)alert('מצב רכב פעיל: בכל תכנון נשווה גם חנה וסע — נוסעים ברכב לתחנה עם חניה, ומשם באוטובוס/רכבת.')}
+function renderCarChip(){$('carChip').classList.toggle('on',carMode);
+ $('carChip').textContent=carMode?'🚗 חנה וסע פעיל ✓':'🚗 יש לי רכב — חנה וסע'}
+async function driveRoute(a,b){
+ let d=await jget('https://router.project-osrm.org/route/v1/driving/'+a.lon+','+a.lat+';'+b.lon+','+b.lat+'?overview=false',6000);
+ let r=d.routes&&d.routes[0]; if(!r)throw new Error('no drive route');
+ return {km:r.distance/1000,min:r.duration/60};
+}
+async function parkingNear(p){
+ try{
+  let d=await overpass('[out:json][timeout:12];(node["amenity"="parking"](around:500,'+p.lat+','+p.lon+');way["amenity"="parking"](around:500,'+p.lat+','+p.lon+'););out center 5;');
+  return (d.elements||[]).length>0;
+ }catch(e){return null}
+}
+async function parkRide(A,B,dep,day,transitBest){
+ let distAB=hav(A.lat,A.lon,B.lat,B.lon);
+ if(distAB<4000)return null; // too short to be worth driving to a station
+ let idx=await loadGtfs(day);
+ let cand=STOPS.filter(st=>/רכבת|מרכזית|מסוף|חנה וסע/.test(st.name)).map(st=>{
+   let dA=hav(A.lat,A.lon,st.lat,st.lon),dB=hav(st.lat,st.lon,B.lat,B.lon);
+   return {...st,dA,dB,progress:distAB-dB};
+  }).filter(st=>st.dA>1200&&st.dA<distAB*0.78&&st.progress>distAB*0.18&&st.dB>distAB*0.22&&st.dB<distAB*0.9)
+  .sort((a,b)=>((a.dA/700+a.dB/450)-(/רכבת|מרכזית/.test(a.name)?3:0))-((b.dA/700+b.dB/450)-(/רכבת|מרכזית/.test(b.name)?3:0)));
+ let picked=[];
+ for(let st of cand){if(picked.length>=5)break;
+  if(picked.some(x=>hav(x.lat,x.lon,st.lat,st.lon)<900))continue;picked.push(st)}
+ if(!picked.length)return null;
+ let driveAll=null;try{driveAll=await driveRoute(A,B)}catch(e){}
+ let results=await Promise.all(picked.map(async st=>{
+  try{
+   let drv=await driveRoute(A,st);
+   let readySec=dep+Math.round(drv.min)*60+5*60; // +5 min park & walk to platform
+   let opts=Raptor.plan(idx,{lat:st.lat,lon:st.lon,name:st.name},B,readySec,{maxLegs:+$('maxLegs').value,accessM:1000});
+   opts=opts.filter(o=>o.legs.length);
+   if(!opts.length)return null;
+   opts.forEach(o=>Raptor.annotateReliability(o,REL));
+   opts.sort((a,b)=>(a.adjustedArriveSec||a.arriveSec)-(b.adjustedArriveSec||b.arriveSec));
+   let o=opts[0];
+   let last=o.legs[o.legs.length-1];
+   let egress=await realWalk({lat:last.alightStop.lat,lon:last.alightStop.lon},B);
+   let arriveSec=o.arriveSec+(paceMin(egress.dist)-walkMin(hav(last.alightStop.lat,last.alightStop.lon,B.lat,B.lon)))*60;
+   return {st,drv,opt:o,arriveSec,egress,fuel:fuelCost(drv.km)};
+  }catch(e){return null}
+ }));
+ results=results.filter(Boolean).sort((a,b)=>a.arriveSec-b.arriveSec);
+ if(!results.length)return null;
+ let best=results[0];
+ best.parking=await parkingNear(best.st);
+ best.driveAll=driveAll;
+ best.transitArrive=transitBest?(transitBest.arriveRealSec||transitBest.arriveSec):null;
+ best.dep=dep;best.day=day;
+ return best;
+}
+function parkHtml(pr,A,B){
+ let totalMin=Math.round((pr.arriveSec-pr.dep)/60);
+ let transitMin=pr.transitArrive?Math.round((pr.transitArrive-pr.dep)/60):null;
+ let driveMin=pr.driveAll?Math.round(pr.driveAll.min):null;
+ let driveFuel=pr.driveAll?fuelCost(pr.driveAll.km):null;
+ let saveTime=transitMin!=null?transitMin-totalMin:null;
+ let saveFuel=driveFuel!=null?driveFuel-pr.fuel:null;
+ let verdict=[];
+ if(saveTime!=null&&saveTime>0)verdict.push('חוסך '+saveTime+' דק׳ מול תחבורה בלבד');
+ if(saveFuel!=null&&saveFuel>0.5)verdict.push('חוסך ₪'+Math.round(saveFuel)+' דלק מול רכב כל הדרך');
+ if(!verdict.length)verdict.push('לא חוסך זמן כאן — תחבורה בלבד עדיפה');
+ let o=pr.opt,first=o.legs[0];
+ let parkNote=pr.parking===true?'🅿️ יש חניה ליד התחנה (מפה פתוחה)':pr.parking===false?'🅿️ לא סומנה חניה במפה — בדוק באזור':'🅿️ חניה באזור התחנה';
+ return `<div class="itin hero"><span class="badge">🚗+🚌 חנה וסע</span>
+ <div class="row"><div class="big"><span class="time">${secFmt(pr.dep)}</span> ← <span class="time">${secFmt(pr.arriveSec)}</span></div><div class="shrink"><span class="badge">${totalMin} דק׳</span></div></div>
+ <div class="cmp">
+  <div${transitMin!=null&&transitMin<=totalMin?' class="win"':''}>🚌 תחבורה בלבד<br><b>${transitMin!=null?transitMin+' דק׳':'—'}</b></div>
+  <div${saveTime!=null&&saveTime>0?' class="win"':''}>🚗+🚌 חנה וסע<br><b>${totalMin} דק׳</b><br>דלק ₪${pr.fuel.toFixed(0)}</div>
+  <div>🚗 רכב כל הדרך<br><b>${driveMin!=null?driveMin+' דק׳':'—'}</b>${driveFuel!=null?'<br>דלק ₪'+driveFuel.toFixed(0):''}<br><small>בלי פקקים</small></div>
+ </div>
+ <div class="leave">✅ ${esc(verdict.join(' · '))}</div>
+ ${jstep('🚗','walk','נוסעים ברכב לתחנת '+esc(pr.st.name)+(pr.st.city?' · '+esc(pr.st.city):''),
+   pr.drv.km.toFixed(1)+' ק״מ · כ-'+Math.round(pr.drv.min)+' דק׳ נסיעה (בלי פקקים) · דלק כ-₪'+pr.fuel.toFixed(0)+'<br>'+parkNote+' · חונים והולכים לרציף (חושבו 5 דק׳)',
+   '<div class="legbtns"><button class="sec" onclick="waze('+pr.st.lat+','+pr.st.lon+')">🧭 ווייז לחניה</button></div>')}
+ ${o.legs.map(l=>jstep('🚌','','עולים על קו <span class="line">'+esc(l.line)+'</span> בשעה <span class="time">'+secFmt(l.depTime)+'</span>',
+   'מתחנת '+esc(l.boardStop.name)+'<br>יורדים בתחנת <b>'+esc(l.alightStop.name)+'</b> בשעה <span class="time">'+secFmt(l.arrTime)+'</span> · '+l.stopsCount+' תחנות')).join('')}
+ ${jstep('🏁','end','הולכים עד היעד','🚶 '+fmtDist(pr.egress.dist)+' · כ-'+paceMin(pr.egress.dist)+' דק׳ עד <b>'+esc(B.name||'היעד')+'</b> · הגעה כ-<span class="time">'+secFmt(pr.arriveSec)+'</span>')}
+ <div class="row"><button onclick="remindPark()">🔔 הזכר לי לצאת</button><button class="ghost" onclick="sharePark()">שתף</button></div>
+ <div class="muted">זמני נסיעה ברכב בלי פקקים; דלק לפי '+fuelCfg().cons+' ק״מ/ליטר ו-₪'+fuelCfg().price+'/ליטר (אפשר לשנות ב״עוד״).</div></div>`;
+}
+function sharePark(){if(!lastPark)return;
+ let t='חנה וסע: רכב לתחנת '+lastPark.st.name+', קו '+lastPark.opt.legs[0].line+' '+secFmt(lastPark.opt.legs[0].depTime)+' · הגעה '+secFmt(lastPark.arriveSec);
+ if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText(t);else navigator.share&&navigator.share({text:t})}
+
+// ---- departure reminder + planned trips ----
+function plannedTrips(){return store.get('plannedTrips',[]).filter(t=>t.remindAt>Date.now()-3600000)}
+function renderPlanned(){
+ let list=plannedTrips();store.set('plannedTrips',list);
+ let html=list.length?'<div class="reshead">⏰ נסיעות מתוכננות</div>'+list.map(t=>
+  `<div class="dep"><div style="flex:1"><b>${esc(t.title)}</b><br><span class="muted">${esc(t.whenLabel)} · תזכורת ב-<span class="time">${fmtT(t.remindAt)}</span></span></div><button class="ghost shrink" onclick="cancelPlanned(${t.id})">בטל</button></div>`).join(''):'';
+ $('plannedOut').innerHTML=html;
+ let pm=$('plannedMore');if(pm)pm.innerHTML=html;
+}
+function cancelPlanned(id){
+ if(window.AndroidBridge&&AndroidBridge.cancelReminder)AndroidBridge.cancelReminder(id);
+ store.set('plannedTrips',plannedTrips().filter(t=>t.id!==id));renderPlanned();
+}
+function setReminder(leaveEpochMs,title,body,whenLabel){
+ let remindAt=leaveEpochMs-5*60000;
+ if(remindAt<Date.now()+30000)return alert('שעת היציאה כבר עברה או קרובה מדי לתזכורת.');
+ let id=Math.floor(remindAt/1000)%100000000;
+ let res='web';
+ if(window.AndroidBridge&&AndroidBridge.scheduleReminder){
+  if(AndroidBridge.requestNotifyPermission)try{AndroidBridge.requestNotifyPermission()}catch(e){}
+  res=AndroidBridge.scheduleReminder(id,remindAt,title,body);
+ }
+ let list=plannedTrips().filter(t=>t.id!==id);
+ list.push({id,remindAt,leaveAt:leaveEpochMs,title,whenLabel});
+ list.sort((a,b)=>a.remindAt-b.remindAt);store.set('plannedTrips',list);renderPlanned();
+ if(res==='exact')alert('⏰ תזכורת נקבעה: '+whenLabel+' ב-'+fmtT(remindAt)+' (5 דק׳ לפני היציאה).');
+ else if(res==='inexact'){
+  alert('⏰ תזכורת נקבעה ל-'+fmtT(remindAt)+', אבל בלי הרשאת שעון מדויק היא עלולה לאחר בכמה דקות. מומלץ לאשר ״התראות ושעונים״ במסך שייפתח.');
+  if(window.AndroidBridge&&AndroidBridge.openExactAlarmSettings)AndroidBridge.openExactAlarmSettings();
+ }else if(res==='web')alert('התזכורת נשמרה ברשימה. התראה אמיתית עובדת באפליקציה המותקנת.');
+ else alert('קביעת התזכורת נכשלה: '+res);
+}
+function remindLeave(){
+ let o=lastRaptor[0],ctx=lastPlanCtx;if(!o||!ctx)return;
+ let leaveMs=ilEpochMs(ctx.day,o.leaveBySec);
+ let first=o.legs[0];
+ setReminder(leaveMs,'⏰ צא עכשיו — קו '+first.line,
+  'לצאת עד '+secFmt(o.leaveBySec)+' לתחנת '+first.boardStop.name+' · קו '+first.line+' יוצא '+secFmt(first.depTime)+' · הגעה '+secFmt(o.arriveRealSec||o.arriveSec),
+  ctx.day===1?'מחר':'היום');
+}
+function remindPark(){
+ if(!lastPark)return;
+ let leaveMs=ilEpochMs(lastPark.day,lastPark.dep);
+ setReminder(leaveMs,'⏰ צא עכשיו — חנה וסע',
+  'לצאת ברכב עד '+secFmt(lastPark.dep)+' לתחנת '+lastPark.st.name+' · קו '+lastPark.opt.legs[0].line+' יוצא '+secFmt(lastPark.opt.legs[0].depTime),
+  lastPark.day===1?'מחר':'היום');
+}
+
 function scrollResults(){requestAnimationFrame(()=>$('results').scrollIntoView({behavior:'smooth',block:'start'}))}
 async function plan(){
  $('planBtn').disabled=true;$('results').innerHTML='<div class="card">מחשב מסלולים מהלוח האמיתי…</div>';
@@ -507,9 +690,15 @@ async function plan(){
    if(rr.opts.length&&rr.opts[0].legs.length){
     rr.opts=rr.opts.slice(0,4);
     await enrichRaptor(rr.opts,A,B);
-    lastRaptor=rr.opts;
-    $('results').innerHTML='<div class="reshead">'+rr.opts.length+' מסלולים · מרחקי הליכה אמיתיים ברחובות · שעות מתוכננות</div>'+rr.opts.map((o,i)=>raptorHtml(o,i,rr.dep,A,B)).join('');
+    lastRaptor=rr.opts;lastPlanCtx={day:rr.day,dep:rr.dep};
+    $('results').innerHTML='<div class="reshead">'+dayLabelIL(rr.day)+' · '+rr.opts.length+' מסלולים · מרחקי הליכה אמיתיים · שעות מתוכננות</div><div id="parkSlot"></div>'+rr.opts.map((o,i)=>raptorHtml(o,i,rr.dep,A,B)).join('');
     drawRaptorMap(rr.opts[0],A,B);scrollResults();
+    if(carMode){$('parkSlot').innerHTML='<div class="card muted">🚗 מחשב חנה וסע…</div>';
+     parkRide(A,B,rr.dep,rr.day,rr.opts[0]).then(pr=>{
+       lastPark=pr;
+       $('parkSlot').innerHTML=pr?parkHtml(pr,A,B):'<div class="card muted">🚗 חנה וסע: לא נמצאה תחנה מתאימה במסלול הזה.</div>';
+     }).catch(()=>{$('parkSlot').innerHTML='<div class="card muted">🚗 חנה וסע לא חושב כרגע.</div>'});
+    }
     let rec=store.get('recent',[]);rec.unshift({from:A,to:B});store.set('recent',rec.slice(0,5));renderQuick();
     return;
    }
@@ -714,12 +903,12 @@ function drawMap(it){
   pts.forEach((p,i)=>{let x=px(p[1])-(cx-W/2),y=py(p[0])-(cy-H/2);ctx.fillStyle=i===0?'#16a34a':(i===pts.length-1?'#dc2626':'#f59e0b');ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke()});
  }
 }
-function copyDiag(){let t='המסלול המהיר 1.2.5 · '+($('diag').textContent||'')+' · '+($('gpsStatus').textContent||'');if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText(t);else navigator.clipboard&&navigator.clipboard.writeText(t)}
+function copyDiag(){let t='המסלול המהיר 1.3.0 · '+($('diag').textContent||'')+' · '+($('gpsStatus').textContent||'');if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText(t);else navigator.clipboard&&navigator.clipboard.writeText(t)}
 function openOfficial(u){if(window.AndroidBridge&&AndroidBridge.openUrl)AndroidBridge.openUrl(u);else location.href=u}
 function shareApp(){if(window.AndroidBridge&&AndroidBridge.shareApk)AndroidBridge.shareApk();else if(window.AndroidBridge)AndroidBridge.shareText('המסלול המהיר\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/version.json')}
 async function sha256(buf){let h=await crypto.subtle.digest('SHA-256',buf);return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function checkUpdate(manual){try{let v=await jget('https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/version.json?t='+Date.now());
- $('upd').textContent='גרסה 1.2.5 · בדיקת עדכון אחרונה: '+new Date().toLocaleTimeString('he-IL');
+ $('upd').textContent='גרסה 1.3.0 · בדיקת עדכון אחרונה: '+new Date().toLocaleTimeString('he-IL');
  if(v.versionCode>VC){let sil=store.get('updSilence',{});if(manual||!(sil.vc===v.versionCode&&Date.now()-sil.at<86400000)){pending=v;updResetUi();$('updText').textContent=v.changelog||('גרסה '+v.versionName);$('modal').style.display='block'}}
  else if(manual)alert('האפליקציה מעודכנת')}catch(e){if(manual)alert('לא ניתן לבדוק עדכון כרגע')}}
 function laterUpdate(){if(updBusy)return;if(pending)store.set('updSilence',{vc:pending.versionCode,at:Date.now()});$('modal').style.display='none'}
@@ -992,6 +1181,8 @@ async function stationPhotos(lat,lon,name){
 }
 
 loadStops().then(()=>{if(!new URLSearchParams(location.search).get('demo'))useGPS(null)});renderQuick();checkUpdate(false);
+renderCarChip();renderPlanned();
+(function(){let f=fuelCfg();$('fuelCons').value=f.cons;$('fuelPrice').value=f.price})();
 if(new URLSearchParams(location.search).get('demo')){
  pick('from',{name:'גבעת שמואל',lat:32.0700,lon:34.8509});
  pick('to',{name:'עזריאלי תל אביב',lat:32.0744,lon:34.7920});
