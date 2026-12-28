@@ -29,6 +29,22 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     private WebView web;
     private static final String ORIGIN = "https://app.shnayimmikra.local";
+    // Every origin an older build may have used for localStorage. The old
+    // progress lives under exactly one of them; sweeping all of them (merge
+    // only) is what makes the import work regardless of which build a user
+    // is upgrading from. Order: known-good first.
+    private static final String[] LEGACY_URLS = {
+        "https://app.local/legacy.html",
+        "http://app.local/legacy.html",
+        "https://localhost/legacy.html",
+        "http://localhost/legacy.html",
+        "https://appassets.androidplatform.net/assets/legacy.html",
+        "file:///android_asset/legacy.html"
+    };
+    private final java.util.List<String> legacyParts = new java.util.ArrayList<>();
+    private int legacyStep = 0;
+    private final Handler legacyHandler = new Handler(Looper.getMainLooper());
+    private Runnable legacyTimeout;
     private String legacyJson = "";
     private String pendingSaveText = null;
 
@@ -108,8 +124,12 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public String legacyData() { return legacyJson; }
         @JavascriptInterface public void saveLegacy(String json) {
-            legacyJson = json == null ? "" : json;
-            runOnUiThread(() -> web.loadUrl(ORIGIN + "/index.html"));
+            runOnUiThread(() -> {
+                if (legacyTimeout != null) legacyHandler.removeCallbacks(legacyTimeout);
+                if (json != null && !json.isEmpty()) legacyParts.add(json);
+                legacyStep++;
+                loadNextLegacy();
+            });
         }
         @JavascriptInterface public boolean notificationsEnabled() {
             android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
@@ -244,6 +264,21 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void loadNextLegacy() {
+        if (legacyStep >= LEGACY_URLS.length) {
+            legacyJson = "[" + String.join(",", legacyParts) + "]";
+            web.loadUrl(ORIGIN + "/index.html");
+            return;
+        }
+        // If an origin never answers (e.g. file:// blocked), move on.
+        final int step = legacyStep;
+        legacyTimeout = () -> {
+            if (legacyStep == step) { legacyStep++; loadNextLegacy(); }
+        };
+        legacyHandler.postDelayed(legacyTimeout, 1500);
+        web.loadUrl(LEGACY_URLS[legacyStep]);
+    }
+
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         UpdateCheckJobService.schedule(this);
@@ -259,8 +294,12 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest req) {
                 Uri uri = req.getUrl();
-                if (!"app.shnayimmikra.local".equals(uri.getHost()) && !"app.local".equals(uri.getHost())) return null;
+                String host = uri.getHost();
+                if (!"app.shnayimmikra.local".equals(host) && !"app.local".equals(host)
+                        && !"localhost".equals(host)
+                        && !"appassets.androidplatform.net".equals(host)) return null;
                 String path = uri.getPath(); if (path == null || path.equals("/")) path = "/index.html";
+                if (path.startsWith("/assets/")) path = path.substring(7);
                 String asset = path.substring(1);
                 try {
                     InputStream in = getAssets().open(asset);
@@ -277,13 +316,16 @@ public class MainActivity extends Activity {
             }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
                 String url = req.getUrl().toString();
-                if (url.startsWith(ORIGIN) || url.startsWith("https://app.local")) return false;
+                if (url.startsWith(ORIGIN) || url.contains("app.local/legacy")
+                        || url.contains("localhost/legacy")
+                        || url.contains("appassets.androidplatform.net/assets/legacy")) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
                 return true;
             }
         });
+        s.setAllowFileAccess(true);
         setContentView(web);
-        web.loadUrl("https://app.local/legacy.html");
+        loadNextLegacy();
     }
 
     @Override protected void onResume() {

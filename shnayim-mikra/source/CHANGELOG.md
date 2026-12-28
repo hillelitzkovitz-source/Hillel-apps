@@ -1,5 +1,8 @@
 # שניים מקרא — CHANGELOG
 
+## 2.8.6 (versionCode 18) — il.shnayimmikra.app
+- שחזור התקדמות מהגרסה הקודמת מכל כתובות האחסון הישנות, כפתור שחזור בהגדרות.
+
 ## 2.8.5 (versionCode 17) — il.shnayimmikra.app
 - שיפור ממשק ותיקוני יציבות.
 

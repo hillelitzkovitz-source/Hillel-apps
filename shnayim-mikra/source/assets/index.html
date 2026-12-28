@@ -285,10 +285,12 @@ input[type=time]{width:auto;padding:9px 11px}
       <h2>גיבוי</h2>
       <button class="btn" id="exportBtn" style="width:100%">ייצוא</button>
       <button class="btn sec" id="importBtn" style="width:100%;margin-top:8px">ייבוא</button>
+      <button class="btn sec" id="restoreBtn" style="width:100%;margin-top:8px">שחזור התקדמות מהגרסה הקודמת</button>
+      <div class="row"><small id="restoreInfo"></small></div>
     </div>
     <div class="card">
       <h2>אודות</h2>
-      <div class="row"><span>גרסה</span><b>2.8.0</b></div>
+      <div class="row"><span>גרסה</span><b id="verName">2.8.6</b></div>
       <div class="row"><span id="upd">עדכון</span><button class="btn sec" id="updBtn">בדיקה</button></div>
       <button class="btn" id="shareApkBtn" style="width:100%">שתף את האפליקציה</button>
       <div class="row"><small>מקרא על פי המסורה · אונקלוס · גופני סת״ם: פרויקט קולמוס</small></div>
@@ -1022,9 +1024,68 @@ function importOld(d,silent){
   return {aliyot:al,verses:n,changed};
 }
 
+
+// ---- legacy sweep: every old origin + every old key name ----
+// Older builds stored progress under different origins and possibly
+// different key names; merge anything recognizable, never overwrite.
+function looksLikeOldTracker(o){
+  if(!o||typeof o!=="object"||Array.isArray(o))return false;
+  const ks=Object.keys(o);
+  return ks.length>0&&ks.some(k=>/^[0-4]\.\d{1,2}$/.test(k)&&
+    (Array.isArray(o[k])||typeof o[k]==="string"));
+}
+function mergeProgObject(p){
+  let changed=0;
+  for(const k in p){const o=prog[k]||[0,0,0,0],n=p[k]||[];
+    const m=[o[0]||n[0]||0,o[1]||n[1]||0,o[2]||n[2]||0,o[3]||n[3]||0];
+    if(m.some((x,i)=>x&&!o[i]))changed++;
+    prog[k]=m;}
+  if(changed)saveProg();
+  return changed;
+}
+function importAnyLegacy(d){
+  // d: one origin dump {origin,all,S,M} or a plain object
+  let changed=0,found=0;
+  if(!d||typeof d!=="object")return{changed,found};
+  if(d.S||d.M){const r=importOld(d,true);changed+=r.changed;if(r.aliyot)found+=r.aliyot;}
+  const all=d.all||{};
+  for(const k of Object.keys(all)){
+    if(k==="smt1"||k==="smt-m"||k.startsWith("sm2-"))continue;
+    let v; try{v=JSON.parse(all[k])}catch(e){continue}
+    if(looksLikeOldTracker(v)){const r=importOld({S:v},true);changed+=r.changed;found+=r.aliyot;}
+    else if(v&&typeof v==="object"&&v.prog){changed+=mergeProgObject(v.prog);found++;}
+    else if(k.toLowerCase().includes("prog")&&v&&typeof v==="object"){
+      const c=mergeProgObject(v);changed+=c;if(c)found++;}
+  }
+  return{changed,found};
+}
+function runLegacyRestore(manual){
+  let changed=0,found=0,origins=0;
+  try{
+    const raw=window.AndroidBridge&&AndroidBridge.legacyData?AndroidBridge.legacyData():"";
+    if(raw){const d=JSON.parse(raw);
+      const list=Array.isArray(d)?d:[d];
+      origins=list.length;
+      for(const item of list){const r=importAnyLegacy(item);changed+=r.changed;found+=r.found;}}
+  }catch(e){}
+  try{ // current origin may itself hold old keys
+    const all={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);all[k]=localStorage.getItem(k)}
+    let S=null,M=null;try{S=JSON.parse(all["smt1"]||"null")}catch(e){}
+    try{M=JSON.parse(all["smt-m"]||"null")}catch(e){}
+    const r=importAnyLegacy({all,S,M});changed+=r.changed;found+=r.found;
+  }catch(e){}
+  const info=$("restoreInfo");
+  if(info)info.textContent=found?
+    "נמצאה התקדמות מהגרסה הקודמת ושולבה ✓":
+    "לא נמצאה התקדמות ישנה במכשיר. אם האפליקציה הוסרה בעבר, הנתונים נמחקו עם ההסרה — אפשר לייבא קובץ גיבוי.";
+  if(manual)toast(found?"ההתקדמות שוחזרה ✓":"לא נמצאה התקדמות ישנה במכשיר");
+  return{changed,found,origins};
+}
+$("restoreBtn").onclick=()=>{runLegacyRestore(true);renderParList();renderCont();renderWeek();if(curPar)renderReader()};
+
 // ---- updates (own version.json only, SHA-256 verified) ----
 // Installed versionCode comes from Android itself; the constant is only a fallback.
-const VC=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||17;
+const VC=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||18;
 let pending=null, autoChecked=false;
 async function sha256(buf){const h=await crypto.subtle.digest("SHA-256",buf);
   return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}
@@ -1078,17 +1139,12 @@ window.__onAppResume=function(){$("todayLine").textContent=todayLine();renderWee
 (async function(){
   applySettings(); $("todayLine").textContent=todayLine();
   await loadData();
-  // Auto-recover old progress: native bridge read it from the old origin
-  // (app.local) before loading this page; merge only, never overwrite.
+  // Auto-recover old progress from every old origin/key, merge only.
+  // Runs on EVERY launch: a one-time flag previously let a failed or empty
+  // first attempt permanently skip the old data (brother-in-law case).
   try{
-    // Run on EVERY launch (merge-only): a one-time flag previously let a failed
-    // or empty first attempt permanently skip the old data (brother-in-law case).
-    let recovered=0;
-    const legacy=window.AndroidBridge&&AndroidBridge.legacyData?AndroidBridge.legacyData():"";
-    if(legacy){const d=JSON.parse(legacy); if(d.S||d.M)recovered+=importOld(d,true).changed;}
-    const oldS=localStorage.getItem("smt1");
-    if(oldS)recovered+=importOld({S:JSON.parse(oldS)},true).changed;
-    if(recovered)setTimeout(()=>toast("ההתקדמות מהגרסה הקודמת שוחזרה ✓"),600);
+    const r=runLegacyRestore(false);
+    if(r.changed)setTimeout(()=>toast("ההתקדמות מהגרסה הקודמת שוחזרה ✓"),600);
   }catch(e){}
   renderParList(); renderWeek(); renderCont();
   try{
