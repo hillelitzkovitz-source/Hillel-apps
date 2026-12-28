@@ -970,29 +970,61 @@ window.__filePicked=function(text){
   }catch(e){toast("קובץ גיבוי לא תקין")}
 };
 function importOld(d,silent){
-  // Old tracker: smt1 {"bookIdx.parIdx":[bits per aliyah]} bit1=mikra1 bit2=mikra2 bit4=targum bit8=rashi
-  const smt=d.S||d.smt1||{}; let n=0,al=0;
+  // Old tracker: smt1 {"bookIdx.parIdx":[bits per aliyah]} bit1=mikra1 bit2=mikra2 bit4=targum bit8=rashi.
+  // Merge-only and idempotent: safe to run on every launch, never erases new progress.
+  const smt=d.S||d.smt1||{}; let n=0,al=0,changed=0;
   const order=[12,11,10,10,11]; // parshiyot per book in old app
   for(const k of Object.keys(smt)){
     const [b,p]=k.split(".").map(Number);
+    if(!(b>=0&&b<5&&p>=0))continue;
     let num=p+1; for(let i=0;i<b;i++)num+=order[i];
     const par=PARSHIYOT.find(x=>x.num===num); if(!par)continue;
-    (smt[k]||[]).forEach((bits,a)=>{
-      if(a>6||!bits)return;
-      const range=par.aliyot[String(a+1)]; if(!range)return;
+    let arr=smt[k]||[];
+    if(typeof arr==="string")arr=[...arr].map(ch=>parseInt(ch,16)||0);
+    if(!Array.isArray(arr))continue;
+    arr.forEach((rawBits,a)=>{
+      const bits=Number(rawBits)||0;
+      if(a>7||!bits)return; // 0-6 aliyot, 7 = maftir; haftara has no verse progress here
+      const range=par.aliyot[a===7?"M":String(a+1)]; if(!range)return;
       al++;
       for(const v of versesOf(range)){
-        const old=prog[v.key]||[0,0,0];
-        prog[v.key]=[old[0]||(bits&1?1:0),old[1]||(bits&2?1:0),old[2]||(bits&4?1:0)]; n++;
+        const old=prog[v.key]||[0,0,0,0];
+        const merged=[old[0]||(bits&1?1:0),old[1]||(bits&2?1:0),old[2]||(bits&4?1:0),old[3]||(bits&8?1:0)];
+        if(merged.some((x,i)=>x&&!old[i]))changed++;
+        prog[v.key]=merged; n++;
       }
     });
   }
-  saveProg(); if(!silent)toast(al?"יובאה התקדמות מהישנה: "+heNum(al)+" עליות ✓":"לא נמצאה התקדמות בקובץ");
+  // Old meta (smt-m): settings + pinned parsha, applied once so newer choices win later.
+  const M=d.M||d["smt-m"];
+  if(M&&!localStorage.getItem("sm2-legacy-meta-v285")){
+    try{
+      if(M.s){
+        if(M.s.il!=null)set.diaspora=M.s.il?"on":"off";
+        if(M.s.rashi!=null)set.showRashi=!!M.s.rashi;
+        saveSet();
+      }
+      if(M.pin&&!lastPos){
+        const [b,p,a]=String(M.pin).split(".").map(Number);
+        if(b>=0&&b<5&&p>=0){
+          let num=p+1; for(let i=0;i<b;i++)num+=order[i];
+          if(PARSHIYOT.some(x=>x.num===num)){
+            lastPos={num,aliyah:a===7?"M":String(Math.min(7,Math.max(1,(a||0)+1)))};
+            localStorage.setItem("sm2-last",JSON.stringify(lastPos));
+          }
+        }
+      }
+      localStorage.setItem("sm2-legacy-meta-v285","1");
+    }catch(e){}
+  }
+  saveProg();
+  if(!silent)toast(al?"יובאה התקדמות מהישנה: "+heNum(al)+" עליות ✓":"לא נמצאה התקדמות בקובץ");
+  return {aliyot:al,verses:n,changed};
 }
 
 // ---- updates (own version.json only, SHA-256 verified) ----
 // Installed versionCode comes from Android itself; the constant is only a fallback.
-const VC=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||16;
+const VC=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||17;
 let pending=null, autoChecked=false;
 async function sha256(buf){const h=await crypto.subtle.digest("SHA-256",buf);
   return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}
@@ -1024,7 +1056,7 @@ async function doUpdate(){
     if(await sha256(bytes.buffer)!==pending.sha256){toast("אימות העדכון נכשל");return}
     const B=window.AndroidBridge;
     B.beginApk("shnayim-mikra-app.apk");
-    for(let i=0;i<txt.length;i+=200000)B.appendApkChunk("shnayim-mikra-app.apk",txt.slice(i,i+200000));
+    for(let i=0;i<txt.length;i+=199996)B.appendApkChunk("shnayim-mikra-app.apk",txt.slice(i,i+199996));
     if(!B.canInstall())B.openInstallSettings();
     B.installSavedApk("shnayim-mikra-app.apk");
   }catch(e){toast("הורדת העדכון נכשלה")}
@@ -1049,14 +1081,14 @@ window.__onAppResume=function(){$("todayLine").textContent=todayLine();renderWee
   // Auto-recover old progress: native bridge read it from the old origin
   // (app.local) before loading this page; merge only, never overwrite.
   try{
-    if(!localStorage.getItem("sm2-legacy-done")){
-      const hadProg=Object.keys(prog).length>0;
-      const legacy=window.AndroidBridge&&AndroidBridge.legacyData?AndroidBridge.legacyData():"";
-      if(legacy){const d=JSON.parse(legacy); if(d.S)importOld({S:d.S},hadProg);}
-      const oldS=localStorage.getItem("smt1");
-      if(oldS)importOld({S:JSON.parse(oldS)},hadProg);
-      localStorage.setItem("sm2-legacy-done","1");
-    }
+    // Run on EVERY launch (merge-only): a one-time flag previously let a failed
+    // or empty first attempt permanently skip the old data (brother-in-law case).
+    let recovered=0;
+    const legacy=window.AndroidBridge&&AndroidBridge.legacyData?AndroidBridge.legacyData():"";
+    if(legacy){const d=JSON.parse(legacy); if(d.S||d.M)recovered+=importOld(d,true).changed;}
+    const oldS=localStorage.getItem("smt1");
+    if(oldS)recovered+=importOld({S:JSON.parse(oldS)},true).changed;
+    if(recovered)setTimeout(()=>toast("ההתקדמות מהגרסה הקודמת שוחזרה ✓"),600);
   }catch(e){}
   renderParList(); renderWeek(); renderCont();
   try{
