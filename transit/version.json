@@ -1,6 +1,6 @@
 {
- "versionCode": 2,
- "versionName": "1.1.0",
+ "versionCode": 3,
+ "versionName": "1.1.1",
  "changelog": "שיפור ממשק ותיקוני יציבות.",
  "apkBase64Parts": [
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/maslul-app.apk.b64.part1",
@@ -8,6 +8,6 @@
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/maslul-app.apk.b64.part3",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/maslul-app.apk.b64.part4"
  ],
- "sha256": "8e1b49e8e915285d4809977e4b73903d0af3a720d3b9a739dae70b4a789b1512",
+ "sha256": "c07a0991842a23258fe300e5ee314b302a1bca41a3bf17517b3959a593748756",
  "mandatory": false
 }
