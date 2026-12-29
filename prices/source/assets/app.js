@@ -1,6 +1,6 @@
 'use strict';
-/* קנייה חכמה 3.0.0 — חיפוש ארצי מלא מקבצי שקיפות המחירים הרשמיים */
-const APP_VERSION='3.0.1', APP_VERSION_CODE=21;
+/* קנייה חכמה 3.0.2 — תיקון נסיגת חיפוש (פסק מכשיר 29.12): מאגר בחלקים, בלי בנייה מחדש, אבחון גלוי */
+const APP_VERSION='3.0.2', APP_VERSION_CODE=22;
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/prices/version.json';
 const CHAINS=[
 {id:'shufersal',name:'שופרסל (כולל יש/דיל/BE)',adapter:'shufersal',username:'',color:'#e31837'},
@@ -104,6 +104,19 @@ let _saveTimer=null;
 function saveNow(){clearTimeout(_saveTimer);_saveTimer=null;try{localStorage.setItem('salchacham',JSON.stringify(S));}catch(e){}}
 function save(){if(_saveTimer)return;_saveTimer=setTimeout(saveNow,800);}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow();});
+/* שגיאה אחרונה — נרשמת ונראית באבחון, לא נבלעת בשקט (29.12) */
+let _lastError=null;
+try{_lastError=JSON.parse(localStorage.getItem('salchacham-lasterr')||'null');}catch(e){}
+function recordError(where,e){
+ _lastError={where:where||'',msg:String((e&&e.message)||e||'שגיאה'),at:Date.now()};
+ try{localStorage.setItem('salchacham-lasterr',JSON.stringify(_lastError));}catch(x){}
+}
+window.addEventListener('error',ev=>recordError('window',ev.message||ev.error));
+window.addEventListener('unhandledrejection',ev=>recordError('promise',ev.reason));
+function nativeVersion(){
+ try{if(Bridge&&Bridge.appVersion)return Bridge.appVersion();}catch(e){}
+ return APP_VERSION+' (vc'+APP_VERSION_CODE+')';
+}
 /* v2.2: טיב טעם וקשת טעמים הוסרו לגמרי לבקשת הלל — ניקוי נתונים שנשמרו */
 const REMOVED_CHAINS=['tivtaam','keshet','cofix','superyuda'];
 (function purgeRemoved(){
@@ -161,16 +174,22 @@ function saveNationIndex(){
   Array.from(nationIndex.values()).map(e=>[e.code,e.price,e.regular,e.chainId,e.storeName,
    e.city,e.distKm,e.date,e.promoDesc,e.count,e.maxPrice,e.storeKey,e.name,e.address||'',e.manuf||'',e.qty||'',e.unit||'']));}catch(e){}},15000);
 }
+let _missingStores=[];
 async function loadCatalogs(){
  /* קרובים קודם ובמקביל: החיפוש עובד עליהם מיד. אינדקס כל הארץ
-    (עשרות אלפי רשומות) נטען אחר כך ברקע ולא חוסם פתיחה. */
+    נטען אחר כך ברקע ולא חוסם פתיחה. סניף ששמור ברשימה אבל הקטלוג
+    שלו חסר במטמון (נמחק/נקטע באמצע סנכרון) נספר כחסר ומחייב
+    סנכרון מחדש — קודם הוא פשוט נעלם מהחיפוש בשקט. */
+ _missingStores=[];
  await Promise.all((S.stores||[]).map(async st=>{
-  try{const raw=await idb.get(st.key);if(raw)catalogs[st.key]=hydrate(st,raw);}catch(e){}
+  try{const raw=await idb.get(st.key);
+   if(raw)catalogs[st.key]=hydrate(st,raw);else _missingStores.push(st.key);
+  }catch(e){_missingStores.push(st.key);recordError('loadCatalogs',e);}
  }));
  invalidateIndex();
- setTimeout(()=>{try{getUniverse();}catch(e){}},600);
- setTimeout(()=>{loadNationIndex().then(()=>{invalidateIndex();refreshSyncUi();
-  if(searchQ.trim())renderSearchResults();});},2500);
+ for(const key of Object.keys(catalogs))mergeCatalogIntoUniverse(catalogs[key]);
+ setTimeout(()=>{loadNationIndex().then(()=>{mergeNationIntoUniverse();invalidateIndex();refreshSyncUi();
+  if(searchQ.trim())renderSearchResults();});},1200);
 }
 function hydrate(st,raw){
  const items=new Map(),promosByCode=new Map();
@@ -200,7 +219,15 @@ function feedCall(method,args,timeoutMs){
   setTimeout(()=>{if(feedWaiters[cbId]){delete feedWaiters[cbId];reject(new Error('הבקשה לשרת הרשת התעכבה מעל '+Math.round((timeoutMs||95000)/1000)+' שניות ('+method+')'));}},timeoutMs||95000);
  });
 }
-window.__onBarcode=function(code){if(!code)return;code=String(code).trim();if(productIndexReady())openProduct(code);else{toast('טוען מאגר…');loadProductIndex().then(()=>openProduct(code));}};
+window.__onBarcode=function(code){if(!code)return;code=String(code).trim();
+ try{
+  if(productIndexReady()||(_productIndex&&_productIndex[code])||nationIndex.has(code)||
+     Object.values(catalogs).some(c=>c.items.has(code))){openProduct(code);return;}
+  toast('טוען מאגר…');
+  Promise.race([loadProductIndex(),new Promise(r=>setTimeout(r,15000))])
+   .then(()=>openProduct(code));
+ }catch(e){recordError('barcode',e);toast('שגיאה בפתיחת המוצר: '+e.message);}
+};
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add('hidden'),3200);}
 
 /* ---------- filename parsing ---------- */
@@ -294,15 +321,19 @@ function coverageText(){
 function setScope(sc){S.scope=sc;save();invalidateIndex();render();
  if(sc==='nation'&&!nationSyncing&&!discovering)startNationwide(false);}
 let _indexCache={},_offersMemo={},_lastInvalidate=0,_invalidateTimer=null;
-function invalidateIndex(){_indexCache={};_offersMemo={};_dealsCache=null;_coverageCache=null;_universe=null;_lastInvalidate=Date.now();}
+function invalidateIndex(){_indexCache={};_offersMemo={};_dealsCache=null;_coverageCache=null;_lastInvalidate=Date.now();
+/* המאגר (_universe) לא נמחק כאן: הוא נבנה פעם אחת ומתווסף בהדרגה.
+   מחיקה בכל סנכרון סניף גרמה לבנייה מחדש של עשרות אלפי מוצרים
+   שוב ושוב — תקיעות, זיכרון, וחיפוש ריק באמצע (29.12). */}
 /* סנכרון ארצי: לא מבטלים אינדקס בכל סניף (בנייה מחדש על מאות אלפי
    מוצרים בכל סניף הקפיאה את הממשק) — לכל היותר פעם ב־5 שניות */
 let _lastUniverseRefresh=0;
 function invalidateIndexThrottled(){
- /* סנכרון ארצי: מוצרים חדשים נכנסים לחיפוש תוך כדי, אבל בניית המאגר
-    לכל היותר פעם ב־15 שניות כדי לא להקפיא הקלדה */
+ /* סנכרון ארצי: מוצרים חדשים מתווספים למאגר בהדרגה (בלי בנייה
+    מחדש), לכל היותר פעם ב־15 שניות כדי לא להקפיא הקלדה */
  _offersMemo={};_coverageCache=null;_lastInvalidate=Date.now();
- if(Date.now()-_lastUniverseRefresh>15000){_lastUniverseRefresh=Date.now();_universe=null;
+ if(Date.now()-_lastUniverseRefresh>15000){_lastUniverseRefresh=Date.now();
+  mergeNationIntoUniverse();
   if(searchQ&&searchQ.trim())renderSearchResults();}
 }
 function productOffers(code,scope){
@@ -322,7 +353,7 @@ function productOffers(code,scope){
   if(ix&&ix.price>0&&!offers.some(o=>o.chainId===ix.chainId&&Math.abs(o.eff1.unit-ix.price)<0.005))
    offers.push({storeKey:'__index__',chainId:ix.chainId,indexOnly:true,
     storeName:'נצפה ב'+chainById(ix.chainId).name+(ix.city&&!/^\d+$/.test(String(ix.city))?' · '+ix.city:''),
-    city:ix.city||'',distKm:null,date:ix.date,
+    city:/^\d+$/.test(String(ix.city||''))?'':(ix.city||''),distKm:null,date:ix.date,
     item:{code,name:ix.name,manuf:/^(---|לא ידוע|כללי)$/.test(String(ix.manuf||'').trim())?'':(ix.manuf||''),qty:ix.qty||'',unit:ix.unit||'',price:ix.price},promos:[],
     best:null,eff1:{unit:ix.price,total:ix.price}});
  }
@@ -330,75 +361,125 @@ function productOffers(code,scope){
  return offers;
 }
 /* ---------- מאגר חיפוש ארצי ----------
-   שורש התקלה הישנה: החיפוש חיפש רק בסניפים שסונכרנו ליד הבית
-   (סניף אחד לכל רשת), ובמצב רדיוס הסתיר כל מוצר בלי מחיר קרוב.
-   עכשיו החיפוש תמיד על כל המאגר: אינדקס ארצי מובנה (שמות+ברקודים+
-   מחיר נצפה מתוארך מכל הרשתות שנדגמו) + סנכרון ארצי מהמכשיר +
-   קטלוגים קרובים. הרדיוס מדרג ומציג מחיר — לא מסתיר מוצר. */
-let _productIndex=null,_productIndexMeta=null,_productIndexLoading=false,_productIndexPromise=null,_productIndexTries=0;
-function loadProductIndex(){
- if(_productIndex)return Promise.resolve(true);
- if(_productIndexPromise)return _productIndexPromise;
- _productIndexLoading=true;
- _productIndexPromise=new Promise(res=>{
+   החיפוש תמיד על כל המאגר: אינדקס ארצי מובנה (שמות+ברקודים+מחיר
+   נצפה מתוארך) + סנכרון ארצי מהמכשיר + קטלוגים קרובים. הרדיוס
+   מדרג ומציג מחיר — לא מסתיר מוצר.
+   29.12 (פסק מכשיר): האינדקס היה קובץ אחד של 8.6MB בשורה אחת,
+   והמאגר נבנה מחדש בכל סנכרון. עכשיו: 8 חלקים של ~0.85MB שנטענים
+   אחד־אחד עם מצב גלוי, מוצרים נכנסים לחיפוש בהדרגה בפרוסות,
+   כשל בחלק אחד לא מפיל את השאר ולא נשמר כמאגר ריק בשקט. */
+const PI_CHUNKS=8;
+let _productIndex=null,_productIndexMeta=null,_productIndexPromise=null;
+let _indexState={state:'idle',chunksLoaded:0,chunksTotal:PI_CHUNKS,failed:[],ms:0,count:0,error:''};
+let _universe=null,_lastSearchAt=0,_universeQueue=[],_universeQueueBusy=false;
+window.__PI_CHUNK=function(n,obj){
+ if(!_productIndex)_productIndex={};
+ const codes=Object.keys(obj||{});
+ for(const code of codes)_productIndex[code]=obj[code];
+ _indexState.count=Object.keys(_productIndex).length;
+ _productIndexMeta=window.PRODUCT_INDEX_META||_productIndexMeta;
+ queueIndexEntries(codes);
+};
+function queueIndexEntries(codes){
+ for(const code of codes)_universeQueue.push(code);
+ processUniverseQueue();
+}
+function processUniverseQueue(){
+ if(_universeQueueBusy)return;_universeQueueBusy=true;
+ const step=()=>{
+  try{
+   const U=getUniverse();
+   const slice=_universeQueue.splice(0,1200);
+   if(slice.length&&window.SearchCore)
+    SearchCore.addEntries(U,slice.map(code=>indexEntryForUniverse(code)).filter(Boolean));
+   if(_universeQueue.length){setTimeout(step,0);return;}
+  }catch(e){recordError('universeQueue',e);}
+  _universeQueueBusy=false;
+  refreshSyncUi();
+  if(searchQ&&searchQ.trim())renderSearchResults();
+ };
+ setTimeout(step,0);
+}
+function loadChunk(n,tries){
+ return new Promise(res=>{
   const sc=document.createElement('script');
-  sc.src='product-index.js';
-  sc.onload=()=>{
-   const idx=window.PRODUCT_INDEX;
-   if(idx&&Object.keys(idx).length>1000){
-    _productIndex=idx;_productIndexMeta=window.PRODUCT_INDEX_META||null;
-    _productIndexLoading=false;invalidateIndex();
-    setTimeout(()=>{try{getUniverse();}catch(e){}render();if(searchQ.trim())renderSearchResults();},50);
-    res(true);
-   }else{ /* קובץ נטען ריק/חלקי — לא נשמר כמאגר ריק, מנסים שוב */
-    _productIndexLoading=false;_productIndexPromise=null;
-    if(++_productIndexTries<4)setTimeout(()=>res(loadProductIndex()),600*_productIndexTries);
-    else res(false);
-   }};
-  sc.onerror=()=>{_productIndexLoading=false;_productIndexPromise=null;
-   if(++_productIndexTries<4)setTimeout(()=>res(loadProductIndex()),600*_productIndexTries);
-   else res(false);};
+  sc.src='product-index-'+n+'.js';
+  sc.onload=()=>res(true);
+  sc.onerror=()=>{
+   if(tries<3)setTimeout(()=>res(loadChunk(n,tries+1)),500*tries);
+   else{_indexState.failed.push(n);recordError('indexChunk'+n,new Error('חלק '+n+' של המאגר לא נטען'));res(false);}
+  };
   document.head.appendChild(sc);
  });
+}
+function loadProductIndex(force){
+ if(_indexState.state==='ready'&&!force)return Promise.resolve(true);
+ if(_productIndexPromise)return _productIndexPromise;
+ _indexState={state:'loading',chunksLoaded:0,chunksTotal:PI_CHUNKS,failed:[],ms:0,
+  count:_productIndex?Object.keys(_productIndex).length:0,error:''};
+ const t0=Date.now();
+ _productIndexPromise=(async()=>{
+  for(let n=1;n<=PI_CHUNKS;n++){
+   const ok=await loadChunk(n,1);
+   if(ok)_indexState.chunksLoaded++;
+   _indexState.ms=Date.now()-t0;
+   refreshSyncUi();
+   await new Promise(r=>setTimeout(r,0)); /* נשימה לממשק בין חלקים */
+  }
+  _indexState.ms=Date.now()-t0;
+  _indexState.state=_indexState.failed.length
+   ?(_indexState.chunksLoaded?'partial':'failed'):'ready';
+  if(_indexState.state!=='ready')
+   _indexState.error='חלקים שלא נטענו: '+_indexState.failed.join(', ');
+  _productIndexPromise=null;
+  invalidateIndex();refreshSyncUi();render();
+  if(searchQ&&searchQ.trim())renderSearchResults();
+  return _indexState.state!=='failed';
+ })();
  return _productIndexPromise;
 }
-function productIndexReady(){return !!_productIndex;}
+function productIndexReady(){return _indexState.state==='ready'||_indexState.state==='partial';}
 function productIndexEntry(code){
  const a=_productIndex&&_productIndex[code];if(!a)return null;
  return {code,name:a[0],manuf:/^(---|לא ידוע|כללי)$/.test(String(a[1]||'').trim())?'':(a[1]||''),qty:a[2]||'',unit:a[3]||'',price:a[4]||0,
   chainId:a[5]||'',city:a[6]||'',date:a[7]||'',chainsSeen:a[8]||0};
 }
+function indexEntryForUniverse(code){
+ const ix=productIndexEntry(code);if(!ix||!ix.name)return null;
+ return {code,name:ix.name,manuf:ix.manuf,qty:ix.qty,unit:ix.unit,
+  boost:ix.price>0?0:-6,pop:ix.chainsSeen,chainsSeen:ix.chainsSeen,
+  indexPrice:ix.price,indexChain:ix.chainId,
+  indexCity:/^\d+$/.test(String(ix.city||''))?'':(ix.city||''),indexDate:ix.date};
+}
 function universeCount(){
  return _universe?_universe.list.length:(_productIndex?Object.keys(_productIndex).length:0);
 }
-let _universe=null,_lastSearchAt=0;
 function getUniverse(){
  if(_universe)return _universe;
- const map=new Map();
- const put=(code,fields,boost)=>{
-  if(!code||!fields.name)return;
-  let e=map.get(code);
-  if(!e){e={code,name:fields.name,manuf:fields.manuf||'',qty:fields.qty||'',unit:fields.unit||'',boost:boost||0};map.set(code,e);}
-  if((boost||0)>e.boost)e.boost=boost;
-  if(fields.name&&fields.name.length>e.name.length&&boost>=20)e.name=fields.name;
-  if(!e.manuf&&fields.manuf)e.manuf=fields.manuf;
-  if(!e.qty&&fields.qty)e.qty=fields.qty;
-  if(!e.unit&&fields.unit)e.unit=fields.unit;
-  return e;
- };
+ const entries=[];
  if(_productIndex)for(const code of Object.keys(_productIndex)){
-  const ix=productIndexEntry(code);
-  const e=put(code,ix,ix.price>0?0:-6);
-  if(e){e.indexPrice=ix.price;e.indexChain=ix.chainId;e.indexCity=/^\d+$/.test(String(ix.city||''))?'':(ix.city||'');e.indexDate=ix.date;e.chainsSeen=ix.chainsSeen;}
+  const e=indexEntryForUniverse(code);if(e)entries.push(e);
  }
- for(const e of nationIndex.values())if(e.name)put(e.code,e,20);
- for(const key of Object.keys(catalogs)){const c=catalogs[key];
-  const boost=storeVisible(c,'radius')?45:28;
-  for(const item of c.items.values())put(item.code,item,boost);
- }
- _universe=window.SearchCore?SearchCore.buildUniverse(Array.from(map.values()))
-  :{list:Array.from(map.values()),byCode:map};
+ _universe=window.SearchCore?SearchCore.buildUniverse(entries)
+  :{list:entries,byCode:new Map(entries.map(e=>[e.code,e]))};
+ mergeNationIntoUniverse();
+ for(const key of Object.keys(catalogs))mergeCatalogIntoUniverse(catalogs[key]);
  return _universe;
+}
+function mergeNationIntoUniverse(){
+ if(!_universe||!window.SearchCore||!nationIndex.size)return;
+ const entries=[];
+ for(const e of nationIndex.values())if(e.name)
+  entries.push({code:e.code,name:e.name,manuf:e.manuf||'',qty:e.qty||'',unit:e.unit||'',boost:20});
+ try{SearchCore.addEntries(_universe,entries);}catch(err){recordError('mergeNation',err);}
+}
+function mergeCatalogIntoUniverse(c){
+ if(!_universe||!window.SearchCore||!c)return;
+ const boost=storeVisible(c,'radius')?45:28;
+ const entries=[];
+ for(const item of c.items.values())
+  entries.push({code:item.code,name:item.name,manuf:item.manuf,qty:item.qty,unit:item.unit,boost});
+ try{SearchCore.addEntries(_universe,entries);}catch(err){recordError('mergeCatalog',err);}
 }
 function universeEntry(code){
  const U=getUniverse();
@@ -407,8 +488,8 @@ function universeEntry(code){
 function searchProducts(q,limit){
  _lastSearchAt=Date.now();
  const U=getUniverse();
- if(!window.SearchCore)return[];
- const hits=SearchCore.search(U,q,(limit||30)*2);
+ if(!window.SearchCore){const e=[];e.total=0;return e;}
+ const hits=SearchCore.search(U,q,Math.max((limit||30)*2,limit||30));
  const out=hits.map(h=>{
   const e=h.entry;
   const radiusOffers=productOffers(e.code,'radius');
@@ -423,7 +504,9 @@ function searchProducts(q,limit){
     כל הארץ: לפי רלוונטיות, הזול בארץ מוצג בכל שורה. */
  if(S.scope==='radius')out.sort((a,b)=>
   ((b.radiusOffers.length?1:0)-(a.radiusOffers.length?1:0))||(b.score-a.score));
- return out.slice(0,limit||30);
+ const sliced=out.slice(0,limit||30);
+ sliced.total=hits.total!=null?hits.total:out.length;
+ return sliced;
 }
 const normHe=s=>window.SearchCore?SearchCore.normHe(s)
  :String(s||'').replace(/["'׳״]/g,'').replace(/-/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
@@ -555,8 +638,10 @@ async function syncStore(st,onProgress,prefetchedFiles){
  const r=await feedCall('feedSyncStore',[chain.adapter,chain.username||'',priceFile.url,promoFile?promoFile.url:''],90000);
  if(!r.ok||!(r.items&&r.items.length))throw new Error('הורדת מחירים: '+(r.error||'הקובץ חזר ריק'));
  const raw={items:r.items||[],promos:r.promos||[],syncedAt:Date.now(),priceDate:(parseFileName(priceFile.name)||{}).date||todayYmd()};
- await idb.put(st.key,raw);
- catalogs[st.key]=hydrate(st,raw);invalidateIndex();
+ try{await idb.put(st.key,raw);}
+ catch(e){recordError('idbPut '+st.key,e);/* עובדים מהזיכרון; האבחון יראה את הכשל */}
+ catalogs[st.key]=hydrate(st,raw);invalidateIndex();mergeCatalogIntoUniverse(catalogs[st.key]);
+ _missingStores=_missingStores.filter(k=>k!==st.key);
  S.lastSync[st.key]=Date.now();save();
  recordHistory();
  const alerts=detectAlerts(prevPrices,catalogs,watchedCodes(),S.targets,S.seenPromos)
@@ -786,13 +871,17 @@ async function discoverChain(chain){
  /* מחליפים את סניפי הרשת הישנים בחדשים — אחרת קטלוגים ישנים/רחוקים
     נשארים במאגר ומבלבלים חיפוש ומחירים */
  const keep=new Set(okStores.map(st=>st.key));
- for(const key of Object.keys(catalogs))
-  if(catalogs[key].chainId===chain.id&&!keep.has(key)){delete catalogs[key];idb.del(key);}
  S.stores=S.stores.filter(st=>st.chainId!==chain.id||keep.has(st.key));
  for(const st of okStores){
   const i=S.stores.findIndex(x=>x.key===st.key);
   if(i>=0)S.stores[i]=Object.assign({},S.stores[i],st);else S.stores.push(st);
  }
+ /* קודם שומרים את רשימת הסניפים החדשה לדיסק, ורק אז מוחקים
+    קטלוגים ישנים. בסדר ההפוך, קטיעה באמצע (זיכרון/סגירה) השאירה
+    רשימה ישנה בלי קטלוגים — מוצרים נעלמו בשקט (29.12). */
+ saveNow();
+ for(const key of Object.keys(catalogs))
+  if(catalogs[key].chainId===chain.id&&!keep.has(key)){delete catalogs[key];idb.del(key);}
  invalidateIndex();save();
  const first=okStores[0];
  S.chainStatus[chain.id]={state:'ok',storeName:first.storeName,distKm:first.distKm,items,stores:okCount,at:Date.now(),ms:Date.now()-t0,files:files.length};
@@ -996,7 +1085,7 @@ function markCerberusBlocked(){
 async function discoverAndSync(force){
  if(discovering)return;
  const stale=!S.lastDiscover||Date.now()-S.lastDiscover>12*3600*1000;
- if(!force&&!stale&&Object.keys(catalogs).length)return;
+ if(!force&&!stale&&Object.keys(catalogs).length&&!_missingStores.length)return;
  discovering=true;discoverStop=false;discoverPct=0;discoverMsg='בודק חיבור רשת…';discoverDone=0;discoverOk=0;
  const chains=CHAINS.filter(c=>c.adapter!=='none'&&!S.excludedChains[c.id]);
  discoverTotal=chains.length;render();
@@ -1091,8 +1180,12 @@ function syncStatusText(){
  const totalItems=Object.values(catalogs).filter(storeVisible).reduce((a,c)=>a+c.items.size,0);
  if(discovering)return 'מסנכרן סופרים בסביבה ('+discoverDone+'/'+discoverTotal+' רשתות, '+discoverOk+' סניפים נכנסו)… '+discoverMsg+' · כבר במאגר: '+synced+' סניפים מ־'+okChains+' רשתות, '+totalItems.toLocaleString('he-IL')+' מוצרים — אפשר לחפש כבר עכשיו';
  if(nationSyncing)return '🇮🇱 מסנכרן את כל הסניפים בארץ ברקע ('+nationDone+'/'+nationTotal+')… '+nationMsg+' · כרגע: '+coverageText()+' — אפשר לחפש';
- if(synced)return synced+' סניפים מ־'+okChains+' רשתות · כיסוי ארצי: '+coverageText()+' · מאגר חיפוש: '+universeCount().toLocaleString('he-IL')+' מוצרים'+(S.lastDiscover?' · עודכן '+new Date(S.lastDiscover).toLocaleString('he-IL'):'');
- return universeCount()?'החיפוש עובד על המאגר הארצי ('+universeCount().toLocaleString('he-IL')+' מוצרים) — סנכרן סביבה למחירים לידך':'טוען מאגר ארצי…';
+ const idxTxt=_indexState.state==='loading'
+  ?' · טוען מאגר ארצי: חלק '+_indexState.chunksLoaded+'/'+_indexState.chunksTotal
+  :_indexState.state==='partial'?' · ⚠️ המאגר הארצי חלקי ('+_indexState.error+')'
+  :_indexState.state==='failed'?' · ⚠️ המאגר הארצי לא נטען':'';
+ if(synced)return synced+' סניפים מ־'+okChains+' רשתות · כיסוי ארצי: '+coverageText()+' · מאגר חיפוש: '+universeCount().toLocaleString('he-IL')+' מוצרים'+idxTxt+(S.lastDiscover?' · עודכן '+new Date(S.lastDiscover).toLocaleString('he-IL'):'');
+ return universeCount()?'החיפוש עובד על המאגר הארצי ('+universeCount().toLocaleString('he-IL')+' מוצרים)'+idxTxt+' — סנכרן סביבה למחירים לידך':'טוען מאגר ארצי…';
 }
 let _syncUiTimer=null,_syncUiLast=0;
 function refreshSyncUi(){
@@ -1233,6 +1326,7 @@ async function searchCity(){
 }
 let _searchTimer=null;
 function onSearchInput(el){
+ if(el.value!==searchQ)_searchShown=40;
  searchQ=el.value;
  if(searchQ.trim().length>=3)rememberSearch(searchQ);
  document.querySelectorAll('.big-search').forEach(i=>{if(i!==el)i.value=searchQ;});
@@ -1241,7 +1335,7 @@ function onSearchInput(el){
 }
 const SEARCH_CATS=['חלב וגבינות','לחם ומאפים','עוף ובשר','ירקות ופירות','חטיפים','קפה ותה','שתייה','קפואים','ניקיון וטיפוח','תינוקות'];
 function quickSearch(q){
- searchQ=q;rememberSearch(q);
+ searchQ=q;_searchShown=40;rememberSearch(q);
  document.querySelectorAll('.big-search').forEach(i=>{i.value=q;});
  renderSearchResults();
 }
@@ -1259,6 +1353,7 @@ function productSearchCard(idSuffix){
    recent.map(c=>'<button class="chip" onclick="quickSearch(this.dataset.q)" data-q="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div>':'')+
   scopeToggle()+
   '<p class="note sync-status" style="margin:8px 2px 0">'+esc(syncStatusText())+'</p>'+
+  '<div class="chips" style="margin:6px 0 0"><button class="chip" onclick="showDiagnostics()">🩺 אבחון מאגר</button></div>'+
   '<div id="searchResults'+idSuffix+'"></div></div>';
 }
 function renderHome(){
@@ -1291,6 +1386,8 @@ function renderSearch(){
  renderSearchResults();
  const q=$('#q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length);}
 }
+let _searchShown=40;
+function showMoreResults(){_searchShown+=60;renderSearchResults();}
 function renderSearchResults(){
  const box=$('#searchResults'+(currentScreen==='search'?'':'Home'))||$('#searchResults')||$('#searchResultsHome');if(!box)return;
  const synced=Object.keys(catalogs).length;
@@ -1300,26 +1397,36 @@ function renderSearchResults(){
    :'טוען מאגר ארצי…')+'</p>';
   return;
  }
- if(!productIndexReady()){
-  loadProductIndex().then(()=>{if(searchQ.trim())renderSearchResults();});
-  box.innerHTML='<p class="note">טוען מאגר ארצי… התוצאות יופיעו מיד כשהוא מוכן.</p>';
-  const partial=searchProducts(searchQ,40);
-  if(partial.length)box.innerHTML+=partial.map(productRow).join('');
-  return;
+ try{
+  const loading=!productIndexReady();
+  if(loading)loadProductIndex().then(()=>{if(searchQ.trim())renderSearchResults();});
+  const res=searchProducts(searchQ,_searchShown);
+  const total=res.total!=null?res.total:res.length;
+  const banner=_indexState.state==='failed'
+   ?'<p class="note">⚠️ המאגר הארצי לא נטען ('+esc(_indexState.error)+'). החיפוש עובד על הסניפים שסונכרנו. <button class="chip" onclick="loadProductIndex()">נסה שוב</button></p>'
+   :_indexState.state==='partial'
+   ?'<p class="note">⚠️ המאגר הארצי חלקי ('+esc(_indexState.error)+') — '+universeCount().toLocaleString('he-IL')+' מוצרים זמינים. <button class="chip" onclick="loadProductIndex()">טען שוב</button></p>'
+   :loading?'<p class="note">טוען מאגר ארצי: חלק '+_indexState.chunksLoaded+'/'+_indexState.chunksTotal+' · כבר '+universeCount().toLocaleString('he-IL')+' מוצרים בחיפוש, התוצאות מתעדכנות לבד.</p>':'';
+  if(res.length){
+   const withNear=res.filter(p=>p.radiusOffers.length).length;
+   box.innerHTML=banner+'<p class="note">נמצאו '+total.toLocaleString('he-IL')+' תוצאות'+
+    (total>res.length?' · מוצגות '+res.length:'')+' · '+withNear+' עם מחיר לידך'+
+    (S.scope==='radius'?' · בלי מחיר לידך מוצגים אחרונים, לא מוסתרים':' · הזול בארץ בכל שורה')+
+    (discovering?' · עוד רשתות נטענות ברקע':'')+'</p>'+
+    res.map(productRow).join('')+
+    (total>res.length?'<div class="row" style="margin-top:10px"><button class="btn ghost grow" onclick="showMoreResults()">הצג עוד תוצאות ('+(total-res.length).toLocaleString('he-IL')+' נוספות)</button></div>':'');
+  }else{
+   box.innerHTML=banner+'<div class="empty">לא נמצא ״'+esc(searchQ)+'״ במאגר'+
+    (universeCount()?' ('+universeCount().toLocaleString('he-IL')+' מוצרים)':'')+'.<br>'+
+    'נסה מילה אחת מהשם, מותג, או סרוק ברקוד.'+(discovering||loading?' הטעינה/הסנכרון עדיין רצים — תוצאות יתווספו.':'')+'</div>';
+  }
+  ensureImages(res.map(p=>p.code));
+ }catch(e){
+  recordError('search',e);
+  box.innerHTML='<div class="empty">⚠️ שגיאה בחיפוש: '+esc(e.message)+
+   '<br><button class="chip" onclick="renderSearchResults()">נסה שוב</button> '+
+   '<button class="chip" onclick="showDiagnostics()">🩺 אבחון</button></div>';
  }
- const res=searchProducts(searchQ,40);
- if(res.length){
-  const withNear=res.filter(p=>p.radiusOffers.length).length;
-  box.innerHTML='<p class="note">'+res.length+' תוצאות · '+withNear+' עם מחיר לידך'+
-   (S.scope==='radius'?' · בלי מחיר לידך מוצגים אחרונים, לא מוסתרים':' · הזול בארץ בכל שורה')+
-   (discovering?' · עוד רשתות נטענות ברקע':'')+'</p>'+
-   res.map(productRow).join('');
- }else{
-  box.innerHTML='<div class="empty">לא נמצא ״'+esc(searchQ)+'״ במאגר הארצי'+
-   (universeCount()?' ('+universeCount().toLocaleString('he-IL')+' מוצרים)':'')+'.<br>'+
-   'נסה מילה אחת מהשם, מותג, או סרוק ברקוד.'+(discovering?' הסנכרון עדיין רץ — תוצאות יתווספו.':'')+'</div>';
- }
- ensureImages(res.map(p=>p.code));
 }
 function scanBarcode(){
  if(Bridge&&Bridge.startBarcodeScan)Bridge.startBarcodeScan();
@@ -1548,12 +1655,49 @@ function chainRow(c){
   (c.adapter==='none'?'':'<button class="chip'+(S.excludedChains[c.id]?'':' on')+'" onclick="toggleChain(\''+c.id+'\')">'+(S.excludedChains[c.id]?'כבוי':'פעיל')+'</button>')+
   '</div>';
 }
+function diagnosticsData(){
+ const cats=Object.values(catalogs);
+ const syncedItems=cats.reduce((a,c)=>a+c.items.size,0);
+ const okChains=new Set(cats.map(c=>c.chainId)).size;
+ const upd=(()=>{try{return JSON.parse(localStorage.getItem('salchacham-upd')||'null');}catch(e){return null;}})();
+ const idxState={idle:'טרם התחיל',loading:'נטען… חלק '+_indexState.chunksLoaded+'/'+_indexState.chunksTotal,
+  ready:'מוכן ✓ ('+_indexState.chunksTotal+'/'+_indexState.chunksTotal+' חלקים, '+
+   Math.round(_indexState.ms/100)/10+' שנ׳)',
+  partial:'חלקי ⚠️ '+_indexState.error,failed:'נכשל ⚠️ '+_indexState.error}[_indexState.state]||_indexState.state;
+ return [
+  ['גרסה מותקנת',nativeVersion()],
+  ['מאגר ארצי מובנה',(_productIndex?Object.keys(_productIndex).length:0).toLocaleString('he-IL')+' מוצרים'+
+   (_productIndexMeta?' · נבנה '+_productIndexMeta.built:'')],
+  ['מצב טעינת מאגר',idxState],
+  ['מוצרים בחיפוש כרגע',universeCount().toLocaleString('he-IL')],
+  ['סניפים מסונכרנים לידך',cats.length+' סניפים · '+okChains+' רשתות · '+
+   syncedItems.toLocaleString('he-IL')+' מוצרים בסניפים'],
+  ['סנכרון ארצי מהמכשיר',nationIndex.size.toLocaleString('he-IL')+' מוצרים · '+
+   Object.keys(S.nationStores||{}).length+' סניפים בארץ'],
+  ['קטלוגים חסרים במטמון',_missingStores.length?_missingStores.length+' ⚠️ (יסונכרנו מחדש)':'אין ✓'],
+  ['סנכרון אחרון',S.lastDiscover?new Date(S.lastDiscover).toLocaleString('he-IL'):'טרם'],
+  ['בדיקת עדכון אחרונה',upd?(new Date(upd.at).toLocaleString('he-IL')+' · '+upd.result+
+   (upd.vc?' · גרסה בשרת vc'+upd.vc:'')+(upd.err?' · '+upd.err:'')):'טרם'],
+  ['שגיאה אחרונה',_lastError?(new Date(_lastError.at).toLocaleString('he-IL')+' · '+
+   _lastError.where+': '+_lastError.msg):'אין ✓'],
+ ];
+}
+function diagnosticsCard(){
+ return '<div class="card"><h2>🩺 אבחון מאגר</h2>'+
+  diagnosticsData().map(r=>'<div class="item"><div class="grow">'+
+   '<div class="item-sub">'+esc(r[0])+'</div>'+
+   '<div class="item-name" style="font-size:15px">'+esc(r[1])+'</div></div></div>').join('')+
+  '<div class="row" style="margin-top:10px">'+
+  '<button class="btn small gold" onclick="shareDiagnostics()">שלח אבחון למפתח</button>'+
+  '<button class="btn small ghost" onclick="loadProductIndex(true);toast(\'טוען מאגר מחדש…\')">טען מאגר מחדש</button>'+
+  '<button class="btn small ghost" onclick="discoverAndSync(true)">⟳ סנכרן סביבה</button></div></div>';
+}
 function renderSettings(){
  const el=$('#scr-settings');
  const ok=CHAINS.filter(c=>{const st=S.chainStatus[c.id];return st&&st.state==='ok';});
  const failed=CHAINS.filter(c=>{const st=S.chainStatus[c.id];return st&&(st.state==='error'||st.state==='net'||st.state==='blocked')&&!S.excludedChains[c.id];});
  const rest=CHAINS.filter(c=>!ok.includes(c)&&!failed.includes(c));
- el.innerHTML=locationBar()+nearbyStoresCard()+
+ el.innerHTML=diagnosticsCard()+locationBar()+nearbyStoresCard()+
   '<div class="card"><h2>סופרים בסביבה ('+ok.length+' רשתות סונכרנו)</h2>'+
   '<p class="note">אפשר לכבות רשת.</p>'+
   (ok.length?ok.map(chainRow).join(''):'<p class="note">עוד לא סונכרנה אף רשת — לחץ ״סנכרן את כל הסביבה״.</p>')+
@@ -1572,8 +1716,10 @@ function renderSettings(){
   '<p class="note" id="updateStatus">קנייה חכמה '+APP_VERSION+'</p></div>';
 }
 function diagnosticsText(){
- const lines=['אבחון קנייה חכמה '+APP_VERSION+' (vc'+APP_VERSION_CODE+') · '+new Date().toLocaleString('he-IL'),
-  'סביבה: '+(S.loc.label||S.city)+' · רדיוס '+S.radiusKm+' ק״מ · מצב: '+(S.scope==='nation'?'כל הארץ':'רדיוס')+' · כיסוי ארצי: '+coverageText()+' · מאגר חיפוש: '+universeCount()+' מוצרים (אינדקס מובנה: '+(_productIndex?Object.keys(_productIndex).length:0)+', סנכרון ארצי: '+nationIndex.size+')'+(nationSyncing||nationTotal?' · סנכרון כל הסניפים '+nationDone+'/'+nationTotal+(S.nationPaused?' (נעצר)':''):'')+' · שופרסל כולל תתי־רשתות יש/דיל/BE · נתיב החסד מפרסמת ב־app.netiv-hesed.com'];
+ const lines=['אבחון קנייה חכמה '+nativeVersion()+' · '+new Date().toLocaleString('he-IL')]
+  .concat(diagnosticsData().map(r=>r[0]+': '+r[1]));
+ lines.push(
+  'סביבה: '+(S.loc.label||S.city)+' · רדיוס '+S.radiusKm+' ק״מ · מצב: '+(S.scope==='nation'?'כל הארץ':'רדיוס')+' · כיסוי ארצי: '+coverageText()+' · מאגר חיפוש: '+universeCount()+' מוצרים (אינדקס מובנה: '+(_productIndex?Object.keys(_productIndex).length:0)+', סנכרון ארצי: '+nationIndex.size+')'+(nationSyncing||nationTotal?' · סנכרון כל הסניפים '+nationDone+'/'+nationTotal+(S.nationPaused?' (נעצר)':''):'')+' · שופרסל כולל תתי־רשתות יש/דיל/BE · נתיב החסד מפרסמת ב־app.netiv-hesed.com');
  const np=lastNetProbe||(()=>{try{return JSON.parse(localStorage.getItem('salchacham-net')||'null');}catch(e){return null;}})();
  lines.push(np?('חיבור: '+np.type+' · בדיקת DNS '+(np.ok?'✓':'✗')+' ('+np.detail+') · '+new Date(np.at).toLocaleTimeString('he-IL'))
   :'חיבור: '+connType()+' · בדיקת DNS לא בוצעה עדיין');
@@ -1589,7 +1735,11 @@ function diagnosticsText(){
 }
 function showDiagnostics(){
  const text=diagnosticsText();
- openModal('<h2>אבחון סנכרון</h2><p class="note">בלי נתונים אישיים. שלח את הטקסט הזה למפתח כדי לראות בדיוק איזו רשת נכשלה ולמה.</p>'+
+ openModal('<h2>🩺 אבחון מאגר</h2>'+
+  diagnosticsData().map(r=>'<div class="item"><div class="grow">'+
+   '<div class="item-sub">'+esc(r[0])+'</div>'+
+   '<div class="item-name" style="font-size:15px">'+esc(r[1])+'</div></div></div>').join('')+
+  '<p class="note" style="margin-top:10px">בלי נתונים אישיים. צלם את המסך או שלח את הטקסט למפתח.</p>'+
   '<textarea id="diagText" readonly rows="16" style="width:100%;direction:rtl;font-size:13px">'+esc(text)+'</textarea>'+
   '<div class="row" style="margin-top:12px"><button class="btn gold grow" onclick="shareDiagnostics()">שלח אבחון למפתח</button>'+
   '<button class="btn ghost" onclick="copyDiagnostics()">העתק</button>'+
