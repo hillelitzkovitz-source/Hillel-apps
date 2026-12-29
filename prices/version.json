@@ -1,7 +1,7 @@
 {
- "versionCode": 21,
- "versionName": "3.0.1",
- "changelog": "תיקון חיפוש וסריקה בפתיחה: המאגר נטען מיד ומתעדכן לבד.",
+ "versionCode": 22,
+ "versionName": "3.0.2",
+ "changelog": "תיקון חיפוש: מאגר בחלקים, סנו סושי נמצא, אבחון גלוי בסביבה.",
  "apkBase64Parts": [
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/prices/prices-app.apk.b64.part1",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/prices/prices-app.apk.b64.part2",
@@ -20,8 +20,8 @@
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/prices/prices-app.apk.b64.part15",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/prices/prices-app.apk.b64.part16"
  ],
- "sha256": "5aa33f31133752236b05a4322305fe4ed906b20049b099a27b6513dd2b00099f",
+ "sha256": "ec74ae34de79d6e7bb0878a6e119552f0b78ba70f448adff89fa6ad0972f2191",
  "mandatory": false,
- "apkSize": 1824528,
- "apkBase64Size": 2432704
+ "apkSize": 1829123,
+ "apkBase64Size": 2438832
 }
