@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>עדכון מערכת</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#eef6f7;
+ background:radial-gradient(120% 70% at 80% -10%,#0e5a63 0%,#0a2e44 45%,#061a2b 100%);min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:22px 16px 40px}
+h1{font-size:30px;margin:6px 0 2px;letter-spacing:.2px}
+h1 .gold{color:#ffc440}
+.sub{color:#9fc6cc;font-size:14px;margin:0 0 18px}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;
+ padding:18px;margin:0 0 14px;backdrop-filter:blur(8px)}
+.status{font-size:22px;font-weight:800;line-height:1.35;margin:0 0 6px}
+.status.ok{color:#5eead4}.status.new{color:#ffc440}.status.err{color:#fda4af}
+.muted{color:#9fc6cc;font-size:14px;line-height:1.55}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:15px}
+.row:last-child{border-bottom:0}
+.row b{font-weight:700}.ltr{direction:ltr;unicode-bidi:embed;font-variant-numeric:tabular-nums}
+button{font:inherit;border:0;border-radius:14px;padding:14px 18px;font-weight:800;cursor:pointer;width:100%}
+.primary{background:linear-gradient(135deg,#ffc440,#ff9d2e);color:#241a02;font-size:17px}
+.sec{background:rgba(255,255,255,.10);color:#eef6f7;border:1px solid rgba(255,255,255,.16)}
+.ghost{background:transparent;color:#9fc6cc;font-weight:600;padding:10px}
+.btns{display:grid;gap:10px;margin-top:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{font-size:13px;color:#9fc6cc;display:block;margin:0 0 6px}
+input{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);
+ background:rgba(0,0,0,.25);color:#fff;text-align:center;direction:ltr}
+h2{font-size:18px;margin:0 0 10px}
+ol{margin:0;padding-inline-start:22px;line-height:1.9;font-size:15px}
+code{direction:ltr;unicode-bidi:embed;background:rgba(0,0,0,.35);padding:2px 8px;border-radius:8px;font-size:13px;word-break:break-all}
+.hidden{display:none}
+#modal{position:fixed;inset:0;background:rgba(3,12,20,.72);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modalCard{background:#0c2b3d;border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:22px;max-width:420px;width:100%}
+#updProgWrap{height:10px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;margin:14px 0 4px;display:none}
+#updProgBar{height:100%;width:0;background:linear-gradient(90deg,#2dd4bf,#ffc440);border-radius:99px;transition:width .25s}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid rgba(255,255,255,.25);border-top-color:#ffc440;
+ border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:-3px;margin-inline-end:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.foot{text-align:center;color:#6f97a0;font-size:12.5px;margin-top:18px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>עדכון <span class="gold">מערכת</span></h1>
+  <p class="sub">בדיקה מול שרת העדכונים הרשמי של סמסונג בלבד</p>
+
+  <div class="card">
+    <p class="status" id="status">בודק…</p>
+    <p class="muted" id="statusSub"></p>
+    <div id="rows"></div>
+    <div class="btns">
+      <button class="primary" id="checkBtn" onclick="checkFirmware(true)">בדוק עדכון</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>המכשיר</h2>
+    <div class="grid2">
+      <div><label>דגם</label><input id="model" autocomplete="off" spellcheck="false"></div>
+      <div><label>אזור (CSC)</label><input id="csc" autocomplete="off" spellcheck="false" maxlength="3"></div>
+    </div>
+    <p class="muted" id="devLine" style="margin:12px 0 0"></p>
+  </div>
+
+  <div class="card" id="guideCard">
+    <h2>איך מעדכנים בפועל</h2>
+    <p class="muted" style="margin-top:0">האפליקציה בודקת בלבד — ההתקנה עצמה רק בדרך הרשמית:</p>
+    <ol>
+      <li>במחשב: התקן <b>Smart Switch</b> מאתר סמסונג הרשמי.</li>
+      <li>חבר את הטלפון בכבל USB ופתח את Smart Switch.</li>
+      <li>אם יש עדכון — יופיע כפתור <b>עדכון</b>. לחץ ואשר.</li>
+      <li>אל תנתק את הכבל עד שהטלפון נדלק מחדש.</li>
+    </ol>
+    <div class="btns">
+      <button class="sec" onclick="openOfficial('https://www.samsung.com/il/apps/smart-switch/')">Smart Switch באתר סמסונג</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>רימון חוסם את הבדיקה?</h2>
+    <p class="muted" style="margin-top:0">בקש מרימון לפתוח רק את שרת העדכונים הרשמי של סמסונג:</p>
+    <p><code>fota-cloud-dn.ospserver.net</code></p>
+    <div class="btns">
+      <button class="sec" onclick="copyDomain()">העתק את הכתובת</button>
+    </div>
+    <p class="muted" id="copyMsg"></p>
+  </div>
+
+  <div class="card">
+    <h2>האפליקציה</h2>
+    <p class="muted" id="upd" style="margin-top:0"></p>
+    <div class="btns">
+      <button class="sec" onclick="checkUpdate(true)">בדוק עדכון לאפליקציה</button>
+      <button class="sec" onclick="shareApp()">שתף את האפליקציה</button>
+    </div>
+  </div>
+
+  <p class="foot">בלי VPN, בלי פרוקסי, בלי גישה לתוכן אחר.<br>שאילתה אחת לשרת סמסונג: דגם ואזור בלבד.</p>
+</div>
+
+<div id="modal">
+  <div class="modalCard">
+    <h2 style="margin-top:0">יש עדכון זמין</h2>
+    <p class="muted" id="updText"></p>
+    <div id="updProgWrap"><div id="updProgBar"></div></div>
+    <div class="btns">
+      <button class="primary" id="updDoBtn">עדכן עכשיו</button>
+      <button class="sec" id="updLaterBtn">אחר כך</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const B=window.AndroidBridge||null;
+const VC=1;
+let dev={},pending=null,updBusy=false,checkedOnce=false;
+const store={get(k,d){try{let v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openOfficial(u){if(B&&B.openUrl)B.openUrl(u);else location.href=u}
+function copyDomain(){let t='fota-cloud-dn.ospserver.net';
+ if(B&&B.copyText)B.copyText(t);else if(navigator.clipboard)navigator.clipboard.writeText(t);
+ $('copyMsg').textContent='הועתק. שלח לרימון ובקש לפתוח.'}
+function shareApp(){if(B&&B.shareApk)B.shareApk();
+ else if(B&&B.shareText)B.shareText('עדכון מערכת\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/sysupdate/version.json')}
+
+function initDevice(){
+ try{dev=B&&B.deviceInfo?JSON.parse(B.deviceInfo()):{}}catch(e){dev={}}
+ let model=(dev.model||'SM-S928B').toUpperCase();
+ if(!model.startsWith('SM-'))model='SM-S928B';
+ let csc=(dev.csc||'').toUpperCase();
+ if(!/^[A-Z]{3}$/.test(csc))csc='ILO';
+ $('model').value=store.get('model',model);
+ $('csc').value=store.get('csc',csc);
+ let parts=[];
+ if(dev.android)parts.push('Android '+dev.android);
+ if(dev.patch)parts.push('תיקון אבטחה '+dev.patch);
+ if(dev.display)parts.push(dev.display);
+ $('devLine').innerHTML=parts.map(esc).join(' · ');
+ $('upd').textContent='גרסה '+(dev.appVersionName||'1.0.0');
+}
+function installedPda(){
+ // Build.DISPLAY usually is the PDA build, e.g. S928BXXS6EZL1
+ let d=(dev.pdaProp||dev.display||'').toUpperCase();
+ let m=d.match(/S[0-9]{3}[A-Z][A-Z0-9]{7,}/);
+ return m?m[0]:d;
+}
+let fwCb=null;
+window.__fwResult=function(id,ok,code,body){if(fwCb)fwCb(ok,code,body)};
+function fetchFirmware(model,csc){
+ return new Promise((resolve,reject)=>{
+  if(B&&B.checkFirmware){
+   let done=false;
+   fwCb=(ok,code,body)=>{if(done)return;done=true;
+     ok?resolve(body):reject(new Error(code?('HTTP '+code):String(body||'שגיאת רשת')))};
+   B.checkFirmware(model,csc,'fw');
+   setTimeout(()=>{if(!done){done=true;reject(new Error('אין תשובה מהשרת'))}},30000);
+  }else{
+   fetch('https://fota-cloud-dn.ospserver.net/firmware/'+csc+'/'+model+'/version.xml')
+    .then(r=>r.ok?r.text():Promise.reject(new Error('HTTP '+r.status))).then(resolve,reject);
+  }
+ });
+}
+function parseFw(xml){
+ let latest=(xml.match(/<latest[^>]*>([^<]+)<\/latest>/)||[])[1]||'';
+ let android=(xml.match(/<latest[^>]*\bo="([^"]+)"/)||[])[1]||'';
+ let ups=[];
+ let re=/<value[^>]*fwsize='(\d+)'[^>]*>([^<]+)<\/value>/g,m;
+ while((m=re.exec(xml)))ups.push({size:+m[1],ver:m[2].trim()});
+ return {latest:latest.trim(),android,ups};
+}
+function fmtSize(b){if(!b)return'';let gb=b/1073741824;
+ return gb>=1?gb.toFixed(2)+' GB':Math.round(b/1048576)+' MB'}
+async function checkFirmware(manual){
+ let model=$('model').value.trim().toUpperCase(),csc=$('csc').value.trim().toUpperCase();
+ $('model').value=model;$('csc').value=csc;
+ store.set('model',model);store.set('csc',csc);
+ let st=$('status'),sub=$('statusSub');
+ st.className='status';st.innerHTML='<span class="spin"></span>בודק מול סמסונג…';sub.textContent='';
+ $('checkBtn').disabled=true;
+ try{
+  let xml=await fetchFirmware(model,csc);
+  let fw=parseFw(xml);
+  if(!fw.latest)throw new Error('אין גרסה מפורסמת לדגם/אזור הזה');
+  let latestPda=fw.latest.split('/')[0];
+  let inst=installedPda();
+  let up=fw.ups.find(u=>u.ver.split('/')[0]===inst);
+  let isLatest=inst===latestPda;
+  if(isLatest){st.className='status ok';st.textContent='המערכת מעודכנת ✓';
+   sub.textContent='זו הגרסה האחרונה שסמסונג פרסמה ל'+model+' ('+csc+').';}
+  else if(up){st.className='status new';st.textContent='יש עדכון מערכת זמין';
+   sub.textContent='גודל העדכון מהגרסה שלך: '+fmtSize(up.size)+'. עדכן דרך Smart Switch במחשב.';}
+  else{st.className='status new';st.textContent='קיימת גרסה חדשה יותר';
+   sub.textContent='הגרסה המותקנת לא ברשימת העדכון הישיר — Smart Switch במחשב יבדוק ויעדכן בבטחה.';}
+  $('rows').innerHTML=
+   '<div class="row"><span>מותקן</span><b class="ltr">'+esc(inst||'—')+'</b></div>'+
+   '<div class="row"><span>אחרון בסמסונג</span><b class="ltr">'+esc(latestPda)+'</b></div>'+
+   (fw.android?'<div class="row"><span>Android בגרסה האחרונה</span><b class="ltr">'+esc(fw.android)+'</b></div>':'')+
+   '<div class="row"><span>נבדק</span><b>'+new Date().toLocaleTimeString('he-IL')+'</b></div>';
+ }catch(e){
+  st.className='status err';st.textContent='הבדיקה לא עברה';
+  sub.textContent='ייתכן שרימון חוסם גם את שרת סמסונג. בקש לפתוח את הכתובת למטה, או עדכן דרך Smart Switch במחשב. ('+(e.message||e)+')';
+  $('rows').innerHTML='';
+ }finally{$('checkBtn').disabled=false}
+}
+
+/* ---- app self-update: popup once on launch, real %, stall recovery ---- */
+async function checkUpdate(manual){
+ try{
+  let r=await fetch('https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/sysupdate/version.json?t='+Date.now(),{cache:'no-store'});
+  let v=await r.json();
+  $('upd').textContent='גרסה '+(dev.appVersionName||'1.0.0')+' · בדיקת עדכון אחרונה: '+new Date().toLocaleTimeString('he-IL');
+  if(v.versionCode>VC){
+   let sil=store.get('updSilence',{});
+   if(manual||!(sil.vc===v.versionCode&&Date.now()-sil.at<86400000)){
+    pending=v;updResetUi();$('updText').textContent=v.changelog||('גרסה '+v.versionName);
+    $('modal').style.display='flex';
+   }
+  }else if(manual)alert('האפליקציה מעודכנת');
+ }catch(e){if(manual)alert('לא ניתן לבדוק עדכון כרגע')}
+}
+function laterUpdate(){if(updBusy)return;
+ if(pending)store.set('updSilence',{vc:pending.versionCode,at:Date.now()});
+ $('modal').style.display='none'}
+function updSetProg(pct,msg){$('updText').textContent=msg;$('updProgWrap').style.display='block';$('updProgBar').style.width=pct+'%'}
+function updResetUi(){$('updProgWrap').style.display='none';$('updProgBar').style.width='0%';
+ let d=$('updDoBtn'),l=$('updLaterBtn');d.disabled=false;l.disabled=false;
+ d.textContent='עדכן עכשיו';l.textContent='אחר כך';d.onclick=doUpdate;l.onclick=laterUpdate}
+function updErrorUi(msg){$('updProgWrap').style.display='none';$('updText').textContent='העדכון נכשל: '+msg;
+ let d=$('updDoBtn'),l=$('updLaterBtn');d.disabled=false;l.disabled=false;
+ d.textContent='נסה שוב';l.textContent='סגור';d.onclick=doUpdate;
+ l.onclick=()=>{$('modal').style.display='none'}}
+async function doUpdate(){
+ if(!pending||updBusy)return;updBusy=true;updResetUi();
+ $('updDoBtn').disabled=true;$('updLaterBtn').disabled=true;
+ try{
+  let urls=pending.apkBase64Parts||[pending.apkBase64Url];
+  if(!B||!B.startUpdateDownload)throw new Error('התקנה זמינה רק באפליקציה');
+  updSetProg(0,'מוריד עדכון… 0%');
+  if(B.startUpdateDownload(JSON.stringify(urls),pending.sha256||'',pending.apkBase64Size||0)!=='ok')
+   throw new Error('ההורדה לא התחילה');
+  let lastGot=-1,lastAt=Date.now();
+  for(;;){
+   await new Promise(r=>setTimeout(r,250));
+   let st=JSON.parse(B.updateStatus());
+   if(st.state==='downloading'){
+    if(st.got!==lastGot){lastGot=st.got;lastAt=Date.now()}
+    else if(Date.now()-lastAt>90000)throw new Error('ההורדה נתקעה — נסה שוב');
+    let pct=st.total?Math.min(99,Math.round(st.got/st.total*100)):0;
+    updSetProg(pct,'מוריד עדכון… '+pct+'%');
+   }else if(st.state==='verifying')updSetProg(99,'מאמת עדכון…');
+   else if(st.state==='done')break;
+   else if(st.state==='error')throw new Error(st.error||'הורדת העדכון נכשלה');
+  }
+  updSetProg(100,'פותח התקנה…');
+  if(B.canInstall&&!B.canInstall())B.openInstallSettings();
+  if(B.installSavedApk('sysupdate-app.apk')!=='ok')throw new Error('לא ניתן לפתוח את ההתקנה');
+  updResetUi();$('updText').textContent='ההתקנה נפתחה — אשר כדי לעדכן.';
+ }catch(e){updErrorUi(e&&e.message?e.message:String(e))}
+ finally{updBusy=false}
+}
+window.__handleBack=function(){
+ if($('modal').style.display==='flex'&&!updBusy){laterUpdate();return true}
+ return false;
+};
+window.__onAppResume=function(){};
+initDevice();
+checkFirmware(false);
+if(!checkedOnce){checkedOnce=true;setTimeout(()=>checkUpdate(false),1200)}
+if(B&&B.requestNotifyPermission)setTimeout(()=>B.requestNotifyPermission(),2500);
+</script>
+</body>
+</html>
