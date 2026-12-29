@@ -1,6 +1,6 @@
 'use strict';
 /* קנייה חכמה 3.0.0 — חיפוש ארצי מלא מקבצי שקיפות המחירים הרשמיים */
-const APP_VERSION='3.0.0', APP_VERSION_CODE=20;
+const APP_VERSION='3.0.1', APP_VERSION_CODE=21;
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/prices/version.json';
 const CHAINS=[
 {id:'shufersal',name:'שופרסל (כולל יש/דיל/BE)',adapter:'shufersal',username:'',color:'#e31837'},
@@ -200,7 +200,7 @@ function feedCall(method,args,timeoutMs){
   setTimeout(()=>{if(feedWaiters[cbId]){delete feedWaiters[cbId];reject(new Error('הבקשה לשרת הרשת התעכבה מעל '+Math.round((timeoutMs||95000)/1000)+' שניות ('+method+')'));}},timeoutMs||95000);
  });
 }
-window.__onBarcode=function(code){if(code)openProduct(String(code).trim());};
+window.__onBarcode=function(code){if(!code)return;code=String(code).trim();if(productIndexReady())openProduct(code);else{toast('טוען מאגר…');loadProductIndex().then(()=>openProduct(code));}};
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add('hidden'),3200);}
 
 /* ---------- filename parsing ---------- */
@@ -335,18 +335,34 @@ function productOffers(code,scope){
    עכשיו החיפוש תמיד על כל המאגר: אינדקס ארצי מובנה (שמות+ברקודים+
    מחיר נצפה מתוארך מכל הרשתות שנדגמו) + סנכרון ארצי מהמכשיר +
    קטלוגים קרובים. הרדיוס מדרג ומציג מחיר — לא מסתיר מוצר. */
-let _productIndex=null,_productIndexMeta=null,_productIndexLoading=false;
+let _productIndex=null,_productIndexMeta=null,_productIndexLoading=false,_productIndexPromise=null,_productIndexTries=0;
 function loadProductIndex(){
- if(_productIndex||_productIndexLoading)return;
+ if(_productIndex)return Promise.resolve(true);
+ if(_productIndexPromise)return _productIndexPromise;
  _productIndexLoading=true;
- const sc=document.createElement('script');
- sc.src='product-index.js';
- sc.onload=()=>{_productIndex=window.PRODUCT_INDEX||{};_productIndexMeta=window.PRODUCT_INDEX_META||null;
-  _productIndexLoading=false;invalidateIndex();
-  setTimeout(()=>{try{getUniverse();}catch(e){}render();},50);};
- sc.onerror=()=>{_productIndexLoading=false;_productIndex={};};
- document.head.appendChild(sc);
+ _productIndexPromise=new Promise(res=>{
+  const sc=document.createElement('script');
+  sc.src='product-index.js';
+  sc.onload=()=>{
+   const idx=window.PRODUCT_INDEX;
+   if(idx&&Object.keys(idx).length>1000){
+    _productIndex=idx;_productIndexMeta=window.PRODUCT_INDEX_META||null;
+    _productIndexLoading=false;invalidateIndex();
+    setTimeout(()=>{try{getUniverse();}catch(e){}render();if(searchQ.trim())renderSearchResults();},50);
+    res(true);
+   }else{ /* קובץ נטען ריק/חלקי — לא נשמר כמאגר ריק, מנסים שוב */
+    _productIndexLoading=false;_productIndexPromise=null;
+    if(++_productIndexTries<4)setTimeout(()=>res(loadProductIndex()),600*_productIndexTries);
+    else res(false);
+   }};
+  sc.onerror=()=>{_productIndexLoading=false;_productIndexPromise=null;
+   if(++_productIndexTries<4)setTimeout(()=>res(loadProductIndex()),600*_productIndexTries);
+   else res(false);};
+  document.head.appendChild(sc);
+ });
+ return _productIndexPromise;
 }
+function productIndexReady(){return !!_productIndex;}
 function productIndexEntry(code){
  const a=_productIndex&&_productIndex[code];if(!a)return null;
  return {code,name:a[0],manuf:/^(---|לא ידוע|כללי)$/.test(String(a[1]||'').trim())?'':(a[1]||''),qty:a[2]||'',unit:a[3]||'',price:a[4]||0,
@@ -1284,6 +1300,13 @@ function renderSearchResults(){
    :'טוען מאגר ארצי…')+'</p>';
   return;
  }
+ if(!productIndexReady()){
+  loadProductIndex().then(()=>{if(searchQ.trim())renderSearchResults();});
+  box.innerHTML='<p class="note">טוען מאגר ארצי… התוצאות יופיעו מיד כשהוא מוכן.</p>';
+  const partial=searchProducts(searchQ,40);
+  if(partial.length)box.innerHTML+=partial.map(productRow).join('');
+  return;
+ }
  const res=searchProducts(searchQ,40);
  if(res.length){
   const withNear=res.filter(p=>p.radiusOffers.length).length;
@@ -2189,7 +2212,7 @@ function smartHomeCard(){
 
 /* ---------- init ---------- */
 applyTheme();
-setTimeout(loadProductIndex,300);
+loadProductIndex();
 loadCatalogs().then(()=>{refreshDistances();invalidateIndex();render();ingestPendingAlerts();pushBgConfig();
  discoverAndSync(false);});
 render();
