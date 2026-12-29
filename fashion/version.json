@@ -1,9 +1,9 @@
 {
- "versionCode": 13,
- "versionName": "1.7.0",
- "changelog": "הרחבת חנויות בכל המדורים: ישראל וחו״ל, ליעל, לילדות ולגברים.",
+ "versionCode": 14,
+ "versionName": "1.7.1",
+ "changelog": "רק מותגים מהעולם: החנויות המקומיות הוסרו, נוספו מותגי עולם מאומתים.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/fashion/adina-app.apk.b64",
- "sha256": "986f59197ff3d4e8c6f8869338adaa24f6c8a732585db02823528c85cc61dfac",
+ "sha256": "98a6e2833818bd5b643f1719ff811af2bd1c6e051aa12318e1a8571e6720951d",
  "mandatory": false,
  "apkSize": 153013,
  "apkBase64Size": 204020
