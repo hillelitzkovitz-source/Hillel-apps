@@ -1,0 +1,15 @@
+{'chain': 'שופרסל — כל הסניפים', 'files': 436, 'storesFetched': 429, 'newProducts': 9682, 'errors': 0, 'totalSoFar': 49736, 'sec': 310.3}
+{'chain': 'סופר ברקת — הרחבה', 'files': 1000, 'storesFetched': 14, 'newProducts': 1560, 'errors': 5, 'totalSoFar': 51296, 'sec': 7.4}
+{'chain': 'שפע ברכת השם — הרחבה', 'files': 1000, 'storesFetched': 22, 'newProducts': 780, 'errors': 16, 'totalSoFar': 52076, 'sec': 7.4}
+{'chain': 'משנת יוסף — הרחבה', 'files': 480, 'storesFetched': 4, 'newProducts': 317, 'errors': 0, 'totalSoFar': 52393, 'sec': 3.8}
+{'chain': 'מעיין 2000 — הרחבה', 'files': 819, 'storesFetched': 30, 'newProducts': 592, 'errors': 19, 'totalSoFar': 52985, 'sec': 9.7}
+{'chain': 'שוק העיר — הרחבה', 'files': 968, 'storesFetched': 25, 'newProducts': 826, 'errors': 13, 'totalSoFar': 53811, 'sec': 11.3}
+{'chain': 'קינג סטור — הרחבה', 'files': 863, 'storesFetched': 30, 'newProducts': 1700, 'errors': 19, 'totalSoFar': 55511, 'sec': 14.9}
+{'chain': 'סופר ספיר — הרחבה', 'files': 1000, 'storesFetched': 30, 'newProducts': 1955, 'errors': 14, 'totalSoFar': 57466, 'sec': 17.7}
+{'chain': 'זול ובגדול — הרחבה', 'files': 1000, 'storesFetched': 30, 'newProducts': 1376, 'errors': 14, 'totalSoFar': 58842, 'sec': 16.3}
+{'chain': 'סיטי מרקט — הרחבה', 'files': 1000, 'storesFetched': 27, 'newProducts': 1223, 'errors': 18, 'totalSoFar': 60065, 'sec': 11.6}
+{'chain': 'גוד פארם — הרחבה', 'files': 1000, 'storesFetched': 30, 'newProducts': 3748, 'errors': 19, 'totalSoFar': 63813, 'sec': 14.0}
+{'chain': 'וולט מרקט', 'files': 37, 'storesFetched': 37, 'newProducts': 2530, 'errors': 0, 'totalSoFar': 66343, 'sec': 32.9}
+{'chain': 'רמי לוי (Cerberus)', 'ok': False, 'error': 'login rejected'}
+stopping cerberus family
+TOTAL 66343

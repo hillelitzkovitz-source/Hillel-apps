@@ -1,0 +1,29 @@
+{'chain': 'שופרסל (כולל יש/דיל/BE/גרין)', 'ok': True, 'files': 429, 'storesFetched': 70, 'newProducts': 27311, 'totalSoFar': 27311, 'sec': 58.8}
+{'chain': 'סופר ברקת', 'ok': True, 'files': 1000, 'storesFetched': 6, 'newProducts': 1737, 'totalSoFar': 29048, 'sec': 9.5}
+{'chain': 'שפע ברכת השם', 'ok': False, 'error': 'IncompleteRead: IncompleteRead(320969 bytes read, 20531 more expected)', 'sec': 2.3}
+{'chain': 'משנת יוסף', 'ok': True, 'files': 528, 'storesFetched': 4, 'newProducts': 1677, 'totalSoFar': 30725, 'sec': 4.9}
+{'chain': 'מעיין 2000', 'ok': False, 'error': 'IncompleteRead: IncompleteRead(265001 bytes read, 50213 more expected)', 'sec': 1.4}
+{'chain': 'שוק העיר', 'ok': True, 'files': 1000, 'storesFetched': 6, 'newProducts': 2043, 'totalSoFar': 32768, 'sec': 6.7}
+{'chain': 'קינג סטור', 'ok': True, 'files': 1000, 'storesFetched': 6, 'newProducts': 3856, 'totalSoFar': 36624, 'sec': 7.7}
+{'chain': 'סופר ספיר', 'ok': True, 'files': 1000, 'storesFetched': 6, 'newProducts': 817, 'totalSoFar': 37441, 'sec': 7.2}
+{'chain': 'זול ובגדול', 'ok': False, 'error': 'IncompleteRead: IncompleteRead(280249 bytes read, 35715 more expected)', 'sec': 2.0}
+{'chain': 'סיטי מרקט', 'ok': True, 'files': 1000, 'storesFetched': 6, 'newProducts': 2613, 'totalSoFar': 40054, 'sec': 9.7}
+{'chain': 'גוד פארם', 'ok': False, 'error': 'IncompleteRead: IncompleteRead(320969 bytes read, 16770 more expected)', 'sec': 5.0}
+{'chain': 'ויקטורי', 'ok': False, 'error': 'RemoteDisconnected: Remote end closed connection without response', 'sec': 31.5}
+{'chain': 'מחסני השוק', 'ok': False, 'error': 'RemoteDisconnected: Remote end closed connection without response', 'sec': 31.6}
+{'chain': 'ח. כהן', 'ok': False, 'error': 'RemoteDisconnected: Remote end closed connection without response', 'sec': 31.8}
+{'chain': 'קרפור / מגה', 'ok': True, 'files': 0, 'storesFetched': 0, 'newProducts': 0, 'totalSoFar': 40054, 'sec': 31.2}
+{'chain': 'חצי חינם', 'ok': False, 'error': 'HTTPError: HTTP Error 403: Forbidden', 'sec': 0.6}
+{'chain': 'סופר פארם', 'ok': True, 'files': 0, 'storesFetched': 0, 'newProducts': 0, 'totalSoFar': 40054, 'sec': 1.2}
+{'chain': 'נתיב החסד', 'ok': True, 'files': 0, 'storesFetched': 0, 'newProducts': 0, 'totalSoFar': 40054, 'sec': 2.2}
+{'chain': 'וולט מרקט', 'ok': True, 'files': 37, 'storesFetched': 6, 'newProducts': 0, 'totalSoFar': 40054, 'sec': 4.1}
+{'chain': 'רמי לוי (Cerberus)', 'ok': False, 'error': 'IncompleteRead: IncompleteRead(0 bytes read, 11326 more expected)', 'sec': 1.9}
+{'chain': 'יוחננוף (Cerberus)', 'ok': False, 'error': 'IncompleteRead: IncompleteRead(0 bytes read, 11326 more expected)', 'sec': 1.4}
+{'chain': 'אושר עד (Cerberus)', 'ok': False, 'error': 'IncompleteRead: IncompleteRead(0 bytes read, 11326 more expected)', 'sec': 1.4}
+{'chain': 'פרש מרקט (Cerberus)', 'ok': False, 'error': 'IncompleteRead: IncompleteRead(0 bytes read, 11326 more expected)', 'sec': 1.3}
+{'chain': 'סטופ מרקט (Cerberus)', 'ok': False, 'error': 'IncompleteRead: IncompleteRead(0 bytes read, 11326 more expected)', 'sec': 1.2}
+{'chain': 'פוליצר (Cerberus)', 'ok': False, 'error': 'IncompleteRead: IncompleteRead(0 bytes read, 11326 more expected)', 'sec': 1.8}
+{'chain': 'דור אלון (Cerberus)', 'ok': False, 'error': 'IncompleteRead: IncompleteRead(0 bytes read, 11326 more expected)', 'sec': 1.8}
+{'chain': 'סאלח דבאח (Cerberus)', 'ok': False, 'error': 'IncompleteRead: IncompleteRead(0 bytes read, 11326 more expected)', 'sec': 1.7}
+{'chain': 'ילו (Cerberus)', 'ok': False, 'error': 'IncompleteRead: IncompleteRead(0 bytes read, 11326 more expected)', 'sec': 1.7}
+TOTAL 40054

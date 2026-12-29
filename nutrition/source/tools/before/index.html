@@ -1,0 +1,2495 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>תזונה חכמה</title>
+<style>
+:root{
+  --bg:#06282b; --bg2:#0a3538; --card:rgba(255,250,242,.07); --card2:rgba(255,250,242,.11);
+  --stroke:rgba(251,146,60,.22); --text:#fffaf2; --muted:#b8d2cd; --accent:#fb923c; --accent2:#14b8a6;
+  --pink:#ff5d8f; --orange:#ffb020; --violet:#9d7bff; --red:#ff5d5d; --radius:22px;
+  --shadow:0 18px 40px rgba(0,0,0,.45); --nav:rgba(10,16,32,.86);
+}
+body.light{
+  --bg:#fffaf2; --bg2:#fdf1e0; --card:rgba(255,255,255,.88); --card2:#ffffff;
+  --stroke:rgba(13,115,119,.16); --text:#07333b; --muted:#5f7a76; --shadow:0 14px 34px rgba(180,100,20,.14);
+  --nav:rgba(255,255,255,.9);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:
+    radial-gradient(700px 420px at 85% -10%, rgba(249,115,22,.32), transparent 60%),
+    radial-gradient(640px 420px at 0% 0%, rgba(20,184,166,.26), transparent 55%),
+    radial-gradient(520px 520px at 50% 110%, rgba(251,191,36,.18), transparent 60%),
+    linear-gradient(180deg,var(--bg2),var(--bg));
+  background-attachment:fixed; color:var(--text); min-height:100vh;
+}
+#app{max-width:560px;margin:0 auto;padding:14px 14px 118px}
+h1{font-size:26px;margin:4px 0 2px;letter-spacing:-.5px}
+h2{font-size:18px;margin:0 0 10px}
+h3{font-size:15px;margin:0 0 6px}
+.muted{color:var(--muted);font-size:13px;line-height:1.5}
+.small{font-size:12px}
+.card{
+  background:var(--card);border:1px solid var(--stroke);border-radius:var(--radius);
+  padding:16px;margin:12px 0;box-shadow:var(--shadow);backdrop-filter:blur(14px);
+}
+.row{display:flex;align-items:center;gap:10px}
+.spread{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.grow{flex:1;min-width:0}
+button{font-family:inherit;cursor:pointer;border:none}
+.btn{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04121f;font-weight:800;
+  padding:13px 18px;border-radius:16px;font-size:15px;box-shadow:0 10px 24px rgba(249,115,22,.35);
+  transition:transform .12s ease,filter .12s ease;
+}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--stroke);box-shadow:none;font-weight:700}
+.btn.danger{background:linear-gradient(135deg,#ff7a7a,#ff4d6d);color:#fff}
+.btn.block{width:100%}
+.chip{
+  background:var(--card2);border:1px solid var(--stroke);color:var(--text);
+  padding:11px 14px;min-height:44px;border-radius:999px;font-size:13.5px;font-weight:700;white-space:nowrap;
+}
+.chip.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04121f;border-color:transparent}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+input,select,textarea{
+  width:100%;background:var(--card2);border:1px solid var(--stroke);color:var(--text);
+  border-radius:14px;padding:12px 14px;font-size:15px;font-family:inherit;outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--accent2)}
+label{font-size:13px;color:var(--muted);display:block;margin:12px 0 5px;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.big{font-size:34px;font-weight:900;letter-spacing:-1px;line-height:1}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+bdi{unicode-bidi:isolate}
+.bar{height:9px;border-radius:99px;background:rgba(140,160,200,.22);overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;border-radius:99px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.macro-p{background:linear-gradient(90deg,#ff5d8f,#ff8fb0)} .macro-c{background:linear-gradient(90deg,#ffb020,#ffd166)}
+.macro-f{background:linear-gradient(90deg,#2ea8ff,#7cc7ff)} .macro-w{background:linear-gradient(90deg,#22e6a1,#2ea8ff)}
+.ringwrap{position:relative;width:172px;height:172px;margin:0 auto}
+.ringwrap svg{transform:rotate(-90deg)}
+.ringcenter{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.mealhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.entry{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--stroke)}
+.entry:first-of-type{border-top:none}
+.thumb{width:52px;height:52px;border-radius:14px;object-fit:cover;background:var(--card2);flex:none;
+  display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.phimg{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ background:linear-gradient(135deg,var(--accent2,#134e3a),var(--accent,#0b6b4a));color:#fff;border-radius:inherit;
+ font-weight:700;text-align:center;padding:4px;box-sizing:border-box;overflow:hidden}
+.phimg .ph-ic{font-size:22px;line-height:1}
+.phimg .ph-tx{font-size:10px;line-height:1.15;max-height:2.3em;overflow:hidden}
+.phbig{width:min(240px,80%);height:190px;margin:0 auto;border-radius:20px;box-shadow:var(--shadow)}
+.phbig .ph-ic{font-size:64px}.phbig .ph-tx{font-size:17px}
+.iconbtn{width:44px;height:44px;min-width:44px;border-radius:12px;background:var(--card2);border:1px solid var(--stroke);
+  color:var(--text);font-size:16px;display:flex;align-items:center;justify-content:center;flex:none}
+#nav{
+  position:fixed;bottom:12px;right:12px;left:12px;max-width:536px;margin:0 auto;z-index:40;
+  background:var(--nav);border:1px solid var(--stroke);border-radius:24px;backdrop-filter:blur(18px);
+  display:flex;justify-content:space-around;padding:8px 4px;box-shadow:var(--shadow);
+}
+#nav button{background:none;color:var(--muted);font-size:11.5px;font-weight:800;display:flex;flex-direction:column;
+  align-items:center;gap:2px;padding:6px 10px;border-radius:16px}
+#nav button .ic{font-size:21px;line-height:1}
+#nav button.on{color:var(--accent);background:rgba(34,230,161,.12)}
+#fab{
+  position:fixed;bottom:96px;left:18px;z-index:41;width:62px;height:62px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04121f;font-size:34px;font-weight:900;
+  box-shadow:0 14px 34px rgba(34,230,161,.5);display:flex;align-items:center;justify-content:center;
+}
+#fab:active{transform:scale(.94)}
+.sheet{position:fixed;inset:0;z-index:999;background:rgba(3,6,14,.62);backdrop-filter:blur(6px);
+  display:flex;align-items:flex-end;justify-content:center}
+.sheetbox{background:var(--bg2);border:1px solid var(--stroke);border-radius:26px 26px 0 0;width:100%;
+  max-width:560px;max-height:92vh;overflow-y:auto;padding:18px 16px 26px;animation:up .28s cubic-bezier(.2,.9,.25,1)}
+@keyframes up{from{transform:translateY(46px);opacity:.4}to{transform:none;opacity:1}}
+.grab{width:46px;height:5px;border-radius:99px;background:rgba(160,180,220,.4);margin:0 auto 12px}
+.foodcard{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--stroke);
+  border-radius:18px;background:var(--card);margin:9px 0;width:100%;text-align:right;color:var(--text)}
+.badge{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:99px;
+  background:rgba(46,168,255,.16);color:var(--accent2);border:1px solid rgba(46,168,255,.35)}
+.badge.green{background:rgba(34,230,161,.14);color:var(--accent);border-color:rgba(34,230,161,.4)}
+.nutri{display:flex;gap:3px;direction:ltr}
+.nutri span{width:26px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;
+  font-weight:900;color:#fff;opacity:.35;font-size:14px}
+.nutri span.on{opacity:1;transform:scale(1.14);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+video#scanvid{width:100%;border-radius:20px;background:#000;aspect-ratio:4/3;object-fit:cover}
+.scanframe{position:relative}
+.scanframe:after{content:"";position:absolute;inset:16% 8%;border:3px solid var(--accent);border-radius:18px;
+  box-shadow:0 0 0 999px rgba(0,0,0,.35);pointer-events:none}
+.task{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--stroke)}
+.task:first-of-type{border-top:none}
+.check{width:36px;height:36px;min-width:36px;border-radius:9px;border:2px solid var(--stroke);background:var(--card2);
+  color:#04121f;font-weight:900;font-size:16px;flex:none;display:flex;align-items:center;justify-content:center}
+.check.done{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent}
+.done-text{text-decoration:line-through;color:var(--muted)}
+.weekstrip{display:flex;gap:6px;justify-content:space-between;margin:10px 0}
+.weekstrip button{flex:1;background:var(--card);border:1px solid var(--stroke);color:var(--muted);
+  border-radius:14px;padding:8px 0;min-height:52px;font-size:11px;font-weight:800}
+.weekstrip button b{display:block;font-size:16px;color:var(--text)}
+.weekstrip button.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04121f}
+.weekstrip button.on b{color:#04121f}
+.toast{position:fixed;bottom:170px;right:50%;transform:translateX(50%);z-index:1000;background:#0d1b30;color:#eafff5;
+  border:1px solid rgba(34,230,161,.5);padding:12px 20px;border-radius:16px;font-weight:800;box-shadow:var(--shadow);
+  animation:up .25s ease;max-width:90vw;text-align:center}
+.hero{position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:-40% -20% auto;height:220px;
+  background:radial-gradient(closest-side,rgba(34,230,161,.35),transparent);pointer-events:none}
+.logo{font-size:30px;font-weight:900;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--violet));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.kpi{background:var(--card2);border:1px solid var(--stroke);border-radius:16px;padding:12px;text-align:center}
+.kpi b{font-size:20px;display:block}
+canvas.chart{width:100%;height:190px}
+a{color:var(--accent2)}
+hr.sep{border:none;border-top:1px solid var(--stroke);margin:14px 0}
+.qtyrow{display:flex;align-items:center;gap:10px}
+.qtyrow button{width:44px;height:44px;border-radius:14px;font-size:22px;font-weight:900;
+  background:var(--card2);border:1px solid var(--stroke);color:var(--text)}
+
+/* ===== CliniFit design (merged) ===== */
+@font-face{font-family:Plex;font-weight:400;src:url(fonts/ibm-plex-sans-hebrew-hebrew-400-normal.woff2) format("woff2")}
+@font-face{font-family:Plex;font-weight:500;src:url(fonts/ibm-plex-sans-hebrew-hebrew-500-normal.woff2) format("woff2")}
+@font-face{font-family:Plex;font-weight:600;src:url(fonts/ibm-plex-sans-hebrew-hebrew-600-normal.woff2) format("woff2")}
+@font-face{font-family:Plex;font-weight:700;src:url(fonts/ibm-plex-sans-hebrew-hebrew-700-normal.woff2) format("woff2")}
+@font-face{font-family:PlexMono;font-weight:500;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:PlexMono;font-weight:600;src:url(fonts/ibm-plex-mono-latin-600-normal.woff2) format("woff2")}
+:root{--bg:#06282B;--bg2:#0A3538;--card:#0C3A3E;--card2:#11474B;--stroke:#1D5A5E;--text:#FFFAF2;--muted:#B8D2CD;--accent:#F97316;--accent2:#14B8A6;--pink:#FB7185;--orange:#FFB224;--violet:#818CF8;--red:#FB7185;--radius:14px;--shadow:none;--nav:rgba(14,21,26,.94);--kc:#FFB224;--pr:#38BDF8;--cb:#34D399;--ft:#FB7185}
+body.light{--bg:#FFFAF2;--bg2:#FDF1E0;--card:#FFFFFF;--card2:#FFF4E5;--stroke:#E8D9C4;--text:#07333B;--muted:#5F7A76;--accent:#EA6A0A;--accent2:#0D7377;--orange:#DC8200;--pink:#DC4A5F;--red:#DC4A5F;--nav:rgba(255,255,255,.94);--kc:#DC8200;--pr:#0A8FD0;--cb:#0E9F6E;--ft:#DC4A5F;--shadow:none}
+body{font-family:Plex,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text)}
+.num,.big{font-family:PlexMono,ui-monospace,monospace}
+.card{background:var(--card);border:1px solid var(--stroke);border-radius:14px;box-shadow:none;backdrop-filter:none}
+.btn{background:var(--accent);color:#04202E;box-shadow:none;border-radius:12px;font-weight:700}
+body.light .btn{color:#fff}
+.btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--stroke)}
+.chip{background:var(--card2);border:1px solid var(--stroke);border-radius:999px}
+.chip.on{background:var(--accent);color:#04202E;border-color:transparent}
+body.light .chip.on{color:#fff}
+input,select,textarea{background:var(--card2);border:1px solid var(--stroke);border-radius:12px}
+#nav{background:var(--nav);border:1px solid var(--stroke);border-radius:18px;box-shadow:none;backdrop-filter:blur(10px)}
+#nav button.on{color:var(--accent);background:rgba(249,115,22,.14)}
+body.light .btn.ghost{color:var(--text)}
+body.light #fab{color:#fff}
+#fab{background:var(--accent);color:#04202E;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.sheetbox{background:var(--bg2);border:1px solid var(--stroke);border-radius:18px 18px 0 0}
+.logo{font-weight:700;letter-spacing:-.3px}
+.lbl{font:600 11px PlexMono,monospace;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase}
+table.nt{width:100%;border-collapse:collapse;font-size:14px}
+table.nt td{padding:8px 6px;border-bottom:1px solid var(--stroke)}
+.win{color:var(--cb);font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+body.light .badge{color:#0D7377;border-color:rgba(13,115,119,.45)}
+.macro-p{background:linear-gradient(90deg,#F97316,#FDBA74)} .macro-c{background:linear-gradient(90deg,#14B8A6,#5EEAD4)}
+.macro-f{background:linear-gradient(90deg,#F59E0B,#FCD34D)} .macro-w{background:linear-gradient(90deg,#0D7377,#2DD4BF)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<button id="fab" aria-label="הוספה מהירה">+</button>
+<nav id="nav"></nav>
+<div id="overlay"></div>
+<div id="toastbox"></div>
+<script>
+"use strict";
+/* ============ Seed foods: standard per-100g/ml values, generic foods ============ */
+/* [name, kcal, protein, carbs, fat, unit(g/ml), servingAmount, emoji, category] */
+const SEED=[
+["חזה עוף צלוי",165,31,0,3.6,"גרם",150,"🍗","בשר"],["שוק עוף עם עור",215,26,0,12,"גרם",150,"🍗","בשר"],
+["בשר בקר טחון 10% שומן",176,20,0,10,"גרם",150,"🥩","בשר"],["סטייק אנטריקוט",250,26,0,16,"גרם",200,"🥩","בשר"],
+["הודו טחון",150,22,0,6,"גרם",150,"🦃","בשר"],["טונה במים (מסוננת)",116,26,0,1,"גרם",100,"🐟","דגים"],
+["טונה בשמן",198,29,0,8,"גרם",100,"🐟","דגים"],["סלמון אפוי",208,20,0,13,"גרם",150,"🍣","דגים"],
+["דג אמנון",96,20,0,1.7,"גרם",150,"🐟","דגים"],["ביצה קשה",155,13,1.1,11,"גרם",50,"🥚","ביצים וגבינות"],
+["חביתה",170,11,1,13,"גרם",100,"🍳","ביצים וגבינות"],["גבינה לבנה 5%",98,9,4.5,4.5,"גרם",100,"🧀","ביצים וגבינות"],
+["קוטג' 5%",97,11,3.4,4.3,"גרם",100,"🧀","ביצים וגבינות"],["גבינה צהובה 28%",350,25,2,28,"גרם",28,"🧀","ביצים וגבינות"],
+["יוגורט יווני 0%",59,10,3.6,0.4,"גרם",170,"🥛","ביצים וגבינות"],["יוגורט טבעי 3%",61,3.5,4.7,3.3,"גרם",170,"🥛","ביצים וגבינות"],
+["חלב 3%",60,3.2,4.8,3,"מ״ל",200,"🥛","משקאות"],["חלב 1%",42,3.4,5,1,"מ״ל",200,"🥛","משקאות"],
+["שוקו",85,3,13,2.5,"מ״ל",250,"🍫","משקאות"],["מיץ תפוזים",45,0.7,10.4,0.2,"מ״ל",250,"🍊","משקאות"],
+["קולה",42,0,10.6,0,"מ״ל",330,"🥤","משקאות"],["בירה",43,0.5,3.6,0,"מ״ל",330,"🍺","משקאות"],
+["אורז לבן מבושל",130,2.7,28,0.3,"גרם",180,"🍚","פחמימות"],["אורז מלא מבושל",112,2.6,23,0.9,"גרם",180,"🍚","פחמימות"],
+["פסטה מבושלת",131,5,25,1.1,"גרם",200,"🍝","פחמימות"],["תפוח אדמה מבושל",87,1.9,20,0.1,"גרם",200,"🥔","פחמימות"],
+["בטטה אפויה",90,2,21,0.2,"גרם",200,"🍠","פחמימות"],["לחם לבן",265,9,49,3.2,"גרם",30,"🍞","פחמימות"],
+["לחם מלא",247,13,41,4.2,"גרם",30,"🍞","פחמימות"],["פיתה",275,9,55,1.2,"גרם",60,"🫓","פחמימות"],
+["לחמנייה",280,9,52,3.5,"גרם",60,"🥯","פחמימות"],["שיבולת שועל יבשה",389,16.9,66,6.9,"גרם",40,"🥣","פחמימות"],
+["קורנפלקס",378,7,84,0.9,"גרם",40,"🥣","פחמימות"],["קוסקוס מבושל",112,3.8,23,0.2,"גרם",180,"🍚","פחמימות"],
+["בורגול מבושל",83,3.1,18.6,0.2,"גרם",180,"🌾","פחמימות"],["עדשים מבושלות",116,9,20,0.4,"גרם",180,"🫘","קטניות"],
+["חומוס מבושל (גרגירים)",164,9,27,2.6,"גרם",150,"🫘","קטניות"],["שעועית לבנה מבושלת",132,8.9,24,0.5,"גרם",150,"🫘","קטניות"],
+["טופו",76,8,1.9,4.8,"גרם",120,"🍥","קטניות"],["חומוס ממרח",166,7.9,14,9.6,"גרם",60,"🥙","ממרחים"],
+["טחינה גולמית",595,17,21,54,"גרם",20,"🥄","ממרחים"],["חמאת בוטנים",588,25,20,50,"גרם",32,"🥜","ממרחים"],
+["אבוקדו",160,2,9,15,"גרם",100,"🥑","ירקות ופירות"],["שמן זית",884,0,0,100,"מ״ל",10,"🫒","ממרחים"],
+["חמאה",717,0.9,0.1,81,"גרם",10,"🧈","ממרחים"],["מיונז",680,1,0.6,75,"גרם",15,"🥄","ממרחים"],
+["קטשופ",112,1.3,27,0.1,"גרם",20,"🍅","ממרחים"],["סלט ירקות ישראלי",20,0.8,3.5,0.2,"גרם",200,"🥗","ירקות ופירות"],
+["מלפפון",15,0.7,3.6,0.1,"גרם",100,"🥒","ירקות ופירות"],["עגבנייה",18,0.9,3.9,0.2,"גרם",120,"🍅","ירקות ופירות"],
+["גזר",41,0.9,9.6,0.2,"גרם",80,"🥕","ירקות ופירות"],["ברוקולי מבושל",35,2.4,7.2,0.4,"גרם",150,"🥦","ירקות ופירות"],
+["תפוח",52,0.3,14,0.2,"גרם",180,"🍎","ירקות ופירות"],["בננה",89,1.1,23,0.3,"גרם",120,"🍌","ירקות ופירות"],
+["תפוז",47,0.9,12,0.1,"גרם",150,"🍊","ירקות ופירות"],["ענבים",69,0.7,18,0.2,"גרם",150,"🍇","ירקות ופירות"],
+["אבטיח",30,0.6,7.6,0.2,"גרם",300,"🍉","ירקות ופירות"],["תמרים",282,2.5,75,0.4,"גרם",24,"🌴","ירקות ופירות"],
+["שקדים",579,21,22,50,"גרם",30,"🌰","אגוזים וחטיפים"],["אגוזי מלך",654,15,14,65,"גרם",30,"🌰","אגוזים וחטיפים"],
+["בוטנים קלויים",567,26,16,49,"גרם",30,"🥜","אגוזים וחטיפים"],["גרעיני חמנייה",584,21,20,51,"גרם",30,"🌻","אגוזים וחטיפים"],
+["חטיף חלבון (ממוצע)",350,33,35,10,"גרם",60,"🍫","אגוזים וחטיפים"],["שוקולד מריר 70%",598,7.8,46,43,"גרם",20,"🍫","מתוקים"],
+["שוקולד חלב",535,7.6,59,30,"גרם",20,"🍫","מתוקים"],["גלידה וניל",207,3.5,24,11,"גרם",100,"🍦","מתוקים"],
+["עוגיות שוקולד צ'יפס",488,5.1,65,24,"גרם",30,"🍪","מתוקים"],["סופגנייה",420,5,50,22,"גרם",80,"🍩","מתוקים"],
+["פלאפל",333,13,32,18,"גרם",100,"🧆","מנות מוכנות"],["שווארמה עוף",220,24,4,12,"גרם",200,"🌯","מנות מוכנות"],
+["שניצל עוף",260,20,12,14,"גרם",150,"🍗","מנות מוכנות"],["פיצה מרגריטה",266,11,33,10,"גרם",125,"🍕","מנות מוכנות"],
+["המבורגר בקר",250,26,0,15,"גרם",150,"🍔","מנות מוכנות"],["צ'יפס מטוגן",312,3.4,41,15,"גרם",150,"🍟","מנות מוכנות"],
+["מרק עוף עם ירקות",45,3,5,1.2,"מ״ל",300,"🍲","מנות מוכנות"],["שקשוקה",95,5.5,5,5.5,"גרם",250,"🍳","מנות מוכנות"],
+["סביח (מנה ממוצעת)",190,6,22,8,"גרם",300,"🥙","מנות מוכנות"],["ג'חנון",310,6,42,13,"גרם",120,"🥐","מנות מוכנות"],
+["בורקס גבינה",380,8,36,23,"גרם",100,"🥐","מנות מוכנות"],["אבקת חלבון מי גבינה",400,80,8,5,"גרם",30,"🥤","תוספים"],
+["דבש",304,0.3,82,0,"גרם",20,"🍯","מתוקים"],["סוכר",387,0,100,0,"גרם",10,"🍬","מתוקים"]
+].map((a,i)=>({id:"seed"+i,name:a[0],kcal:a[1],protein:a[2],carbs:a[3],fat:a[4],unit:a[5],serving:a[6],emoji:a[7],cat:a[8],source:"מאגר כללי (ערכים סטנדרטיים ל־100)",brand:"",image:""}));
+const RECIPES_SEED=[
+ {id:"r1",title:"חזה עוף בגריל עם אורז וסלט",meal:"צהריים",time:30,servings:2,emoji:"🍗",
+  ing:[["חזה עוף צלוי",300],["אורז לבן מבושל",300],["סלט ירקות ישראלי",300],["שמן זית",10]],
+  steps:["מתבלים את חזה העוף במלח, פלפל ופפריקה.","צולים במחבת פסים או בגריל כ־6 דקות מכל צד.","מגישים על אורז חם עם סלט טרי וכפית שמן זית."]},
+ {id:"r2",title:"שקשוקה חלבונית",meal:"בוקר",time:20,servings:2,emoji:"🍳",
+  ing:[["ביצה קשה",200],["עגבנייה",400],["גבינה לבנה 5%",100],["לחם מלא",60]],
+  steps:["מבשלים עגבניות מרוסקות עם שום ופפריקה 10 דקות.","שוברים פנימה ביצים ומכסים עד שהחלבון מתייצב.","מגישים עם גבינה לבנה ולחם מלא קלוי."]},
+ {id:"r3",title:"סלט טונה עשיר בחלבון",meal:"ערב",time:10,servings:1,emoji:"🐟",
+  ing:[["טונה במים (מסוננת)",150],["ביצה קשה",50],["סלט ירקות ישראלי",250],["אבוקדו",50]],
+  steps:["מסננים את הטונה ומפוררים לקערה.","מוסיפים ביצה חתוכה, סלט ואבוקדו.","מתבלים בלימון, מלח ופלפל."]},
+ {id:"r4",title:"דייסת שיבולת שועל עם חלבון",meal:"בוקר",time:8,servings:1,emoji:"🥣",
+  ing:[["שיבולת שועל יבשה",50],["חלב 1%",250],["אבקת חלבון מי גבינה",30],["בננה",60]],
+  steps:["מבשלים שיבולת שועל בחלב 4 דקות תוך ערבוב.","מסירים מהאש ומערבבים פנימה אבקת חלבון.","מוסיפים פרוסות בננה ומגישים חם."]},
+ {id:"r5",title:"סלמון אפוי עם בטטה וברוקולי",meal:"ערב",time:35,servings:2,emoji:"🍣",
+  ing:[["סלמון אפוי",300],["בטטה אפויה",400],["ברוקולי מבושל",300],["שמן זית",10]],
+  steps:["מחממים תנור ל־200 מעלות.","אופים בטטה חתוכה 25 דקות, מוסיפים סלמון וברוקולי לעוד 12 דקות.","מתבלים בלימון ועשבי תיבול."]},
+ {id:"r6",title:"מרק עדשים משביע",meal:"צהריים",time:40,servings:4,emoji:"🍲",
+  ing:[["עדשים מבושלות",720],["גזר",200],["שמן זית",20],["לחם מלא",120]],
+  steps:["מטגנים קלות גזר מגורר בשמן זית.","מוסיפים עדשים ומים, מבשלים 30 דקות.","מתבלים בכמון, מלח ולימון, מגישים עם לחם מלא."]},
+ {id:"r7",title:"יוגורט יווני עם פירות ואגוזים",meal:"חטיף",time:5,servings:1,emoji:"🥛",
+  ing:[["יוגורט יווני 0%",200],["תפוח",100],["שקדים",20],["דבש",10]],
+  steps:["שמים יוגורט בקערה.","מוסיפים תפוח חתוך ושקדים קצוצים.","מזלפים דבש ומגישים קר."]},
+ {id:"r8",title:"טופו מוקפץ עם ירקות ואורז",meal:"ערב",time:25,servings:2,emoji:"🍥",
+  ing:[["טופו",300],["ברוקולי מבושל",300],["גזר",150],["אורז מלא מבושל",300],["שמן זית",15]],
+  steps:["חותכים טופו לקוביות ומקפיצים עד הזהבה.","מוסיפים ירקות ורוטב סויה דל נתרן.","מגישים על אורז מלא."]}
+];
+</script>
+<script>
+/* ================= State ================= */
+const LS="nutripulse_v1";
+let S=null;
+function defState(){return{profile:null,theme:"light",savedMeals:[],shabbatMode:false,waterGoal:2000,overrides:{},
+ days:{},customFoods:[],favorites:[],excluded:[],recent:[],cache:{},recipeFavs:[],customRecipes:[],
+ weights:{},waist:{},compare:[],imgCache:{},fast:{start:null,h:16,history:[]},
+ sync:{lastSync:{},sleep:{},hrDaily:{},importedKeys:[],hrSessions:[],stepBase:null,connected:{}}};}
+/* Ids are interpolated into inline onclick handlers, so anything that is
+   not [A-Za-z0-9_-] (e.g. from an imported backup or a remote product
+   code) is stripped — this closes an attribute/JS injection path. */
+function safeId(id,fallback){const v=String(id==null?"":id).replace(/[^A-Za-z0-9_-]/g,"");
+ return v||fallback||("id_"+uid());}
+function fin(v,d){v=+v;return Number.isFinite(v)?v:(d||0);}
+function clampNum(v,lo,hi,d){v=fin(v,d);return Math.min(hi,Math.max(lo,v));}
+function isDateStr(ds){return /^\d{4}-\d{2}-\d{2}$/.test(String(ds||""))&&
+ !isNaN(new Date(ds+"T12:00:00").getTime());}
+function sanitizeFood(f){if(!f||typeof f!=="object")return null;
+ f.id=safeId(f.id);f.name=String(f.name||"מאכל");f.brand=String(f.brand||"");
+ f.barcode=String(f.barcode||"").replace(/\D/g,"");
+ f.image=/^(https:\/\/|data:image\/)/.test(String(f.image||""))?String(f.image):"";
+ f.emoji=String(f.emoji||"🍽️");f.unit=f.unit==="מ\"ל"?"מ\"ל":"גרם";
+ f.serving=clampNum(f.serving,1,5000,100);
+ ["kcal","protein","carbs","fat"].forEach(k=>{f[k]=f[k]==null?null:clampNum(f[k],0,5000,0);});
+ ["fiber","sugar","satFat","sodium"].forEach(k=>{if(f[k]!=null)f[k]=clampNum(f[k],0,100000,0);});
+ f.source=String(f.source||"מאגר");return f;}
+/* Repair/migrate any older, partial or imported state so a missing field
+   can never crash the diary or silently turn totals into NaN. The USDA
+   key is deliberately NOT part of state (see getUsdaKey below). */
+function normalizeState(raw){
+ const st=Object.assign(defState(),(raw&&typeof raw==="object"&&!Array.isArray(raw))?raw:{});
+ delete st.usdaKey;delete st.versionUrl;
+ st.theme=st.theme==="dark"?"dark":"light";
+ st.shabbatMode=!!st.shabbatMode;
+ st.savedMeals=(Array.isArray(st.savedMeals)?st.savedMeals:[]).slice(0,60)
+  .filter(m=>m&&typeof m==="object"&&Array.isArray(m.entries)&&m.entries.length)
+  .map(m=>({id:safeId(m.id),name:String(m.name||"ארוחה קבועה").slice(0,60),
+   meal:["בוקר","צהריים","ערב","חטיפים"].includes(m.meal)?m.meal:"צהריים",
+   entries:m.entries.slice(0,40).map(e=>({foodId:e.foodId?safeId(e.foodId):"",
+    name:String(e.name||"פריט"),emoji:String(e.emoji||"🍽️"),
+    image:/^(https:\/\/|data:image\/)/.test(String(e.image||""))?String(e.image):"",
+    amount:clampNum(e.amount,0,10000,0),unit:String(e.unit||"גרם"),
+    kcal:clampNum(e.kcal,0,100000,0),protein:clampNum(e.protein,0,10000,0),
+    carbs:clampNum(e.carbs,0,10000,0),fat:clampNum(e.fat,0,10000,0),
+    source:String(e.source||"")}))}));
+ st.waterGoal=clampNum(st.waterGoal,250,10000,2000);
+ if(!st.overrides||typeof st.overrides!=="object")st.overrides={};
+ if(!st.imgCache||typeof st.imgCache!=="object"||Array.isArray(st.imgCache))st.imgCache={};
+ if(!(fin(st.overrides.kcal)>0))delete st.overrides.kcal;
+ else st.overrides.kcal=clampNum(st.overrides.kcal,800,10000,2000);
+ if(st.profile&&typeof st.profile==="object"){const p=st.profile;
+  p.sex=p.sex==="female"?"female":"male";
+  p.age=clampNum(p.age,10,100,30);p.height=clampNum(p.height,100,230,175);
+  p.weight=clampNum(p.weight,30,350,80);p.targetWeight=clampNum(p.targetWeight,30,350,p.weight);
+  if(!["sedentary","light","moderate","active","very"].includes(p.activity))p.activity="light";
+  if(!["lose","maintain","gain"].includes(p.goal))p.goal="maintain";
+  if(!["slow","normal","fast"].includes(p.pace))p.pace="normal";
+ }else st.profile=null;
+ if(!st.days||typeof st.days!=="object"||Array.isArray(st.days))st.days={};
+ Object.keys(st.days).forEach(ds=>{if(!isDateStr(ds)){delete st.days[ds];return;}
+  const d=st.days[ds];
+  if(!d||typeof d!=="object"){st.days[ds]={dayType:"regular",entries:[],water:0,waterLog:[],tasks:{},steps:0,notes:"",workouts:[]};return;}
+  if(!["regular","training","physical","rest"].includes(d.dayType))d.dayType="regular";
+  d.entries=(Array.isArray(d.entries)?d.entries:[]).filter(e=>e&&typeof e==="object").map(e=>({
+   id:safeId(e.id),foodId:e.foodId?safeId(e.foodId):"",name:String(e.name||"פריט"),
+   emoji:String(e.emoji||"🍽️"),
+   image:/^(https:\/\/|data:image\/)/.test(String(e.image||""))?String(e.image):"",
+   meal:["בוקר","צהריים","ערב","חטיפים"].includes(e.meal)?e.meal:"חטיפים",
+   amount:clampNum(e.amount,0,10000,0),unit:String(e.unit||"גרם"),
+   kcal:clampNum(e.kcal,0,100000,0),protein:clampNum(e.protein,0,10000,0),
+   carbs:clampNum(e.carbs,0,10000,0),fat:clampNum(e.fat,0,10000,0),
+   source:String(e.source||""),src:e.src?String(e.src):undefined,
+   importKey:e.importKey?String(e.importKey):undefined}));
+  d.water=clampNum(d.water,0,30000,0);
+  d.waterLog=(Array.isArray(d.waterLog)?d.waterLog:[]).map(v=>clampNum(v,0,5000,0)).slice(-100);
+  if(!d.tasks||typeof d.tasks!=="object")d.tasks={};
+  d.steps=clampNum(d.steps,0,300000,0);d.notes=String(d.notes||"");
+  d.workouts=(Array.isArray(d.workouts)?d.workouts:[]).filter(w=>w&&typeof w==="object")
+   .map(w=>({type:String(w.type||"אחר"),min:clampNum(w.min,0,3000,0),
+    kcal:clampNum(w.kcal,0,20000,0),src:w.src?String(w.src):undefined,
+    importKey:w.importKey?String(w.importKey):undefined}));});
+ st.customFoods=(Array.isArray(st.customFoods)?st.customFoods:[]).map(sanitizeFood).filter(Boolean);
+ if(!st.cache||typeof st.cache!=="object"||Array.isArray(st.cache))st.cache={};
+ Object.keys(st.cache).forEach(k=>{const f=sanitizeFood(st.cache[k]);
+  if(f)st.cache[f.id]=f;if(k!==(f&&f.id))delete st.cache[k];});
+ ["favorites","excluded","recent","recipeFavs"].forEach(k=>{
+  st[k]=(Array.isArray(st[k])?st[k]:[]).map(x=>safeId(x,"")).filter(Boolean).slice(0,500);});
+ st.customRecipes=(Array.isArray(st.customRecipes)?st.customRecipes:[])
+  .filter(r=>r&&typeof r==="object").map(r=>({id:safeId(r.id),title:String(r.title||"מתכון"),
+   meal:r.meal==="חטיף"?"חטיפים":(["בוקר","צהריים","ערב","חטיפים"].includes(r.meal)?r.meal:"צהריים"),
+   time:clampNum(r.time,0,3000,20),servings:clampNum(r.servings,0.25,100,1),
+   emoji:String(r.emoji||"🍽️"),
+   ing:(Array.isArray(r.ing)?r.ing:[]).filter(x=>Array.isArray(x)&&x[0])
+     .map(x=>[String(x[0]),clampNum(x[1],0,10000,100)]),
+   steps:(Array.isArray(r.steps)?r.steps:[]).map(x=>String(x))}));
+ ["weights","waist"].forEach(k=>{const src=(st[k]&&typeof st[k]==="object")?st[k]:{};st[k]={};
+  Object.keys(src).forEach(ds=>{if(isDateStr(ds)&&fin(src[ds])>0)st[k][ds]=fin(src[ds]);});});
+ st.compare=(Array.isArray(st.compare)?st.compare:[]).map(sanitizeFood).filter(Boolean).slice(0,2);
+ if(!st.fast||typeof st.fast!=="object")st.fast={start:null,h:16,history:[]};
+ st.fast.h=[12,14,16,18,20].includes(+st.fast.h)?+st.fast.h:16;
+ /* A stale/future fast start (e.g. from an old backup) is not a live fast. */
+ if(!(fin(st.fast.start)>Date.now()-72*3600000&&fin(st.fast.start)<=Date.now()))st.fast.start=null;
+ st.fast.history=(Array.isArray(st.fast.history)?st.fast.history:[]).slice(0,100);
+ if(!st.sync||typeof st.sync!=="object")st.sync=defState().sync;
+ const y=st.sync;
+ y.lastSync=(y.lastSync&&typeof y.lastSync==="object")?y.lastSync:{};
+ y.sleep=(y.sleep&&typeof y.sleep==="object")?y.sleep:{};
+ y.hrDaily=(y.hrDaily&&typeof y.hrDaily==="object")?y.hrDaily:{};
+ y.importedKeys=(Array.isArray(y.importedKeys)?y.importedKeys:[]).map(String).slice(-3000);
+ y.hrSessions=(Array.isArray(y.hrSessions)?y.hrSessions:[]).slice(0,100);
+ y.connected=(y.connected&&typeof y.connected==="object")?y.connected:{};
+ return st;}
+function load(){let raw=null;try{raw=JSON.parse(localStorage.getItem(LS));}catch(e){}
+ /* Migrate a key saved by older versions out of localStorage (which is
+    backed up/exported) into native private storage, then forget it. */
+ const legacyKey=raw&&typeof raw.usdaKey==="string"?raw.usdaKey:"";
+ S=normalizeState(raw);
+ if(legacyKey){setUsdaKey(legacyKey);save();}}
+let saveWarnedAt=0;
+function pruneCache(){const keys=Object.keys(S.cache);
+ if(keys.length>250)keys.slice(0,keys.length-250).forEach(k=>delete S.cache[k]);}
+function save(){pruneCache();
+ try{localStorage.setItem(LS,JSON.stringify(S));}
+ catch(e){if(Date.now()-saveWarnedAt>60000){saveWarnedAt=Date.now();
+  toast("האחסון מלא — ייצאו נתונים ומחקו תמונות/מוצרים ישנים");}}}
+/* USDA key: user-entered only, kept in native private storage that is
+   excluded from Android backup, never in state/export. In a plain
+   browser (no bridge) it lives in memory for this session only. */
+let usdaKeyMem="";
+function getUsdaKey(){try{
+  if(window.AndroidBridge&&AndroidBridge.getUsdaKey)return AndroidBridge.getUsdaKey()||"";
+ }catch(e){}return usdaKeyMem;}
+function setUsdaKey(v){usdaKeyMem=String(v||"").trim();try{
+  if(window.AndroidBridge&&AndroidBridge.setUsdaKey)AndroidBridge.setUsdaKey(usdaKeyMem);
+ }catch(e){}}
+function exportState(){const copy=JSON.parse(JSON.stringify(S));
+ delete copy.usdaKey;delete copy.versionUrl;return copy;}
+load();
+let view="diary", curDate=todayStr(), searchMeal="צהריים", scanStream=null, scanTimer=null;
+const MEALS=["בוקר","צהריים","ערב","חטיפים"];
+const MEAL_LABEL={"בוקר":"ארוחת בוקר","צהריים":"ארוחת צהריים","ערב":"ארוחת ערב","חטיפים":"חטיפים"};
+const DAYTYPES={regular:"רגיל",training:"אימון",physical:"עבודה פיזית",rest:"מנוחה"};
+const TASKS=[["protein","לעמוד ביעד החלבון"],["water","להשלים את יעד המים"],["plan","לתכנן את הארוחה הבאה"],["walk","הליכה של 20 דקות לפחות"]];
+function todayStr(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function addDays(ds,n){const d=new Date(ds+"T12:00:00");d.setDate(d.getDate()+n);return todayStr(d);}
+function fmtDate(ds){const d=new Date(ds+"T12:00:00");const days=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+ return "יום "+days[d.getDay()]+", "+d.getDate()+"."+(d.getMonth()+1)+"."+d.getFullYear();}
+function day(ds){ds=ds||curDate;if(!S.days[ds])S.days[ds]={dayType:"regular",entries:[],water:0,waterLog:[],tasks:{},steps:0,notes:"",workouts:[]};return S.days[ds];}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function r0(n){return Math.round(n);} function r1(n){return Math.round(n*10)/10;}
+function toast(msg){const t=document.createElement("div");t.className="toast";t.textContent=msg;
+ document.getElementById("toastbox").appendChild(t);setTimeout(()=>t.remove(),2600);}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+/* ================= Nutrition math ================= */
+function bmr(p){const base=10*p.weight+6.25*p.height-5*p.age;return p.sex==="female"?base-161:base+5;}
+function tdee(p){const m={sedentary:1.2,light:1.375,moderate:1.55,active:1.725,very:1.9};return bmr(p)*(m[p.activity]||1.375);}
+function targets(ds){
+ const p0=S.profile;if(!p0)return{kcal:2000,protein:140,carbs:220,fat:65,bmr:0,tdee:0};
+ /* Use the weight recorded for that day (if any) so past days keep the
+    target that applied then, instead of today's weight. */
+ const p=Object.assign({},p0);
+ if(ds&&S.weights[ds])p.weight=S.weights[ds];
+ const t=tdee(p);let kcal=t;
+ if(p.goal==="lose")kcal=t-(p.pace==="fast"?650:p.pace==="slow"?300:500);
+ if(p.goal==="gain")kcal=t+300;
+ const dt=day(ds).dayType;
+ if(dt==="training")kcal+=150; if(dt==="physical")kcal+=250; if(dt==="rest")kcal-=100;
+ const floor=p.sex==="female"?1200:1500;
+ const warn=kcal<floor; kcal=Math.max(kcal,floor);
+ const o=S.overrides||{};
+ if(o.kcal)kcal=o.kcal; /* macros below derive from the effective target */
+ let protein=p.weight*(dt==="training"||dt==="physical"?2.0:1.8);
+ if(p.goal==="maintain")protein=p.weight*1.6;
+ protein=Math.min(protein,kcal*0.40/4); /* never let protein alone exceed the target */
+ const fat=Math.max(40,kcal*0.25/9);
+ const carbs=Math.max(50,(kcal-protein*4-fat*9)/4);
+ return{kcal:r0(o.kcal||kcal),protein:r0(o.protein||protein),carbs:r0(o.carbs||carbs),
+  fat:r0(o.fat||fat),bmr:r0(bmr(p)),tdee:r0(t),warn:warn&&!o.kcal};
+}
+function totals(ds){const d=day(ds);const t={kcal:0,protein:0,carbs:0,fat:0};
+ d.entries.forEach(e=>{t.kcal+=e.kcal;t.protein+=e.protein;t.carbs+=e.carbs;t.fat+=e.fat;});return t;}
+function scaleFood(f,amount){const k=amount/100;return{kcal:f.kcal*k,protein:f.protein*k,carbs:f.carbs*k,fat:f.fat*k};}
+function bmi(){const p=S.profile;if(!p||!p.height)return 0;const m=p.height/100;return p.weight/(m*m);}
+function allFoods(){return S.customFoods.concat(SEED);}
+function findFood(id){return allFoods().find(f=>f.id===id)||Object.values(S.cache).find(f=>f.id===id);}
+/* Hebrew fuzzy search */
+function normHe(s){return String(s||"").toLowerCase()
+ .replace(/[\u0591-\u05C7]/g,"") /* niqqud */
+ .replace(/[ךםןףץ]/g,c=>({"ך":"כ","ם":"מ","ן":"נ","ף":"פ","ץ":"צ"}[c]))
+ .replace(/["'׳״`.,()\-\/]/g," ").replace(/\s+/g," ").trim();}
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const dp=Array.from({length:a.length+1},(_,i)=>[i]);
+ for(let j=1;j<=b.length;j++)dp[0][j]=j;
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)
+  dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+ return dp[a.length][b.length];}
+function searchLocal(q){
+ const nq=normHe(q);if(!nq)return[];
+ const scored=[];
+ for(const f of allFoods()){
+  if(S.excluded.includes(f.id))continue;
+  const nn=normHe(f.name+" "+(f.brand||""));let score=-1;
+  if(nn===nq)score=100;else if(nn.startsWith(nq))score=85;else if(nn.includes(nq))score=70;
+  else{const words=nn.split(" "),qtoks=nq.split(" ");
+   /* every query token must match a word (prefix or 1-edit typo), so
+      "עוף חזה" and "חזה עופ" both find "חזה עוף צלוי" */
+   let sum=0,ok=true;
+   for(const qt of qtoks){let best=-1;
+    for(const w of words){if(w.startsWith(qt))best=Math.max(best,60);
+     else if(qt.length>=3&&lev(w,qt)<=1)best=Math.max(best,45);}
+    if(best<0){ok=false;break;}sum+=best;}
+   if(ok)score=sum/qtoks.length;}
+  if(score>=0){if(S.favorites.includes(f.id))score+=8;if(S.recent.includes(f.id))score+=5;scored.push([score,f]);}
+ }
+ return scored.sort((a,b)=>b[0]-a[0]).slice(0,40).map(x=>x[1]);
+}
+/* ================= Navigation / sheets ================= */
+const TABS=[["diary","יומן","🏠"],["scan","סריקה","📷"],["recipes","מתכונים","👨‍🍳"],["report","דו״ח","📊"],["profile","פרופיל","👤"]];
+function renderNav(){document.getElementById("nav").innerHTML=TABS.map(t=>
+ `<button class="${view===t[0]?"on":""}" onclick="go('${t[0]}')"><span class="ic">${t[2]}</span>${t[1]}</button>`).join("");}
+/* Back-navigation stack: sheets/modals first, then tab -> home (diary),
+   then a non-today diary date -> today; only at the root appBack() is false
+   and the native shell exits. Entries: {type:"tab"} below {type:"sheet",html,values}. */
+let backStack=[];
+function go(v){stopScan();view=v;
+ const sheets=backStack.filter(e=>e.type==="sheet");
+ backStack=(v==="diary"?[]:[{type:"tab"}]).concat(sheets);
+ render();window.scrollTo(0,0);}
+function captureSheetValues(ov){const vals={};
+ ov.querySelectorAll("input,select,textarea").forEach((el,i)=>{
+  vals[el.id||("#"+i)]=(el.type==="checkbox"||el.type==="radio")?el.checked:el.value;});
+ return vals;}
+function restoreSheetValues(ov,vals){if(!vals)return;
+ ov.querySelectorAll("input,select,textarea").forEach((el,i)=>{
+  const k=el.id||("#"+i);if(!(k in vals))return;
+  if(el.type==="checkbox"||el.type==="radio")el.checked=!!vals[k];else el.value=vals[k];});}
+function sheet(html,opts){opts=opts||{};
+ const ov=document.getElementById("overlay");
+ const cur=ov.innerHTML;
+ const curTransient=!!ov.querySelector(".sheet[data-transient]");
+ if(cur&&!curTransient)
+  backStack.push({type:"sheet",html:cur,values:captureSheetValues(ov)});
+ else if(!cur)
+  backStack.push({type:"sheet",html:"",values:null});
+ /* replacing a transient (loading) sheet keeps the entry below it,
+    so Back skips the spinner and returns to what preceded it */
+ ov.innerHTML=
+ `<div class="sheet"${opts.transient?' data-transient="1"':""} onclick="if(event.target===this)closeSheet()"><div class="sheetbox"><div class="grab"></div>${html}</div></div>`;}
+function updatePopupEl(){return document.querySelector("#overlay [data-update-popup]");}
+function mandatoryUpdateOpen(){const el=updatePopupEl();
+ return !!(el&&el.getAttribute("data-mandatory")==="1");}
+function closeSheet(){
+ if(mandatoryUpdateOpen())return; /* mandatory update: no backdrop dismiss */
+ document.getElementById("overlay").innerHTML="";
+ backStack=backStack.filter(e=>e.type!=="sheet");}
+function appBack(){
+ try{
+  if(mandatoryUpdateOpen())return true; /* must update; Back is consumed */
+  if(updatePopupEl()&&typeof updateDownloading!=="undefined"&&updateDownloading)
+   return true; /* don't lose the progress/install flow mid-download */
+  const ov=document.getElementById("overlay");
+  /* 1) topmost sheet/modal: restore the previous sheet, or close it */
+  for(let i=backStack.length-1;i>=0;i--){
+   if(backStack[i].type!=="sheet")continue;
+   const entry=backStack.splice(i,1)[0];
+   ov.innerHTML=entry.html||"";
+   restoreSheetValues(ov,entry.values);
+   return true;
+  }
+  if(ov.innerHTML){ov.innerHTML="";return true;} /* safety: orphan sheet */
+  /* 2) non-home tab -> home/root */
+  if(view!=="diary"){go("diary");return true;}
+  /* 3) diary on another date -> back to today */
+  if(curDate!==todayStr()){curDate=todayStr();followingToday=true;render();window.scrollTo(0,0);return true;}
+  /* 4) root: let the native shell exit */
+  return false;
+ }catch(e){
+  try{
+   const ov=document.getElementById("overlay");
+   if(ov&&ov.innerHTML){ov.innerHTML="";backStack=[];return true;}
+   if(view!=="diary"){go("diary");return true;}
+  }catch(e2){}
+  return false;
+ }
+}
+window.appBack=appBack;
+function render(){
+ document.body.classList.toggle("light",S.theme==="light");
+ renderNav();
+ const app=document.getElementById("app");
+ if(!S.profile){app.innerHTML=onboardingHTML();return;}
+ if(view==="diary")app.innerHTML=diaryHTML();
+ else if(view==="scan"){app.innerHTML=scanHTML();}
+ else if(view==="recipes")app.innerHTML=recipesHTML();
+ else if(view==="report"){app.innerHTML=reportHTML();drawChart();}
+ else if(view==="profile")app.innerHTML=profileHTML();
+}
+/* ================= Onboarding ================= */
+function profileFormHTML(p,btn){
+ p=p||{sex:"male",age:30,height:175,weight:85,targetWeight:78,activity:"light",goal:"lose",pace:"normal"};
+ return `<label>מין</label><select id="pf-sex">
+   <option value="male" ${p.sex==="male"?"selected":""}>זכר</option>
+   <option value="female" ${p.sex==="female"?"selected":""}>נקבה</option></select>
+ <div class="grid3">
+  <div><label>גיל</label><input id="pf-age" type="number" inputmode="numeric" value="${p.age}"></div>
+  <div><label>גובה (ס״מ)</label><input id="pf-height" type="number" inputmode="numeric" value="${p.height}"></div>
+  <div><label>משקל (ק״ג)</label><input id="pf-weight" type="number" inputmode="decimal" step="0.1" value="${p.weight}"></div>
+ </div>
+ <div class="grid2">
+  <div><label>משקל יעד (ק״ג)</label><input id="pf-target" type="number" inputmode="decimal" step="0.1" value="${p.targetWeight}"></div>
+  <div><label>רמת פעילות</label><select id="pf-activity">
+   ${[["sedentary","יושבנית"],["light","קלה"],["moderate","בינונית"],["active","גבוהה"],["very","ספורטאי/ת"]].map(a=>
+    `<option value="${a[0]}" ${p.activity===a[0]?"selected":""}>${a[1]}</option>`).join("")}</select></div>
+ </div>
+ <div class="grid2">
+  <div><label>מטרה</label><select id="pf-goal">
+   ${[["lose","ירידה במשקל"],["maintain","שמירה"],["gain","עלייה במסה"]].map(a=>
+    `<option value="${a[0]}" ${p.goal===a[0]?"selected":""}>${a[1]}</option>`).join("")}</select></div>
+  <div><label>קצב</label><select id="pf-pace">
+   ${[["slow","איטי ורגוע"],["normal","רגיל"],["fast","מהיר"]].map(a=>
+    `<option value="${a[0]}" ${p.pace===a[0]?"selected":""}>${a[1]}</option>`).join("")}</select></div>
+ </div>
+ <button class="btn block" style="margin-top:18px" onclick="saveProfile()">${btn}</button>
+ <p class="muted small" style="margin-top:10px">החישוב לפי נוסחת Mifflin-St Jeor. זו הערכה כללית בלבד ואינה ייעוץ רפואי או תזונתי אישי.</p>`;
+}
+function onboardingHTML(){
+ return `<div style="text-align:center;padding-top:26px">
+  <div><svg viewBox="0 0 512 512" style="width:96px;height:96px;vertical-align:-21px" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#fffaf2"/><rect x="215" y="235" width="45" height="150" rx="10" fill="#084a50"/><rect x="272" y="200" width="45" height="185" rx="10" fill="#0d7377"/><rect x="272" y="280" width="45" height="105" rx="10" fill="#f97316"/><rect x="329" y="160" width="45" height="225" rx="10" fill="#084a50"/><rect x="329" y="300" width="45" height="85" rx="10" fill="#f97316"/><rect x="386" y="120" width="45" height="265" rx="10" fill="#f97316"/><circle cx="425" cy="88" r="15" fill="#084a50"/><path d="M215 320 A132 132 0 0 0 215 584" fill="none"/><path d="M82 452 A132 132 0 0 1 82 188 L215 320 Z" fill="#f97316" transform="translate(0,-0) scale(1,0.82) translate(0,70)"/><path d="M104 428 A108 108 0 0 1 104 212 L215 320 Z" fill="#fffaf2" transform="scale(1,0.82) translate(0,70)"/><g fill="#fb923c" transform="scale(1,0.82) translate(0,70)"><path d="M118 408 A92 92 0 0 1 112 330 L215 320 Z"/><path d="M114 314 A92 92 0 0 1 140 252 L215 320 Z"/><path d="M150 242 A92 92 0 0 1 200 232 L215 320 Z"/></g></svg></div><div class="logo">תזונה חכמה</div>
+  <p class="muted">מה נשאר לי היום — במבט אחד</p></div>
+  <div class="card hero"><h2>פרופיל</h2>${profileFormHTML(null,"מתחילים ←")}</div>`;
+}
+function saveProfile(){
+ const g=id=>document.getElementById(id).value;
+ const p={sex:g("pf-sex"),age:+g("pf-age")||30,height:+g("pf-height")||175,weight:+g("pf-weight")||80,
+  targetWeight:+g("pf-target")||75,activity:g("pf-activity"),goal:g("pf-goal"),pace:g("pf-pace")};
+ if(p.age<10||p.age>100||p.height<100||p.height>230||p.weight<30||p.weight>350||
+    p.targetWeight<30||p.targetWeight>350){toast("בדקו את הנתונים שהזנתם");return;}
+ S.profile=p;S.weights[todayStr()]=p.weight;save();closeSheet();render();
+ toast("הפרופיל נשמר — היעד היומי חושב 🎯");
+}
+/* ================= Diary ================= */
+function ringSVG(eaten,target){
+ const pct=Math.min(1,target?eaten/target:0),R=74,C=2*Math.PI*R;
+ return `<div class="ringwrap"><svg width="172" height="172">
+  <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">
+   <stop offset="0%" stop-color="#F97316"/><stop offset="100%" stop-color="#14B8A6"/></linearGradient></defs>
+  <circle cx="86" cy="86" r="${R}" fill="none" stroke="rgba(140,160,200,.2)" stroke-width="14"/>
+  <circle cx="86" cy="86" r="${R}" fill="none" stroke="url(#rg)" stroke-width="14" stroke-linecap="round"
+   stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" style="transition:stroke-dashoffset .7s ease"/></svg>
+  <div class="ringcenter"><div class="muted small">נותרו היום</div>
+   <div class="big num">${r0(Math.max(0,target-eaten))}</div><div class="muted small">קק״ל מתוך <span class="num">${target}</span></div></div></div>`;
+}
+function macroBar(label,val,tgt,cls){
+ const pct=tgt?Math.min(100,val/tgt*100):0;
+ return `<div class="grow"><div class="small" style="font-weight:800">${label}</div>
+  <div class="muted small"><bdi><span class="num">${r0(val)}/${tgt}</span> גרם</bdi></div>
+  <div class="bar"><i class="${cls}" style="width:${pct}%"></i></div></div>`;
+}
+function diaryHTML(){
+ const d=day(),t=totals(curDate),tg=targets(curDate);
+ const week=[...Array(7)].map((_,i)=>addDays(curDate,i-3));
+ const dn=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"];
+ let h=`<div class="spread"><div><div class="logo" style="font-size:24px"><svg viewBox="0 0 512 512" style="width:34px;height:34px;vertical-align:-7px" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#fffaf2"/><rect x="215" y="235" width="45" height="150" rx="10" fill="#084a50"/><rect x="272" y="200" width="45" height="185" rx="10" fill="#0d7377"/><rect x="272" y="280" width="45" height="105" rx="10" fill="#f97316"/><rect x="329" y="160" width="45" height="225" rx="10" fill="#084a50"/><rect x="329" y="300" width="45" height="85" rx="10" fill="#f97316"/><rect x="386" y="120" width="45" height="265" rx="10" fill="#f97316"/><circle cx="425" cy="88" r="15" fill="#084a50"/><path d="M215 320 A132 132 0 0 0 215 584" fill="none"/><path d="M82 452 A132 132 0 0 1 82 188 L215 320 Z" fill="#f97316" transform="translate(0,-0) scale(1,0.82) translate(0,70)"/><path d="M104 428 A108 108 0 0 1 104 212 L215 320 Z" fill="#fffaf2" transform="scale(1,0.82) translate(0,70)"/><g fill="#fb923c" transform="scale(1,0.82) translate(0,70)"><path d="M118 408 A92 92 0 0 1 112 330 L215 320 Z"/><path d="M114 314 A92 92 0 0 1 140 252 L215 320 Z"/><path d="M150 242 A92 92 0 0 1 200 232 L215 320 Z"/></g></svg> תזונה חכמה</div>
+   <div class="muted">${fmtDate(curDate)}${curDate===todayStr()?" · היום":""}</div></div>
+  <button class="iconbtn" onclick="toggleTheme()" aria-label="ערכת נושא">${S.theme==="light"?"🌙":"☀️"}</button></div>
+ <div class="weekstrip">${week.map(ds=>{const dd=new Date(ds+"T12:00:00");
+   return `<button class="${ds===curDate?"on":""}" onclick="setDate('${ds}')">${dn[dd.getDay()]}<b class="num">${dd.getDate()}</b></button>`;}).join("")}</div>
+ <div class="card hero">${ringSVG(t.kcal,tg.kcal)}
+  <div class="grid3" style="margin-top:8px;text-align:center">
+   <div><div class="muted small">נאכל</div><b class="num">${r0(t.kcal)}</b></div>
+   <div><div class="muted small">יעד</div><b class="num">${tg.kcal}</b></div>
+   <div><div class="muted small">משקל</div><b><bdi><span class="num">${S.profile.weight}</span> ק״ג</bdi></b></div></div>
+  <div class="row" style="margin-top:14px;align-items:flex-start">
+   ${macroBar("חלבון 🥩",t.protein,tg.protein,"macro-p")}
+   ${macroBar("פחמימות 🍞",t.carbs,tg.carbs,"macro-c")}
+   ${macroBar("שומן 🥑",t.fat,tg.fat,"macro-f")}</div>
+  ${tg.warn?`<p class="small" style="color:var(--orange)">⚠️ היעד חושב נמוך והועלה לרצפת בטיחות. מומלץ להתייעץ עם איש מקצוע.</p>`:""}
+ </div>
+ <div class="chips">${Object.keys(DAYTYPES).map(k=>
+   `<button class="chip ${d.dayType===k?"on":""}" onclick="setDayType('${k}')">${{regular:"🗓️",training:"🏋️",physical:"🔨",rest:"😴"}[k]} יום ${DAYTYPES[k]}</button>`).join("")}</div>`;
+ h+=remainingHTML(t,tg,d)+quickActionsHTML();
+ for(const meal of MEALS){
+  const es=d.entries.filter(e=>e.meal===meal);
+  const mk=es.reduce((s,e)=>s+e.kcal,0);
+  h+=`<div class="card"><div class="mealhead"><h3>${{ "בוקר":"🌅","צהריים":"☀️","ערב":"🌙","חטיפים":"🍎"}[meal]} ${MEAL_LABEL[meal]}</h3>
+   <span class="muted num">${r0(mk)} קק״ל</span></div>`;
+  if(!es.length)h+=`<div class="muted small">עוד לא נרשם כלום</div>`;
+  for(const e of es){
+   h+=`<div class="entry"><div class="thumb">${e.image?`<img src="${esc(e.image)}" alt="">`:esc(e.emoji||"🍽️")}</div>
+    <div class="grow"><b>${esc(e.name)}</b><div class="muted small"><bdi><span class="num">${r0(e.amount)}</span> ${esc(e.unit)}</bdi> · חלבון <span class="num">${r1(e.protein)}</span> · פחמ׳ <span class="num">${r1(e.carbs)}</span> · שומן <span class="num">${r1(e.fat)}</span></div></div>
+    <b class="num">${r0(e.kcal)}</b>
+    <button class="iconbtn" onclick="editEntry('${e.id}')" aria-label="עריכה">✏️</button>
+    <button class="iconbtn" onclick="delEntry('${e.id}')" aria-label="מחיקה">🗑️</button></div>`;
+  }
+  h+=`<button class="btn ghost block" style="margin-top:10px" onclick="openAdd('${meal}')">+ הוספה ל${MEAL_LABEL[meal]}</button>
+   <div class="row" style="margin-top:8px">
+    <button class="chip grow" onclick="copyYesterday('${meal}')">↩️ כמו אתמול</button>
+    ${es.length?`<button class="chip grow" onclick="saveMealAsFixed('${meal}')">📌 שמור כארוחה קבועה</button>`:""}
+   </div></div>`;
+ }
+ const wpct=Math.min(100,d.water/S.waterGoal*100);
+ h+=`<div class="card"><div class="spread"><h3>💧 מים</h3><span class="num"><b>${d.water}</b> / ${S.waterGoal} מ״ל</span></div>
+  <div class="bar" style="height:13px"><i class="macro-w" style="width:${wpct}%"></i></div>
+  <div class="row" style="margin-top:12px">
+   ${[150,250,500].map(v=>`<button class="chip grow" onclick="addWater(${v})">+${v} מ״ל</button>`).join("")}
+   <button class="chip" onclick="undoWater()">↩️ ביטול</button></div></div>
+ ${S.shabbatMode?`<div class="card" style="text-align:center"><h3>🕯️ שבת שלום</h3><p class="muted" style="margin:0">מצב שבת פעיל — בלי משימות ובלי רעש. הרישום נשמר כרגיל, בקצב רגוע.</p></div>`
+ :`<div class="card"><h3>✅ משימות היום</h3>${TASKS.map(([k,label])=>`<div class="task"><button class="check ${d.tasks[k]?"done":""}" onclick="toggleTask('${k}')" aria-label="${label}" aria-pressed="${!!d.tasks[k]}">${d.tasks[k]?"✓":""}</button><span class="${d.tasks[k]?"done-text":""}">${label}</span></div>`).join("")}</div>`}
+ <div class="grid2">
+  <div class="card" style="margin:0"><h3>⚖️ משקל ו־BMI</h3>
+   <div class="big" style="font-size:26px"><bdi><span class="num">${S.profile.weight}</span> <span class="small">ק״ג</span></bdi></div>
+   <div class="muted small">BMI <span class="num">${r1(bmi())}</span> · יעד <span class="num">${S.profile.targetWeight}</span> ק״ג</div>
+   <button class="btn ghost block" style="margin-top:10px" onclick="weightSheet()">עדכון משקל</button></div>
+  <div class="card" style="margin:0"><h3>👣 צעדים</h3>
+   <div class="big num" style="font-size:26px">${(d.steps||0).toLocaleString()}</div>
+   <div class="muted small">הזנה ידנית</div>
+   <button class="btn ghost block" style="margin-top:10px" onclick="stepsSheet()">עדכון צעדים</button></div>
+ </div>
+ <div class="card"><h3>📝 הערות ליום</h3>
+  <textarea id="day-notes" rows="2" placeholder="איך עבר היום?">${esc(d.notes||"")}</textarea>
+  <button class="btn ghost block" style="margin-top:8px" onclick="saveNotes()">שמירת הערה</button></div>`;
+ return h;
+}
+
+/* ===== Quick add / copy yesterday / saved meals / remaining / Shabbat ===== */
+function mealByTime(){const h=new Date().getHours();
+ return h<10?"בוקר":h<16?"צהריים":h<22?"ערב":"חטיפים";}
+function remainingHTML(t,tg,d){
+ const rk=tg.kcal-t.kcal,rp=Math.max(0,tg.protein-t.protein),
+  rc=Math.max(0,tg.carbs-t.carbs),rf=Math.max(0,tg.fat-t.fat),
+  rw=Math.max(0,S.waterGoal-d.water);
+ let tip;
+ if(rk<0)tip="עברתם את יעד הקלוריות ב־"+r0(-rk)+" קק״ל. לא נורא — ארוחה קלה ומים, ומחר יום חדש.";
+ else if(rp>25)tip="חסר בעיקר חלבון ("+r0(rp)+" גרם) — יוגורט, ביצים, טונה או חזה עוף יסגרו את הפער.";
+ else if(rw>600)tip="נשארו "+r0(rk)+" קק״ל, ולא לשכוח מים — עוד "+rw+" מ״ל ליעד.";
+ else if(rk<250)tip="כמעט סגרתם את היום. נשאר מקום לחטיף קטן של עד "+r0(rk)+" קק״ל.";
+ else tip="נשארו "+r0(rk)+" קק״ל — מספיק לארוחה טובה ומאוזנת.";
+ const cell=(label,val,unit)=>`<div style="text-align:center"><div class="muted small">${label}</div>
+  <b class="num" style="font-size:19px">${r0(val)}</b><div class="muted small">${unit}</div></div>`;
+ return `<div class="card"><div class="spread"><h3 style="margin:0">🧭 מה נשאר לי היום</h3>
+   <span class="muted small">${curDate===todayStr()?"":"ליום המוצג"}</span></div>
+  <div class="grid3" style="margin-top:10px">
+   ${cell("קלוריות",Math.max(0,rk),"קק״ל")}${cell("חלבון",rp,"גרם")}${cell("מים",rw,"מ״ל")}
+  </div>
+  <div class="grid2" style="margin-top:6px">${cell("פחמימות",rc,"גרם")}${cell("שומן",rf,"גרם")}</div>
+  <p class="muted" style="margin:10px 0 0">${tip}</p></div>`;
+}
+function quickActionsHTML(){
+ return `<div class="card"><h3>⚡ פעולות מהירות</h3>
+  <div class="grid2">
+   <button class="btn" onclick="quickAddSheet()">⚡ הוספה מהירה</button>
+   <button class="btn ghost" onclick="copyYesterday()">↩️ שכפול אתמול</button>
+   <button class="btn ghost" onclick="savedMealsSheet()">📌 ארוחות קבועות (${S.savedMeals.length})</button>
+   <button class="btn ghost" onclick="toggleShabbat()" aria-pressed="${!!S.shabbatMode}">🕯️ מצב שבת: ${S.shabbatMode?"פעיל":"כבוי"}</button>
+  </div>
+  <p class="muted small" style="margin:10px 0 0">הוספה מהירה: מועדפים ואחרונים בלחיצה אחת ל${MEAL_LABEL[mealByTime()]}. מצב שבת מסתיר משימות ומרגיע את המסך.</p></div>`;
+}
+function toggleShabbat(){S.shabbatMode=!S.shabbatMode;save();render();
+ toast(S.shabbatMode?"מצב שבת פעיל 🕯️ שבת שלום":"מצב שבת כבוי");}
+function quickAddSheet(){
+ const meal=mealByTime();searchMeal=meal;
+ const ids=[...new Set(S.favorites.concat(S.recent))].slice(0,14);
+ const foods=ids.map(findFood).filter(f=>f&&f.kcal!=null);
+ sheet(`<h2>⚡ הוספה מהירה ל${MEAL_LABEL[meal]}</h2>
+  ${foods.length?foods.map(f=>`<div class="foodcard">${thumbHTML(f)}
+    <div class="grow"><b>${esc(f.name)}</b>
+     <div class="muted small"><span class="num">${r0(f.kcal*(f.serving||100)/100)}</span> קק״ל · מנה <span class="num">${f.serving||100}</span> ${esc(f.unit)}</div></div>
+    <button class="btn" style="padding:10px 16px" onclick="quickAddFood('${f.id}')" aria-label="הוספת ${esc(f.name)}">+</button></div>`).join("")
+   :`<p class="muted">עוד אין מועדפים או מאכלים אחרונים. הוסיפו מאכל אחד מהחיפוש — והוא יופיע כאן בפעם הבאה.</p>`}
+  <div class="grid2" style="margin-top:12px">
+   <button class="btn ghost" onclick="openAdd('${meal}')">🔎 חיפוש מאכל</button>
+   <button class="btn ghost" onclick="addWater(250);closeSheet()">💧 +250 מ״ל מים</button>
+  </div>`);
+}
+function quickAddFood(id){
+ const f=findFood(id);if(!f||f.kcal==null)return;
+ const amt=f.serving||100,v=scaleFood(f,amt);
+ day().entries.push({id:uid(),foodId:f.id,name:f.name,emoji:f.emoji||"🍽️",
+  image:f.image||"",meal:searchMeal,amount:amt,unit:f.unit,
+  kcal:v.kcal,protein:v.protein,carbs:v.carbs,fat:v.fat,source:f.source||""});
+ S.recent=[f.id].concat(S.recent.filter(x=>x!==f.id)).slice(0,20);
+ save();closeSheet();render();toast("נוסף ✓ "+esc(f.name)+" · "+r0(v.kcal)+" קק״ל");
+}
+function copyYesterday(meal){
+ const yds=addDays(curDate,-1),y=S.days[yds];
+ const src=(y&&y.entries?y.entries:[]).filter(e=>!meal||e.meal===meal);
+ if(!src.length){toast(meal?"לא נרשמה "+MEAL_LABEL[meal]+" אתמול":"אין רישומים מאתמול לשכפל");return;}
+ const existing=day().entries.filter(e=>!meal||e.meal===meal).length;
+ const doIt=()=>{src.forEach(e=>day().entries.push(Object.assign({},e,{id:uid()})));
+  save();closeSheet();render();
+  toast("שוכפלו "+src.length+" פריטים מאתמול ✓");};
+ if(existing){
+  sheet(`<h2>↩️ שכפול מאתמול</h2>
+   <p class="muted">כבר יש ${existing} פריטים ${meal?"ב"+MEAL_LABEL[meal]:"היום"}. השכפול יוסיף ${src.length} פריטים מאתמול (${fmtDate(yds)}) בלי למחוק את הקיים.</p>
+   <div class="grid2"><button class="btn" id="cy-yes">כן, לשכפל</button>
+   <button class="btn ghost" onclick="closeSheet()">ביטול</button></div>`);
+  document.getElementById("cy-yes").onclick=doIt;
+ }else doIt();
+}
+function saveMealAsFixed(meal){
+ const es=day().entries.filter(e=>e.meal===meal);
+ if(!es.length){toast("אין פריטים בארוחה הזו");return;}
+ const kcal=r0(es.reduce((s,e)=>s+e.kcal,0));
+ sheet(`<h2>📌 שמירת ארוחה קבועה</h2>
+  <p class="muted">${MEAL_LABEL[meal]} · ${es.length} פריטים · <span class="num">${kcal}</span> קק״ל</p>
+  <label>שם הארוחה</label>
+  <input id="sm-name" value="${esc(MEAL_LABEL[meal]+" שלי")}" maxlength="60">
+  <button class="btn block" style="margin-top:16px" onclick="doSaveMeal('${meal}')">שמירה</button>`);
+}
+function doSaveMeal(meal){
+ const es=day().entries.filter(e=>e.meal===meal);if(!es.length)return;
+ const name=(document.getElementById("sm-name").value||"").trim()||MEAL_LABEL[meal]+" שלי";
+ S.savedMeals.unshift({id:uid(),name:name,meal:meal,
+  entries:es.map(e=>({foodId:e.foodId||"",name:e.name,emoji:e.emoji||"🍽️",
+   image:e.image||"",amount:e.amount,unit:e.unit,kcal:e.kcal,protein:e.protein,
+   carbs:e.carbs,fat:e.fat,source:e.source||""}))});
+ S.savedMeals=S.savedMeals.slice(0,60);
+ save();closeSheet();render();toast("הארוחה נשמרה כקבועה 📌");
+}
+function savedMealsSheet(){
+ sheet(`<h2>📌 ארוחות קבועות</h2>
+  ${S.savedMeals.length?S.savedMeals.map(m=>{
+    const kcal=r0(m.entries.reduce((s,e)=>s+e.kcal,0));
+    return `<div class="foodcard"><div class="thumb">📌</div>
+     <div class="grow"><b>${esc(m.name)}</b>
+      <div class="muted small">${MEAL_LABEL[m.meal]} · ${m.entries.length} פריטים · <span class="num">${kcal}</span> קק״ל</div>
+      <div class="muted small">${m.entries.slice(0,4).map(e=>esc(e.name)).join(" · ")}${m.entries.length>4?"…":""}</div></div>
+     <button class="btn" style="padding:10px 14px" onclick="addSavedMeal('${m.id}')">הוסף</button>
+     <button class="iconbtn" onclick="delSavedMeal('${m.id}')" aria-label="מחיקת ${esc(m.name)}">🗑️</button></div>`;}).join("")
+   :`<p class="muted">עוד אין ארוחות קבועות. רשמו ארוחה ביומן ולחצו ״שמור כארוחה קבועה״ — ואז היא תתווסף בלחיצה אחת.</p>`}`);
+}
+function addSavedMeal(id){
+ const m=S.savedMeals.find(x=>x.id===id);if(!m)return;
+ m.entries.forEach(e=>day().entries.push(Object.assign({},e,{id:uid(),meal:m.meal})));
+ save();closeSheet();render();
+ toast("נוספה "+esc(m.name)+" ✓ "+r0(m.entries.reduce((s,e)=>s+e.kcal,0))+" קק״ל");
+}
+function delSavedMeal(id){
+ S.savedMeals=S.savedMeals.filter(m=>m.id!==id);save();savedMealsSheet();render();
+ toast("הארוחה הקבועה נמחקה");
+}
+let followingToday=true;
+function setDate(ds){curDate=ds;followingToday=(ds===todayStr());render();}
+function setDayType(k){day().dayType=k;save();render();}
+function toggleTheme(){S.theme=S.theme==="light"?"dark":"light";save();render();}
+function addWater(v){const d=day();d.water+=v;d.waterLog.push(v);save();render();}
+function undoWater(){const d=day();const v=d.waterLog.pop();if(v){d.water=Math.max(0,d.water-v);save();render();}}
+function toggleTask(k){const d=day();d.tasks[k]=!d.tasks[k];save();render();}
+function saveNotes(){day().notes=document.getElementById("day-notes").value;save();toast("ההערה נשמרה 📝");}
+function weightSheet(){sheet(`<h2>⚖️ עדכון משקל</h2><label>משקל נוכחי (ק״ג)</label>
+ <input id="w-in" type="number" inputmode="decimal" step="0.1" value="${S.profile.weight}">
+ <button class="btn block" style="margin-top:16px" onclick="saveWeight()">שמירה</button>`);}
+function saveWeight(){const v=+document.getElementById("w-in").value;
+ if(v<30||v>350){toast("משקל לא תקין");return;}
+ S.profile.weight=v;S.weights[curDate]=v;save();closeSheet();render();toast("המשקל עודכן והיעדים חושבו מחדש ⚖️");}
+function stepsSheet(){sheet(`<h2>👣 צעדים היום</h2><label>מספר צעדים</label>
+ <input id="st-in" type="number" inputmode="numeric" value="${day().steps||0}">
+ <button class="btn block" style="margin-top:16px" onclick="saveSteps()">שמירה</button>`);}
+function saveSteps(){const v=+document.getElementById("st-in").value;
+ if(!(v>=0)||v>300000){toast("מספר צעדים לא תקין");return;}
+ day().steps=Math.round(v);save();closeSheet();render();}
+function delEntry(id){const d=day();d.entries=d.entries.filter(e=>e.id!==id);save();render();toast("הרישום נמחק");}
+function editEntry(id){
+ const e=day().entries.find(x=>x.id===id);if(!e)return;
+ sheet(`<h2>✏️ ${esc(e.name)}</h2>
+ <label>כמות (${esc(e.unit)})</label>
+ <div class="qtyrow"><button onclick="stepQty(${e.unit==="מנה"?-0.5:-10})">−</button>
+  <input id="ed-amt" type="number" inputmode="decimal" value="${e.amount}" style="text-align:center">
+  <button onclick="stepQty(${e.unit==="מנה"?0.5:10})">+</button></div>
+ <label>ארוחה</label><select id="ed-meal">${MEALS.map(m=>`<option ${e.meal===m?"selected":""}>${m}</option>`).join("")}</select>
+ <div class="grid2" style="margin-top:16px">
+  <button class="btn" onclick="saveEntry('${id}')">שמירה</button>
+  <button class="btn ghost" onclick="dupEntry('${id}')">שכפול</button></div>`);
+}
+function stepQty(d){const i=document.getElementById("ed-amt");
+ i.value=Math.max(Math.abs(d)<1?0.5:1,Math.round(((+i.value||0)+d)*10)/10);}
+function saveEntry(id){const e=day().entries.find(x=>x.id===id);if(!e)return;
+ const amt=+document.getElementById("ed-amt").value;
+ if(!(amt>0)||amt>10000){toast("כמות לא תקינה");return;}
+ if(e.amount>0){const k=amt/e.amount;e.kcal*=k;e.protein*=k;e.carbs*=k;e.fat*=k;}
+ /* amount was 0 (e.g. old import): keep recorded nutrients, just fix amount */
+ e.amount=amt;
+ e.meal=document.getElementById("ed-meal").value;save();closeSheet();render();}
+function dupEntry(id){const e=day().entries.find(x=>x.id===id);if(!e)return;
+ day().entries.push(Object.assign({},e,{id:uid()}));save();closeSheet();render();toast("שוכפל ✓");}
+/* ================= Add / search ================= */
+let addFilter="all";
+function openAdd(meal){
+ searchMeal=meal||searchMeal;addFilter="all";
+ sheet(`<h2>➕ הוספה ל${MEAL_LABEL[searchMeal]}</h2>
+ <div class="grid3">
+  <button class="btn ghost" onclick="closeSheet();go('scan')">📷<br>ברקוד</button>
+  <button class="btn ghost" onclick="photoSheet()">🍽️<br>תמונת מנה</button>
+  <button class="btn ghost" onclick="customFoodSheet()">✏️<br>מאכל חדש</button>
+ </div>
+ <label>חיפוש בעברית</label>
+ <input id="q" type="search" placeholder="למשל: חזה עוף, קוטג, פיתה…" oninput="doSearch()">
+ <div class="chips" style="margin-top:8px">
+  ${[["all","הכול"],["fav","⭐ מועדפים"],["recent","🕘 אחרונים"],["mine","👤 שלי"]].map(f=>
+   `<button class="chip ${addFilter===f[0]?"on":""}" data-f="${f[0]}" onclick="setFilter('${f[0]}')">${f[1]}</button>`).join("")}
+ </div>
+ <div id="results"></div>
+ <button class="btn ghost block" onclick="searchOFF()">🌍 חיפוש מוצרים ארוזים במאגר העולמי (Open Food Facts)</button>
+ <p class="muted small">נתוני מוצרים ארוזים: Open Food Facts, רישיון פתוח ODbL. מאכלים כלליים: ערכים סטנדרטיים ל־100 גרם.</p>`);
+ doSearch();
+ setTimeout(()=>{const q=document.getElementById("q");if(q)q.focus();},350);
+}
+function setFilter(f){addFilter=f;
+ document.querySelectorAll("[data-f]").forEach(b=>b.classList.toggle("on",b.dataset.f===f));doSearch();}
+function phImgHTML(f,big){
+ const words=String(f.name||"מוצר").trim().split(/\s+/).slice(0,3).join(" ");
+ return `<div class="phimg${big?" phbig":""}" data-imgfor="${esc(f.barcode||f.id)}" role="img" aria-label="${esc(f.name||"")}"><span class="ph-ic">${esc(f.emoji||"📦")}</span><span class="ph-tx">${esc(words)}</span></div>`;}
+function thumbHTML(f){
+ const img=f.image||(f.barcode&&S.imgCache[f.barcode])||"";
+ return `<div class="thumb">${img?`<img src="${esc(img)}" alt="${esc(f.name||"")}" loading="lazy" onerror="this.outerHTML=phImgHTML({name:'${esc(String(f.name||"").replace(/'/g,""))}',emoji:'${esc(f.emoji||"📦")}',barcode:'${esc(f.barcode||"")}',id:'${esc(f.id)}'})">`:phImgHTML(f)}</div>`;}
+function foodCard(f){
+ const fav=S.favorites.includes(f.id);
+ const open=f.ilIndex?`lookupBarcode('${esc(f.barcode)}')`:`productSheet('${f.id}')`;
+ return `<div class="foodcard">${thumbHTML(f)}
+  <div class="grow" role="button" tabindex="0" aria-label="${esc(f.name)}"
+   onclick="${open}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${open}}" style="cursor:pointer">
+   <b>${esc(f.name)}</b> ${f.brand?`<span class="muted small">${esc(f.brand)}</span>`:""}
+   <div class="muted small">${f.kcal==null?`לחצו לערכים תזונתיים ותמונה`:`<span class="num">${r0(f.kcal)}</span> קק״ל · חלבון <span class="num">${r1(f.protein)}</span> · פחמ׳ <span class="num">${r1(f.carbs)}</span> · שומן <span class="num">${r1(f.fat)}</span> <span class="small">(ל־100 ${esc(f.unit)})</span>`}</div>
+   <span class="badge">${esc(f.source||"מאגר")}</span></div>
+  <button class="iconbtn" onclick="toggleFav('${f.id}')" aria-label="מועדף">${fav?"⭐":"☆"}</button></div>`;
+}
+function doSearch(){
+ const q=(document.getElementById("q")||{}).value||"";
+ let list;
+ if(addFilter==="fav")list=S.favorites.map(findFood).filter(Boolean);
+ else if(addFilter==="recent")list=S.recent.map(findFood).filter(Boolean);
+ else if(addFilter==="mine")list=S.customFoods.slice();
+ else list=q.trim()?searchLocal(q):allFoods().filter(f=>!S.excluded.includes(f.id)).slice(0,25);
+ if(q.trim()&&addFilter!=="all"){const ids=new Set(searchLocal(q).map(f=>f.id));list=list.filter(f=>ids.has(f.id));}
+ const box=document.getElementById("results");if(!box)return;
+ let ilList=[];
+ if(q.trim()&&addFilter==="all"){
+  if(ILIDX)ilList=ilSearch(q,20).filter(f=>!list.some(x=>x.barcode&&x.barcode===f.barcode));
+  else loadILIndex().then(()=>{const q2=(document.getElementById("q")||{}).value||"";if(q2===q)doSearch();});
+ }
+ const all=list.concat(ilList);
+ box.innerHTML=all.length?all.map(foodCard).join(""):
+  `<div class="card" style="text-align:center"><div style="font-size:36px">🔍</div>
+   <p class="muted">לא נמצא במאגר המקומי. אפשר לחפש במאגר העולמי למטה, או להוסיף מאכל חדש עם תמונה.</p>
+   <button class="btn" onclick="customFoodSheet()">+ הוספת מאכל חדש</button></div>`;
+}
+function toggleFav(id){const i=S.favorites.indexOf(id);
+ if(i>=0){S.favorites.splice(i,1);toast("הוסר מהמועדפים");}
+ else{S.favorites.push(id);toast("נוסף למועדפים ⭐");}
+ save();if(document.getElementById("results"))doSearch();}
+async function fetchT(url,ms,opts){const c=new AbortController();
+ const t=setTimeout(()=>c.abort(),ms||12000);
+ try{return await fetch(url,Object.assign({},opts||{},{signal:c.signal}));}finally{clearTimeout(t);}}
+async function searchOFF(){
+ const q=(document.getElementById("q")||{}).value||"";
+ if(!q.trim()){toast("כתבו קודם שם מוצר לחיפוש");return;}
+ const box=document.getElementById("results");box.innerHTML=`<p class="muted" style="text-align:center">מחפש במאגר העולמי… 🌍</p>`;
+ try{
+  const url="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(q)+
+   "&search_simple=1&action=process&json=1&page_size=20&fields=code,product_name,product_name_he,brands,image_front_small_url,image_front_url,nutriscore_grade,quantity,ingredients_text,allergens,allergens_tags,labels_tags,additives_tags,nutriments";
+  const res=await fetchT(url);if(!res.ok)throw new Error("HTTP "+res.status);
+  const data=await res.json();
+  const items=(data.products||[]).map(offToFood).filter(f=>f&&f.name);
+  items.forEach(f=>S.cache[f.id]=f);save();
+  box.innerHTML=items.length?items.map(foodCard).join(""):
+   `<p class="muted" style="text-align:center">לא נמצאו מוצרים. נסו שם באנגלית או סרקו ברקוד.</p>`;
+ }catch(e){box.innerHTML=`<p class="muted" style="text-align:center">אין חיבור לאינטרנט כרגע. החיפוש המקומי עדיין עובד.</p>`;}
+}
+function parseQuantity(q){/* "500 g"->500, "1 L"->1000, "6 x 100g"->100, "33 cl"->330 */
+ const m=String(q||"").toLowerCase().match(/(\d+(?:[.,]\d+)?)\s*(kg|ק"ג|g|גרם|ml|מ"ל|l|ליטר|cl)?/);
+ if(!m)return 100;let v=parseFloat(m[1].replace(",","."));
+ if(m[2]==="kg"||m[2]==='ק"ג'||m[2]==="l"||m[2]==="ליטר")v*=1000;
+ if(m[2]==="cl")v*=10;
+ return v>=10&&v<=5000?Math.round(v):100;}
+function offToFood(p){
+ if(!p)return null;const n=p.nutriments||{};
+ const kcal=n["energy-kcal_100g"];
+ const code=String(p.code||"").replace(/\D/g,"");
+ const img=String(p.image_front_url||p.image_url||p.image_front_small_url||"").replace(/^http:\/\//,"https://");
+ const f={id:"off_"+(code||uid()),barcode:code,
+  name:p.product_name_he||p.product_name||"",brand:p.brands||"",
+  image:img,emoji:"📦",unit:"גרם",
+  serving:parseQuantity(p.quantity),quantity:p.quantity||"",
+  kcal:kcal==null?null:+kcal,protein:n.proteins_100g==null?null:+n.proteins_100g,
+  carbs:n.carbohydrates_100g==null?null:+n.carbohydrates_100g,fat:n.fat_100g==null?null:+n.fat_100g,
+  nutriscore:(p.nutriscore_grade||"").toLowerCase(),ingredients:p.ingredients_text||"",
+  allergens:p.allergens||"",source:"Open Food Facts"};
+ return f;
+}
+/* ================= Product detail ================= */
+let curProduct=null;
+function nutriHTML(g){
+ if(!g||!"abcde".includes(g))return "";
+ const colors={a:"#038141",b:"#85bb2f",c:"#fecb02",d:"#ee8100",e:"#e63e11"};
+ return `<div class="nutri" dir="ltr">${"abcde".split("").map(c=>
+  `<span class="${c===g?"on":""}" style="background:${colors[c]}">${c.toUpperCase()}</span>`).join("")}</div>
+  <div class="muted small">Nutri-Score</div>`;
+}
+function productSheet(id){
+ const f=findFood(id);if(!f)return;curProduct=f;
+ const missing=f.kcal==null;
+ sheet(`<div style="text-align:center">
+   <div id="pd-img">${(f.image||(f.barcode&&S.imgCache[f.barcode]))?`<img src="${esc(f.image||S.imgCache[f.barcode])}" alt="${esc(f.name)}" style="max-height:210px;max-width:80%;border-radius:20px;box-shadow:var(--shadow)">`:phImgHTML(f,true)}</div>
+   ${f.image?"":`<label class="btn ghost" style="display:inline-block;margin-top:10px;cursor:pointer">📷 צילום המוצר
+    <input type="file" accept="image/*" capture="environment" style="display:none" onchange="pdPhoto(this)"></label>`}
+   <h2 style="margin-top:10px">${esc(f.name)}</h2>
+   <div class="muted">${esc(f.brand||"")} ${f.quantity?"· "+esc(f.quantity):""}</div>
+   <div style="display:flex;justify-content:center;margin-top:8px"><div>${nutriHTML(f.nutriscore)}</div></div>
+  </div>
+  ${missing?`<div class="card" style="text-align:center"><b>חסרים נתונים תזונתיים למוצר הזה</b>
+    <p class="muted small">המוצר זוהה בשם, אבל אין לו עדיין ערכים במאגרים הפתוחים. השלימו מהתווית פעם אחת — וזה יישמר אצלכם לסריקה הבאה.</p>
+    <button class="btn" onclick="customFoodSheet(curProduct.barcode,curProduct.name,{brand:curProduct.brand,serving:curProduct.serving,image:curProduct.image})">השלמת נתונים מהתווית</button></div>`
+  :`<div class="card"><div class="spread"><div>
+     <div class="muted small">קלוריות</div><div class="big num" id="pd-kcal">0</div></div>
+     <div style="text-align:left" class="small">
+      <div>🥩 חלבון <b class="num" id="pd-p">0</b> גרם</div>
+      <div>🍞 פחמימות <b class="num" id="pd-c">0</b> גרם</div>
+      <div>🥑 שומן <b class="num" id="pd-f">0</b> גרם</div></div></div>
+    <div class="row" style="margin-top:10px">
+     <div class="grow"><div class="bar"><i class="macro-p" id="pd-pb"></i></div></div>
+     <div class="grow"><div class="bar"><i class="macro-c" id="pd-cb"></i></div></div>
+     <div class="grow"><div class="bar"><i class="macro-f" id="pd-fb"></i></div></div></div>
+    <div class="muted small" style="margin-top:6px">ל־100 ${esc(f.unit)}: <span class="num">${r0(f.kcal)}</span> קק״ל · מקור: ${esc(f.source||"")}${f.estimated?` · <b>הערכה לפי מוצר דומה, לא מהתווית</b>`:""}</div>
+    ${f.estimated?`<button class="btn ghost block" style="margin-top:8px" onclick="customFoodSheet(curProduct.barcode,curProduct.name,{brand:curProduct.brand,serving:curProduct.serving,image:curProduct.image})">✏️ תיקון לפי התווית</button>`:""}</div>
+   <label>כמות (${esc(f.unit)})</label>
+   <div class="qtyrow"><button onclick="pdStep(-10)">−</button>
+    <input id="pd-amt" type="number" inputmode="decimal" value="${f.serving||100}" style="text-align:center" oninput="pdCalc()">
+    <button onclick="pdStep(10)">+</button></div>
+   <div class="chips" style="margin-top:8px">
+    ${[50,100,150,200].map(v=>`<button class="chip" onclick="document.getElementById('pd-amt').value=${v};pdCalc()">${v} ${esc(f.unit)}</button>`).join("")}
+    ${f.serving?`<button class="chip" onclick="document.getElementById('pd-amt').value=${f.serving};pdCalc()">מנה (${f.serving})</button>`:""}
+   </div>
+   <label>ארוחה</label><select id="pd-meal">${MEALS.map(m=>`<option ${searchMeal===m?"selected":""}>${m}</option>`).join("")}</select>
+   <button class="btn block" style="margin-top:16px;font-size:17px" onclick="addToDiary()">הוסף ליומן ✓</button>
+   <div class="grid2" style="margin-top:10px">
+    <button class="btn ghost" onclick="toggleFav('${f.id}')">⭐ מועדף</button>
+    <button class="btn ghost" onclick="excludeFood('${f.id}')">🚫 לא להציג לי</button></div>
+   ${(f.ingredients||f.allergens)?`<div class="card"><h3>מידע נוסף</h3>
+     ${f.ingredients?`<p class="muted small"><b>רכיבים:</b> ${esc(f.ingredients)}</p>`:""}
+     ${f.allergens?`<p class="muted small"><b>אלרגנים:</b> ${esc(f.allergens)}</p>`:""}</div>`:""}`}
+ `);
+ if(!missing)pdCalc();
+ ensureImage(f);
+}
+function pdStep(d){const i=document.getElementById("pd-amt");i.value=Math.max(1,(+i.value||0)+d);pdCalc();}
+function pdCalc(){
+ const f=curProduct,amt=+document.getElementById("pd-amt").value||0;
+ const v=scaleFood({kcal:f.kcal||0,protein:f.protein||0,carbs:f.carbs||0,fat:f.fat||0},amt);
+ const set=(id,x)=>{const e=document.getElementById(id);if(e)e.textContent=x;};
+ set("pd-kcal",r0(v.kcal));set("pd-p",r1(v.protein));set("pd-c",r1(v.carbs));set("pd-f",r1(v.fat));
+ const tot=v.protein*4+v.carbs*4+v.fat*9||1;
+ const bar=(id,x)=>{const e=document.getElementById(id);if(e)e.style.width=Math.min(100,x)+"%";};
+ bar("pd-pb",v.protein*4/tot*100);bar("pd-cb",v.carbs*4/tot*100);bar("pd-fb",v.fat*9/tot*100);
+}
+function addToDiary(){
+ const f=curProduct,amt=+document.getElementById("pd-amt").value||0;
+ if(!(amt>0)||amt>10000){toast("כמות לא תקינה");return;}
+ const v=scaleFood({kcal:f.kcal||0,protein:f.protein||0,carbs:f.carbs||0,fat:f.fat||0},amt);
+ day().entries.push({id:uid(),foodId:f.id,name:f.name,emoji:f.emoji||"🍽️",image:f.image||"",
+  meal:document.getElementById("pd-meal").value,amount:amt,unit:f.unit,
+  kcal:v.kcal,protein:v.protein,carbs:v.carbs,fat:v.fat,source:f.source||""});
+ S.recent=[f.id].concat(S.recent.filter(x=>x!==f.id)).slice(0,20);
+ save();closeSheet();go("diary");toast("נוסף ליומן ✓ "+r0(v.kcal)+" קק״ל");
+}
+function excludeFood(id){if(!S.excluded.includes(id))S.excluded.push(id);save();closeSheet();toast("המאכל לא יופיע יותר בהצעות 🚫");}
+/* ================= Custom food ================= */
+let customPhoto="";
+function customFoodSheet(barcode,name,extra){
+ extra=extra||{};customPhoto=extra.image||"";
+ sheet(`<h2>✏️ הוספת מאכל / מוצר חדש</h2>
+ <div style="text-align:center"><div class="thumb" id="cf-thumb" style="width:96px;height:96px;margin:0 auto;font-size:44px">${customPhoto?`<img src="${esc(customPhoto)}" alt="">`:"📦"}</div>
+ <label class="btn ghost" style="display:inline-block;margin-top:10px;cursor:pointer">📷 צילום / בחירת תמונה
+  <input type="file" accept="image/*" capture="environment" style="display:none" onchange="cfPhoto(this)"></label></div>
+ <label>שם המאכל *</label><input id="cf-name" value="${esc(name||"")}" placeholder="למשל: משקה חלבון שוקולד">
+ <div class="grid2"><div><label>מותג</label><input id="cf-brand" placeholder="אופציונלי" value="${esc(extra.brand||"")}"></div>
+ <div><label>ברקוד</label><input id="cf-barcode" inputmode="numeric" value="${esc(barcode||"")}"></div></div>
+ <div class="grid2"><div><label>יחידה</label><select id="cf-unit"><option>גרם</option><option>מ״ל</option></select></div>
+ <div><label>גודל מנה / אריזה</label><input id="cf-serving" type="number" inputmode="decimal" value="${extra.serving||100}"></div></div>
+ <p class="muted small">ערכים ל־100 גרם/מ״ל, כמו על התווית:</p>
+ <div class="grid2">
+  <div><label>קלוריות *</label><input id="cf-kcal" type="number" inputmode="decimal"></div>
+  <div><label>חלבון (גרם)</label><input id="cf-p" type="number" inputmode="decimal"></div>
+  <div><label>פחמימות (גרם)</label><input id="cf-c" type="number" inputmode="decimal"></div>
+  <div><label>שומן (גרם)</label><input id="cf-f" type="number" inputmode="decimal"></div>
+ </div>
+ <button class="btn block" style="margin-top:18px" onclick="saveCustomFood()">שמירה במאגר שלי ✓</button>`);
+}
+function cfPhoto(input){
+ const file=input.files&&input.files[0];if(!file)return;
+ const img=new Image();const url=URL.createObjectURL(file);
+ img.onload=()=>{const c=document.createElement("canvas");const s=Math.min(1,480/img.width);
+  c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  customPhoto=c.toDataURL("image/jpeg",0.78);
+  document.getElementById("cf-thumb").innerHTML=`<img src="${customPhoto}" alt="">`;URL.revokeObjectURL(url);};
+ img.src=url;
+}
+function saveCustomFood(){
+ const g=id=>document.getElementById(id).value.trim();
+ const name=g("cf-name"),kcal=+g("cf-kcal");
+ if(!name||!(kcal>=0)||kcal>2000||g("cf-kcal")===""){toast("צריך שם וקלוריות תקינות (0–2000 ל־100)");return;}
+ if(["cf-p","cf-c","cf-f"].some(id=>{const v=+g(id);return g(id)!==""&&(!(v>=0)||v>100);}))
+  {toast("ערכי חלבון/פחמימות/שומן ל־100 צריכים להיות 0–100");return;}
+ const f={id:"my_"+uid(),name:name,brand:g("cf-brand"),barcode:g("cf-barcode"),
+  unit:g("cf-unit"),serving:clampNum(g("cf-serving"),1,5000,100),kcal:kcal,
+  protein:+g("cf-p")||0,carbs:+g("cf-c")||0,fat:+g("cf-f")||0,
+  emoji:"📦",image:customPhoto,source:"המאגר שלי",cat:"שלי"};
+ S.customFoods.unshift(f);if(f.barcode&&f.image)S.imgCache[f.barcode]=f.image;save();toast("נשמר במאגר האישי ✓");
+ productSheet(f.id);
+}
+/* ================= Meal photo estimator (phase 2 placeholder, honest) ================= */
+let photoComps=[];
+function photoSheet(){
+ photoComps=[];
+ sheet(`<h2>🍽️ תמונת מנה</h2>
+ <p class="muted">זיהוי אוטומטי של מנה מתמונה יגיע בשלב 2. בינתיים: צלמו את הצלחת, הוסיפו את הרכיבים והכמויות — ונקבל הערכה מסודרת. <b>זו הערכה, לא מדידה מדויקת.</b></p>
+ <label class="btn ghost block" style="text-align:center;cursor:pointer">📷 צילום / בחירה מהגלריה
+  <input type="file" accept="image/*" capture="environment" style="display:none" onchange="mealPhoto(this)"></label>
+ <div id="meal-img" style="text-align:center;margin-top:10px"></div>
+ <label>הוספת רכיב</label>
+ <div class="row"><input id="comp-q" type="search" placeholder="חיפוש רכיב… למשל אורז" oninput="compSearch()">
+ </div><div id="comp-results"></div>
+ <div id="comp-list"></div>
+ <label>ארוחה</label><select id="ph-meal">${MEALS.map(m=>`<option ${searchMeal===m?"selected":""}>${m}</option>`).join("")}</select>
+ <button class="btn block" style="margin-top:16px" onclick="savePhotoMeal()">הוספת ההערכה ליומן ✓</button>`);
+}
+function mealPhoto(input){const file=input.files&&input.files[0];if(!file)return;
+ const url=URL.createObjectURL(file);
+ document.getElementById("meal-img").innerHTML=`<img src="${url}" style="max-width:100%;border-radius:18px" alt="המנה">`;}
+function compSearch(){
+ const q=document.getElementById("comp-q").value;
+ const list=q.trim()?searchLocal(q).slice(0,8):[];
+ document.getElementById("comp-results").innerHTML=list.map(f=>
+  `<button class="foodcard" onclick="addComp('${f.id}')"><div class="thumb">${esc(f.emoji||"🍽️")}</div>
+   <div class="grow"><b>${esc(f.name)}</b><div class="muted small num">${r0(f.kcal)} קק״ל ל־100 ${esc(f.unit)}</div></div><b>+</b></button>`).join("");
+}
+function addComp(id){const f=findFood(id);if(!f)return;
+ photoComps.push({food:f,amount:f.serving||100});renderComps();}
+function renderComps(){
+ const box=document.getElementById("comp-list");if(!box)return;
+ let tk=0,tp=0;
+ box.innerHTML=photoComps.map((c,i)=>{const v=scaleFood(c.food,c.amount);tk+=v.kcal;tp+=v.protein;
+  return `<div class="entry"><div class="thumb">${esc(c.food.emoji||"🍽️")}</div>
+   <div class="grow"><b>${esc(c.food.name)}</b><div class="muted small num">${r0(v.kcal)} קק״ל</div></div>
+   <input type="number" inputmode="decimal" value="${c.amount}" style="width:84px;text-align:center"
+    onchange="photoComps[${i}].amount=+this.value||0;renderComps()">
+   <span class="muted small">${esc(c.food.unit)}</span>
+   <button class="iconbtn" onclick="photoComps.splice(${i},1);renderComps()" aria-label="הסרת רכיב">🗑️</button></div>`;}).join("")+
+  (photoComps.length?`<div class="spread" style="margin-top:10px"><b>סך הכול (הערכה)</b>
+   <b class="num">${r0(tk)} קק״ל · חלבון ${r1(tp)} גרם</b></div>`:"");
+}
+function savePhotoMeal(){
+ if(!photoComps.length){toast("הוסיפו לפחות רכיב אחד");return;}
+ const meal=document.getElementById("ph-meal").value;
+ photoComps=photoComps.filter(c=>c.amount>0&&c.amount<=10000);
+ if(!photoComps.length){toast("הכמויות לא תקינות");return;}
+ photoComps.forEach(c=>{const v=scaleFood(c.food,c.amount);
+  day().entries.push({id:uid(),foodId:c.food.id,name:c.food.name+" (הערכה מתמונה)",
+   emoji:c.food.emoji||"🍽️",image:"",meal:meal,amount:c.amount,unit:c.food.unit,
+   kcal:v.kcal,protein:v.protein,carbs:v.carbs,fat:v.fat,source:"הערכה ידנית מתמונה"});});
+ save();closeSheet();go("diary");toast("המנה נוספה ליומן ✓");
+}
+/* ================= Barcode scan ================= */
+function scanHTML(){
+ return `<h1>📷 סריקת ברקוד</h1>
+ <p class="muted">כוונו לברקוד.</p>
+ <div class="card">
+  <div class="scanframe" style="text-align:center;padding:34px 16px;border:2px dashed var(--accent);border-radius:20px">
+   <div style="font-size:52px">📷</div>
+   <p class="muted" style="margin:8px 0 0"></p>
+  </div>
+  <div id="scan-status" class="muted" style="text-align:center;margin-top:10px">מוכן לסריקה</div>
+  <div class="grid2" style="margin-top:10px">
+   <button class="btn" id="scan-btn" onclick="startScan()">📷 סריקה במצלמה</button>
+   <button class="btn ghost" onclick="document.getElementById('manual-code').focus()">⌨️ הזנה ידנית</button>
+  </div>
+ </div>
+ <div class="card"><h3>⌨️ הזנת ברקוד ידנית</h3>
+  <div class="row"><input id="manual-code" inputmode="numeric" placeholder="למשל 7290000000000">
+  <button class="btn" onclick="lookupBarcode(document.getElementById('manual-code').value)">חיפוש</button></div>
+  <p class="muted small"></p></div>`;
+}
+/* Native scanner (ZXing in the Android shell). The old WebView
+   getUserMedia + BarcodeDetector path showed a black screen / never
+   scanned on Xiaomi MIUI/HyperOS, so it is retired entirely. */
+function scanStatusHTML(html){const st=document.getElementById("scan-status");if(st)st.innerHTML=html;}
+function startScan(){
+ if(window.AndroidBridge&&AndroidBridge.scanBarcode){
+  scanStatusHTML("פותח מצלמה… 📷");
+  let res="";
+  try{res=AndroidBridge.scanBarcode();}catch(e){res="error";}
+  if(res==="permission"){
+   scanStatusHTML("צריך אישור מצלמה כדי לסרוק — עקבו אחרי ההסבר שעל המסך, או הזינו ברקוד ידנית למטה 👇");
+  }else if(res!=="launched"){
+   onNativeBarcodeError("unsupported");
+  }
+  return;
+ }
+ onNativeBarcodeError("unsupported");
+}
+window.onNativeBarcode=function(code){
+ code=String(code||"").trim();
+ if(navigator.vibrate)navigator.vibrate(60);
+ if(/^\d{8,}$/.test(code)){lookupBarcode(code);return;}
+ const inp=document.getElementById("manual-code");
+ if(inp)inp.value=code;
+ scanStatusHTML("נסרק קוד שאינו ברקוד מוצר מספרי: <b class=\"num\">"+esc(code)+"</b><br>אפשר לערוך אותו בהזנה הידנית למטה.");
+ toast("נסרק: "+code);
+};
+window.onNativeBarcodeError=function(kind){
+ const msgs={
+  permission:"אין הרשאת מצלמה. אשרו מצלמה לתזונה חכמה בהגדרות (הרשאות ← מצלמה), או הזינו ברקוד ידנית למטה.",
+  camera_busy:"המצלמה תפוסה או חסומה כרגע. סגרו אפליקציות מצלמה אחרות ונסו שוב, או הזינו ברקוד ידנית.",
+  unsupported:"הסריקה במצלמה לא זמינה במכשיר זה. אפשר לבחור תמונת ברקוד מהגלריה או להזין ידנית.",
+  cancelled:"הסריקה בוטלה. אפשר לנסות שוב או להזין ברקוד ידנית."
+ };
+ const msg=msgs[kind]||msgs.unsupported;
+ let html=esc(msg)+"<br><button class=\"btn\" style=\"margin-top:10px\" onclick=\"startScan()\">נסו שוב</button>";
+ if(kind==="permission"&&window.AndroidBridge&&AndroidBridge.openAppSettings){
+  html+=" <button class=\"btn ghost\" style=\"margin-top:10px\" onclick=\"AndroidBridge.openAppSettings()\">פתיחת הגדרות</button>";
+ }
+ scanStatusHTML(html);
+};
+function stopScan(){
+ if(scanTimer){clearInterval(scanTimer);scanTimer=null;}
+ scanStream=null;
+}
+/* ===== Israeli barcode index + identification chain =====
+   Order: personal foods -> cache -> built-in Israeli index (barcode->name
+   from the official price-transparency files, offline) merged with
+   Open Food Facts (nutrition + image). Tzameret (Ministry of Health) has
+   NO commercial barcodes; it only supplies a labelled estimate by name. */
+let ILIDX=null,ilIdxPromise=null;
+function loadILIndex(){
+ if(ILIDX)return Promise.resolve(ILIDX);
+ if(ilIdxPromise)return ilIdxPromise;
+ ilIdxPromise=new Promise(res=>{
+  const sc=document.createElement("script");sc.src="il-index.js";
+  sc.onload=()=>{ILIDX=window.IL_INDEX_ITEMS||{};res(ILIDX);};
+  sc.onerror=()=>{ILIDX={};res(ILIDX);};
+  document.head.appendChild(sc);});
+ return ilIdxPromise;
+}
+function barcodeVariants(code){
+ code=String(code||"").replace(/\D/g,"");
+ const out=[code];
+ const noLead=code.replace(/^0+/,"");
+ if(noLead&&noLead!==code)out.push(noLead);
+ if(code.length===12)out.push("0"+code);            /* UPC-A -> EAN-13 */
+ if(code.length===13&&code[0]==="0")out.push(code.slice(1)); /* EAN-13 -> UPC-A */
+ if(noLead.length===12)out.push("0"+noLead);
+ return [...new Set(out.filter(Boolean))];
+}
+function ilLookup(code){
+ if(!ILIDX)return null;
+ for(const v of barcodeVariants(code)){
+  const hit=ILIDX[v];if(hit)return{code:v,name:hit[0],qty:hit[1]||0};
+ }
+ return null;
+}
+function ilFood(hit){
+ return{id:"ilx_"+hit.code,barcode:hit.code,name:hit.name,brand:"",image:S.imgCache[hit.code]||"",
+  emoji:"📦",unit:"גרם",serving:hit.qty>=10&&hit.qty<=5000?hit.qty:100,quantity:hit.qty?hit.qty+" גרם":"",
+  kcal:null,protein:null,carbs:null,fat:null,nutriscore:"",ingredients:"",allergens:"",
+  source:"מאגר מוצרים ישראלי",ilIndex:true};
+}
+function ilSearch(q,limit){
+ if(!ILIDX)return[];
+ const toks=normHe(q).split(" ").filter(Boolean);if(!toks.length)return[];
+ const out=[];
+ for(const code in ILIDX){
+  const name=ILIDX[code][0],nn=normHe(name);
+  if(toks.every(t=>nn.includes(t))){out.push(ilFood({code,name,qty:ILIDX[code][1]||0}));
+   if(out.length>=(limit||20))break;}
+ }
+ return out;
+}
+const OFF_FIELDS="code,product_name,product_name_he,brands,image_front_url,image_url,image_front_small_url,nutriscore_grade,quantity,ingredients_text,allergens,allergens_tags,labels_tags,additives_tags,nutriments";
+async function fetchOFFProduct(code){
+ let offline=false;
+ for(const v of barcodeVariants(code)){
+  try{
+   const res=await fetchT("https://world.openfoodfacts.org/api/v2/product/"+v+".json?fields="+OFF_FIELDS,12000);
+   if(res.status===404)continue;
+   if(!res.ok){offline=true;continue;}
+   const data=await res.json();
+   if(data.status===1&&data.product){const f=offToFood(data.product);f.barcode=code;return{food:f};}
+  }catch(e){offline=true;}
+ }
+ return offline?{offline:true}:{notfound:true};
+}
+/* Always an image: OFF by barcode, then OFF by name, then user photo,
+   else a designed placeholder (never empty/broken). Cached locally. */
+const imgTried=new Set();
+async function ensureImage(f){
+ if(!f||f.image)return;
+ const code=f.barcode||"";
+ if(code&&S.imgCache[code]){f.image=S.imgCache[code];refreshProductImage(f);return;}
+ const key=code||f.id;if(imgTried.has(key))return;imgTried.add(key);
+ let url="";
+ try{
+  if(code){
+   const r=await fetchOFFProduct(code);
+   if(r.food&&r.food.image)url=r.food.image;
+  }
+  if(!url&&f.name){
+   const q=String(f.name).replace(/\d+.*$/,"").trim().slice(0,60);
+   if(q.length>=3){
+    const res=await fetchT("https://world.openfoodfacts.org/cgi/search.pl?search_terms="+
+     encodeURIComponent(q)+"&search_simple=1&action=process&json=1&page_size=10&fields=code,product_name,product_name_he,image_front_url,image_front_small_url",12000);
+    if(res.ok){const data=await res.json();
+     const toks=normHe(q).split(" ").filter(t=>t.length>1);
+     const hit=(data.products||[]).find(p=>(p.image_front_url||p.image_front_small_url)&&
+       toks.some(t=>normHe((p.product_name_he||"")+" "+(p.product_name||"")).includes(t)));
+     if(hit)url=String(hit.image_front_url||hit.image_front_small_url).replace(/^http:\/\//,"https://");
+    }
+   }
+  }
+ }catch(e){}
+ if(url){f.image=url;if(code)S.imgCache[code]=url;
+  if(S.cache[f.id])S.cache[f.id].image=url;save();refreshProductImage(f);}
+}
+function refreshProductImage(f){
+ const box=document.getElementById("pd-img");
+ if(box&&curProduct&&curProduct.id===f.id&&f.image)
+  box.innerHTML=`<img src="${esc(f.image)}" alt="${esc(f.name)}" style="max-height:210px;max-width:80%;border-radius:20px;box-shadow:var(--shadow)">`;
+ document.querySelectorAll(`[data-imgfor="${CSS.escape(f.barcode||f.id)}"]`).forEach(el=>{
+  if(f.image)el.outerHTML=`<img src="${esc(f.image)}" alt="${esc(f.name||"")}" loading="lazy">`;});
+}
+function pdPhoto(input){
+ const file=input.files&&input.files[0];input.value="";if(!file||!curProduct)return;
+ const img=new Image();const url=URL.createObjectURL(file);
+ img.onload=()=>{const c=document.createElement("canvas");const sc=Math.min(1,640/img.width);
+  c.width=img.width*sc;c.height=img.height*sc;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  const data=c.toDataURL("image/jpeg",0.8);URL.revokeObjectURL(url);
+  curProduct.image=data;
+  if(curProduct.barcode)S.imgCache[curProduct.barcode]=data;
+  if(S.cache[curProduct.id])S.cache[curProduct.id].image=data;
+  const mine=S.customFoods.find(x=>x.id===curProduct.id);if(mine)mine.image=data;
+  save();refreshProductImage(curProduct);toast("התמונה נשמרה עם המוצר 📷");};
+ img.src=url;
+}
+/* Tzameret estimate by name (labelled, never presented as label values) */
+async function tzameretEstimate(name){
+ const stop=new Set(["גרם","מ\"ל","מל","ליטר","ק\"ג","יח","יחידות","מארז","בטעם","עם","של","אורגני","טבעי"]);
+ const words=normHe(name).split(" ").filter(w=>w.length>1&&!/^\d+$/.test(w)&&!stop.has(w)).slice(0,3);
+ if(!words.length)return null;
+ try{
+  const url="https://data.gov.il/api/3/action/datastore_search?resource_id=c3cb0630-0650-46c1-a068-82d575c094b2&limit=20&q="+
+   encodeURIComponent(words.join(" "));
+  const res=await fetchT(url,12000);if(!res.ok)return null;
+  const data=await res.json();
+  const items=(((data.result||{}).records)||[]).map(parseTzameret).filter(f=>f.name&&f.kcal!=null);
+  let best=null,bestScore=0;
+  for(const f of items){const nn=normHe(f.name),toks=nn.split(" ");
+   let score=0;
+   for(const w of words){if(toks[0]===w)score+=4;else if(toks.includes(w))score+=2;
+    else if(nn.includes(w))score+=1;}
+   score-=Math.min(2,toks.length*0.15); /* prefer the plain generic food */
+   if(score>bestScore){bestScore=score;best=f;}}
+  return bestScore>=2?best:null;
+ }catch(e){return null;}
+}
+async function lookupBarcode(code){
+ code=String(code||"").replace(/\D/g,"");
+ if(code.length<8){toast("ברקוד לא תקין — צריך לפחות 8 ספרות");return;}
+ const variants=barcodeVariants(code);
+ const mine=S.customFoods.find(f=>variants.includes(f.barcode));
+ if(mine){productSheet(mine.id);return;}
+ const cached=Object.values(S.cache).find(f=>variants.includes(f.barcode)&&f.kcal!=null);
+ if(cached){productSheet(cached.id);return;}
+ await loadILIndex();
+ const il=ilLookup(code);
+ sheet(`<div style="text-align:center;padding:26px"><div style="font-size:44px">🔎</div>
+  <p class="muted">${il?`זוהה: <b>${esc(il.name)}</b><br>טוען ערכים ותמונה…`:`מחפש את המוצר <span class="num">${esc(code)}</span> במאגרים…`}</p></div>`,{transient:true});
+ const off=await fetchOFFProduct(code);
+ if(off.food){
+  const f=off.food;
+  if(il&&(!f.name||!/[\u0590-\u05FF]/.test(f.name)))f.name=il.name;
+  if(!f.image&&S.imgCache[code])f.image=S.imgCache[code];
+  if(il&&il.qty&&(!f.serving||f.serving===100))f.serving=il.qty;
+  f.source="Open Food Facts"+(il?" + מאגר ישראלי":"");
+  S.cache[f.id]=f;if(f.image)S.imgCache[code]=f.image;save();
+  productSheet(f.id);return;
+ }
+ if(il){
+  const f=ilFood(il);f.barcode=code;
+  const est=await tzameretEstimate(il.name);
+  if(est){f.kcal=est.kcal;f.protein=est.protein;f.carbs=est.carbs;f.fat=est.fat;
+   f.estimated=true;f.source="שם: מאגר ישראלי · ערכים: הערכת צמרת ("+est.name+")";}
+  S.cache[f.id]=f;save();productSheet(f.id);return;
+ }
+ if(off.offline){
+  sheet(`<div style="text-align:center"><div style="font-size:52px">📡</div>
+   <h2>אין חיבור למאגר כרגע</h2>
+   <p class="muted">הברקוד <span class="num">${esc(code)}</span> לא נמצא במאגר הישראלי המובנה, ולא הצלחנו לבדוק את המאגר העולמי — זה לא אומר שהמוצר לא קיים.</p>
+   <button class="btn block" onclick="lookupBarcode('${esc(code)}')">נסו שוב</button>
+   <button class="btn ghost block" style="margin-top:10px" onclick="customFoodSheet('${esc(code)}')">+ הוספת המוצר ידנית עם תמונה</button>
+   <button class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">ביטול</button></div>`);
+  return;
+ }
+ sheet(`<div style="text-align:center"><div style="font-size:52px">📦</div>
+  <h2>המוצר לא נמצא במאגרים</h2>
+  <p class="muted">ברקוד <span class="num">${esc(code)}</span> לא נמצא במאגר הישראלי המובנה ולא ב־Open Food Facts.<br>
+  חפשו לפי שם, או הוסיפו פעם אחת עם תמונה וערכים מהתווית — ובסריקה הבאה הוא יופיע מיד.</p></div>
+  <label>חיפוש לפי שם המוצר</label>
+  <div class="row"><input id="nf-q" type="search" placeholder="למשל: גרנולה טבעית" style="flex:1">
+  <button class="btn" onclick="notFoundSearch()">חיפוש</button></div>
+  <div id="nf-results" style="margin-top:10px"></div>
+  <button class="btn block" style="margin-top:12px" onclick="customFoodSheet('${esc(code)}')">+ הוספת המוצר עם תמונה</button>
+  <button class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">ביטול</button>`);
+}
+async function notFoundSearch(){
+ const q=(document.getElementById("nf-q")||{}).value||"";if(!q.trim())return;
+ const box=document.getElementById("nf-results");
+ box.innerHTML='<p class="muted" style="text-align:center">מחפש…</p>';
+ await loadILIndex();
+ const il=ilSearch(q,15);
+ let html=il.length?il.map(foodCard).join(""):"";
+ try{
+  const res=await fetchT("https://world.openfoodfacts.org/cgi/search.pl?search_terms="+
+   encodeURIComponent(q)+"&search_simple=1&action=process&json=1&page_size=10&fields="+OFF_FIELDS,12000);
+  if(res.ok){const data=await res.json();
+   const items=(data.products||[]).map(offToFood).filter(f=>f&&f.name);
+   items.forEach(f=>S.cache[f.id]=f);save();
+   html+=items.map(foodCard).join("");}
+ }catch(e){}
+ const est=await tzameretEstimate(q);
+ if(est){S.cache[est.id]=est;save();html+=foodCard(est);}
+ box.innerHTML=html||'<p class="muted" style="text-align:center">לא נמצא. הוסיפו ידנית עם תמונה מהתווית.</p>';
+}
+/* ================= Recipes ================= */
+let recipeFilter={meal:"הכול",maxTime:999,minProtein:0,q:""};
+function recipeNutrition(r){
+ let t={kcal:0,protein:0,carbs:0,fat:0};
+ r.ing.forEach(([name,grams])=>{
+  const f=SEED.find(x=>x.name===name)||S.customFoods.find(x=>x.name===name);
+  if(f){const v=scaleFood(f,grams);t.kcal+=v.kcal;t.protein+=v.protein;t.carbs+=v.carbs;t.fat+=v.fat;}
+ });
+ const s=r.servings||1;
+ return{kcal:t.kcal/s,protein:t.protein/s,carbs:t.carbs/s,fat:t.fat/s};
+}
+function allRecipes(){return S.customRecipes.concat(RECIPES_SEED);}
+function recipesHTML(){
+ let list=allRecipes().filter(r=>{
+  const n=recipeNutrition(r);
+  const rMeal=r.meal==="חטיף"?"חטיפים":r.meal;
+  if(recipeFilter.meal!=="הכול"&&rMeal!==recipeFilter.meal)return false;
+  if(r.time>recipeFilter.maxTime)return false;
+  if(n.protein<recipeFilter.minProtein)return false;
+  if(recipeFilter.q&&!normHe(r.title).includes(normHe(recipeFilter.q)))return false;
+  if(r.ing.some(([name])=>{const f=SEED.find(x=>x.name===name);return f&&S.excluded.includes(f.id);}))return false;
+  return true;
+ });
+ return `<h1>👨‍🍳 מתכונים בריאים</h1>
+ <p class="muted">ערכים מחושבים מהרכיבים. לחיצה על מתכון — ואפשר להוסיף ליומן.</p>
+ <input type="search" placeholder="חיפוש מתכון…" value="${esc(recipeFilter.q)}"
+  oninput="recipeFilter.q=this.value;renderRecipesList()">
+ <div class="chips" style="margin-top:8px">
+  ${["הכול","בוקר","צהריים","ערב","חטיפים"].map(m=>
+   `<button class="chip ${recipeFilter.meal===m?"on":""}" onclick="recipeFilter.meal='${m}';render()">${m}</button>`).join("")}
+ </div>
+ <div class="chips">
+  <button class="chip ${recipeFilter.maxTime===15?"on":""}" onclick="recipeFilter.maxTime=recipeFilter.maxTime===15?999:15;render()">⏱️ עד 15 דקות</button>
+  <button class="chip ${recipeFilter.minProtein===30?"on":""}" onclick="recipeFilter.minProtein=recipeFilter.minProtein===30?0:30;render()">🥩 חלבון 30+ גרם</button>
+  <button class="chip" onclick="customRecipeSheet()">+ מתכון שלי</button>
+ </div>
+ <div id="recipes-list">${recipesListHTML(list)}</div>`;
+}
+function recipesListHTML(list){
+ if(!list.length)return `<div class="card" style="text-align:center"><div style="font-size:38px">🥗</div>
+  <p class="muted">אין מתכונים שמתאימים לסינון. נסו להרחיב את החיפוש.</p></div>`;
+ return list.map(r=>{const n=recipeNutrition(r);const fav=S.recipeFavs.includes(r.id);
+  return `<div class="foodcard"><div class="thumb" style="width:64px;height:64px;font-size:34px">${esc(r.emoji||"🍽️")}</div>
+   <div class="grow" role="button" tabindex="0" aria-label="${esc(r.title)}" onclick="recipeSheet('${r.id}')"
+    onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();recipeSheet('${r.id}')}" style="cursor:pointer"><b>${esc(r.title)}</b>
+    <div class="muted small">⏱️ <span class="num">${r.time}</span> דקות · ${esc(r.meal)} · למנה: <span class="num">${r0(n.kcal)}</span> קק״ל · חלבון <span class="num">${r1(n.protein)}</span> גרם</div></div>
+   <button class="iconbtn" onclick="toggleRecipeFav('${r.id}')" aria-label="מועדף">${fav?"⭐":"☆"}</button></div>`;}).join("");
+}
+function renderRecipesList(){
+ const box=document.getElementById("recipes-list");if(!box)return;
+ const html=recipesHTML();const tmp=document.createElement("div");tmp.innerHTML=html;
+ box.innerHTML=tmp.querySelector("#recipes-list").innerHTML;
+}
+function toggleRecipeFav(id){const i=S.recipeFavs.indexOf(id);
+ if(i>=0)S.recipeFavs.splice(i,1);else S.recipeFavs.push(id);save();render();}
+function recipeSheet(id){
+ const r=allRecipes().find(x=>x.id===id);if(!r)return;const n=recipeNutrition(r);
+ const rMeal=r.meal==="חטיף"?"חטיפים":r.meal;
+ const unknown=r.ing.filter(([name])=>!SEED.find(x=>x.name===name)&&
+  !S.customFoods.find(x=>x.name===name)).map(x=>x[0]);
+ sheet(`<div style="text-align:center"><div style="font-size:64px">${esc(r.emoji||"🍽️")}</div>
+  <h2>${esc(r.title)}</h2><div class="muted">⏱️ ${r.time} דקות · ${r.servings} מנות · ${esc(r.meal)}</div></div>
+ <div class="grid3" style="margin-top:12px">
+  <div class="kpi"><b class="num">${r0(n.kcal)}</b><span class="muted small">קק״ל למנה</span></div>
+  <div class="kpi"><b class="num">${r1(n.protein)}</b><span class="muted small">חלבון גרם</span></div>
+  <div class="kpi"><b class="num">${r1(n.carbs)}/${r1(n.fat)}</b><span class="muted small">פחמ׳/שומן</span></div></div>
+ <h3 style="margin-top:16px">🧾 רכיבים (לכל המתכון)</h3>
+ ${r.ing.map(([name,g])=>`<div class="entry"><div class="grow">${esc(name)}</div><b class="num">${g} גרם</b></div>`).join("")}
+ <h3 style="margin-top:16px">👨‍🍳 אופן ההכנה</h3>
+ ${r.steps.map((s,i)=>`<p class="muted"><b>${i+1}.</b> ${esc(s)}</p>`).join("")}
+ <label>כמה מנות אכלתם?</label>
+ <div class="qtyrow"><button onclick="stepQty(-0.5)">−</button>
+  <input id="ed-amt" type="number" inputmode="decimal" step="0.5" value="1" style="text-align:center">
+  <button onclick="stepQty(0.5)">+</button></div>
+ ${unknown.length?`<p class="small" style="color:var(--orange)">⚠️ רכיבים שלא נמצאו במאגר ולא נספרו בערכים: ${esc(unknown.join(", "))}. הוסיפו אותם כמאכל אישי באותו שם כדי שייספרו.</p>`:""}
+ <label>ארוחה</label><select id="rc-meal">${MEALS.map(m=>`<option ${rMeal===m?"selected":""}>${m}</option>`).join("")}</select>
+ <button class="btn block" style="margin-top:16px" onclick="addRecipeToDiary('${r.id}')">הוספה ליומן ✓</button>`);
+}
+function addRecipeToDiary(id){
+ const r=allRecipes().find(x=>x.id===id);const n=recipeNutrition(r);
+ const servings=+document.getElementById("ed-amt").value;
+ if(!(servings>0)||servings>50){toast("מספר מנות לא תקין");return;}
+ day().entries.push({id:uid(),foodId:r.id,name:r.title,emoji:r.emoji||"🍽️",image:"",
+  meal:document.getElementById("rc-meal").value,amount:servings,unit:"מנה",
+  kcal:n.kcal*servings,protein:n.protein*servings,carbs:n.carbs*servings,fat:n.fat*servings,source:"מתכון"});
+ save();closeSheet();go("diary");toast("המתכון נוסף ליומן ✓");
+}
+function customRecipeSheet(){
+ sheet(`<h2>+ מתכון אישי</h2>
+ <label>שם המתכון *</label><input id="cr-title" placeholder="למשל: סלט קינואה שלי">
+ <div class="grid3">
+  <div><label>ארוחה</label><select id="cr-meal">${MEALS.map(m=>`<option>${m}</option>`).join("")}</select></div>
+  <div><label>דקות</label><input id="cr-time" type="number" value="20"></div>
+  <div><label>מנות</label><input id="cr-serv" type="number" value="2"></div></div>
+ <label>רכיבים — שורה לכל רכיב: שם, כמות בגרם</label>
+ <textarea id="cr-ing" rows="5" placeholder="חזה עוף צלוי, 300&#10;אורז לבן מבושל, 300"></textarea>
+ <p class="muted small">השמות צריכים להתאים למאכלים במאגר כדי שהערכים יחושבו.</p>
+ <label>אופן ההכנה — שורה לכל שלב</label>
+ <textarea id="cr-steps" rows="4"></textarea>
+ <button class="btn block" style="margin-top:16px" onclick="saveCustomRecipe()">שמירת המתכון ✓</button>`);
+}
+function saveCustomRecipe(){
+ const g=id=>document.getElementById(id).value.trim();
+ const title=g("cr-title");if(!title){toast("צריך שם למתכון");return;}
+ const ing=g("cr-ing").split("\n").map(l=>{const p=l.split(",");return[p[0].trim(),+p[1]||100];}).filter(x=>x[0]);
+ if(!ing.length){toast("הוסיפו לפחות רכיב אחד");return;}
+ S.customRecipes.unshift({id:"myr_"+uid(),title:title,meal:g("cr-meal"),
+  time:clampNum(g("cr-time"),0,3000,20),servings:clampNum(g("cr-serv"),0.25,100,1),
+  emoji:"🍽️",ing:ing.map(x=>[x[0],clampNum(x[1],1,10000,100)]),
+  steps:g("cr-steps").split("\n").filter(Boolean)});
+ save();closeSheet();render();toast("המתכון נשמר 👨‍🍳");
+}
+/* ================= Report ================= */
+function reportHTML(){
+ const days=[...Array(7)].map((_,i)=>addDays(todayStr(),i-6));
+ const rows=days.map(ds=>({ds,t:totals(ds),tg:targets(ds),w:S.weights[ds]}));
+ const logged=rows.filter(r=>r.t.kcal>0);
+ const avg=logged.length?logged.reduce((s,r)=>s+r.t.kcal,0)/logged.length:0;
+ const avgP=logged.length?logged.reduce((s,r)=>s+r.t.protein,0)/logged.length:0;
+ const wEntries=Object.keys(S.weights).sort();
+ return `<h1>📊 דו״ח שבועי</h1>
+ <div class="card hero"><h3>קלוריות ב־7 הימים האחרונים</h3>
+  <canvas class="chart" id="chart" width="640" height="300"></canvas>
+  <div class="muted small">הקו המקווקו הוא היעד היומי. עמודות ירוקות = בתוך היעד.</div></div>
+ <div class="grid3">
+  <div class="kpi"><b class="num">${r0(avg)}</b><span class="muted small">ממוצע קק״ל ליום</span></div>
+  <div class="kpi"><b class="num">${r0(avgP)}</b><span class="muted small">ממוצע חלבון גרם</span></div>
+  <div class="kpi"><b class="num">${logged.length}/7</b><span class="muted small">ימים מתועדים</span></div></div>
+ <div class="card"><h3>⚖️ מגמת משקל</h3>
+  ${wEntries.length?wEntries.slice(-10).map(ds=>
+   `<div class="entry"><div class="grow">${fmtDate(ds)}</div><b class="num">${S.weights[ds]} ק״ג</b></div>`).join("")
+   :`<p class="muted">עוד אין רישומי משקל. עדכנו משקל ביומן כדי לראות מגמה.</p>`}
+  <div class="muted small" style="margin-top:8px">BMI נוכחי: <span class="num">${r1(bmi())}</span> · משקל יעד: <span class="num">${S.profile.targetWeight}</span> ק״ג</div></div>
+ <button class="btn ghost block" onclick="exportData()">⬇️ ייצוא כל הנתונים (JSON)</button>`;
+}
+function drawChart(){
+ const c=document.getElementById("chart");if(!c)return;
+ const dpr=window.devicePixelRatio||1;
+ const cssW=c.clientWidth||320,cssH=190;
+ c.width=Math.round(cssW*dpr);c.height=Math.round(cssH*dpr);
+ const ctx=c.getContext&&c.getContext("2d");if(!ctx)return;ctx.scale(dpr,dpr);
+ const days=[...Array(7)].map((_,i)=>addDays(todayStr(),i-6));
+ const vals=days.map(ds=>totals(ds).kcal),tg=targets(todayStr()).kcal;
+ const max=Math.max(tg*1.25,...vals,100);
+ const W=cssW,H=cssH,pad=14,bw=(W-pad*2)/7;
+ const light=S.theme==="light";
+ ctx.clearRect(0,0,W,H);
+ const dn=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"];
+ days.forEach((ds,i)=>{
+  const v=vals[i],h=(H-52)*(v/max),x=pad+i*bw+bw*0.18,w=bw*0.64,y=H-30-h;
+  const grad=ctx.createLinearGradient(0,y,0,H-30);
+  if(v>0&&v<=tg){grad.addColorStop(0,"#34D399");grad.addColorStop(1,"#0A8FD0");}
+  else{grad.addColorStop(0,"#FFB224");grad.addColorStop(1,"#FB7185");}
+  ctx.fillStyle=v?grad:(light?"rgba(13,26,34,.15)":"rgba(140,160,200,.25)");
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(x,v?y:H-38,w,v?h:8,6);else ctx.rect(x,v?y:H-38,w,v?h:8);
+  ctx.fill();
+  ctx.fillStyle=light?"#43586A":"#9fb0cc";ctx.font="bold 13px sans-serif";ctx.textAlign="center";
+  ctx.fillText(dn[new Date(ds+"T12:00:00").getDay()],x+w/2,H-10);
+  if(v){ctx.fillStyle=light?"#0D1A22":"#f2f6ff";ctx.font="bold 11px sans-serif";
+   ctx.fillText(r0(v),x+w/2,Math.max(11,y-5));}
+ });
+ const ty=H-30-(H-52)*(tg/max);
+ ctx.strokeStyle="#34D399";ctx.setLineDash([6,5]);ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(pad-4,ty);ctx.lineTo(W-pad+4,ty);ctx.stroke();
+}
+/* ================= Profile / settings ================= */
+function profileHTML(){
+ const p=S.profile,tg=targets(todayStr());
+ return `<h1>👤 פרופיל והגדרות</h1>
+ <div class="card hero"><h3>🎯 היעדים שלי</h3>
+  <div class="grid3">
+   <div class="kpi"><b class="num">${tg.kcal}</b><span class="muted small">קק״ל ליום</span></div>
+   <div class="kpi"><b class="num">${tg.protein}</b><span class="muted small">חלבון גרם</span></div>
+   <div class="kpi"><b class="num">${tg.carbs}/${tg.fat}</b><span class="muted small">פחמ׳/שומן</span></div></div>
+  <p class="muted small" style="margin-top:10px">חילוף חומרים במנוחה (BMR): <span class="num">${tg.bmr}</span> קק״ל ·
+   הוצאה יומית משוערת (TDEE): <span class="num">${tg.tdee}</span> קק״ל. ביום אימון מתווספות 150 קק״ל וביום עבודה פיזית 250 קק״ל, בלי למחוק את הגירעון המתוכנן.</p>
+  ${profileFormHTML(p,"עדכון פרופיל ויעדים")}</div>
+ <div class="card"><h3>⚙️ העדפות</h3>
+  <div class="spread" style="padding:8px 0"><span>ערכת נושא</span>
+   <button class="chip" onclick="toggleTheme()">${S.theme==="light"?"🌙 כהה":"☀️ בהירה"}</button></div>
+  <label>יעד מים יומי (מ״ל)</label>
+  <div class="row"><input id="water-goal" type="number" value="${S.waterGoal}">
+   <button class="btn ghost" onclick="saveWaterGoal()">שמירה</button></div>
+  <label>יעד קלוריות ידני (ריק = חישוב אוטומטי)</label>
+  <div class="row"><input id="ov-kcal" type="number" value="${S.overrides.kcal||""}" placeholder="אוטומטי">
+   <button class="btn ghost" onclick="saveOverride()">שמירה</button></div>
+  <div class="spread" style="padding:10px 0"><span>מאכלים מוסתרים: <b class="num">${S.excluded.length}</b></span>
+   <button class="chip" onclick="S.excluded=[];save();render();toast('ההחרגות נוקו')">ניקוי</button></div>
+ </div>
+ <div class="card"><h3>💾 הנתונים שלי</h3>
+  <p class="muted small">הכול נשמר מקומית במכשיר. אין חשבון, אין פרסומות, אין מנוי.</p>
+  <div class="grid2">
+   <button class="btn ghost" onclick="exportData()">⬇️ ייצוא JSON</button>
+   <label class="btn ghost" style="text-align:center;cursor:pointer;margin:0">⬆️ ייבוא JSON
+    <input type="file" accept=".json,application/json" style="display:none" onchange="importData(this)"></label>
+  </div>
+  <button class="btn danger block" style="margin-top:12px" onclick="wipeData()">🗑️ מחיקת כל הנתונים</button>
+ </div>
+ ${updateCardHTML()}
+ <div class="card"><h3>ℹ️ מקורות נתונים</h3>
+  <p class="muted small">זיהוי ברקוד: מאגר מוצרים ישראלי מובנה באפליקציה, שנבנה מקבצי שקיפות המחירים הרשמיים של הרשתות (שם מוצר לפי ברקוד).
+  ערכים תזונתיים ותמונות של מוצרים ארוזים: <a href="https://openfoodfacts.org">Open Food Facts</a> (רישיון ODbL) כשקיימים שם.
+  מאגר צמרת של משרד הבריאות הוא מאגר ערכים למזונות כלליים (בלי ברקודים של מוצרים מסחריים) — הוא משמש לחיפוש שם ולהערכה מסומנת לפי מוצר דומה כשאין ערכי תווית.
+  האפליקציה אינה ייעוץ רפואי. זיהוי מנה מתמונה יגיע בשלב 2; בינתיים קיימת הערכה ידנית מסודרת.</p></div>`;
+}
+function saveWaterGoal(){const v=+document.getElementById("water-goal").value;
+ if(!(v>=250)||v>10000){toast("יעד מים לא תקין (250–10000 מ״ל)");return;}
+ S.waterGoal=Math.round(v);save();toast("יעד המים עודכן 💧");}
+function saveOverride(){
+ const v=+document.getElementById("ov-kcal").value;
+ if(v>0){if(v<800||v>10000){toast("יעד קלוריות לא תקין (800–10000)");return;}
+  S.overrides.kcal=Math.round(v);}
+ else delete S.overrides.kcal;
+ save();render();toast("היעד עודכן 🎯");
+}
+function exportData(){
+ const json=JSON.stringify(exportState(),null,1);
+ sheet(`<h2>⬇️ ייצוא נתונים</h2><p class="muted small">העתיקו את הטקסט ושמרו אותו במקום בטוח, או הורידו קובץ.</p>
+ <textarea id="exp" rows="9" readonly>${esc(json)}</textarea>
+ <div class="grid2" style="margin-top:12px">
+  <button class="btn" onclick="downloadJSON()">הורדת קובץ</button>
+  <button class="btn ghost" onclick="copyExport()">העתקה</button></div>
+ <button class="btn ghost block" style="margin-top:10px" onclick="shareJSON()">שיתוף קובץ גיבוי</button>
+ <p class="muted small">הגיבוי אינו כולל את מפתח USDA האישי.</p>`);
+}
+function saveFileNative(name,mime,text){
+ try{if(window.AndroidBridge&&AndroidBridge.saveTextFile){
+  const r=AndroidBridge.saveTextFile(name,mime,text);
+  if(r==="ok"){toast("הקובץ נשמר בתיקיית ההורדות ✓");return true;}
+  if(r==="shared"){toast("בחרו לאן לשמור את הקובץ");return true;}
+ }}catch(e){}
+ return false;}
+function downloadJSON(){
+ const text=JSON.stringify(exportState(),null,1);
+ if(saveFileNative("nutripulse-backup.json","application/json",text))return;
+ const blob=new Blob([text],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="nutripulse-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function shareJSON(){
+ const text=JSON.stringify(exportState(),null,1);
+ try{if(window.AndroidBridge&&AndroidBridge.shareTextFile){
+  if(AndroidBridge.shareTextFile("nutripulse-backup.json","application/json",text)==="ok")return;
+ }}catch(e){}
+ downloadJSON();}
+function copyExport(){const t=document.getElementById("exp");t.select();
+ try{navigator.clipboard.writeText(t.value);toast("הועתק ✓");}catch(e){document.execCommand("copy");toast("הועתק ✓");}}
+let pendingPulseImport=null;
+function confirmPulseImport(){if(!pendingPulseImport)return;
+ S=normalizeState(pendingPulseImport);pendingPulseImport=null;
+ ensureMerged();ensureSync();save();closeSheet();go("diary");
+ toast("הנתונים יובאו בהצלחה ✓");}
+function importData(input){
+ const file=input.files&&input.files[0];if(!file)return;
+ const r=new FileReader();
+ r.onload=()=>{try{const data=JSON.parse(r.result);
+   if(!data||typeof data!=="object"||!("days" in data))throw new Error("bad");
+   pendingPulseImport=data;
+   const nDays=Object.keys(data.days||{}).length;
+   sheet(`<div style="text-align:center"><div style="font-size:44px">⬆️</div>
+   <h2>ייבוא גיבוי תזונה חכמה</h2>
+   <p class="muted">הקובץ מכיל ${nDays} ימי יומן. הייבוא <b>יחליף</b> את כל הנתונים הנוכחיים במכשיר. מומלץ לייצא קודם גיבוי של המצב הנוכחי.</p>
+   <button class="btn block" onclick="confirmPulseImport()">כן, להחליף ולייבא</button>
+   <button class="btn ghost block" style="margin-top:10px" onclick="pendingPulseImport=null;closeSheet()">ביטול</button></div>`);
+  }catch(e){toast("הקובץ לא תקין");}};
+ r.readAsText(file);
+}
+function wipeData(){
+ sheet(`<div style="text-align:center"><div style="font-size:48px">⚠️</div>
+ <h2>למחוק את כל הנתונים?</h2><p class="muted">היומן, המאכלים האישיים והפרופיל יימחקו מהמכשיר. אי אפשר לשחזר בלי קובץ ייצוא.</p>
+ <button class="btn danger block" onclick="wipeAll()">כן, למחוק הכול</button>
+ <button class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">ביטול</button></div>`);
+}
+function wipeAll(){try{localStorage.removeItem(LS);}catch(e){}
+ setUsdaKey("");S=defState();ensureMerged();ensureSync();
+ pendingUpdate=null;closeSheet();go("diary");toast("כל הנתונים נמחקו");}
+function ensureSync(){/* replaced by sync script below if present */}
+/* ================= אודות ועדכונים מ־GitHub ================= */
+const APP_VERSION="1.5.1";
+const APP_VERSION_CODE=15;
+const DEFAULT_VERSION_URL="https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/version.json";
+let pendingUpdate=null;
+/* אבחון בדיקת עדכון: נשמר במכשיר ומוצג בכרטיס האודות, כדי שאפשר יהיה
+   לראות מתי נבדק לאחרונה ומה הייתה התוצאה. */
+const UPDATE_DIAG_KEY="nutripulse.updateDiag";
+const UPDATE_RECHECK_MS=60*60*1000; /* בדיקה חוזרת בחזרה לאפליקציה אחרי שעה */
+let updateCheckInFlight=false,updateRetryTimer=null,updateRetryPending=false;
+const appLaunchAt=Date.now();
+function readUpdateDiag(){try{return JSON.parse(localStorage.getItem(UPDATE_DIAG_KEY))||null;}catch(e){return null;}}
+function recordUpdateDiag(result,remoteVersionCode,error){
+ const diag={at:Date.now(),result:result,
+  remoteVersionCode:(remoteVersionCode==null||isNaN(remoteVersionCode)?null:Number(remoteVersionCode)),
+  error:error||""};
+ try{localStorage.setItem(UPDATE_DIAG_KEY,JSON.stringify(diag));}catch(e){}
+ refreshUpdateDiagLine();return diag;}
+function updateDiagText(){const d=readUpdateDiag();
+ if(!d||!d.at)return "בדיקת עדכון אחרונה: טרם בוצעה";
+ const when=new Date(d.at).toLocaleString("he-IL",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+ const res=d.result==="newer"?("יש גרסה חדשה"+(d.remoteVersionCode!=null?" (קוד "+d.remoteVersionCode+")":""))
+  :d.result==="error"?("שגיאה"+(d.error?": "+d.error:"")):"הגרסה עדכנית";
+ return "בדיקת עדכון אחרונה: "+when+" · "+res;}
+function refreshUpdateDiagLine(){const el=document.getElementById("updateDiag");if(el)el.textContent=updateDiagText();}
+function shouldRecheckUpdate(now){const d=readUpdateDiag();
+ return !d||!d.at||((now||Date.now())-d.at>UPDATE_RECHECK_MS);}
+function clearUpdateRetry(){updateRetryPending=false;
+ if(updateRetryTimer){clearTimeout(updateRetryTimer);updateRetryTimer=null;}}
+function scheduleUpdateRetry(){clearUpdateRetry();updateRetryPending=true;
+ updateRetryTimer=setTimeout(()=>{updateRetryTimer=null;
+  if(updateRetryPending){updateRetryPending=false;autoCheckUpdate(true);}},18000);}
+async function fetchVersionJson(){
+ const r=await fetchT(DEFAULT_VERSION_URL+"?t="+Date.now(),10000,{cache:"no-store"});
+ if(!r.ok)throw new Error("HTTP "+r.status);
+ return await r.json();}
+function shareApp(){try{if(window.AndroidBridge&&AndroidBridge.shareApk){AndroidBridge.shareApk();return}}catch(e){}toast("השיתוף לא זמין בגרסה זו");}
+function updateCardHTML(){
+ return `<div class="card"><h3>ℹ️ אודות ועדכונים</h3>
+  <p class="muted small">תזונה חכמה <span class="num">${APP_VERSION}</span></p>
+  <p class="muted small"></p>
+  <button class="btn block" onclick="checkUpdate()">בדיקת עדכון</button>
+  <button class="btn ghost block" style="margin-top:10px" onclick="shareApp()">שתף את האפליקציה</button>
+  <p class="muted small" id="updateDiag" style="margin-top:8px">${esc(updateDiagText())}</p>
+  <div id="updateStatus" style="margin-top:10px"></div>
+</div>`;
+}
+/* The update source is fixed to this app's own version.json — it is not
+   user-editable, so the app can never be pointed at another app/feed. */
+function updateStatus(html){const st=document.getElementById("updateStatus");if(st)st.innerHTML=html;}
+function isNewerVersion(v){
+ if(!v||typeof v!=="object")return false;
+ const code=Number(v.versionCode);
+ if(Number.isFinite(code))return code>APP_VERSION_CODE; /* never offer a downgrade */
+ return !!(v.versionName&&v.versionName!==APP_VERSION);
+}
+const EXPECTED_APK_URL="https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64";
+let updateDownloading=false;
+function showUpdatePopup(v){
+ pendingUpdate=v;
+ const mandatory=!!v.mandatory;
+ sheet(`<div data-update-popup="1" data-mandatory="${mandatory?1:0}" style="text-align:center">
+  <div style="font-size:52px">⬆️</div>
+  <h2>יש עדכון זמין</h2>
+  <p class="muted">גרסה חדשה של תזונה חכמה: <b class="num">${esc(v.versionName||"")}</b>
+   (הגרסה שלכם: <span class="num">${APP_VERSION}</span>)</p>
+  ${v.changelog?`<p class="muted">${esc(v.changelog)}</p>`:""}
+  ${mandatory?`<p class="muted"><b>זהו עדכון חובה</b> — כדי להמשיך להשתמש באפליקציה צריך לעדכן עכשיו.</p>`:""}
+  <button class="btn block" id="dlUpdateBtn" style="margin-top:14px;font-size:17px" onclick="downloadUpdate()">עדכן עכשיו</button>
+  ${mandatory?"":`<button class="btn ghost block" id="dlLaterBtn" style="margin-top:10px" onclick="dismissUpdatePopup()">אחר כך</button>`}
+  <div id="updateProgress" style="margin-top:10px"></div>
+  <p class="muted small" style="margin-top:10px"></p>
+ </div>`);
+}
+function dismissUpdatePopup(){
+ if(mandatoryUpdateOpen())return;
+ closeSheet(); /* pendingUpdate stays; the popup returns next launch */
+}
+function tryShowUpdatePopup(v,tries){
+ const ov=document.getElementById("overlay");
+ if(ov&&ov.innerHTML){ /* user is mid-sheet: wait, don't clobber it */
+  if(tries<12){setTimeout(()=>tryShowUpdatePopup(v,tries+1),2500);return;}
+  if(!v.mandatory)return; /* skip this launch; popup returns next launch */
+ }
+ showUpdatePopup(v);
+}
+/* Silent check on every cold launch, and again on resume when the last
+   check was over an hour ago: no popup when up-to-date or offline, never
+   blocks use. A failed check retries once after ~18s (or on 'online').
+   Dismissing the popup only hides it for this session — it returns on the
+   next launch/resume-recheck. Manual "בדיקת עדכון" is unchanged. */
+async function autoCheckUpdate(isRetry){
+ if(updateCheckInFlight||updateDownloading)return;
+ updateCheckInFlight=true;
+ try{
+  const v=await fetchVersionJson();
+  const newer=isNewerVersion(v);
+  recordUpdateDiag(newer?"newer":"up-to-date",v?v.versionCode:null,"");
+  clearUpdateRetry();
+  if(newer)tryShowUpdatePopup(v,0);
+ }catch(e){/* offline / bad response: stay silent, retry once */
+  recordUpdateDiag("error",null,e&&e.message?e.message:String(e));
+  if(!isRetry)scheduleUpdateRetry();
+ }finally{updateCheckInFlight=false;}
+}
+function onAppResumeUpdateCheck(){
+ /* onResume also fires right after a cold launch; the launch check covers it */
+ if(Date.now()-appLaunchAt<4000)return;
+ if(shouldRecheckUpdate())autoCheckUpdate();
+}
+window.__onAppResume=onAppResumeUpdateCheck;
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="visible")onAppResumeUpdateCheck();});
+window.addEventListener("online",()=>{
+ if(updateRetryPending){clearUpdateRetry();autoCheckUpdate(true);}});
+async function checkUpdate(){
+ updateStatus(`<p class="muted small">בודק גרסה חדשה…</p>`);
+ try{
+  const v=await fetchVersionJson();
+  clearUpdateRetry();
+  recordUpdateDiag(isNewerVersion(v)?"newer":"up-to-date",v?v.versionCode:null,"");
+  if(!isNewerVersion(v)){
+   pendingUpdate=null;
+   updateStatus(`<p class="muted small">הגרסה שלכם עדכנית (<span class="num">${APP_VERSION}</span>) ✓</p>`);
+   toast("הגרסה עדכנית ✓");return;
+  }
+  pendingUpdate=v;
+  updateStatus(`<p class="muted small"><b>יש גרסה חדשה: <span class="num">${esc(v.versionName||"")}</span></b>`+
+   (v.changelog?`<br>${esc(v.changelog)}`:"")+
+   `<br>ההורדה תאומת בחתימת SHA-256, ואנדרואיד יבקש את אישורכם להתקנה מעל הקיים.</p>
+   <button class="btn block" id="dlUpdateBtn" onclick="downloadUpdate()">הורד והתקן</button>
+   <div id="updateProgress" style="margin-top:10px"></div>`);
+ }catch(e){
+  recordUpdateDiag("error",null,e&&e.message?e.message:String(e));
+  updateStatus(`<p class="muted small">בדיקת העדכון נכשלה (${esc(e.message)}). בדקו חיבור לאינטרנט ונסו שוב.</p>`);
+  toast("בדיקת עדכון נכשלה");
+ }
+}
+async function sha256Hex(bytes){
+ const digest=await crypto.subtle.digest("SHA-256",bytes);
+ return [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+function b64ToBytes(b64){
+ const clean=b64.replace(/\s+/g,"");
+ const bin=atob(clean);const out=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
+ return out;
+}
+function bytesToB64(bytes){
+ let bin="";const CH=0x8000;
+ for(let i=0;i<bytes.length;i+=CH)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));
+ return btoa(bin);
+}
+/* ===== מעדכן: אחוזים אמיתיים, timeout בלי התקדמות, ניסיון חוזר ===== */
+const UPD_STALL_MS=60000; /* אין התקדמות בהורדה במשך דקה -> ניסיון חוזר/שגיאה */
+function updTick(){return new Promise(r=>setTimeout(r,0));} /* yield ל־UI בין chunks כבדים */
+async function fetchUpdatePart(url,onBytes,onRetry){
+ for(let attempt=0;attempt<2;attempt++){
+  const ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+  let timer=null,stalled=false;
+  const arm=()=>{if(timer)clearTimeout(timer);
+   timer=setTimeout(()=>{stalled=true;if(ctrl)ctrl.abort();},UPD_STALL_MS);};
+  try{
+   arm();
+   const r=await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now(),
+    {cache:'no-store',signal:ctrl?ctrl.signal:undefined});
+   if(!r.ok)throw new Error('הורדה נכשלה (HTTP '+r.status+')');
+   const total=+r.headers.get('content-length')||0;
+   if(r.body&&r.body.getReader){
+    const reader=r.body.getReader(),chunks=[];let got=0;
+    for(;;){const{done,value}=await reader.read();if(done)break;
+     arm();chunks.push(value);got+=value.length;onBytes(got,total);}
+    if(timer)clearTimeout(timer);
+    const all=new Uint8Array(got);let off=0;
+    for(const c of chunks){all.set(c,off);off+=c.length;}
+    return all;
+   }
+   const buf=new Uint8Array(await r.arrayBuffer());
+   if(timer)clearTimeout(timer);
+   onBytes(buf.length,total||buf.length);
+   return buf;
+  }catch(e){
+   if(timer)clearTimeout(timer);
+   if(attempt===0){if(onRetry)onRetry();await updTick();continue;}
+   throw new Error(stalled
+    ?'ההורדה נתקעה — אין התקדמות מהרשת. בדקו חיבור ונסו שוב.'
+    :'ההורדה נכשלה: '+(e&&e.message?e.message:String(e)));
+  }
+ }
+}
+/* מוריד את כל החלקים ב־streaming; האחוז לפי bytes שהתקבלו מתוך סך
+   הגדלים (content-length של כל חלק; חלק שטרם התחיל מוערך לפי ממוצע
+   החלקים הידועים, כי החלקים שווים בגודלם חוץ מהאחרון). */
+async function downloadUpdateParts(urls,setProg){
+ const sizes=new Array(urls.length).fill(0),texts=[];
+ let doneBytes=0,lastPct=-1,lastAt=0;
+ const show=got=>{
+  let known=0,knownN=0;
+  for(const s of sizes)if(s>0){known+=s;knownN++;}
+  const est=knownN?known+(known/knownN)*(urls.length-knownN):0;
+  const received=doneBytes+got,now=Date.now();
+  if(est>0){
+   const pct=Math.min(99,Math.round(100*received/Math.max(est,received)));
+   if(pct!==lastPct||now-lastAt>250){lastPct=pct;lastAt=now;
+    setProg(Math.round(70*pct/100),'מוריד עדכון… '+pct+'%');}
+  }else if(now-lastAt>250){lastAt=now;
+   setProg(5,'מוריד עדכון… '+(received/1048576).toFixed(1)+' MB');}
+ };
+ setProg(0,'מוריד עדכון… 0%');
+ for(let i=0;i<urls.length;i++){
+  const part=await fetchUpdatePart(urls[i],
+   (got,total)=>{if(total)sizes[i]=total;show(got);},
+   ()=>setProg(Math.round(70*i/urls.length),'ההורדה נתקעה — מנסה שוב…'));
+  sizes[i]=part.length;doneBytes+=part.length;
+  texts.push(new TextDecoder().decode(part));
+  await updTick();
+ }
+ setProg(70,'מוריד עדכון… 100%');
+ return texts.join('');
+}
+/* פענוח base64 בפרוסות מיושרות ל־4, עם אחוזים ו־yield — לא מקפיא UI.
+   מסיר כל whitespace לפני החיתוך, כדי שגבולות לא ישברו קבוצות base64. */
+async function b64ToBytesProgress(b64,setProg){
+ const clean=b64.replace(/\s+/g,'');
+ const pad=clean.endsWith('==')?2:clean.endsWith('=')?1:0;
+ const out=new Uint8Array(Math.floor(clean.length/4)*3-pad);
+ const SLICE=399996; /* כפולה של 4 */
+ let off=0;
+ for(let i=0;i<clean.length;i+=SLICE){
+  const bin=atob(clean.slice(i,i+SLICE));
+  for(let j=0;j<bin.length;j++)out[off++]=bin.charCodeAt(j);
+  const pct=Math.min(100,Math.round(100*Math.min(clean.length,i+SLICE)/clean.length));
+  setProg(70+Math.round(8*pct/100),'מאמת את הקובץ… '+pct+'%');
+  await updTick();
+ }
+ return out.subarray(0,off);
+}
+function closeUpdateError(){
+ if(updatePopupEl()){document.getElementById("overlay").innerHTML="";
+  backStack=backStack.filter(e=>e.type!=="sheet");}
+ else{const p=document.getElementById("updateProgress");if(p)p.innerHTML="";}
+}
+async function downloadUpdate(){
+ const v=pendingUpdate;if(!v){toast("קודם לחצו ״בדיקת עדכון״");return;}
+ if(updateDownloading)return;
+ const prog=document.querySelector("#overlay #updateProgress")||document.getElementById("updateProgress");
+ const btn=document.querySelector("#overlay #dlUpdateBtn")||document.getElementById("dlUpdateBtn");
+ const later=document.querySelector("#overlay #dlLaterBtn");
+ const setProg=(pct,msg)=>{if(prog)prog.innerHTML=
+  `<p class="muted small">${esc(msg)}</p><div class="bar"><i class="macro-w" style="width:${pct}%"></i></div>`;};
+ const showErr=msg=>{if(prog)prog.innerHTML=
+  `<p class="muted small">העדכון נכשל: ${esc(msg)}</p>`+
+  `<button class="btn block" style="margin-top:10px" onclick="downloadUpdate()">נסה שוב</button>`+
+  `<button class="btn ghost block" style="margin-top:8px" onclick="closeUpdateError()">סגור</button>`;};
+ updateDownloading=true;
+ try{
+  if(btn)btn.disabled=true;if(later)later.disabled=true;
+  if(window.AndroidBridge&&AndroidBridge.canInstallApks&&!AndroidBridge.canInstallApks()){
+   setProg(0,"צריך לאשר פעם אחת התקנה מתזונה חכמה. נפתח מסך ההגדרות — אשרו שם וחזרו לכאן.");
+   AndroidBridge.openInstallSettings();return;
+  }
+  if(v.apkBase64Url!==EXPECTED_APK_URL||!v.sha256)
+   throw new Error("קובץ הגרסה אינו תקין (מקור או חתימה חסרים) — העדכון בוטל");
+  const b64=await downloadUpdateParts([v.apkBase64Url],setProg);
+  const bytes=await b64ToBytesProgress(b64,setProg);
+  setProg(79,"מאמת את הקובץ… 100%");
+  const hex=await sha256Hex(bytes);
+  if(hex.toLowerCase()!==String(v.sha256).toLowerCase())
+   throw new Error("אימות הקובץ נכשל — ההורדה פגומה. נסו שוב.");
+  if(!window.AndroidBridge||!AndroidBridge.beginApk)
+   throw new Error("התקנה מתוך האפליקציה זמינה רק באפליקציית האנדרואיד");
+  const name="nutrition-app-"+(v.versionName||"update")+".apk";
+  let res=AndroidBridge.beginApk(name);
+  if(res!=="ok")throw new Error("לא ניתן לשמור את הקובץ במכשיר");
+  const CHUNK=149997; /* bytes -> base64 באורך 199996, מיושר ל־4 */
+  for(let i=0;i<bytes.length;i+=CHUNK){
+   res=AndroidBridge.appendApkChunk(name,bytesToB64(bytes.subarray(i,Math.min(bytes.length,i+CHUNK))));
+   if(res!=="ok")throw new Error("שמירת הקובץ נכשלה");
+   const pct=Math.min(100,Math.round(100*Math.min(bytes.length,i+CHUNK)/bytes.length));
+   setProg(80+Math.round(19*pct/100),"מכין התקנה… "+pct+"%");
+   await updTick();
+  }
+  setProg(100,"פותח את ההתקנה — אשרו כדי לעדכן מעל הקיים. הנתונים נשמרים.");
+  res=AndroidBridge.installSavedApk(name);
+  if(res!=="ok")throw new Error("לא ניתן לפתוח את ההתקנה");
+ }catch(e){
+  showErr(e&&e.message?e.message:String(e));
+  toast("העדכון נכשל");
+ }finally{
+  updateDownloading=false;
+  if(btn)btn.disabled=false;if(later)later.disabled=false;
+ }
+}
+
+/* ================= Init ================= */
+document.getElementById("fab").onclick=()=>{
+ if(!S.profile){toast("קודם ממלאים פרופיל קצר 🙂");return;}
+ openAdd(searchMeal);
+};
+render();
+setTimeout(()=>{autoCheckUpdate();},1800);
+/* Left open overnight: if the user was viewing "today", roll to the new
+   day instead of silently logging into yesterday. */
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState!=="visible")return;
+ if(followingToday&&curDate!==todayStr()){curDate=todayStr();render();}
+});
+</script>
+<script>
+/* ===== מיזוג קליני־פיט לתוך תזונה חכמה ===== */
+function ensureMerged(){S.waist=S.waist||{};S.compare=S.compare||[];
+ S.fast=S.fast||{start:null,h:16,history:[]};S.fast.history=S.fast.history||[];
+ Object.values(S.days||{}).forEach(d=>{if(d&&typeof d==="object")d.workouts=d.workouts||[]});}
+ensureMerged();
+const METS=[["הליכה",3.5],["ריצה",9.8],["אופניים",7.5],["אימון כוח",5],["שחייה",7],["יוגה",2.5],["כדורגל",7],["אחר",4]];
+function workoutBurn(type,min,kg){const m=(METS.find(x=>x[0]===type)||["אחר",4])[1];return Math.round(m*(kg||75)*(min||0)/60);}
+function dayBurn(ds){return (day(ds).workouts||[]).reduce((a,w)=>a+(w.kcal||0),0);}
+let woType="הליכה";
+function setWoType(t){woType=t;render();}
+function addWorkout(){const min=+document.getElementById("wo-min").value;
+ if(!(min>0)||min>1440){toast("הזינו משך אימון תקין (עד 1440 דקות)");return;}
+ const kcal=workoutBurn(woType,min,S.profile?S.profile.weight:75);day().workouts.push({type:woType,min,kcal});save();render();toast("האימון נוסף · שריפה משוערת "+kcal+" קק״ל");}
+function delWorkout(i){day().workouts.splice(i,1);save();render();}
+function fastElapsedH(now){return S.fast.start?((now||Date.now())-S.fast.start)/3600000:0;}
+function toggleFast(){if(S.fast.start){const h=fastElapsedH();S.fast.history.unshift({start:S.fast.start,end:Date.now(),hours:Math.round(h*10)/10,target:S.fast.h});S.fast.history=S.fast.history.slice(0,100);S.fast.start=null;toast("הצום הסתיים · "+(Math.round(h*10)/10)+" שעות");}
+ else{S.fast.start=Date.now();toast("הצום התחיל · יעד "+S.fast.h+" שעות");}save();render();}
+function setFastH(h){S.fast.h=h;save();render();}
+function mergedDiaryCards(){
+ const d=day(),t=totals(curDate),burn=dayBurn(curDate),fh=fastElapsedH();
+ const fhTxt=S.fast.start?(Math.floor(fh)+":"+String(Math.floor(fh%1*60)).padStart(2,"0")):"--:--";
+ const waist=S.waist[curDate];
+ return `<div class="card"><div class="lbl">WORKOUT · אימון היום</div>
+  ${(d.workouts||[]).map((w,i)=>`<div class="entry"><div class="grow"><b>${esc(w.type)}</b> <span class="muted small">${w.min} דק׳</span></div><b class="num">${w.kcal} קק״ל</b><button class="iconbtn" onclick="delWorkout(${i})" aria-label="מחיקת אימון">✕</button></div>`).join("")||'<p class="muted small">עוד לא תועד אימון היום.</p>'}
+  <div class="chips">${METS.map(m=>`<button class="chip ${woType===m[0]?"on":""}" onclick="setWoType('${m[0]}')">${m[0]}</button>`).join("")}</div>
+  <div class="row"><input id="wo-min" type="number" inputmode="numeric" value="30" aria-label="משך בדקות"><button class="btn" onclick="addWorkout()">הוסף אימון</button></div>
+  <p class="muted small">מאזן היום: נאכל <span class="num">${r0(t.kcal)}</span> · נשרף באימון <span class="num">${burn}</span> · נטו <span class="num">${r0(t.kcal-burn)}</span> קק״ל</p></div>
+ <div class="card"><div class="lbl">FASTING · צום לסירוגין</div>
+  <div class="chips">${[12,14,16,18,20].map(h=>`<button class="chip ${S.fast.h===h?"on":""}" onclick="setFastH(${h})">${h}:${24-h}</button>`).join("")}</div>
+  <div class="big num" id="fast-clock" style="font-size:34px">${fhTxt}</div>
+  <p class="muted small">${S.fast.start?(fh>=S.fast.h?"יעד הצום הושג ✓":"נותרו "+(Math.round((S.fast.h-fh)*10)/10)+" שעות ליעד"):"לא פעיל"}</p>
+  <button class="btn ${S.fast.start?"danger":""} block" onclick="toggleFast()">${S.fast.start?"סיים צום":"התחל צום"}</button>
+  ${S.fast.history.length?`<p class="muted small">צומות אחרונים: ${S.fast.history.slice(0,3).map(x=>x.hours+" ש׳").join(" · ")}</p>`:""}</div>
+ <div class="card"><div class="lbl">MEASURES · משקל והיקף</div>
+  <p class="muted small">משקל: <span class="num">${S.profile.weight}</span> ק״ג · BMI <span class="num">${r1(bmi())}</span>${waist?` · היקף מותן <span class="num">${waist}</span> ס״מ`:""}</p>
+  <button class="btn ghost block" onclick="weightSheet()">עדכון משקל והיקף מותן</button></div>
+ <div class="card"><div class="lbl">COMPARE · השוואת מוצרים</div>
+  <p class="muted small">${S.compare.length?("נבחרו: "+S.compare.map(f=>esc(f.name)).join(" מול ")):"בחרו שני מוצרים מהחיפוש בכפתור ⚖️ להשוואה ל־100 גרם."}</p>
+  ${S.compare.length===2?'<button class="btn block" onclick="compareSheet()">הצג השוואה</button>':""}
+  ${S.compare.length?'<button class="btn ghost block" style="margin-top:8px" onclick="S.compare=[];save();render()">נקה השוואה</button>':""}</div>`;
+}
+const _diaryHTML=diaryHTML; diaryHTML=function(){return _diaryHTML()+mergedDiaryCards();};
+/* Tick the fasting clock once a minute, only while it is on screen. */
+setInterval(()=>{const el=document.getElementById("fast-clock");
+ if(!el||!S.fast||!S.fast.start||document.visibilityState!=="visible")return;
+ const fh=fastElapsedH();
+ el.textContent=Math.floor(fh)+":"+String(Math.floor(fh%1*60)).padStart(2,"0");},30000);
+/* משקל + היקף */
+weightSheet=function(){sheet(`<h2>עדכון משקל והיקף</h2><label>משקל נוכחי (ק״ג)</label>
+ <input id="w-in" type="number" inputmode="decimal" step="0.1" value="${S.profile.weight}">
+ <label>היקף מותן (ס״מ)</label><input id="wa-in" type="number" inputmode="decimal" step="0.1" value="${S.waist[curDate]||""}" placeholder="למשל 92">
+ <button class="btn block" style="margin-top:16px" onclick="saveWeight()">שמירה</button>`);};
+saveWeight=function(){const v=+document.getElementById("w-in").value;
+ const waRaw=document.getElementById("wa-in").value.trim(),wa=+waRaw;
+ if(v<30||v>350){toast("משקל לא תקין");return;}
+ if(waRaw!==""&&!(wa>30&&wa<250)){toast("היקף מותן לא תקין (30–250 ס״מ)");return;}
+ S.profile.weight=v;S.weights[curDate]=v;
+ if(waRaw==="")delete S.waist[curDate];else S.waist[curDate]=wa;
+ save();closeSheet();render();toast("המדידה עודכנה");};
+/* השוואה */
+function toggleCompare(id){const f=findFood(id);if(!f)return;const i=S.compare.findIndex(x=>x.id===id);
+ if(i>=0)S.compare.splice(i,1);else{if(S.compare.length>=2)S.compare.shift();S.compare.push(JSON.parse(JSON.stringify(f)));}
+ save();toast(S.compare.length===2?"שני מוצרים נבחרו — פתחו השוואה ביומן":"נבחר להשוואה ("+S.compare.length+"/2)");if(document.getElementById("results"))doSearch();}
+function compareRows(a,b){return [["קק״ל","kcal",0],["חלבון (ג׳)","protein",1],["פחמימות (ג׳)","carbs",0],["סוכרים (ג׳)","sugar",0],["שומן (ג׳)","fat",0],["רווי (ג׳)","satFat",0],["סיבים (ג׳)","fiber",1],["נתרן (מ״ג)","sodium",0]].map(([n,k,hi])=>{
+ const x=a[k],y=b[k],win=(x==null||y==null||x===y)?0:((hi?x>y:x<y)?1:2);return{name:n,x,y,win};});}
+function compareSheet(){if(S.compare.length!==2)return;const[a,b]=S.compare;
+ sheet(`<h2>השוואה ל־100 גרם</h2><table class="nt"><tr><td></td><td><b>${esc(a.name)}</b></td><td><b>${esc(b.name)}</b></td></tr>
+ ${compareRows(a,b).map(r=>`<tr><td>${r.name}</td><td class="${r.win===1?"win":""} num">${r.x==null?"—":r1(r.x)}</td><td class="${r.win===2?"win":""} num">${r.y==null?"—":r1(r.y)}</td></tr>`).join("")}</table>
+ <p class="muted small">המודגש בירוק עדיף באותו רכיב. מקורות: ${esc(a.source||"")} · ${esc(b.source||"")}</p>
+ <button class="btn ghost block" onclick="S.compare=[];save();closeSheet();render()">נקה השוואה</button>`);}
+const _foodCard=foodCard; foodCard=function(f){const h=_foodCard(f);const on=S.compare.some(x=>x.id===f.id);
+ return h.replace(/<\/div>$/,`<button class="iconbtn" onclick="toggleCompare('${f.id}')" aria-label="השוואה" title="השוואה">${on?"⚖️":"＋⚖"}</button></div>`);};
+/* העשרת מוצר OFF */
+const _offToFood=offToFood; offToFood=function(p){const f=_offToFood(p);if(!f)return f;const n=(p&&p.nutriments)||{};
+ const num=v=>v==null?null:+v;
+ f.fiber=num(n.fiber_100g);f.sugar=num(n.sugars_100g);f.satFat=num(n["saturated-fat_100g"]);
+ f.sodium=n.sodium_100g!=null?Math.round(n.sodium_100g*1000):(n.salt_100g!=null?Math.round(n.salt_100g/2.5*1000):null);
+ f.additives=(p.additives_tags||[]).map(x=>x.replace(/^\w\w:/,"").toUpperCase());
+ const LAB={kosher:"כשר",vegan:"טבעוני",vegetarian:"צמחוני",organic:"אורגני","gluten-free":"ללא גלוטן","no-added-sugar":"ללא סוכר מוסף","no-preservatives":"ללא חומרים משמרים"};
+ f.labels=(p.labels_tags||[]).map(x=>LAB[x.replace(/^\w\w:/,"")]).filter(Boolean);
+ f.allergensList=(p.allergens_tags||[]).map(x=>x.replace(/^\w\w:/,""));
+ return f;};
+const _productSheet=productSheet; productSheet=function(id){_productSheet(id);const f=findFood(id);if(!f)return;
+ const box=document.querySelector(".sheetbox");if(!box)return;const d=document.createElement("div");d.className="card";
+ const rows=[["סיבים",f.fiber,"ג׳"],["סוכרים",f.sugar,"ג׳"],["שומן רווי",f.satFat,"ג׳"],["נתרן",f.sodium,"מ״ג"]].filter(r=>r[1]!=null);
+ d.innerHTML=`<div class="lbl">ל־100 גרם · פירוט נוסף</div>
+ ${rows.length?rows.map(r=>`<div class="entry"><div class="grow">${r[0]}</div><b class="num">${r1(r[1])} ${r[2]}</b></div>`).join(""):'<p class="muted small">אין פירוט נוסף במקור.</p>'}
+ ${f.labels&&f.labels.length?`<p>${f.labels.map(l=>`<span class="badge">${esc(l)}</span>`).join(" ")}</p>`:""}
+ ${f.allergensList&&f.allergensList.length?`<p class="muted small">אלרגנים: ${esc(f.allergensList.join(", "))}</p>`:(f.allergens?`<p class="muted small">אלרגנים: ${esc(f.allergens)}</p>`:"")}
+ ${f.additives&&f.additives.length?`<p class="muted small">תוספי מזון: ${esc(f.additives.join(", "))}</p>`:""}
+ <button class="btn ghost block" onclick="toggleCompare('${f.id}')">⚖️ הוסף להשוואה</button>`;
+ box.appendChild(d);};
+/* מאגר לאומי צמרת + USDA אופציונלי */
+function parseTzameret(r){const g=x=>r[x]==null||r[x]===""?null:+r[x];
+ return{id:"il_"+r.smlmitzrach,barcode:"",name:String(r.shmmitzrach||"").trim(),brand:"",image:"",emoji:"🥗",unit:"גרם",serving:100,quantity:"",
+ kcal:g("food_energy"),protein:g("protein"),carbs:g("carbohydrates"),fat:g("total_fat"),satFat:g("saturated_fat"),fiber:g("total_dietary_fiber"),sugar:null,sodium:g("sodium"),
+ nutriscore:"",ingredients:"",allergens:"",source:"מאגר צמרת — משרד הבריאות"};}
+async function searchNational(){const q=(document.getElementById("q")||{}).value||"";if(!q.trim()){toast("כתבו שם מאכל");return;}
+ const box=document.getElementById("results");box.innerHTML='<p class="muted" style="text-align:center">מחפש במאגר צמרת…</p>';
+ try{const url="https://data.gov.il/api/3/action/datastore_search?resource_id=c3cb0630-0650-46c1-a068-82d575c094b2&limit=20&q="+encodeURIComponent(q);
+  const res=await fetchT(url);if(!res.ok)throw new Error("HTTP "+res.status);
+  const data=await res.json();const items=(((data.result||{}).records)||[]).map(parseTzameret).filter(f=>f.name&&f.kcal!=null);
+  items.forEach(f=>S.cache[f.id]=f);save();
+  box.innerHTML=items.length?items.map(foodCard).join(""):'<p class="muted" style="text-align:center">לא נמצא במאגר צמרת.</p>';
+ }catch(e){box.innerHTML='<p class="muted" style="text-align:center">אין חיבור למאגר צמרת כרגע.</p>';}}
+async function searchUSDA(){const key=getUsdaKey();
+ if(!key){toast("הכניסו מפתח USDA אישי בפרופיל");return;}
+ const q=(document.getElementById("q")||{}).value||"";if(!q.trim()){toast("כתבו שם באנגלית");return;}
+ const box=document.getElementById("results");box.innerHTML='<p class="muted" style="text-align:center">מחפש ב־USDA…</p>';
+ try{const url="https://api.nal.usda.gov/fdc/v1/foods/search?api_key="+encodeURIComponent(key)+"&pageSize=8&dataType=Foundation,SR%20Legacy&query="+encodeURIComponent(q);
+  const res=await fetchT(url);if(!res.ok)throw new Error("HTTP "+res.status);
+  const data=await res.json();const items=(data.foods||[]).map(f=>{const m={};(f.foodNutrients||[]).forEach(x=>m[x.nutrientId]=x.value);
+   return{id:"usda_"+f.fdcId,barcode:"",name:f.description,brand:"",image:"",emoji:"🌎",unit:"גרם",serving:100,quantity:"",kcal:m[1008]??null,protein:m[1003]??null,carbs:m[1005]??null,fat:m[1004]??null,satFat:m[1258]??null,fiber:m[1079]??null,sugar:m[2000]??null,sodium:m[1093]??null,nutriscore:"",ingredients:"",allergens:"",source:"USDA FoodData Central"};}).filter(f=>f.kcal!=null);
+  items.forEach(f=>S.cache[f.id]=f);save();box.innerHTML=items.length?items.map(foodCard).join(""):'<p class="muted">לא נמצא.</p>';
+ }catch(e){box.innerHTML='<p class="muted">חיפוש USDA נכשל — בדקו מפתח וחיבור.</p>';}}
+const _openAdd=openAdd; openAdd=function(meal){_openAdd(meal);const box=document.querySelector(".sheetbox");if(!box)return;
+ const d=document.createElement("div");d.innerHTML=`<div class="grid2" style="margin-top:10px">
+ <button class="btn ghost" onclick="searchNational()">🇮🇱 מאגר צמרת</button>
+ <button class="btn ghost" onclick="searchUSDA()">🌎 USDA (מפתח אישי)</button></div>`;
+ const res=document.getElementById("results");box.insertBefore(d,res);};
+/* סריקה מתמונה */
+const _scanHTML=scanHTML; scanHTML=function(){return _scanHTML()+`<div class="card"><h3>🖼️ ברקוד מתמונה</h3>
+ <p class="muted small">בחרו תמונה של ברקוד מהגלריה או צלמו אותו. הזיהוי נעשה במכשיר עם הסורק הנייטיב (עובד גם בשיאומי).</p>
+ <label class="btn ghost block" style="text-align:center">בחירת תמונת ברקוד<input type="file" accept="image/*" hidden onchange="decodePhotoBarcode(this)"></label></div>`;};
+async function decodePhotoBarcode(input){
+ const file=input.files&&input.files[0];
+ input.value="";
+ if(!file)return;
+ if(!window.AndroidBridge||!AndroidBridge.decodeBarcodeImage){
+  toast("זיהוי ברקוד מתמונה זמין באפליקציה — הזינו ידנית");return;}
+ toast("מחפש ברקוד בתמונה… 🔎");
+ try{
+  const b64=await imageFileToB64(file);
+  const code=AndroidBridge.decodeBarcodeImage(b64);
+  if(code&&code.indexOf("error:")!==0){window.onNativeBarcode(code);return;}
+  if(code&&code.indexOf("error:")===0){toast("לא הצלחנו לקרוא את התמונה — נסו תמונה אחרת או הזינו ידנית");return;}
+  toast("לא זוהה ברקוד בתמונה — נסו תמונה חדה וקרובה יותר, או הזינו ידנית");
+ }catch(e){toast("שגיאה בקריאת התמונה — הזינו ידנית");}
+}
+/* Downscale to max 1600px JPEG before handing base64 to the native
+   ZXing decoder, so huge gallery photos stay fast and small. */
+async function imageFileToB64(file){
+ try{
+  const bmp=await createImageBitmap(file);
+  const scale=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+  const w=Math.max(1,Math.round(bmp.width*scale)),h=Math.max(1,Math.round(bmp.height*scale));
+  const cv=document.createElement("canvas");cv.width=w;cv.height=h;
+  cv.getContext("2d").drawImage(bmp,0,0,w,h);
+  if(bmp.close)bmp.close();
+  const url=cv.toDataURL("image/jpeg",0.92);
+  return url.substring(url.indexOf(",")+1);
+ }catch(e){
+  return await new Promise((resolve,reject)=>{
+   const r=new FileReader();
+   r.onload=()=>{const u=String(r.result||"");resolve(u.substring(u.indexOf(",")+1));};
+   r.onerror=reject;r.readAsDataURL(file);});
+ }
+}
+/* CSV + ייבוא קליני־פיט */
+function diaryCSV(){const rows=[["תאריך","ארוחה","מאכל","כמות","יחידה","קלוריות","חלבון","פחמימות","שומן"]];
+ Object.keys(S.days).sort().forEach(ds=>(S.days[ds].entries||[]).forEach(e=>rows.push([ds,e.meal,e.name,e.amount,e.unit,Math.round(e.kcal),r1(e.protein),r1(e.carbs),r1(e.fat)])));
+ return rows.map(r=>r.map(x=>{let v=String(x==null?"":x);
+   if(/^[=+\-@\t\r]/.test(v))v="'"+v; /* neutralize spreadsheet formulas */
+   return '"'+v.replace(/"/g,'""')+'"';}).join(",")).join("\n");}
+function exportCSV(){const text="\ufeff"+diaryCSV();
+ if(saveFileNative("nutripulse-diary.csv","text/csv",text))return;
+ const blob=new Blob([text],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download="nutripulse-diary.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function mapClinifit(data){ensureMerged();let entries=0,days=0,measures=0,custom=0,workouts=0,skipped=0;
+ const slotMap={"בוקר":"בוקר","צהריים":"צהריים","ערב":"ערב","ביניים":"חטיפים"};
+ Object.entries(data.days||{}).forEach(([ds,cd])=>{if(!isDateStr(ds)||!cd||typeof cd!=="object")return;
+  const d=day(ds);days++;
+  (Array.isArray(cd.meals)?cd.meals:[]).forEach(m=>{if(!m||typeof m!=="object")return;
+   const meal=slotMap[m.slot]||"חטיפים";
+   const key=["cf",ds,meal,m.n||"",m.g||0,m.k||0].join("|");
+   if(d.entries.some(e=>e.importKey===key)){skipped++;return;}
+   d.entries.push({id:uid(),meal:meal,name:String(m.n||"פריט"),emoji:"🍽️",image:"",
+    amount:clampNum(m.g,0,10000,0),unit:"גרם",kcal:clampNum(m.k,0,100000,0),
+    protein:clampNum(m.p,0,10000,0),carbs:clampNum(m.c,0,10000,0),fat:clampNum(m.f,0,10000,0),
+    source:"ייבוא קליני־פיט",importKey:key});entries++;});
+  if(cd.water)d.water=Math.max(d.water||0,clampNum(cd.water,0,30000,0));
+  (Array.isArray(cd.wo)?cd.wo:[]).forEach(w=>{if(!w||typeof w!=="object")return;
+   const key=["cfwo",ds,w.n||"",w.min||0,w.k||0].join("|");
+   if((d.workouts||[]).some(x=>x.importKey===key)){skipped++;return;}
+   d.workouts.push({type:String(w.n||"אחר"),min:clampNum(w.min,0,3000,0),
+    kcal:clampNum(w.k,0,20000,0),importKey:key});workouts++;});});
+ (Array.isArray(data.measures)?data.measures:[]).forEach(m=>{
+  if(m&&isDateStr(m.d)&&+m.w>30&&+m.w<350){S.weights[m.d]=+m.w;
+   if(+m.wa>30&&+m.wa<250)S.waist[m.d]=+m.wa;measures++;}});
+ (Array.isArray(data.custom)?data.custom:[]).forEach(c=>{if(!c||typeof c!=="object")return;
+  const bc=String(c.bc||"").replace(/\D/g,"");
+  if(bc&&S.customFoods.some(f=>f.barcode===bc)){skipped++;return;}
+  if(S.customFoods.some(f=>f.name===String(c.n||"")&&f.source==="ייבוא קליני־פיט")){skipped++;return;}
+  S.customFoods.push(sanitizeFood({id:"cf_"+uid(),barcode:bc,name:String(c.n||"מוצר"),brand:"",
+   image:"",emoji:"🍽️",unit:"גרם",serving:c.sg||100,quantity:"",
+   kcal:c.k==null?0:c.k,protein:c.p,carbs:c.c,fat:c.f,sugar:c.su??null,fiber:c.fi??null,
+   sodium:c.na??null,satFat:c.sf??null,nutriscore:"",ingredients:"",allergens:"",
+   source:"ייבוא קליני־פיט"}));custom++;});
+ if(data.goals){if(+data.goals.cal>=800&&+data.goals.cal<=10000)S.overrides.kcal=+data.goals.cal;
+  if(+data.goals.water>=250&&+data.goals.water<=10000)S.waterGoal=+data.goals.water;}
+ if(data.profile&&!S.profile){const p=data.profile;
+  S.profile={sex:p.sex==="f"?"female":"male",age:clampNum(p.age,10,100,30),
+   height:clampNum(p.h,100,230,175),weight:clampNum(p.w,30,350,75),
+   targetWeight:clampNum(p.w,30,350,75),activity:"light",
+   goal:(+p.goal<0?"lose":+p.goal>0?"gain":"maintain"),pace:"normal"};}
+ if(data.fast){const st=+data.fast.start||null;
+  S.fast={start:(st&&st>Date.now()-72*3600000&&st<=Date.now())?st:null,
+   h:[12,14,16,18,20].includes(+data.fast.h)?+data.fast.h:16,history:S.fast.history};}
+ return{entries,days,measures,custom,workouts,skipped};}
+const _importData=importData; importData=function(input){const file=input.files&&input.files[0];if(!file)return;
+ const r=new FileReader();r.onload=()=>{try{const data=JSON.parse(r.result);
+  if(data&&data.v===2&&(data.days||data.measures)){const res=mapClinifit(data);save();render();
+   sheet(`<h2>ייבוא מקליני־פיט הושלם ✓</h2><p class="muted">יובאו ${res.entries} רישומי מזון ב־${res.days} ימים, ${res.workouts} אימונים, ${res.measures} מדידות משקל/היקף ו־${res.custom} מוצרים אישיים.${res.skipped?` ${res.skipped} רשומות כפולות דולגו.`:""} יעדי קלוריות ומים עודכנו מהגיבוי.</p><button class="btn block" onclick="closeSheet()">סגירה</button>`);return;}
+  if(!data||typeof data!=="object"||!("days" in data))throw new Error("bad");
+  pendingPulseImport=data;
+  const nDays=Object.keys(data.days||{}).length;
+  sheet(`<div style="text-align:center"><div style="font-size:44px">⬆️</div>
+  <h2>ייבוא גיבוי תזונה חכמה</h2>
+  <p class="muted">הקובץ מכיל ${nDays} ימי יומן. הייבוא <b>יחליף</b> את כל הנתונים הנוכחיים במכשיר. מומלץ לייצא קודם גיבוי של המצב הנוכחי.</p>
+  <button class="btn block" onclick="confirmPulseImport()">כן, להחליף ולייבא</button>
+  <button class="btn ghost block" style="margin-top:10px" onclick="pendingPulseImport=null;closeSheet()">ביטול</button></div>`);
+ }catch(e){toast("הקובץ לא תקין");}};r.readAsText(file);};
+function saveUsdaKey(){const v=(document.getElementById("usda-key").value||"").trim();
+ setUsdaKey(v);toast(v?"מפתח USDA נשמר במכשיר בלבד":"המפתח נמחק");}
+const _profileHTML=profileHTML; profileHTML=function(){return _profileHTML()+`<div class="card"><h3>מיזוג קליני־פיט</h3>
+ <p class="muted small">ייבוא גיבוי JSON מקליני־פיט (יומן, אימונים, מדידות, מוצרים ויעדים), וייצוא היומן ל־CSV.</p>
+ <label class="btn ghost block" style="text-align:center">ייבוא גיבוי קליני־פיט / תזונה חכמה (גרסאות קודמות)<input type="file" accept=".json,application/json" hidden onchange="importData(this)"></label>
+ <button class="btn ghost block" style="margin-top:10px" onclick="exportCSV()">ייצוא יומן CSV</button>
+ <label>מפתח USDA אישי (אופציונלי)</label>
+ <input id="usda-key" type="password" dir="ltr" value="${esc(getUsdaKey())}" placeholder="המפתח שלכם בלבד" autocomplete="off">
+ <p class="muted small">המפתח נשמר רק במכשיר, באחסון פרטי שמוחרג מגיבוי האנדרואיד, ואינו נכלל בייצוא/גיבוי של האפליקציה. אל תשלחו אותו לאיש. בלי מפתח, מאגר צמרת ו־Open Food Facts עובדים כרגיל.</p>
+ <button class="btn ghost block" onclick="saveUsdaKey()">שמירת מפתח USDA</button></div>`;};
+const _reportHTML=reportHTML; reportHTML=function(){const waistE=Object.keys(S.waist).sort();
+ return _reportHTML()+`<div class="card"><h3>מגמת היקף מותן</h3>
+ ${waistE.length?waistE.slice(-10).map(ds=>`<div class="entry"><div class="grow">${fmtDate(ds)}</div><b class="num">${S.waist[ds]} ס״מ</b></div>`).join(""):'<p class="muted">עוד אין מדידות היקף. עדכנו ביומן.</p>'}
+ ${S.fast.history.length?`<p class="muted small">צומות שהושלמו: ${S.fast.history.slice(0,5).map(x=>x.hours+" ש׳").join(" · ")}</p>`:""}</div>`;};
+</script><script>
+/* ===== סנכרון כושר ושעונים: Health Connect, חיישן צעדים, BLE דופק, ייבוא קבצים ===== */
+function ensureSync(){S.sync=S.sync||{};const y=S.sync;
+ y.lastSync=y.lastSync||{};y.sleep=y.sleep||{};y.hrDaily=y.hrDaily||{};
+ y.importedKeys=y.importedKeys||[];y.hrSessions=y.hrSessions||[];
+ y.stepBase=y.stepBase||null;y.connected=y.connected||{};}
+ensureSync();
+const EX_TYPES={53:"הליכה",21:"הליכה",33:"ריצה",34:"ריצה",4:"אופניים",5:"אופניים",
+ 45:"אימון כוח",55:"אימון כוח",8:"אימון כוח",48:"שחייה",49:"שחייה",57:"יוגה",41:"כדורגל"};
+function exTypeName(t){return EX_TYPES[t]||"אחר";}
+function dateOfMs(ms){return todayStr(new Date(ms));}
+function originName(pkg){if(!pkg)return"Health Connect";
+ if(pkg.includes("samsung"))return"Samsung Health";
+ if(pkg.includes("xiaomi")||pkg.includes("mi.health")||pkg.includes("mifit"))return"Mi Fitness";
+ if(pkg.includes("garmin"))return"Garmin";
+ if(pkg.includes("fitbit"))return"Fitbit";
+ if(pkg.includes("withings"))return"Withings";
+ if(pkg.includes("google"))return"Google Fit";
+ return pkg;}
+/* --- מיזוג נתוני Health Connect עם מניעת כפילויות --- */
+function applyHealthData(data){
+ ensureSync();let stepsDays=0,weights=0,workouts=0,sleepN=0,hrN=0;
+ /* צעדים: סכום לכל מקור בכל יום, לוקחים את המקור הגבוה ביותר כדי לא לספור כפול */
+ const byDayOrigin={};
+ (data.steps||[]).forEach(r=>{const ds=dateOfMs(r.start);
+  byDayOrigin[ds]=byDayOrigin[ds]||{};
+  byDayOrigin[ds][r.origin||""]=(byDayOrigin[ds][r.origin||""]||0)+(+r.count||0);});
+ Object.keys(byDayOrigin).forEach(ds=>{
+  const best=Math.max(...Object.values(byDayOrigin[ds]));
+  if(best>0){const d=day(ds);d.workouts=d.workouts||[];
+   if(best>(d.steps||0)){d.steps=best;stepsDays++;}}});
+ /* משקל: האחרון בכל יום */
+ const wByDay={};
+ (data.weight||[]).forEach(r=>{const ds=dateOfMs(r.time);
+  if(!wByDay[ds]||r.time>wByDay[ds].time)wByDay[ds]=r;});
+ Object.keys(wByDay).sort().forEach(ds=>{const kg=Math.round(wByDay[ds].kg*10)/10;
+  if(kg>30&&kg<350){S.weights[ds]=kg;weights++;
+   if(ds===todayStr()&&S.profile)S.profile.weight=kg;}});
+ /* אימונים: מפתח ייחודי מקור+התחלה+סוג */
+ (data.exercise||[]).forEach(r=>{
+  const key="ex|"+(r.origin||"")+"|"+r.start+"|"+r.type;
+  /* same session recorded by watch AND phone (different origins) counts once */
+  const timeKey="ext|"+Math.round(r.start/60000)+"|"+r.type;
+  if(S.sync.importedKeys.includes(key)||S.sync.importedKeys.includes(timeKey))return;
+  const min=Math.max(1,Math.round((r.end-r.start)/60000));
+  const type=exTypeName(r.type);
+  const kcal=workoutBurn(type,min,S.profile?S.profile.weight:75);
+  const d=day(dateOfMs(r.start));d.workouts=d.workouts||[];
+  d.workouts.push({type,min,kcal,src:originName(r.origin)});
+  S.sync.importedKeys.push(key,timeKey);workouts++;});
+ /* שינה: סכום מקטעים לכל מקור (לילה+שנ"צ), ואז המקור הגבוה ביותר
+    בכל יום כדי לא לספור כפול בין שעון לטלפון */
+ const sleepByDayOrigin={};
+ (data.sleep||[]).forEach(r=>{const ds=dateOfMs(r.end);
+  const h=(r.end-r.start)/3600000;
+  if(!(h>0&&h<24))return;
+  sleepByDayOrigin[ds]=sleepByDayOrigin[ds]||{};
+  const o=r.origin||"";
+  sleepByDayOrigin[ds][o]=(sleepByDayOrigin[ds][o]||0)+h;});
+ Object.keys(sleepByDayOrigin).forEach(ds=>{
+  const best=Math.min(24,Math.max(...Object.values(sleepByDayOrigin[ds])));
+  const h=Math.round(best*10)/10;
+  if(h>0&&h!==(S.sync.sleep[ds]||0)){S.sync.sleep[ds]=h;sleepN++;}});
+ /* דופק: ממוצע יומי משוקלל בדגימות */
+ const hrAgg={};
+ (data.heart||[]).forEach(r=>{const ds=dateOfMs(r.start);
+  hrAgg[ds]=hrAgg[ds]||{sum:0,n:0,min:999,max:0};
+  const a=hrAgg[ds];a.sum+=r.avg*(r.samples||1);a.n+=(r.samples||1);
+  a.min=Math.min(a.min,r.min||999);a.max=Math.max(a.max,r.max||0);});
+ Object.keys(hrAgg).forEach(ds=>{const a=hrAgg[ds];
+  S.sync.hrDaily[ds]={avg:Math.round(a.sum/a.n),min:a.min===999?null:a.min,max:a.max||null};
+  hrN++;});
+ S.sync.lastSync.health=Date.now();
+ if(S.sync.importedKeys.length>3000)S.sync.importedKeys=S.sync.importedKeys.slice(-3000);
+ save();
+ return{stepsDays,weights,workouts,sleep:sleepN,heart:hrN,errors:data.errors||[]};}
+window.onHealthData=function(data){const res=applyHealthData(data);render();
+ sheet(`<h2>סנכרון Health Connect הושלם ✓</h2>
+ <p class="muted">צעדים עודכנו ב־${res.stepsDays} ימים · ${res.weights} מדידות משקל ·
+ ${res.workouts} אימונים חדשים · ${res.sleep} לילות שינה · דופק ב־${res.heart} ימים.</p>
+ ${res.errors.length?`<p class="muted small">חלק מהנתונים לא נקראו (ייתכן שחסרה הרשאה): ${esc(res.errors.join(", "))}</p>`:""}
+ <button class="btn block" onclick="closeSheet()">סגירה</button>`);};
+window.onHealthPerms=function(st){render();
+ if(st&&st.granted&&st.granted.length)toast("הרשאות Health Connect אושרו ✓ לחצו סנכרן עכשיו");
+ else toast("לא אושרו הרשאות — אפשר לאשר בהגדרות Health Connect");};
+window.onSyncError=function(msg){toast(msg||"שגיאת סנכרון");render();};
+/* --- חיישן צעדים של הטלפון --- */
+function stepDelta(base,total,dateStr){
+ if(!base||base.date!==dateStr||total<base.total)return{steps:0,base:{date:dateStr,total}};
+ return{steps:total-base.total,base};}
+window.onPhoneSteps=function(o){ensureSync();
+ const ds=todayStr();const r=stepDelta(S.sync.stepBase,o.total,ds);
+ S.sync.stepBase=r.base;
+ if(r.steps>0){const d=day(ds);d.workouts=d.workouts||[];
+  if(r.steps>(d.steps||0))d.steps=r.steps;}
+ S.sync.lastSync.phoneSteps=Date.now();save();
+ const el=document.getElementById("phone-steps-status");
+ if(el)el.textContent="צעדי טלפון היום: "+(day(ds).steps||0).toLocaleString()+" (חיישן פעיל)";};
+/* --- BLE דופק --- */
+let bleDevices=[],bleSamples=[],bleLive=0,bleConnectedAddr="";
+window.onBleScanStarted=function(){bleDevices=[];render();
+ toast("מחפש מכשירי דופק… ודאו שהשעון/רצועה משדרים");};
+window.onBleDevice=function(d){if(!bleDevices.some(x=>x.address===d.address))bleDevices.push(d);render();};
+window.onBleConnected=function(addr){bleConnectedAddr=addr;bleSamples=[];render();
+ toast("מחובר למכשיר הדופק ✓");};
+window.onBleDisconnected=function(){bleConnectedAddr="";bleLive=0;render();};
+window.onBleHr=function(o){bleLive=o.bpm;bleSamples.push(o.bpm);
+ const el=document.getElementById("ble-live");
+ if(el)el.innerHTML="❤️ <b class=\"num\">"+o.bpm+"</b> פעימות/דקה · ממוצע <span class=\"num\">"+
+  Math.round(bleSamples.reduce((a,b)=>a+b,0)/bleSamples.length)+"</span> ("+bleSamples.length+" דגימות)";};
+function parseHeartRateJs(v){if(!v||v.length<2)return -1;
+ return (v[0]&1)===0?(v[1]&0xFF):(v.length<3?-1:(v[1]&0xFF)|((v[2]&0xFF)<<8));}
+function saveBleSession(){if(!bleSamples.length){toast("אין דגימות דופק עדיין");return;}
+ const avg=Math.round(bleSamples.reduce((a,b)=>a+b,0)/bleSamples.length);
+ const mx=Math.max(...bleSamples);
+ ensureSync();S.sync.hrSessions.unshift({ts:Date.now(),avg,max:mx,n:bleSamples.length});
+ S.sync.hrSessions=S.sync.hrSessions.slice(0,100);
+ const ds=todayStr();S.sync.hrDaily[ds]={avg,min:Math.min(...bleSamples),max:mx};
+ save();bleSamples=[];render();toast("מדידת הדופק נשמרה · ממוצע "+avg);}
+function syncBridge(){return window.SyncBridge||null;}
+function hcStatus(){const b=syncBridge();if(!b)return null;
+ try{return JSON.parse(b.healthStatus());}catch(e){return null;}}
+function fmtSyncTime(ts){if(!ts)return"עוד לא סונכרן";
+ const d=new Date(ts);return "סונכרן "+d.getDate()+"."+(d.getMonth()+1)+" "+
+  String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
+/* --- ייבוא קבצים: Samsung Health / Xiaomi / כללי --- */
+function parseCsv(text){
+ const lines=text.replace(/^\uFEFF/,"").split(/\r?\n/).filter(l=>l.trim());
+ if(lines.length<2)return{headers:[],rows:[]};
+ const split=l=>{const out=[];let cur="",q=false;
+  for(let i=0;i<l.length;i++){const c=l[i];
+   if(q){if(c==='"'){if(l[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}
+   else if(c==='"')q=true;else if(c===","||c===";"){out.push(cur);cur="";}else cur+=c;}
+  out.push(cur);return out.map(x=>x.trim());};
+ /* Samsung Health export: שורת מטא ראשונה לפני הכותרות */
+ let hi=0;
+ if(/samsung|com\.samsung/i.test(lines[0])&&lines.length>2)hi=1;
+ const headers=split(lines[hi]).map(h=>h.toLowerCase());
+ const rows=lines.slice(hi+1).map(split);
+ return{headers,rows};}
+function colIdx(headers,names){for(const n of names){const i=headers.findIndex(h=>h.includes(n));if(i>=0)return i;}return -1;}
+function parseDateCell(v){
+ if(!v)return null;v=String(v).trim();
+ let m=v.match(/(\d{4})-(\d{2})-(\d{2})/);if(m)return m[1]+"-"+m[2]+"-"+m[3];
+ m=v.match(/(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})/);
+ if(m)return m[3]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0");
+ const n=+v;if(n>1e12)return dateOfMs(n);if(n>1e9)return dateOfMs(n*1000);
+ return null;}
+function mapImportRows(headers,rows){
+ const di=colIdx(headers,["day_time","date","create_time","start_time","time","תאריך"]);
+ const si=colIdx(headers,["step_count","steps","count","צעדים"]);
+ const wi=colIdx(headers,["weight","משקל"]);
+ const duri=colIdx(headers,["duration","משך"]);
+ const cali=colIdx(headers,["calorie","kcal","קלוריות"]);
+ const out=[];
+ rows.forEach(r=>{const ds=di>=0?parseDateCell(r[di]):null;if(!ds)return;
+  const rec={date:ds};
+  if(si>=0&&+r[si]>0)rec.steps=Math.round(+r[si]);
+  if(wi>=0&&+r[wi]>30&&+r[wi]<350)rec.weight=Math.round(+r[wi]*10)/10;
+  if(duri>=0&&+r[duri]>0)rec.min=Math.round(+r[duri]>10000?+r[duri]/60000:+r[duri]);
+  if(cali>=0&&+r[cali]>0)rec.kcal=Math.round(+r[cali]);
+  if(rec.steps||rec.weight||rec.min)out.push(rec);});
+ return out;}
+function applyImport(records,source){
+ ensureSync();let steps=0,weights=0,workouts=0;
+ records.forEach(rec=>{
+  if(rec.steps){const d=day(rec.date);d.workouts=d.workouts||[];
+   if(rec.steps>(d.steps||0)){d.steps=rec.steps;steps++;}}
+  if(rec.weight){S.weights[rec.date]=rec.weight;weights++;
+   if(rec.date===todayStr()&&S.profile)S.profile.weight=rec.weight;}
+  if(rec.min){const key="imp|"+source+"|"+rec.date+"|"+rec.min+"|"+(rec.kcal||0);
+   if(!S.sync.importedKeys.includes(key)){const d=day(rec.date);d.workouts=d.workouts||[];
+    d.workouts.push({type:"אחר",min:rec.min,
+     kcal:rec.kcal||workoutBurn("אחר",rec.min,S.profile?S.profile.weight:75),src:source});
+    S.sync.importedKeys.push(key);workouts++;}}});
+ if(S.sync.importedKeys.length>3000)S.sync.importedKeys=S.sync.importedKeys.slice(-3000);
+ S.sync.lastSync.importFile=Date.now();save();
+ return{steps,weights,workouts};}
+let pendingImport=null;
+function importSyncFile(input){const file=input.files&&input.files[0];if(!file)return;
+ const r=new FileReader();
+ r.onload=()=>{try{
+   let records=[];
+   if(/\.json$/i.test(file.name)){const data=JSON.parse(r.result);
+    const arr=Array.isArray(data)?data:(data.records||data.days||[]);
+    records=arr.map(x=>({date:parseDateCell(x.date||x.day||x.time),
+      steps:+x.steps||undefined,weight:+x.weight||undefined,
+      min:+x.min||+x.duration||undefined,kcal:+x.kcal||undefined}))
+      .filter(x=>x.date&&(x.steps||x.weight||x.min));}
+   else{const{headers,rows}=parseCsv(r.result);records=mapImportRows(headers,rows);}
+   if(!records.length){toast("לא נמצאו נתוני צעדים/משקל/אימון בקובץ");return;}
+   pendingImport=records;
+   const sN=records.filter(x=>x.steps).length,wN=records.filter(x=>x.weight).length,
+         woN=records.filter(x=>x.min).length;
+   sheet(`<h2>ייבוא מקובץ — תצוגה מקדימה</h2>
+   <p class="muted">נמצאו ${records.length} רשומות: ${sN} ימי צעדים, ${wN} מדידות משקל, ${woN} אימונים.
+   טווח: ${esc(records[0].date)} עד ${esc(records[records.length-1].date)}.
+   צעדים יעודכנו רק אם גבוהים מהקיים, וכפילויות אימון ידולגו.</p>
+   <button class="btn block" onclick="confirmImport()">ייבא עכשיו</button>
+   <button class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">ביטול</button>`);
+  }catch(e){toast("הקובץ לא תקין");}};
+ r.readAsText(file);}
+function confirmImport(){if(!pendingImport)return;
+ const res=applyImport(pendingImport,"ייבוא קובץ");pendingImport=null;
+ closeSheet();render();
+ toast("יובאו: "+res.steps+" ימי צעדים, "+res.weights+" משקלים, "+res.workouts+" אימונים");}
+/* --- מרכז סנכרון --- */
+const SYNC_SOURCES=[
+ ["⌚ Samsung Galaxy / Galaxy Watch","צעדים, אימונים, דופק, שינה ומשקל דרך Samsung Health → Health Connect",
+  "ב־Samsung Health: הגדרות ← Health Connect ← הפעילו שיתוף ובחרו את סוגי הנתונים. אחר כך חזרו לכאן, אשרו הרשאות ולחצו סנכרן עכשיו."],
+ ["⌚ Xiaomi / Mi Band / Redmi Watch","צעדים, אימונים, דופק, שינה ומשקל דרך Mi Fitness → Health Connect",
+  "ב־Mi Fitness: פרופיל ← הגדרות ← Health Connect (או שיתוף נתונים) ← הפעילו ובחרו סוגי נתונים. אם האפשרות חסרה בגרסה שלכם, ייצאו קובץ מהאפליקציה וייבאו כאן למטה."],
+ ["⌚ Garmin","אימונים, צעדים, דופק ושינה דרך Garmin Connect → Health Connect",
+  "ב־Garmin Connect: הגדרות ← Health Connect ← הפעילו שיתוף. אחר כך סנכרנו כאן."],
+ ["⌚ Fitbit","צעדים, דופק, שינה ומשקל דרך Fitbit → Health Connect",
+  "באפליקציית Fitbit: הגדרות ← Health Connect ← הפעילו שיתוף ובחרו נתונים."],
+ ["⚖️ Withings","משקל, צעדים, דופק ושינה דרך Withings → Health Connect",
+  "באפליקציית Withings: פרופיל ← הגדרות ← Health Connect ← הפעילו שיתוף."],
+ ["💚 Google Fit / Health Connect","המקור המרכזי של אנדרואיד — כל האפליקציות למעלה כותבות אליו ותזונה חכמה קוראת ממנו",
+  "Health Connect מובנה מאנדרואיד 14. אשרו לתזונה חכמה קריאת צעדים, משקל, אימונים, דופק ושינה, והנתונים יישמרו רק במכשיר."]];
+function syncCenterHTML(){
+ ensureSync();const st=hcStatus();const b=syncBridge();
+ const granted=st&&st.granted?st.granted:[];
+ const hcLine=!b?"זמין באפליקציית האנדרואיד":
+  (st&&st.available?("Health Connect זמין · הרשאות מאושרות: "+(granted.length?granted.join(", "):"אין עדיין"))
+   :"Health Connect של המערכת דורש אנדרואיד 14+ (המכשיר: API "+(st?st.sdk:"?")+") — אפשר חיישן צעדים, BLE וייבוא קובץ");
+ return `<div class="card"><h3>⌚ סנכרון כושר ושעונים</h3>
+ <p class="muted small">${esc(hcLine)}</p>
+ <p class="muted small">${fmtSyncTime(S.sync.lastSync.health)} · הנתונים נשמרים מקומית במכשיר בלבד.</p>
+ <div class="grid2">
+  <button class="btn" onclick="syncBridge()&&syncBridge().healthRequestPermissions()">אישור הרשאות</button>
+  <button class="btn" onclick="syncBridge()&&syncBridge().healthSync(30)">סנכרן עכשיו (30 יום)</button>
+ </div>
+ <button class="btn ghost block" style="margin-top:10px" onclick="syncBridge()&&syncBridge().healthOpenSettings()">פתח הגדרות Health Connect</button>
+ ${SYNC_SOURCES.map(s=>`<details style="margin-top:10px"><summary style="cursor:pointer"><b>${s[0]}</b>
+   <span class="muted small">— ${s[1]}</span></summary>
+   <p class="muted small" style="margin-top:6px">${s[2]}</p></details>`).join("")}
+ <h3 style="margin-top:18px">📱 צעדים מהטלפון</h3>
+ <p class="muted small" id="phone-steps-status">חיישן הצעדים המובנה סופר גם כשהאפליקציה סגורה; בפתיחה מחושב ההפרש. ${fmtSyncTime(S.sync.lastSync.phoneSteps)}</p>
+ <div class="grid2">
+  <button class="btn ghost" onclick="syncBridge()&&syncBridge().startStepSensor()">הפעל חיישן צעדים</button>
+  <button class="btn ghost" onclick="syncBridge()&&syncBridge().stopStepSensor();toast('חיישן הצעדים כובה')">כבה</button>
+ </div>
+ <h3 style="margin-top:18px">❤️ דופק Bluetooth</h3>
+ <p class="muted small">לשעונים ורצועות שמשדרים דופק תקני (BLE 0x180D). חלק מהשעונים משדרים רק במצב אימון/שידור דופק — הפעילו אותו בשעון.</p>
+ <p id="ble-live" class="muted">${bleLive?"❤️ <b class=\"num\">"+bleLive+"</b> פעימות/דקה":"לא מחובר"}</p>
+ ${bleDevices.map(d=>`<div class="entry"><div class="grow"><b>${esc(d.name||"מכשיר דופק")}</b>
+   <span class="muted small" dir="ltr">${esc(d.address)}</span></div>
+   <button class="chip" onclick="syncBridge()&&syncBridge().bleConnect('${String(d.address||"").replace(/[^0-9A-Fa-f:]/g,"")}')">חבר</button></div>`).join("")}
+ <div class="grid2">
+  <button class="btn ghost" onclick="syncBridge()&&syncBridge().bleScan()">חפש מכשירי דופק</button>
+  <button class="btn ghost" onclick="saveBleSession()">שמור מדידת דופק</button>
+ </div>
+ <button class="btn ghost block" style="margin-top:10px" onclick="syncBridge()&&syncBridge().bleDisconnect()">נתק Bluetooth</button>
+ ${S.sync.hrSessions.length?`<p class="muted small">מדידות דופק אחרונות: ${S.sync.hrSessions.slice(0,3).map(x=>"ממוצע "+x.avg+" (מקס׳ "+x.max+")").join(" · ")}</p>`:""}
+ <h3 style="margin-top:18px">📥 ייבוא קובץ</h3>
+ <p class="muted small">ייצוא Samsung Health, Mi Fitness/שיאומי, או CSV/JSON כללי עם תאריך, צעדים, משקל או אימון. תוצג תצוגה מקדימה לפני ייבוא. ${fmtSyncTime(S.sync.lastSync.importFile)}</p>
+ <label class="btn ghost block" style="text-align:center">בחר קובץ CSV / JSON
+  <input type="file" accept=".csv,.json,text/csv,application/json" hidden onchange="importSyncFile(this)"></label>
+ </div>`;}
+const _profileHTMLSync=profileHTML;
+profileHTML=function(){return _profileHTMLSync()+syncCenterHTML();};
+/* כרטיס שינה/דופק ביומן */
+const _diaryHTMLSync=diaryHTML;
+diaryHTML=function(){ensureSync();const sl=S.sync.sleep[curDate],hr=S.sync.hrDaily[curDate];
+ if(!sl&&!hr)return _diaryHTMLSync();
+ return _diaryHTMLSync()+`<div class="card"><div class="lbl">SYNC · שינה ודופק</div>
+  <p class="muted">${sl?`😴 שינה: <b class="num">${sl}</b> שעות`:""}
+  ${sl&&hr?" · ":""}${hr?`❤️ דופק ממוצע <b class="num">${hr.avg}</b>${hr.max?` (מקס׳ <span class="num">${hr.max}</span>)`:""}`:""}</p></div>`;};
+</script>
+</body>
+</html>
