@@ -458,16 +458,25 @@ function allProducts(){
 }
 /* מאגר חיפוש ארצי: אינדקס מובנה + סנכרון ארצי + קטלוגים קרובים.
    החיפוש לא מסתיר מוצר בגלל רדיוס — מחיר קרוב רק מדרג גבוה יותר. */
-let _productIndex=null,_productIndexLoading=false;
+let _productIndex=null,_productIndexLoading=false,_productIndexPromise=null,_productIndexTries=0;
 function loadProductIndex(){
- if(_productIndex||_productIndexLoading||typeof document==='undefined')return;
+ if(_productIndex)return Promise.resolve(true);
+ if(_productIndexPromise)return _productIndexPromise;
+ if(typeof document==='undefined')return Promise.resolve(false);
  _productIndexLoading=true;
- const sc=document.createElement('script');
- sc.src='product-index.js';
- sc.onload=()=>{_productIndex=root.PRODUCT_INDEX||{};_productIndexLoading=false;
-  invalidateIndex();notify();};
- sc.onerror=()=>{_productIndexLoading=false;_productIndex={};};
- document.head.appendChild(sc);
+ _productIndexPromise=new Promise(res=>{
+  const sc=document.createElement('script');
+  sc.src='product-index.js';
+  sc.onload=()=>{
+   const idx=root.PRODUCT_INDEX;
+   if(idx&&Object.keys(idx).length>1000){_productIndex=idx;_productIndexLoading=false;invalidateIndex();notify();res(true);}
+   else{_productIndexLoading=false;_productIndexPromise=null;
+    if(++_productIndexTries<4)setTimeout(()=>res(loadProductIndex()),600*_productIndexTries);else res(false);}};
+  sc.onerror=()=>{_productIndexLoading=false;_productIndexPromise=null;
+   if(++_productIndexTries<4)setTimeout(()=>res(loadProductIndex()),600*_productIndexTries);else res(false);};
+  document.head.appendChild(sc);
+ });
+ return _productIndexPromise;
 }
 function productIndexEntry(code){
  const a=_productIndex&&_productIndex[code];if(!a)return null;
@@ -980,14 +989,8 @@ function setLocation(lat,lon,label){
 function refresh(){return ensureSynced(true);}
 
 function ready(timeoutMs){
- loadProductIndex();
- const t0=Date.now();
- return new Promise(res=>{
-  (function poll(){
-   if(_productIndex||Date.now()-t0>(timeoutMs||8000))return res(!!_productIndex);
-   setTimeout(poll,120);
-  })();
- });
+ return Promise.race([loadProductIndex(),
+  new Promise(res=>setTimeout(()=>res(!!_productIndex),timeoutMs||8000))]);
 }
 root.BayitPrices={
  init,ensureSynced,status,offers,cheapest,search,setLocation,refresh,startNationwide,stopNationwide,fmtPriceDate,ready,

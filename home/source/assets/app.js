@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const Bridge=window.AndroidBridge||null;
-const APP_VERSION='2.5.0', APP_VERSION_CODE=19;
+const APP_VERSION='2.5.1', APP_VERSION_CODE=20;
 const GH='https://raw.githubusercontent.com/hillelitzkovitz-source/';
 const VERSION_URL=GH+'Hillel-Apps/main/home/version.json';
 const REGISTRY_URL=GH+'Hillel-Apps/main/home/apps.json';
