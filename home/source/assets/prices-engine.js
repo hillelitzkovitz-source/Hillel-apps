@@ -97,10 +97,18 @@ let catalogs={}; /* storeKey -> {chainId,storeName,city,address,subchain,storeId
 let onStatusCb=null, syncing=false, syncPromise=null, loadPromise=null, lastAttemptAt=0;
 let chainPool={}, nationIndex=new Map(), nationSyncing=false, nationDone=0, nationTotal=0, nationMsg='', nationStop=false;
 let _indexCache=null,_lastInvalidate=0,_invalidateTimer=null,_statusCache=null,_statusAt=0;
-let _universe=null,_lastUniverseRefresh=0;
-function invalidateIndex(){_indexCache=null;_statusCache=null;_universe=null;_lastInvalidate=Date.now();}
+let _universe=null,_lastUniverseRefresh=0,_missingStores=[],_lastError=null;
+try{_lastError=JSON.parse(localStorage.getItem('bayit-prices-lasterr')||'null');}catch(e){}
+function recordError(where,e){
+ _lastError={where:where||'',msg:String((e&&e.message)||e||'שגיאה'),at:Date.now()};
+ try{localStorage.setItem('bayit-prices-lasterr',JSON.stringify(_lastError));}catch(x){}
+ _statusCache=null;
+}
+/* המאגר לא נמחק בכל סנכרון — נבנה פעם אחת ומתווסף בהדרגה (29.12) */
+function invalidateIndex(){_indexCache=null;_statusCache=null;_lastInvalidate=Date.now();}
 function invalidateIndexThrottled(){_statusCache=null;_lastInvalidate=Date.now();
- if(Date.now()-_lastUniverseRefresh>15000){_lastUniverseRefresh=Date.now();_universe=null;notify();}}
+ if(Date.now()-_lastUniverseRefresh>15000){_lastUniverseRefresh=Date.now();
+  mergeNationIntoUniverse();notify();}}
 function loadMeta(){
  try{
   const raw=(typeof localStorage!=='undefined')&&localStorage.getItem(LS_KEY);
@@ -176,12 +184,16 @@ function saveNationIndex(){
    e.city,e.distKm,e.date,e.promoDesc,e.count,e.maxPrice,e.storeKey,e.name,e.address||'',e.manuf||'',e.qty||'',e.unit||'']));}catch(e){}},15000);
 }
 async function loadCatalogs(){
+ _missingStores=[];
  await Promise.all((M.stores||[]).map(async st=>{
-  try{const raw=await idb.get(st.key);if(raw)catalogs[st.key]=hydrate(st,raw);}catch(e){}
+  try{const raw=await idb.get(st.key);
+   if(raw)catalogs[st.key]=hydrate(st,raw);else _missingStores.push(st.key);
+  }catch(e){_missingStores.push(st.key);recordError('loadCatalogs',e);}
  }));
  refreshDistances();invalidateIndex();
- setTimeout(()=>{loadProductIndex();try{getUniverse();}catch(e){}},600);
- setTimeout(()=>{loadNationIndex().then(()=>{invalidateIndex();notify();});},2500);
+ for(const key of Object.keys(catalogs))mergeCatalogIntoUniverse(catalogs[key]);
+ setTimeout(()=>{loadProductIndex();},300);
+ setTimeout(()=>{loadNationIndex().then(()=>{mergeNationIntoUniverse();invalidateIndex();notify();});},1200);
 }
 
 /* ---------- native bridge: AndroidBridge + __feedChunk ---------- */
@@ -433,7 +445,7 @@ function productOffers(code){
  if(ix&&ix.price>0&&!offers.some(o=>o.chainId===ix.chainId&&Math.abs(o.eff1.unit-ix.price)<0.005))
   offers.push({storeKey:'__index__',chainId:ix.chainId,indexOnly:true,
    storeName:'נצפה ב'+chainById(ix.chainId).name+(ix.city&&!/^\d+$/.test(String(ix.city))?' · '+ix.city:''),
-   city:ix.city||'',distKm:null,date:ix.date,
+   city:/^\d+$/.test(String(ix.city||''))?'':(ix.city||''),distKm:null,date:ix.date,
    item:{code,name:ix.name,manuf:/^(---|לא ידוע|כללי)$/.test(String(ix.manuf||'').trim())?'':(ix.manuf||''),qty:ix.qty||'',unit:ix.unit||'',price:ix.price},promos:[],
    best:null,eff1:{unit:ix.price,total:ix.price}});
  offers.sort((a,b)=>(a.eff1.unit-b.eff1.unit)||
@@ -457,25 +469,72 @@ function allProducts(){
  return map;
 }
 /* מאגר חיפוש ארצי: אינדקס מובנה + סנכרון ארצי + קטלוגים קרובים.
-   החיפוש לא מסתיר מוצר בגלל רדיוס — מחיר קרוב רק מדרג גבוה יותר. */
-let _productIndex=null,_productIndexLoading=false,_productIndexPromise=null,_productIndexTries=0;
-function loadProductIndex(){
- if(_productIndex)return Promise.resolve(true);
- if(_productIndexPromise)return _productIndexPromise;
- if(typeof document==='undefined')return Promise.resolve(false);
- _productIndexLoading=true;
- _productIndexPromise=new Promise(res=>{
+   החיפוש לא מסתיר מוצר בגלל רדיוס — מחיר קרוב רק מדרג גבוה יותר.
+   29.12: האינדקס ב־8 חלקים שנטענים אחד־אחד (לא קובץ 8.6MB אחד),
+   מוצרים נכנסים לחיפוש בהדרגה, המאגר לא נבנה מחדש בכל סנכרון,
+   וכשל טעינה נראה באבחון במקום מאגר ריק שקט. */
+const PI_CHUNKS=8;
+let _productIndex=null,_productIndexMeta=null,_productIndexPromise=null;
+let _indexState={state:'idle',chunksLoaded:0,chunksTotal:PI_CHUNKS,failed:[],ms:0,count:0,error:''};
+let _universeQueue=[],_universeQueueBusy=false;
+root.__PI_CHUNK=function(n,obj){
+ if(!_productIndex)_productIndex={};
+ const codes=Object.keys(obj||{});
+ for(const code of codes)_productIndex[code]=obj[code];
+ _indexState.count=Object.keys(_productIndex).length;
+ _productIndexMeta=root.PRODUCT_INDEX_META||_productIndexMeta;
+ for(const code of codes)_universeQueue.push(code);
+ processUniverseQueue();
+};
+function processUniverseQueue(){
+ if(_universeQueueBusy)return;_universeQueueBusy=true;
+ const step=()=>{
+  try{
+   const U=getUniverse();
+   const slice=_universeQueue.splice(0,1200);
+   if(slice.length&&root.SearchCore)
+    root.SearchCore.addEntries(U,slice.map(indexEntryForUniverse).filter(Boolean));
+   if(_universeQueue.length){setTimeout(step,0);return;}
+  }catch(e){recordError('universeQueue',e);}
+  _universeQueueBusy=false;notify();
+ };
+ setTimeout(step,0);
+}
+function loadChunk(n,tries){
+ return new Promise(res=>{
   const sc=document.createElement('script');
-  sc.src='product-index.js';
-  sc.onload=()=>{
-   const idx=root.PRODUCT_INDEX;
-   if(idx&&Object.keys(idx).length>1000){_productIndex=idx;_productIndexLoading=false;invalidateIndex();notify();res(true);}
-   else{_productIndexLoading=false;_productIndexPromise=null;
-    if(++_productIndexTries<4)setTimeout(()=>res(loadProductIndex()),600*_productIndexTries);else res(false);}};
-  sc.onerror=()=>{_productIndexLoading=false;_productIndexPromise=null;
-   if(++_productIndexTries<4)setTimeout(()=>res(loadProductIndex()),600*_productIndexTries);else res(false);};
+  sc.src='product-index-'+n+'.js';
+  sc.onload=()=>res(true);
+  sc.onerror=()=>{
+   if(tries<3)setTimeout(()=>res(loadChunk(n,tries+1)),500*tries);
+   else{_indexState.failed.push(n);recordError('indexChunk'+n,new Error('חלק '+n+' של המאגר לא נטען'));res(false);}
+  };
   document.head.appendChild(sc);
  });
+}
+function loadProductIndex(force){
+ if(_indexState.state==='ready'&&!force)return Promise.resolve(true);
+ if(_productIndexPromise)return _productIndexPromise;
+ if(typeof document==='undefined')return Promise.resolve(false);
+ _indexState={state:'loading',chunksLoaded:0,chunksTotal:PI_CHUNKS,failed:[],ms:0,
+  count:_productIndex?Object.keys(_productIndex).length:0,error:''};
+ const t0=Date.now();
+ _productIndexPromise=(async()=>{
+  for(let n=1;n<=PI_CHUNKS;n++){
+   const ok=await loadChunk(n,1);
+   if(ok)_indexState.chunksLoaded++;
+   _indexState.ms=Date.now()-t0;notify();
+   await new Promise(r=>setTimeout(r,0));
+  }
+  _indexState.ms=Date.now()-t0;
+  _indexState.state=_indexState.failed.length
+   ?(_indexState.chunksLoaded?'partial':'failed'):'ready';
+  if(_indexState.state!=='ready')
+   _indexState.error='חלקים שלא נטענו: '+_indexState.failed.join(', ');
+  _productIndexPromise=null;
+  invalidateIndex();notify();
+  return _indexState.state!=='failed';
+ })();
  return _productIndexPromise;
 }
 function productIndexEntry(code){
@@ -483,41 +542,48 @@ function productIndexEntry(code){
  return {code,name:a[0],manuf:/^(---|לא ידוע|כללי)$/.test(String(a[1]||'').trim())?'':(a[1]||''),qty:a[2]||'',unit:a[3]||'',price:a[4]||0,
   chainId:a[5]||'',city:a[6]||'',date:a[7]||'',chainsSeen:a[8]||0};
 }
+function indexEntryForUniverse(code){
+ const ix=productIndexEntry(code);if(!ix||!ix.name)return null;
+ return {code,name:ix.name,manuf:ix.manuf,qty:ix.qty,unit:ix.unit,
+  boost:ix.price>0?0:-6,pop:ix.chainsSeen,chainsSeen:ix.chainsSeen,
+  indexPrice:ix.price,indexChain:ix.chainId,
+  indexCity:/^\d+$/.test(String(ix.city||''))?'':(ix.city||''),indexDate:ix.date};
+}
 function universeCount(){
  return _universe?_universe.list.length:(_productIndex?Object.keys(_productIndex).length:0);
 }
 function getUniverse(){
  if(_universe)return _universe;
- const map=new Map();
- const put=(code,fields,boost)=>{
-  if(!code||!fields.name)return null;
-  let e=map.get(code);
-  if(!e){e={code,name:fields.name,manuf:fields.manuf||'',qty:fields.qty||'',unit:fields.unit||'',boost:boost||0};map.set(code,e);}
-  if((boost||0)>e.boost)e.boost=boost;
-  if(fields.name&&fields.name.length>e.name.length&&boost>=20)e.name=fields.name;
-  if(!e.manuf&&fields.manuf)e.manuf=fields.manuf;
-  if(!e.qty&&fields.qty)e.qty=fields.qty;
-  if(!e.unit&&fields.unit)e.unit=fields.unit;
-  return e;
- };
+ const entries=[];
  if(_productIndex)for(const code of Object.keys(_productIndex)){
-  const ix=productIndexEntry(code);
-  const e=put(code,ix,ix.price>0?0:-6);
-  if(e){e.indexPrice=ix.price;e.indexChain=ix.chainId;e.indexCity=/^\d+$/.test(String(ix.city||''))?'':(ix.city||'');e.indexDate=ix.date;e.chainsSeen=ix.chainsSeen;}
+  const e=indexEntryForUniverse(code);if(e)entries.push(e);
  }
- for(const e of nationIndex.values())if(e.name)put(e.code,e,20);
- for(const key of Object.keys(catalogs)){const c=catalogs[key];
-  const boost=storeVisible(c)?45:28;
-  for(const item of c.items.values())put(item.code,item,boost);
- }
- _universe=root.SearchCore?root.SearchCore.buildUniverse(Array.from(map.values()))
-  :{list:Array.from(map.values()),byCode:map};
+ _universe=root.SearchCore?root.SearchCore.buildUniverse(entries)
+  :{list:entries,byCode:new Map(entries.map(e=>[e.code,e]))};
+ mergeNationIntoUniverse();
+ for(const key of Object.keys(catalogs))mergeCatalogIntoUniverse(catalogs[key]);
  return _universe;
+}
+function mergeNationIntoUniverse(){
+ if(!_universe||!root.SearchCore||!nationIndex.size)return;
+ const entries=[];
+ for(const e of nationIndex.values())if(e.name)
+  entries.push({code:e.code,name:e.name,manuf:e.manuf||'',qty:e.qty||'',unit:e.unit||'',boost:20});
+ try{root.SearchCore.addEntries(_universe,entries);}catch(err){recordError('mergeNation',err);}
+}
+function mergeCatalogIntoUniverse(c){
+ if(!_universe||!root.SearchCore||!c)return;
+ const boost=storeVisible(c)?45:28;
+ const entries=[];
+ for(const item of c.items.values())
+  entries.push({code:item.code,name:item.name,manuf:item.manuf,qty:item.qty,unit:item.unit,boost});
+ try{root.SearchCore.addEntries(_universe,entries);}catch(err){recordError('mergeCatalog',err);}
 }
 function searchByName(q,limit){
  const U=getUniverse();
- if(!root.SearchCore)return[];
- return root.SearchCore.search(U,q,(limit||40)*2).map(h=>{
+ if(!root.SearchCore){const e=[];e.total=0;return e;}
+ const hits=root.SearchCore.search(U,q,Math.max((limit||40)*2,limit||40));
+ const out=hits.map(h=>{
   const e=h.entry;const offers=productOffers(e.code);
   return {code:e.code,name:e.name,manuf:e.manuf||'',qty:e.qty||'',unit:e.unit||'',
    score:h.score,relaxed:h.relaxed,offers,
@@ -525,6 +591,39 @@ function searchByName(q,limit){
  }).sort((a,b)=>((b.offers.some(o=>!o.nationIndex&&!o.indexOnly)?1:0)-
    (a.offers.some(o=>!o.nationIndex&&!o.indexOnly)?1:0))||(b.score-a.score))
   .slice(0,limit||40);
+ out.total=hits.total!=null?hits.total:out.length;
+ return out;
+}
+function lookupProduct(code){
+ code=String(code==null?'':code).trim();if(!code)return null;
+ const U=getUniverse();
+ const e=U.byCode?U.byCode.get(code):null;
+ if(e)return {code:e.code,name:e.name,manuf:e.manuf||'',qty:e.qty||'',unit:e.unit||'',
+  indexPrice:e.indexPrice||0,indexChain:e.indexChain||'',indexDate:e.indexDate||''};
+ const ix=productIndexEntry(code);
+ if(ix)return {code,name:ix.name,manuf:ix.manuf,qty:ix.qty,unit:ix.unit,
+  indexPrice:ix.price,indexChain:ix.chainId,indexDate:ix.date};
+ const ne=nationIndex.get(code);
+ if(ne&&ne.name)return {code,name:ne.name,manuf:ne.manuf||'',qty:ne.qty||'',unit:ne.unit||''};
+ for(const key of Object.keys(catalogs)){
+  const it=catalogs[key].items.get(code);
+  if(it)return {code,name:it.name,manuf:it.manuf||'',qty:it.qty||'',unit:it.unit||''};
+ }
+ return null;
+}
+function diagnostics(){
+ const cats=Object.values(catalogs);
+ return {
+  indexCount:_productIndex?Object.keys(_productIndex).length:0,
+  indexBuilt:_productIndexMeta?_productIndexMeta.built:'',
+  indexState:_indexState.state,chunksLoaded:_indexState.chunksLoaded,
+  chunksTotal:_indexState.chunksTotal,indexMs:_indexState.ms,indexError:_indexState.error,
+  universe:universeCount(),
+  stores:cats.length,chains:new Set(cats.map(c=>c.chainId)).size,
+  syncedItems:cats.reduce((a,c)=>a+c.items.size,0),
+  nationProducts:nationIndex.size,nationStores:Object.keys(M.nationStores||{}).length,
+  missing:_missingStores.length,lastSync:syncedAtMs(),lastError:_lastError,
+ };
 }
 /* ---------- sync: רשימת קבצים / סניפים / סניף ---------- */
 async function listChainFiles(chain,storeId){
@@ -568,8 +667,9 @@ async function syncStore(st,prefetchedFiles){
  const r=await feedCall('feedSyncStore',[chain.adapter,chain.username||'',priceFile.url,promoFile?promoFile.url:''],90000);
  if(!r.ok||!(r.items&&r.items.length))throw new Error('הורדת מחירים: '+(r.error||'הקובץ חזר ריק'));
  const raw={items:r.items||[],promos:r.promos||[],syncedAt:Date.now(),priceDate:(parseFileName(priceFile.name)||{}).date||todayYmd()};
- try{await idb.put(st.key,raw);}catch(e){/* בלי מטמון עדיין עובדים מהזיכרון */}
- catalogs[st.key]=hydrate(st,raw);invalidateIndex();
+ try{await idb.put(st.key,raw);}catch(e){recordError('idbPut '+st.key,e);}
+ catalogs[st.key]=hydrate(st,raw);invalidateIndex();mergeCatalogIntoUniverse(catalogs[st.key]);
+ _missingStores=_missingStores.filter(k=>k!==st.key);
  notify(); /* תוצאות חלקיות זמינות מיד, בלי לחכות לשאר הרשתות */
  return {items:raw.items.length,promos:raw.promos.length,diag:r.diag||''};
 }
@@ -622,13 +722,14 @@ async function discoverChain(chain){
  if(!okStores.length)throw lastErr||new Error('הסנכרון נכשל');
  /* מחליפים את סניפי הרשת הישנים (למשל אחרי שינוי מיקום) בחדשים */
  const keep=new Set(okStores.map(st=>st.key));
- for(const key of Object.keys(catalogs))
-  if(catalogs[key].chainId===chain.id&&!keep.has(key)){delete catalogs[key];idb.del(key);}
  M.stores=M.stores.filter(st=>st.chainId!==chain.id||keep.has(st.key));
  for(const st of okStores){
   const i=M.stores.findIndex(x=>x.key===st.key);
   if(i>=0)M.stores[i]=Object.assign({},M.stores[i],st);else M.stores.push(st);
  }
+ saveMetaNow(); /* קודם רשימה חדשה לדיסק, רק אז מחיקת קטלוגים ישנים */
+ for(const key of Object.keys(catalogs))
+  if(catalogs[key].chainId===chain.id&&!keep.has(key)){delete catalogs[key];idb.del(key);}
  invalidateIndex();
  const first=okStores[0];
  M.chainStatus[chain.id]={state:'ok',msg:'',storeName:first.storeName,
@@ -875,7 +976,7 @@ function syncedAtMs(){
 }
 function hasFreshCache(){
  const t=syncedAtMs();
- return !!(t&&Object.keys(catalogs).length&&Date.now()-t<FRESH_MS);
+ return !!(t&&Object.keys(catalogs).length&&!_missingStores.length&&Date.now()-t<FRESH_MS);
 }
 function status(){
  if(_statusCache&&Date.now()-_statusAt<1000)return _statusCache;
@@ -901,6 +1002,8 @@ function status(){
   nationStores:nationKeys.size,nationSyncing,nationDone,nationTotal,nationMsg,
   nationPaused:!!M.nationPaused,
   products:totalProducts,universeProducts:universeCount(),syncedAt:syncedAtMs(),
+  indexState:_indexState.state,chunksLoaded:_indexState.chunksLoaded,
+  chunksTotal:_indexState.chunksTotal,missing:_missingStores.length,lastError:_lastError,
   location:{lat:M.loc.lat,lon:M.loc.lon,label:M.loc.label},radiusKm:M.radiusKm};
  _statusAt=Date.now();return _statusCache;
 }
@@ -967,7 +1070,8 @@ function cheapest(code){
  return list.length?list[0]:null;
 }
 function search(q,limit){
- return searchByName(String(q==null?'':q),limit||40).map(p=>{
+ const hits=searchByName(String(q==null?'':q),limit||40);
+ const out=hits.map(p=>{
   const prices=p.offers.map(o=>o.eff1.unit);
   return {code:p.code,name:p.name,manuf:p.manuf||'',qty:p.qty||'',unit:p.unit||'',
    offersCount:p.offers.length,relaxed:!!p.relaxed,
@@ -975,6 +1079,8 @@ function search(q,limit){
    priceMax:prices.length?Math.round(Math.max.apply(null,prices)*100)/100:null,
    cheapest:p.offers.length?publicOffer(p.offers[0]):null};
  });
+ out.total=hits.total!=null?hits.total:out.length;
+ return out;
 }
 function setLocation(lat,lon,label){
  lat=Number(lat);lon=Number(lon);
@@ -990,10 +1096,11 @@ function refresh(){return ensureSynced(true);}
 
 function ready(timeoutMs){
  return Promise.race([loadProductIndex(),
-  new Promise(res=>setTimeout(()=>res(!!_productIndex),timeoutMs||8000))]);
+  new Promise(res=>setTimeout(()=>res(_indexState.chunksLoaded>0),timeoutMs||12000))]);
 }
 root.BayitPrices={
  init,ensureSynced,status,offers,cheapest,search,setLocation,refresh,startNationwide,stopNationwide,fmtPriceDate,ready,
+ lookup:lookupProduct,diagnostics,reloadIndex:function(){return loadProductIndex(true);},
  CHAINS,
  _test:{parseFileName,latestFile,effectivePrice,bestPromoLabel,promoActive,
   haversineKm,normHe,CHAINS,PRIORITY,syncOrder,productOffers,searchByName,
