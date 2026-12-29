@@ -668,7 +668,7 @@ function additionsContext(now,serviceKey){
      יום טוב, חנוכה, פורים ותענית ציבור. */
   ctx.longTachanun=!!(ctx.monThu&&ctx.tachanun&&svc==='shacharit'&&!(kind&&kind.noTachanun));
   ctx.torahDay=ctx.monThu||dow===6||ctx.roshChodesh||ctx.cholHaMoed||ctx.yomTov||ctx.fast||ctx.chanukah||ctx.purim;
-  ctx.hallelDay=ctx.roshChodesh||ctx.chanukah||ctx.cholHaMoed||ctx.yomTov;
+  ctx.hallelDay=(ctx.roshChodesh||ctx.chanukah||ctx.cholHaMoed||ctx.yomTov)&&!ctx.roshHashana&&!ctx.yomKippur;
   ctx.musafDay=ctx.shabbat||ctx.roshChodesh||ctx.cholHaMoed||ctx.yomTov;
   ctx.mevarchim=false;ctx.fastSoon=false;
   for(let k=1;k<=7;k++){
@@ -1632,10 +1632,32 @@ function currentPrayerInfo(now){
     else{key='maariv';he='ערבית'+(kind.yomTov?' של '+kind.yomTov:'');
       if(kind.chanukah)notes.push('הדלקת נרות חנוכה')}
   }
+  /* ראש השנה ויום כיפור: התפילה של עכשיו היא מהמחזור, לא מהסידור */
+  let machzor=null;
+  const tomorrowKind=hebrewDayKind(new Date(now.getTime()+864e5));
+  const evening=sunset&&now>=new Date(sunset.getTime()-3600e3); /* כל נדרי/ערבית חג לפני שקיעה */
+  const rhNow=kind.roshHashana||(evening&&tomorrowKind.roshHashana);
+  const ykNow=kind.yomKippur||(evening&&tomorrowKind.yomKippur);
+  if(rhNow||ykNow){
+    const mk=ykNow?'yk':'rh';
+    let part=null;
+    if(evening&&((tomorrowKind.roshHashana&&!kind.roshHashana)||(tomorrowKind.yomKippur&&!kind.yomKippur)))part='maariv';
+    else if(alot&&now<alot)part=null;
+    else if(chatzot&&now<new Date(chatzot.getTime()-90*60000))part='shacharit';
+    else if(chatzot&&now<chatzot)part='musaf';
+    else if(sunset&&now<sunset)part=(mk==='yk'&&now>new Date(sunset.getTime()-2*3600e3))?'neilah':'mincha';
+    else if(mk==='yk')part='motzei';
+    else part='maariv';
+    if(part){machzor={kind:mk,part};
+      const partHe={maariv:mk==='yk'?'כל נדרי וערבית':'ערבית של ראש השנה',shacharit:'שחרית של '+(mk==='yk'?'יום כיפור':'ראש השנה'),
+        musaf:'מוסף של '+(mk==='yk'?'יום כיפור':'ראש השנה'),mincha:'מנחה של '+(mk==='yk'?'יום כיפור':'ראש השנה'),
+        neilah:'נעילה',motzei:'מוצאי יום כיפור'}[part];
+      he=partHe;key='machzor';}
+  }
   if(kind.chanukah&&(key==='shacharit'))notes.push('הלל ועל הניסים');
   if(kind.roshChodesh&&key==='shacharit')notes.push('יעלה ויבוא, הלל ומוסף');
   const label=DOW_HE[dow]+' · '+hebrewDate(now)+(notes.length?' · '+notes.join(' · '):'')+' · '+he;
-  return{key,he,label,notes,kind,dow};
+  return{key,he,label,notes,kind,dow,machzor};
 }
 /* בחירת חלק בסידור לפי הקשר: מנחה של חול לעולם לא תיפול על מנחה לערב שבת */
 function pickSiddurLeaf(key,info){
@@ -1757,7 +1779,18 @@ function serviceLeaves(key,info){
     if(key==='maariv')leaves=split(leaves,/sefirat|omer/); /* מוצאי שבת/ספירה מסוננים לפי יום ב־sectionSkip */
     if(key==='erev-shabbat-mincha'){leaves=split(leaves,/song of songs/);anchor='אשרי יושבי';
       if(!leaves.length)return serviceLeaves('mincha',ctx)}
-    if(key==='shabbat-mincha')leaves=split(leaves,/pirkei avot/);
+    if(key==='shabbat-mincha'){leaves=split(leaves,/pirkei avot/);
+      /* עדות המזרח וספרד: עלה קריאת התורה חסר בתוך מנחת שבת בספריא —
+         מוסיפים את סדר הקריאה (הוצאה, ברכות, הגבהה, החזרה) לפני העמידה,
+         מספריא עצמה, כדי שלא תהיה מנחת שבת בלי קריאה. */
+      if(!leaves.some(l=>/torah reading|קריאת התורה/.test(l.path.join(' ').toLowerCase()))){
+        const torahLeaf={path:['Torah Readings','Torah Reading for Shabbat Mincha & Monday, Thursday'],
+          hePath:['סדר הקריאות','קריאת התורה'],he:'קריאת התורה',
+          ref:'Siddur Sefard, Torah Readings, Torah Reading for Shabbat Mincha & Monday, Thursday'};
+        let at=leaves.findIndex(l=>/amida|עמידה/.test((l.path.join(' ')+' '+l.he).toLowerCase()));
+        if(at<0)at=leaves.length;
+        leaves.splice(at,0,torahLeaf);
+      }}
     if(key==='shacharit'||key==='shabbat-shacharit'){
       /* הלל ביום ששייך לו, לפני קריאת התורה */
       if(ctx.kind.roshChodesh||ctx.kind.chanukah||ctx.kind.cholHaMoed||ctx.kind.yomTov){
@@ -1861,8 +1894,43 @@ const SERVICE_KEYS=['shacharit','mincha','maariv','erev-shabbat-mincha','kabbala
 
 const SECTION_KEY={'שחרית':'shacharit','מנחה':'mincha','ערבית':'maariv','מוסף':'musaf',
  'קריאת שמע על המיטה':'shema-bed','תיקון חצות':'tikkun','קבלת שבת':'kabbalat'};
+const YOMTOV_SECTIONS={
+ 'עמידת יום טוב':{rx:/(three festivals|shalosh regalim|holidays) > [^>]*(amida|amidah)/,svc:'shacharit',
+   miss:'עמידת יום טוב לא נמצאה בנוסח זה בספריא.'},
+ 'מוסף יום טוב':{rx:/(three festivals|shalosh regalim|holidays) > [^>]*mus+af|musaf for festivals/,svc:'musaf',
+   miss:'מוסף יום טוב לא נמצא בנוסח זה בספריא.'},
+ 'הושענות':{rx:/hosha|hoshanot/,svc:'shacharit',
+   miss:'הושענות לא נמצאו בנוסח זה בספריא.'},
+ 'הגדה של פסח':{rx:/pesach haggadah/,svc:'maariv',
+   miss:'הגדה של פסח יש בספריא בנוסח ספרד בלבד — בחר ספרד למעלה.'}
+};
+window.openYomTovSection=async he=>{
+  const def=YOMTOV_SECTIONS[he];if(!def)return;
+  if(!sidLeaves.length){toast('טוען את חלקי הסידור…');await loadSiddurTree()}
+  const leaves=leavesUnder([def.rx]);
+  if(!leaves.length){toast(def.miss);return}
+  beginInPlaceScreen('reader');
+  const token=++navToken;
+  app.innerHTML='<div class="spin"></div><p class="center muted">טוען…</p>';
+  const texts=new Array(leaves.length).fill(null);let idx=0;
+  async function worker(){while(idx<leaves.length){const i=idx++;
+    try{texts[i]=await sefariaText(leaves[i].ref)}catch(e){texts[i]=null}}}
+  await Promise.all(Array.from({length:4},worker));
+  if(token!==navToken)return;
+  const segments=(S.segula!==false)?segulaSegments():[];let version='',license='';
+  const jumps=[];if(S.segula!==false)jumps.push({i:0,he:'תפילת הסגולה'});
+  leaves.forEach((l,i)=>{const segIdx=segments.length;segments.push('§'+l.he);
+    if(texts[i]){version=version||texts[i].version;license=license||texts[i].license;segments.push(...texts[i].segments)}
+    else segments.push('החלק הזה ייטען כשיש חיבור לאינטרנט, ואז יישמר במכשיר.');
+    jumps.push({i:segIdx,he:l.he})});
+  const nusachHe=(NUSACHIM.find(n=>n[0]===S.nusach)||[])[1]||'';
+  const t={ref:'yomtov:'+he+':'+S.nusach,heRef:he+' · '+nusachHe,version,license,segments,source:'Sefaria'};
+  const opts={siddur:true,serviceKey:def.svc,jumps};
+  lastReader={t,opts};app.innerHTML=readerHTML(t,opts);window.scrollTo(0,0);
+};
 window.openSiddurSection=he=>{
   if(he==='מראה לתפילין'){openMirror(true);return}
+  if(YOMTOV_SECTIONS[he]){openYomTovSection(he);return}
   const key=SECTION_KEY[he];
   if(key&&sidLeaves.length){
     if(SERVICE_KEYS.includes(key)){
@@ -1885,6 +1953,7 @@ window.openSiddurSection=he=>{
 window.openCurrentPrayer=()=>{
   const info=currentPrayerInfo();
   const go=async()=>{
+    if(info.machzor){toast(info.label);openMachzor(info.machzor.kind,info.machzor.part);return}
     if(SERVICE_KEYS.includes(info.key)&&await openService(info.key,info)){
       toast(info.label);return}
     const leaf=pickSiddurLeaf(info.key,info);
@@ -1898,6 +1967,115 @@ window.openCurrentPrayer=()=>{
   if(!sidLeaves.length){toast('טוען את חלקי הסידור…');loadSiddurTree().then(go);return}
   go();
 };
+
+/* ===== מחזור ראש השנה ויום כיפור — שירותים מלאים מספריא =====
+   נבדק חי 29.12.2026: בספריא יש מחזור מלא לשלושת הנוסחים
+   (אשכנז 98/81 עלים, ספרד 76/67, עדות המזרח 53/56).
+   לחב״ד אין מחזור בספריא — נאמר במפורש, לא מומצא. */
+const MACHZOR_TITLES={
+  'Siddur Edot HaMizrach':{rh:'Machzor Rosh Hashanah Edot HaMizrach',yk:'Machzor Yom Kippur Edot HaMizrach'},
+  'Siddur Ashkenaz':{rh:'Machzor Rosh Hashanah Ashkenaz',yk:'Machzor Yom Kippur Ashkenaz'},
+  'Siddur Sefard':{rh:'Machzor Rosh Hashanah Sefard',yk:'Machzor Rosh Hashanah Sefard'.replace('Rosh Hashanah','Yom Kippur')}
+};
+const MACHZOR_PARTS={
+  rh:[['maariv','ערבית',/^(maariv|arvit|kiddush|nighttime kiddush|seder rosh|seder rosh hashana)$/i,'maariv'],
+      ['shacharit','שחרית וקריאת התורה',/morning|^shacharit$|reading of the torah|opening of the ark|blessing on the torah|maftir|haftarah|sounding of the shofar/i,'shacharit'],
+      ['musaf','מוסף',/^musaf$|^mussaf$|unetanneh/i,'musaf'],
+      ['mincha','מנחה',/^mincha$/i,'mincha'],
+      ['tashlich','תשליך',/^tashlich$/i,'mincha'],
+      ['erev','הכנות וערב החג',null,'maariv']],
+  yk:[['maariv','כל נדרי וערבית',/kol nidrei|before kol nidrei|maariv service for yom kippur eve|^arvit$/i,'maariv'],
+      ['shacharit','שחרית וקריאת התורה',/morning|^shacharit$|reading of the torah|memorial/i,'shacharit'],
+      ['musaf','מוסף',/musaf|mussaf/i,'musaf'],
+      ['mincha','מנחה',/^mincha( service)?$/i,'mincha'],
+      ['neilah','נעילה',/neilah/i,'neilah'],
+      ['motzei','מוצאי יום כיפור',/motzei|havdalah|kiddush levanah/i,'maariv'],
+      ['erev','הכנות וערב החג',null,'maariv']]
+};
+async function machzorLeaves(kind){
+  const t=(MACHZOR_TITLES[S.nusach]||{})[kind];
+  if(!t)return null;
+  const idx=await sefariaIndex(t);const out=[];
+  (function walk(node,path,hePath){const title=node.title||'';
+    const p=title&&title!==t?[...path,title]:path;
+    const hp=title&&title!==t?[...hePath,node.heTitle||title]:hePath;
+    if(node.nodes&&node.nodes.length)node.nodes.forEach(n=>walk(n,p,hp));
+    else if(p.length)out.push({path:p,hePath:hp,he:node.heTitle||title,ref:t+', '+p.join(', ')});
+  })(idx.schema||{},[],[]);
+  return out;
+}
+function machzorPartLeaves(kind,partKey,leaves){
+  const defs=MACHZOR_PARTS[kind];
+  const def=defs.find(x=>x[0]===partKey);
+  if(!def)return[];
+  if(def[2])return leaves.filter(l=>def[2].test(l.path[0]||''));
+  /* הכנות: כל מה שלא נכנס לתפילות — כפרות, הדלקת נרות, הלכות ערב החג */
+  return leaves.filter(l=>!defs.some(d=>d[2]&&d[2].test(l.path[0]||'')));
+}
+window.viewMachzor=async kind=>{
+  const heKind=kind==='rh'?'ראש השנה':'יום כיפור';
+  const nusachHe=(NUSACHIM.find(n=>n[0]===S.nusach)||[])[1]||'';
+  beginInPlaceScreen('siddur');
+  if(!MACHZOR_TITLES[S.nusach]){
+    app.innerHTML=`<h1 class="section-title">מחזור ${heKind}</h1>
+    <div class="notice">בספריא אין מחזור ${heKind} בנוסח חב״ד — הסידור שם הוא לימי חול בלבד.
+    בחר נוסח אחר למעלה כדי לפתוח מחזור מלא, או הישאר בחב״ד לתפילות החול.</div>
+    <div class="chips">${NUSACHIM.map(([t,he])=>`<button class="chip ${S.nusach===t?'active':''}" onclick="setNusachMachzor('${t}','${kind}')">${he}</button>`).join('')}</div>`;
+    return;
+  }
+  app.innerHTML=`<h1 class="section-title">מחזור ${heKind} · ${esc(nusachHe)}</h1><div class="spin"></div>`;
+  try{
+    const leaves=await machzorLeaves(kind);
+    const parts=MACHZOR_PARTS[kind].map(([key,he])=>{
+      return{key,he,count:machzorPartLeaves(kind,key,leaves).length};
+    }).filter(x=>x.count);
+    app.innerHTML=`<h1 class="section-title">מחזור ${heKind} · ${esc(nusachHe)}</h1>
+    <p class="muted">תפילות מלאות לפי סדר המחזור, מספריא. נשמר במכשיר אחרי טעינה ראשונה.</p>
+    <div class="list">${parts.map(x=>`<button class="row" onclick="openMachzor('${kind}','${x.key}')">
+      <span class="grow"><b>${x.he}</b><small>${x.count} חלקים</small></span><span class="chev">‹</span></button>`).join('')}</div>`;
+  }catch(e){
+    app.innerHTML=`<h1 class="section-title">מחזור ${heKind}</h1>
+    <div class="notice">לא ניתן לטעון את המחזור כרגע (אין חיבור?). אחרי טעינה ראשונה הוא יישמר במכשיר.</div>`;
+  }
+};
+window.setNusachMachzor=(t,kind)=>{S.nusach=t;saveS();viewMachzor(kind)};
+window.openMachzor=async(kind,partKey)=>{
+  const part=MACHZOR_PARTS[kind].find(x=>x[0]===partKey);
+  if(!part)return;
+  beginInPlaceScreen('reader');
+  const token=++navToken;
+  app.innerHTML='<div class="spin"></div><p class="center muted">טוען את התפילה…</p>';
+  let leaves=[];
+  try{leaves=machzorPartLeaves(kind,partKey,await machzorLeaves(kind)||[])}catch(e){}
+  if(token!==navToken)return;
+  if(!leaves.length){app.innerHTML='<div class="notice">החלק לא נמצא במחזור זה, או שאין חיבור לטעינה ראשונה.</div>';return}
+  const texts=new Array(leaves.length).fill(null);let idx=0;
+  async function worker(){while(idx<leaves.length){const i=idx++;
+    try{texts[i]=await sefariaText(leaves[i].ref)}catch(e){texts[i]=null}}}
+  await Promise.all(Array.from({length:4},worker));
+  if(token!==navToken)return;
+  if(texts.every(t=>!t)){app.innerHTML='<div class="notice"><b>לא הצלחתי לטעון.</b><br>ייתכן שאין חיבור והטקסט עוד לא נשמר במכשיר.</div>';return}
+  const segments=(S.segula!==false)?segulaSegments():[];let version='',license='';
+  const jumps=[];const seen=new Set();
+  if(S.segula!==false)jumps.push({i:0,he:'תפילת הסגולה'});
+  leaves.forEach((l,i)=>{
+    const segIdx=segments.length;
+    segments.push('§'+l.he);
+    if(texts[i]){version=version||texts[i].version;license=license||texts[i].license;
+      segments.push(...texts[i].segments)}
+    else segments.push('החלק הזה ייטען כשיש חיבור לאינטרנט, ואז יישמר במכשיר.');
+    const top=l.hePath[0]||l.he;
+    if(!seen.has(top)){seen.add(top);jumps.push({i:segIdx,he:top})}
+  });
+  const heKind=kind==='rh'?'ראש השנה':'יום כיפור';
+  const nusachHe=(NUSACHIM.find(n=>n[0]===S.nusach)||[])[1]||'';
+  const t={ref:'machzor:'+kind+':'+partKey+':'+S.nusach,
+    heRef:'מחזור '+heKind+' '+nusachHe+', '+part[1],version,license,segments,source:'Sefaria'};
+  const opts={siddur:true,serviceKey:part[3],jumps,
+    banner:'מחזור '+heKind+' · '+nusachHe+' · '+part[1]+' — לפי סדר המחזור.'};
+  lastReader={t,opts};app.innerHTML=readerHTML(t,opts);window.scrollTo(0,0);
+};
+
 const NUSACHIM=[['Siddur Edot HaMizrach','עדות המזרח'],['Siddur Ashkenaz','אשכנז'],['Siddur Sefard','ספרד'],['Weekday Siddur Chabad','חב״ד / האר״י (חול)']];
 
 /* ===== מראה לתפילין =====
@@ -1981,6 +2159,15 @@ function viewSiddur(){
   <span class="pill">${esc(currentPrayerInfo().label)}</span></div>
   <h2 class="section-title">קפיצה מהירה</h2>
   <div class="chips">${SID_SECTIONS.map(s=>`<button class="chip" onclick="openSiddurSection('${s[0]}')">${s[0]}</button>`).join('')}</div>
+  <h2 class="section-title">מחזור וחגים</h2>
+  <div class="list">
+    <button class="row" onclick="viewMachzor('rh')"><span class="grow"><b>מחזור ראש השנה</b><small>ערבית · שחרית · תקיעת שופר · מוסף · מנחה · תשליך</small></span><span class="chev">‹</span></button>
+    <button class="row" onclick="viewMachzor('yk')"><span class="grow"><b>מחזור יום כיפור</b><small>כל נדרי · שחרית · מוסף · מנחה · נעילה</small></span><span class="chev">‹</span></button>
+    <button class="row" onclick="openSiddurSection('עמידת יום טוב')"><span class="grow"><b>עמידת יום טוב</b><small>ערבית · שחרית · מנחה של רגלים</small></span><span class="chev">‹</span></button>
+    <button class="row" onclick="openSiddurSection('מוסף יום טוב')"><span class="grow"><b>מוסף יום טוב</b><small>מוסף של רגלים</small></span><span class="chev">‹</span></button>
+    <button class="row" onclick="openSiddurSection('הושענות')"><span class="grow"><b>הושענות</b><small>סוכות · הושענא רבה</small></span><span class="chev">‹</span></button>
+    <button class="row" onclick="openSiddurSection('הגדה של פסח')"><span class="grow"><b>הגדה של פסח</b><small>לפי סדר ההגדה</small></span><span class="chev">‹</span></button>
+  </div>
   <h2 class="section-title">זמין מיד, גם לא מקוון</h2>
   <div class="list">
     <button class="row" onclick="openSegula()"><span class="grow"><b>✦ תפילת הסגולה</b><small>לפני כל תפילה · אפשר לכבות בהגדרות</small></span><span class="chev">‹</span></button>
@@ -2538,11 +2725,14 @@ function mergeLiveTimes(items,live,lat,lon){
       target.liveUpdated=o.updated||'';
       if(!target.denom&&o.denom)target.denom=o.denom;
       if(!target.addr&&o.addr)target.addr=o.addr;
-    }else if(o.lat!=null){
-      items.push({id:'live-'+Math.abs([...o.url].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)),
+    }else if(o.lat!=null||(o.distKm!=null&&o.distKm<=15)){
+      /* עמוד ענן לא מחזיר קואורדינטות — בלי זה בית כנסת עם זמנים חיים
+         נזרק בשקט אם השם לא תאם את המאגר המקומי. שומרים עם המרחק
+         שהמקור עצמו נתן, בלי להמציא מיקום. */
+      items.push({id:'live-'+Math.abs([...(o.url+o.name)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)),
         name:o.name,lat:o.lat,lon:o.lon,addr:o.addr||'',city:o.city||'',denom:o.denom||'',
         phone:'',times:null,src:'',liveTimes:o.liveTimes,liveSrc:srcLabel,liveUrl:o.url,
-        liveUpdated:o.updated||'',dist:distKm(lat,lon,o.lat,o.lon),userTimes:{}});
+        liveUpdated:o.updated||'',dist:o.lat!=null?distKm(lat,lon,o.lat,o.lon):o.distKm,userTimes:{}});
     }
   };
   (live.kipa||[]).forEach(o=>addOrMerge(o,'כיפה'));
@@ -3016,7 +3206,7 @@ window.clearCache=async()=>{if(window.caches){await caches.delete('otzrot-texts-
   toast('מטמון הטקסטים נוקה')};
 
 /* About / update / share */
-const APP_VERSION={name:'1.12.1',code:30};
+const APP_VERSION={name:'1.13.0',code:31};
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/version.json';
 let pendingUpdate=null;
 /* אבחון בדיקת עדכון: נשמר במכשיר ומוצג במסך האודות. */

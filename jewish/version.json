@@ -1,11 +1,11 @@
 {
- "versionCode": 30,
- "versionName": "1.12.1",
+ "versionCode": 31,
+ "versionName": "1.13.0",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
- "sha256": "097a98dcd73f64e629aa6cf730bfbee8cebf2f3a836d67009efecf3eb091a3fd",
+ "sha256": "bdb1c53682b2f78266b6678ae55f0c1943d1a25a45c37232156810c5004ac375",
  "mandatory": false,
- "changelog": "הורדת עדכון עם אחוזי התקדמות ותיקוני יציבות.",
+ "changelog": "מחזור ראש השנה ויום כיפור מלא, תפילות יום טוב והושענות, קריאת תורה במנחת שבת.",
  "apkBase64": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
- "apkSize": 472878,
- "apkBase64Size": 630504
+ "apkSize": 476974,
+ "apkBase64Size": 635968
 }
