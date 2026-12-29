@@ -2,7 +2,7 @@
 /* קנייה אורגנית 1.2.0 — השוואה לחנויות טבע ומוצרים אורגניים, על מנוע שווה.
    מחירים אוטומטיים רק מרשתות שמפרסמות קבצי שקיפות; חנויות טבע בלי קובץ
    ציבורי הן קישור לאתר הרשמי + מחיר ידני, בלי להמציא מחירים. */
-const APP_VERSION='1.3.1', APP_VERSION_CODE=7;
+const APP_VERSION='1.4.0', APP_VERSION_CODE=8;
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/version.json';
 /* הלל 21.12: ״מה הקשר של כל החנויות ששמת בקנייה אורגנית?״ — צודק.
    כאן רק חנויות טבע/אורגני. המקור האוטומטי היחיד הוא שופרסל גרין,
@@ -17,7 +17,13 @@ const CHAINS=[
 {id:'binyamina',name:'טבע מרקט בנימינה',adapter:'none',username:'',color:'#4a7d2e',statusLabel:'⌕ חיפוש ישיר באתר — מחירים שם',note:'חנות טבע אונליין חיה עם מחירים; חיפוש ישיר מוכן, הזנת מחיר מהירה להשוואה.'},
 {id:'eranorgani',name:'ערן אורגני',adapter:'none',username:'',color:'#558b2f',statusLabel:'⌕ חיפוש באתר — מחירים שם',note:'חנות אורגנית אונליין עם מחירים; חיפוש מוכן, הזנת מחיר מהירה.'},
 {id:'zest',name:'זסט מעדניית טבע',adapter:'none',username:'',color:'#8e6e00',statusLabel:'⌕ חיפוש באתר — מחירים שם',note:'חנות טבע אונליין עם מחירים; חיפוש מוכן, הזנת מחיר מהירה.'},
-{id:'vegansupplies',name:'מחסני הטבעונות',adapter:'none',username:'',color:'#00897b',statusLabel:'⌕ חיפוש באתר — מחירים שם',note:'סופר טבעוני אונליין עם מחירים; חיפוש מוכן, הזנת מחיר מהירה.'}
+{id:'vegansupplies',name:'מחסני הטבעונות',adapter:'none',username:'',color:'#00897b',statusLabel:'⌕ חיפוש באתר — מחירים שם',note:'סופר טבעוני אונליין עם מחירים; חיפוש מוכן, הזנת מחיר מהירה.'},
+{id:'zinger',name:'משק זינגר',adapter:'none',username:'',color:'#6a994e',statusLabel:'⌕ חיפוש באתר — מחירים שם',note:'מכולת אורגנית אונליין.'},
+{id:'michaeli',name:'משק מיכאלי',adapter:'none',username:'',color:'#386641',statusLabel:'⌕ חיפוש באתר — תוצרת אורגנית',note:'ירקות ופירות אורגניים במשלוח.'},
+{id:'farmdirect',name:'משק טל דיירקט',adapter:'none',username:'',color:'#588157',statusLabel:'⌕ חיפוש באתר — מחירים שם',note:'אורגני וטבעוני מהמשק.'},
+{id:'htiveit',name:'חזרה לטבע',adapter:'none',username:'',color:'#40916c',statusLabel:'⌕ חיפוש באתר — מחירים שם',note:'צמחי מרפא ותבלינים.'},
+{id:'megozim',name:'ממלכת האגוזים',adapter:'none',username:'',color:'#bc6c25',statusLabel:'⌕ חיפוש באתר — מחירים שם',note:'אגוזים ויבשים אונליין.'},
+{id:'shoval',name:'שובל בשכונה',adapter:'none',username:'',color:'#2d6a4f',statusLabel:'⌕ חיפוש באתר — מחירים שם',note:'חנות טבע אונליין.'}
 ];
 const chainById=id=>CHAINS.find(c=>c.id===id)||{id:id||'',name:'רשת',adapter:'none',username:'',color:'#888'};
 const $=s=>document.querySelector(s);
@@ -325,51 +331,117 @@ function allProducts(scope){
 }
 const normHe=s=>String(s||'').replace(/["'׳״]/g,'').replace(/-/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
 let _searchIndex=null,_lastSearchAt=0;
+let _catalogMap=null;
+function catalogMap(){
+ if(_catalogMap)return _catalogMap;
+ _catalogMap=new Map();
+ for(const r of (window.NATURE_CATALOG||[]))
+  _catalogMap.set(r[0],{code:r[0],name:r[1],manuf:r[2],qty:r[3],unit:r[4],cat:r[5],
+   generic:String(r[0]).startsWith('gen:')});
+ return _catalogMap;
+}
 function buildSearchIndex(){
- /* אינדקס קל: מוצר ייחודי אחד פעם אחת, בלי הצעות/מבצעים לכל חנות.
-    נבנה פעם אחת לכל שינוי קטלוג קרוב, לא בכל הקלדה. */
+ /* קטלוג הטבע המובנה תמיד בפנים — החיפוש עובד מיד, גם בלי סנכרון.
+    מעליו: מוצרים מסונכרנים (מחיר חי), אינדקס ארצי ומחירים ידניים. */
  const map=new Map();
+ for(const p of catalogMap().values())map.set(p.code,Object.assign({},p));
  for(const key of Object.keys(catalogs)){const c=catalogs[key];
   for(const item of c.items.values()){
-   if(!map.has(item.code))map.set(item.code,{code:item.code,name:item.name,manuf:item.manuf,
-    qty:item.qty,unit:item.unit,hay:normHe(item.name+' '+item.manuf+' '+item.code),
-    nameHay:normHe(item.name)});
+   const prev=map.get(item.code);
+   if(!prev){
+    if(!isNatureRelevant(item.name,item.manuf))continue;
+    map.set(item.code,{code:item.code,name:item.name,manuf:item.manuf,
+     qty:item.qty,unit:item.unit,cat:classifyNature(item.name,item.manuf)});
+   }else if(!prev.manuf&&item.manuf)prev.manuf=item.manuf;
   }}
- if(S.scope==='nation')for(const e of nationIndex.values()){
-  if(!map.has(e.code)&&e.name)map.set(e.code,{code:e.code,name:e.name,manuf:'',qty:'',unit:'',
-   hay:normHe(e.name+' '+e.code),nameHay:normHe(e.name)});
+ for(const e of nationIndex.values()){
+  if(!map.has(e.code)&&e.name&&isNatureRelevant(e.name,''))
+   map.set(e.code,{code:e.code,name:e.name,manuf:'',qty:'',unit:'',cat:classifyNature(e.name,'')});
  }
  for(const code of Object.keys(S.manualNames||{})){
   if(!map.has(code))map.set(code,{code,name:S.manualNames[code],manuf:'',qty:'',unit:'',
-   hay:normHe(S.manualNames[code]+' '+code),nameHay:normHe(S.manualNames[code])});
+   cat:classifyNature(S.manualNames[code],'')});
  }
  _searchIndex=Array.from(map.values());
  return _searchIndex;
 }
+let _filterRelaxed=false;
 function searchProducts(q,limit){
  _lastSearchAt=Date.now();
- const words=normHe(q).split(' ').filter(Boolean);if(!words.length)return[];
+ if(!String(q||'').trim())return[];
  const idx=_searchIndex||buildSearchIndex();
+ const run=(filters)=>{
+  const scored=[];
+  for(const p of idx){
+   const ms=matchScore(q,p.name,p.manuf,p.code);
+   if(ms<0)continue;
+   const tags=tagsFor(p.code,p.name,p.manuf);
+   if(!matchesNatureFilters(tags,filters))continue;
+   let score=ms+natureScore(tags,filters);
+   const offers=productOffers(p.code,'nation');
+   if(offers.length)score+=18; /* מחיר חי קודם */
+   if(p.generic)score-=4;
+   scored.push({p,score,offers,full:ms>=60});
+  }
+  scored.sort((a,b)=>b.score-a.score||a.p.name.length-b.p.name.length);
+  return scored;
+ };
+ let scored=run(S.natureFilters||[]);
+ _filterRelaxed=false;
+ if(!scored.length&&(S.natureFilters||[]).length){
+  scored=run([]);_filterRelaxed=scored.length>0;
+ }
+ /* תוצאות חלקיות רק כשאין מספיק מלאות — לא להציף */
+ const full=scored.filter(x=>x.full);
+ const chosen=(full.length>=8?full:scored).slice(0,limit||40);
+ const seenName=new Set(),out=[];
+ for(const x of chosen){
+  const nk=normalizeHe(x.p.name);
+  if(seenName.has(nk)&&!x.offers.length)continue;
+  seenName.add(nk);
+  out.push(Object.assign({},x.p,{offers:x.offers,partial:!x.full}));
+ }
+ return out;
+}
+function browseCategory(catId,limit){
+ const idx=_searchIndex||buildSearchIndex();
+ const rows=idx.filter(p=>p.cat===catId)
+  .map(p=>({p,offers:productOffers(p.code,'nation')}))
+  .sort((a,b)=>(b.offers.length?1:0)-(a.offers.length?1:0)||a.p.name.length-b.p.name.length)
+  .slice(0,limit||60);
+ return rows.map(x=>Object.assign({},x.p,{offers:x.offers}));
+}
+function substitutesFor(code,limit){
+ const idx=_searchIndex||buildSearchIndex();
+ const me=idx.find(p=>p.code===code)||catalogMap().get(code);
+ if(!me||!me.cat)return[];
+ const myToks=new Set(tokenizeHe(me.name));
  const scored=[];
  for(const p of idx){
-  if(!words.every(w=>p.hay.includes(w)))continue;
-  const tags=tagsFor(p.code,p.name,p.manuf);
-  if(!matchesNatureFilters(tags,S.natureFilters||[]))continue;
-  let score=natureScore(tags,S.natureFilters||[]);
-  if(p.code===String(q).trim())score+=100;
-  for(const w of words){
-   if(p.nameHay.startsWith(w))score+=10;
-   else if(p.nameHay.split(' ').some(x=>x.startsWith(w)))score+=6;
-   else if(p.nameHay.includes(w))score+=3;
-   else score+=1;
-  }
-  scored.push({p,score});
+  if(p.code===code||p.cat!==me.cat)continue;
+  const toks=tokenizeHe(p.name);
+  const overlap=toks.filter(t=>myToks.has(t)).length;
+  const offers=productOffers(p.code,'nation');
+  if(!offers.length&&overlap<1)continue;
+  scored.push({p,offers,score:overlap*10+(offers.length?15:0)-Math.min(8,toks.length)});
  }
- scored.sort((a,b)=>b.score-a.score||a.p.name.length-b.p.name.length);
- return scored.slice(0,limit||30).map(x=>{
-  const offers=productOffers(x.p.code);
-  return Object.assign({},x.p,{offers});
- }).filter(p=>p.offers.length);
+ scored.sort((a,b)=>b.score-a.score);
+ return scored.slice(0,limit||6).map(x=>Object.assign({},x.p,{offers:x.offers}));
+}
+function parseQtyGrams(qty,unit,name){
+ const txt=String(qty||'')+' '+String(unit||'')+' '+String(name||'');
+ let m=txt.match(/(\d+(?:\.\d+)?)\s*(ק"ג|קג|קילו)/);
+ if(m)return parseFloat(m[1])*1000;
+ m=txt.match(/(\d+(?:\.\d+)?)\s*(גרם|גר|ג\b|מ"ל|מל|ליטר)/);
+ if(m){const v=parseFloat(m[1]);return /ליטר/.test(m[2])?v*1000:v;}
+ m=String(name||'').match(/(\d{2,4})\s*ג(?:רם|ר)?\b/);
+ if(m)return parseFloat(m[1]);
+ return null;
+}
+function unitPriceLabel(p,price){
+ const g=parseQtyGrams(p.qty,p.unit,p.name);
+ if(!g||g<=0||!price)return'';
+ return money(price/g*100)+' ל־100 גרם/מ״ל';
 }
 /* basket: cart {code:qty} -> per-store totals + split optimizer */
 function basketTotals(cart){
@@ -521,9 +593,27 @@ function render(){
  updateBadge();
  ({home:renderHome,search:renderSearch,nature:renderNature,favs:renderFavs,cart:renderCart,alerts:renderAlerts,settings:renderSettings}[currentScreen]||renderHome)();
 }
+function fmtQty(p){
+ if(!p.qty)return'';
+ const q=String(p.qty).trim(),u=String(p.unit||'').trim();
+ if(!q||q==='0')return'';
+ if(u&&u!=='יחידה'&&u!=='יחידות')return q+' '+u;
+ if(/^\d+(\.\d+)?$/.test(q))return q+' גרם/מ״ל';
+ return q;
+}
 function productRow(p){
- const offers=p.offers&&p.offers.length?p.offers:productOffers(p.code);
- if(!offers.length)return '';
+ const offers=p.offers&&p.offers.length?p.offers:productOffers(p.code,'nation');
+ const fav0=!!S.favs[p.code];
+ if(!offers.length){
+  const cat=categoryById(p.cat||classifyNature(p.name,p.manuf));
+  return '<div class="item" onclick="openProduct(\''+p.code+'\')">'+thumbHtml(p.code,cat.icon)+
+   '<div class="grow"><div class="item-name">'+esc(p.name)+natureBadgesHtml(p.code,p.name,p.manuf)+
+   (p.generic?'<span class="tag grey">סוג מוצר</span>':'')+'</div>'+
+   '<div class="item-sub">'+esc(p.manuf||'')+(fmtQty(p)?' · '+esc(fmtQty(p)):'')+
+   '<br>'+cat.icon+' '+esc(cat.label)+' · אין מחיר חי כרגע — חפש בחנויות טבע או הזן מחיר</div></div>'+
+   '<div class="price-box"><div class="range">⌕ בחנויות</div>'+
+   '<button class="star'+(fav0?' on':'')+'" onclick="event.stopPropagation();toggleFav(\''+p.code+'\')" aria-label="מועדף">★</button></div></div>';
+ }
  const o=offers[0];const fav=!!S.favs[p.code];
  const prices=offers.map(x=>x.eff1.unit);
  const mn=Math.min.apply(null,prices),mx=Math.max.apply(null,prices);
@@ -535,8 +625,8 @@ function productRow(p){
   :(nat.length?'<br>🇮🇱 הכי זול בארץ ולידי: <b>'+money(nat[0].eff1.unit)+'</b> '+esc(chainById(nat[0].chainId).name)+' '+esc(nat[0].storeName)+(nat[0].city?' · '+esc(nat[0].city):'')+' · '+priceDateLabel(nat[0].date):'');
  return '<div class="item" onclick="openProduct(\''+p.code+'\')">'+thumbHtml(p.code)+
   '<div class="grow"><div class="item-name">'+esc(p.name)+natureBadgesHtml(p.code,p.name,p.manuf)+(promo?'<span class="tag">מבצע</span>':'')+(o.manual?'<span class="tag gold">מחיר שהזנת</span>':'')+'</div>'+
-  '<div class="item-sub">'+esc(p.manuf||'')+(p.qty?' · '+esc(p.qty)+' '+esc(p.unit||''):'')+bothLine+
-  '<br>'+offers.length+' חנויות ב'+(S.scope==='nation'?'ארץ (מהסניפים שסונכרנו)':'סביבה')+
+  '<div class="item-sub">'+esc(p.manuf||'')+(fmtQty(p)?' · '+esc(fmtQty(p)):'')+bothLine+
+  '<br>'+offers.length+' הצעות מחיר · '+esc(unitPriceLabel(p,mn))+
   (promo&&promo.best?'<br>🏷️ '+esc(promo.best.promo.desc)+' ('+esc(chainById(promo.chainId).name)+')':'')+'</div></div>'+
   '<div class="price-box"><div class="price">'+money(mn)+'</div>'+
   (mx>mn?'<div class="range">עד '+money(mx)+'</div>':'')+
@@ -544,7 +634,7 @@ function productRow(p){
 }
 function toggleFav(code){
  if(S.favs[code])delete S.favs[code];
- else{const offers=productOffers(code);S.favs[code]={name:offers.length?offers[0].item.name:code,addedAt:Date.now()};toast('נוסף למועדפים ★ תקבל התראה על מבצע');}
+ else{const offers=productOffers(code,'nation');const cp=catalogMap().get(code);S.favs[code]={name:offers.length?offers[0].item.name:(cp?cp.name:code),addedAt:Date.now()};toast('נוסף למועדפים ★ תקבל התראה על מבצע');}
  save();pushBgConfig();render();
 }
 function addToCart(code,qty){
@@ -673,15 +763,25 @@ async function discoverChain(chain){
  cands.sort((a,b)=>{
   if(a.distKm!=null&&b.distKm!=null)return a.distKm-b.distKm;
   if(a.distKm!=null)return -1;if(b.distKm!=null)return 1;return 0;});
- const limit=Math.max(S.radiusKm,10);
- const near=cands.filter(st=>st.distKm==null||st.distKm<=limit);
- const pool=near.length?near:cands; /* הקרוב ביותר גם אם רחוק מהרדיוס */
- const take=S.radiusKm>=10?2:1;
+ /* שורש התקלה ב־1.3.1: סונכרן סניף אחד — הקרוב ביותר, שהוא לרוב
+    בית מרקחת BE עם ~21 מוצרי טבע. עכשיו: עד 6 סניפי מזון גדולים
+    בסביבה (דיל/יוניברס/שלי קודם, BE אחרון), מרחק+קנס פורמט. */
+ const fmtPenalty=st=>{
+  const nm=st.rawStoreName||st.storeName||'';
+  if(/^BE/i.test(nm)||String(st.subchain)==='5')return 9;
+  if(/אקספרס/.test(nm))return 4;
+  return 0;
+ };
+ cands.sort((a,b)=>((a.distKm==null?25:a.distKm)+fmtPenalty(a))-
+                   ((b.distKm==null?25:b.distKm)+fmtPenalty(b)));
+ const near=cands.filter(st=>st.distKm==null||st.distKm<=15);
+ const pool=(near.length?near:cands).slice(0,14);
+ const take=6;
  /* מנסים סניפים מהקרוב לרחוק עד שמצליחים: סניף קרוב בלי קובץ מחירים
     ברשימה לא מפיל את הרשת ולא גורם לבחירת סניף רחוק בלי ניסיון */
  let items=0,lastErr=null,okCount=0,attempts=0;const okStores=[];
  for(const st of pool){
-   if(okCount>=take||attempts>=8)break;
+   if(okCount>=take||attempts>=10)break;
    attempts++;
    try{
     const r=await syncStore(st,null,files);
@@ -964,8 +1064,8 @@ function syncStatusText(){
  const totalItems=Object.values(catalogs).filter(storeVisible).reduce((a,c)=>a+c.items.size,0);
  if(discovering)return 'מסנכרן שופרסל גרין בסביבה ('+discoverDone+'/'+discoverTotal+' רשתות, '+discoverOk+' סניפים נכנסו)… '+discoverMsg+' · כבר במאגר: '+synced+' סניפים מ־'+okChains+' רשתות, '+totalItems.toLocaleString('he-IL')+' מוצרים — אפשר לחפש כבר עכשיו';
  if(nationSyncing)return '🇮🇱 מסנכרן את כל הסניפים בארץ ברקע ('+nationDone+'/'+nationTotal+')… '+nationMsg+' · כרגע: '+coverageText()+' — אפשר לחפש';
- if(synced)return synced+' סניפים מ־'+okChains+' רשתות · כיסוי ארצי: '+coverageText()+' · '+totalItems.toLocaleString('he-IL')+' מוצרים בסביבה'+(S.lastDiscover?' · עודכן '+new Date(S.lastDiscover).toLocaleString('he-IL'):'');
- return 'עוד לא סונכרנו סניפים בסביבה';
+ if(synced)return 'קטלוג טבע: '+catalogMap().size.toLocaleString('he-IL')+' מוצרים · '+synced+' סניפי שופרסל גרין מסונכרנים · '+totalItems.toLocaleString('he-IL')+' מחירים חיים בסביבה'+(S.lastDiscover?' · עודכן '+new Date(S.lastDiscover).toLocaleString('he-IL'):'');
+ return 'קטלוג טבע: '+catalogMap().size.toLocaleString('he-IL')+' מוצרים — החיפוש עובד מיד. מחירים חיים ייטענו מסניפי שופרסל גרין בסביבה.';
 }
 let _syncUiTimer=null,_syncUiLast=0;
 function refreshSyncUi(){
@@ -994,9 +1094,11 @@ async function retryChain(id){
 let imgCache={};
 try{imgCache=JSON.parse(localStorage.getItem('tevashaveh-img')||'{}');}catch(e){}
 function saveImgCache(){try{localStorage.setItem('tevashaveh-img',JSON.stringify(imgCache));}catch(e){}}
-function thumbHtml(code){
+function thumbHtml(code,icon){
  const img=imgCache[code];
- return '<div class="thumb" data-imgwrap="'+esc(code)+'">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':'<span>🌿</span>')+'</div>';
+ const cp=catalogMap().get(code);
+ const ic=icon||(cp?categoryById(cp.cat).icon:'🌿');
+ return '<div class="thumb" data-imgwrap="'+esc(code)+'">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':'<span>'+ic+'</span>')+'</div>';
 }
 let imgFetching=false;
 async function ensureImages(codes){
@@ -1004,14 +1106,20 @@ async function ensureImages(codes){
  if(!missing.length||imgFetching)return;
  imgFetching=true;
  for(const code of missing){
+  const cp=catalogMap().get(code);
   try{
-   const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json?fields=image_front_small_url,image_url,labels_tags,product_name,brands');
-   const j=await r.json();
-   imgCache[code]=(j&&j.product&&(j.product.image_front_small_url||j.product.image_url))||'';
-   if(j&&j.product){offCache[code]=j.product.labels_tags||[];
-    document.querySelectorAll('[data-naturebadges="'+code+'"]').forEach(el=>{
-     const nm=(productOffers(code)[0]||{item:{name:j.product.product_name||'',manuf:''}}).item;
-     el.innerHTML=tagsFor(code,nm.name,nm.manuf).map(x=>'<span class="tag green nature-tag">'+esc(TAG_LABEL[x])+'</span>').join('');});
+   if(!String(code).startsWith('gen:')&&!String(code).startsWith('manual-')){
+    const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json?fields=image_front_small_url,image_url,labels_tags,product_name,brands');
+    const j=await r.json();
+    imgCache[code]=(j&&j.product&&(j.product.image_front_small_url||j.product.image_url))||'';
+    if(j&&j.product)offCache[code]=j.product.labels_tags||[];
+   }
+   if(!imgCache[code]&&cp&&cp.name){
+    const q=encodeURIComponent(cp.name.replace(/\d+.*$/,'').trim());
+    const r2=await fetch('https://world.openfoodfacts.org/cgi/search.pl?search_terms='+q+'&search_simple=1&action=process&json=1&page_size=3&fields=image_front_small_url,image_url,product_name');
+    const j2=await r2.json();
+    const prod=(j2.products||[]).find(x=>x.image_front_small_url||x.image_url);
+    imgCache[code]=prod?(prod.image_front_small_url||prod.image_url):'';
    }
   }catch(e){imgCache[code]='';}
   if(imgCache[code]){
@@ -1032,7 +1140,7 @@ function dealsFeed(){
    for(const pi of p.items){const item=c.items.get(pi[0]);if(!item)continue;
     const minQty=Math.max(1,pi[1]||1);
     const eff=effectivePrice(item,[p],minQty);
-    if(eff.saving>0.5&&tagsFor(pi[0],item.name,item.manuf).length)deals.push({code:pi[0],name:item.name,manuf:item.manuf,qty:item.qty,unit:item.unit,chainId:c.chainId,storeName:c.storeName,distKm:c.distKm,desc:p.desc,end:p.end,price:item.price,unitP:eff.unit,saving:eff.saving,minQty});
+    if(eff.saving>0.5&&isNatureRelevant(item.name,item.manuf))deals.push({code:pi[0],name:item.name,manuf:item.manuf,qty:item.qty,unit:item.unit,chainId:c.chainId,storeName:c.storeName,distKm:c.distKm,desc:p.desc,end:p.end,price:item.price,unitP:eff.unit,saving:eff.saving,minQty});
    }}}
  deals.sort((a,b)=>b.saving-a.saving);
  const seen=new Set(),out=[];
@@ -1045,7 +1153,7 @@ function scopeToggle(){
   '<button class="chip'+(S.scope==='nation'?' on':'')+'" onclick="setScope(\'nation\')">🇮🇱 כל הארץ</button>'+
   '<button class="chip'+(S.scope==='radius'?' on':'')+'" onclick="setScope(\'radius\')">📍 הרדיוס שלי ('+S.radiusKm+' ק״מ)</button>'+
   (nationSyncing?'<button class="chip" onclick="stopNationwide()">⏸ עצור</button>'
-   :'<button class="chip" onclick="startNationwide(true)">'+(S.nationPaused?'▶ המשך סנכרון כל הסניפים':'⟳ סנכרן את כל הסניפים בארץ')+'</button>')+'</div>'+
+   :'<button class="chip" onclick="startNationwide(true)">'+(S.nationPaused?'▶ המשך סנכרון כל הסניפים' :'⟳ כל הסניפים בארץ')+'</button>')+'</div>'+
   '<p class="note" style="margin:6px 2px 0">כיסוי ארצי: '+coverageText()+
   '<span class="nation-progress">'+(nationSyncing?' · מסנכרן את כל הסניפים ברקע מהקרוב לרחוק: '+nationDone+'/'+nationTotal+' · '+esc(nationMsg)
    :S.nationPaused&&nationTotal?' · הסנכרון הארצי נעצר ב־'+nationDone+'/'+nationTotal+' סניפים':'')+'</span>'+
@@ -1087,6 +1195,7 @@ async function searchCity(){
 }
 let _searchTimer=null;
 function onSearchInput(el){
+ browseCatId='';
  searchQ=el.value;
  document.querySelectorAll('.big-search').forEach(i=>{if(i!==el)i.value=searchQ;});
  clearTimeout(_searchTimer);
@@ -1099,6 +1208,13 @@ function productSearchCard(idSuffix){
   '<p class="note sync-status" style="margin:8px 2px 0">'+esc(syncStatusText())+'</p>'+
   '<div id="searchResults'+idSuffix+'"></div></div>';
 }
+function categoryChipsCard(){
+ return '<div class="card"><h2>🌿 קטגוריות טבע</h2><div class="chips">'+
+  CATEGORIES.map(c=>'<button class="chip" onclick="browseCat(\''+c.id+'\')">'+c.icon+' '+esc(c.label)+'</button>').join('')+
+  '</div></div>';
+}
+let browseCatId='';
+function browseCat(id){browseCatId=id;searchQ='';go('search');}
 function renderHome(){
  const el=$('#scr-home');
  const deals=dealsFeed();
@@ -1106,10 +1222,11 @@ function renderHome(){
  const totalItems=Object.values(catalogs).filter(storeVisible).reduce((a,c)=>a+c.items.size,0);
  el.innerHTML='<div class="card hero"><h1>🌱 קנייה אורגנית</h1>'+
   '<p>חפש מוצר טבע או סרוק ברקוד.</p>'+
-  '<div class="kpi" style="margin-top:14px"><div class="box"><b>'+Object.values(catalogs).filter(storeVisible).length+'</b><span>סניפים בסביבה</span></div>'+
-  '<div class="box"><b>'+totalItems.toLocaleString('he-IL')+'</b><span>מוצרים במאגר</span></div>'+
+  '<div class="kpi" style="margin-top:14px"><div class="box"><b>'+catalogMap().size.toLocaleString('he-IL')+'</b><span>מוצרי טבע בקטלוג</span></div>'+
+  '<div class="box"><b>'+Object.keys(catalogs).length+'</b><span>סניפי גרין מסונכרנים</span></div>'+
   '<div class="box"><b>'+unread+'</b><span>התראות מבצעים</span></div></div></div>'+
   productSearchCard('Home')+
+  categoryChipsCard()+
   naturePreviewCard()+
   locationBar()+
   '<div class="card"><h2>🏷️ מבצעים על מוצרי טבע בסביבה</h2>'+
@@ -1131,21 +1248,27 @@ function renderSearch(){
 function renderSearchResults(){
  const box=$('#searchResults'+(currentScreen==='search'?'':'Home'))||$('#searchResults')||$('#searchResultsHome');if(!box)return;
  const synced=Object.keys(catalogs).length;
+ if(browseCatId&&currentScreen==='search'&&!searchQ.trim()){
+  const cat=categoryById(browseCatId);
+  const res=browseCategory(browseCatId,60);
+  box.innerHTML='<p class="note">'+cat.icon+' '+esc(cat.label)+' · '+res.length+' מוצרים (מחיר חי קודם)</p>'+
+   res.map(productRow).join('');
+  ensureImages(res.map(p=>p.code));return;
+ }
  if(!searchQ.trim()){
-  box.innerHTML='<p class="note">'+(synced?'רשום שם מוצר. ★ מוסיף למעקב מבצעים.':
-   discovering?'מחפש סופרים בסביבה ומסנכרן מחירים… אפשר לרשום מוצר כבר עכשיו, התוצאות יופיעו כשהרשתות ייטענו.':
-   'לחץ ״רענן סביבה״ כדי לטעון מחירים מהסופרים לידך, ואז חפש מוצר כאן.')+'</p>';
+  box.innerHTML='<p class="note">רשום שם מוצר — גם חלקי, גם עם שגיאת כתיב. הקטלוג עובד מיד, בלי לחכות לסנכרון.</p>';
   return;
  }
- const res=searchProducts(searchQ,30);
- const storeLinks='<div style="margin-top:12px"><p class="note">⌕ חפש את המוצר בחנויות הטבע עצמן (נפתח מוכן, המחירים שם):</p><div class="chips">'+natureStoreButtons(searchQ)+'</div></div>';
+ const res=searchProducts(searchQ,40);
+ const storeLinks='<div style="margin-top:12px"><p class="note">⌕ חפש גם בחנויות הטבע עצמן (נפתח מוכן, המחירים שם):</p><div class="chips">'+natureStoreButtons(searchQ)+'</div></div>';
  if(res.length){
-  box.innerHTML=(discovering?'<p class="note">מציג תוצאות מ־'+synced+' סניפים שכבר סונכרנו — עוד רשתות נטענות ברקע…</p>':'')+
+  const priced=res.filter(p=>p.offers&&p.offers.length).length;
+  box.innerHTML='<p class="note">'+res.length+' תוצאות'+(priced?' · '+priced+' עם מחיר חי':'')+
+   (_filterRelaxed?' · הסינון לא מצא כלום, מציג בלי סינון':'')+
+   (discovering?' · מחירים חיים עוד נטענים ברקע':'')+'</p>'+
    res.map(productRow).join('')+storeLinks;
  }else{
-  box.innerHTML='<div class="empty">לא נמצא ״'+esc(searchQ)+'״ ב־'+synced+' הסניפים שסונכרנו'+(discovering?' (עדיין מסנכרן עוד רשתות…)':'')+
-   ((S.natureFilters||[]).length?'.<br>ייתכן שהסינון ('+S.natureFilters.map(f=>TAG_LABEL[f]).join(', ')+') מסתיר תוצאות — נסה ״הכל״.':'')+
-   '<br>נסה מילים אחרות או סרוק ברקוד.</div>'+storeLinks;
+  box.innerHTML='<div class="empty">לא נמצא ״'+esc(searchQ)+'״ בקטלוג הטבע.<br>נסה מילה אחת, או חפש בחנויות:</div>'+storeLinks;
  }
  ensureImages(res.map(p=>p.code));
 }
@@ -1153,9 +1276,44 @@ function scanBarcode(){
  if(Bridge&&Bridge.startBarcodeScan)Bridge.startBarcodeScan();
  else toast('הסורק זמין באפליקציה');
 }
+function substitutesHtml(code){
+ const subs=substitutesFor(code,6);
+ if(!subs.length)return'';
+ return '<h3>🔄 תחליפים באותה קטגוריה</h3>'+subs.map(p=>{
+  const o=p.offers&&p.offers[0];
+  return '<div class="item" onclick="openProduct(\''+p.code+'\')">'+thumbHtml(p.code)+
+   '<div class="grow"><div class="item-name">'+esc(p.name)+'</div>'+
+   '<div class="item-sub">'+(o?esc(chainById(o.chainId).name)+' '+esc(o.storeName)+' · '+priceDateLabel(o.date)+' · '+esc(unitPriceLabel(p,o.eff1.unit)):'אין מחיר חי — חפש בחנויות')+'</div></div>'+
+   (o?'<div class="price">'+money(o.eff1.unit)+'</div>':'<div class="range">⌕</div>')+'</div>';
+ }).join('');
+}
+function openCatalogProduct(code){
+ const cp=catalogMap().get(code);
+ const name=cp?cp.name:((S.manualNames||{})[code]||code);
+ const cat=categoryById(cp?cp.cat:classifyNature(name,''));
+ const fav=!!S.favs[code];
+ openModal('<div class="prod-head"><div class="prod-img" data-imgwrap="'+esc(code)+'">'+
+  (imgCache[code]?'<img src="'+esc(imgCache[code])+'" alt="">':'<span>'+cat.icon+'</span>')+'</div>'+
+  '<div class="grow"><h2 style="margin:0">'+esc(name)+'</h2>'+natureBadgesHtml(code,name,cp?cp.manuf:'')+
+  '<p class="note">'+cat.icon+' '+esc(cat.label)+(cp&&cp.manuf?' · '+esc(cp.manuf):'')+
+  (cp&&fmtQty(cp)?' · '+esc(fmtQty(cp)):'')+
+  (cp&&cp.generic?'<br>סוג מוצר — נמכר בחנויות טבע, בלי ברקוד אחד קבוע.':
+   '<br>ברקוד <span dir="ltr">'+esc(code)+'</span>')+'</p>'+
+  '<div class="range-big">אין מחיר חי כרגע</div>'+
+  '<p class="note">המוצר בקטלוג. חפש אותו בחנויות הטבע, או הזן מחיר שראית — וייכנס להשוואה ולסל.</p></div>'+
+  '<button class="star'+(fav?' on':'')+'" onclick="toggleFav(\''+code+'\');openProduct(\''+code+'\')">★</button>'+
+  '<button class="btn small ghost" onclick="closeModal()">סגור</button></div>'+
+  substitutesHtml(code)+
+  natureProductSection(code,name)+
+  '<div class="row" style="margin-top:16px"><button class="btn gold grow" onclick="addToCart(\''+code+'\',1);toast(\'נוסף לסל 🛒\')">הוסף לסל</button>'+
+  '<button class="btn ghost" onclick="toggleFav(\''+code+'\');openProduct(\''+code+'\')">'+(fav?'הסר ממועדפים':'★ מעקב מבצעים')+'</button></div>');
+ ensureImages([code]);
+ const subs=substitutesFor(code,6);ensureImages(subs.map(x=>x.code));
+}
 function openProduct(code){
- const offers=productOffers(code);
+ const offers=productOffers(code,'nation');
  if(!offers.length){
+  if(catalogMap().has(code)||(S.manualNames||{})[code]){openCatalogProduct(code);return;}
   if(!discovering&&!Object.keys(catalogs).length)discoverAndSync(false);
   openUnknownProduct(code);
   return;
@@ -1187,6 +1345,7 @@ function openProduct(code){
   '<div id="mizolBox"></div>'+
   '<p class="note">ממוצע בסביבה: '+money(avg)+' · חיסכון בהכי זול: '+money(Math.max(0,avg-offers[0].eff1.unit))+'</p>'+
   (hist.length>1?'<h3>היסטוריית מחיר (הכי זול)</h3><canvas class="chart" id="histChart" width="680" height="300"></canvas>':'<p class="note">היסטוריית מחיר תיבנה מסנכרון לסנכרון.</p>')+
+  substitutesHtml(code)+
   natureProductSection(code,it.name)+
   '<label class="f">התראה כשמחיר יורד ל־ (₪)</label><div class="row"><input type="number" id="targetPrice" class="grow" inputmode="decimal" placeholder="למשל 9.90" value="'+(S.targets[code]||'')+'">'+
   '<button class="btn small" onclick="setTarget(\''+code+'\')">שמור</button></div>'+
@@ -1240,7 +1399,9 @@ function renderCart(){
   bt.perStore.map((r,i)=>'<tr'+(i===0?' class="best"':'')+'><td>'+esc(chainById(r.chainId).name)+' '+esc(r.storeName)+(r.distKm!=null?' <span class="note">'+fmtDist(r.distKm)+'</span>':'')+(i===0?'<span class="tag green">הכי זול</span>':'')+
    (r.missing.length?'<br><span class="note">חסרים '+r.missing.length+' מוצרים</span>':'')+'</td><td>'+money(r.total)+'</td><td>'+money(r.saving)+'</td></tr>').join('')+
   '</table>'+
-  '<h3>פיצול חכם בין חנויות: '+money(bt.splitTotal)+'</h3>'+
+  '<h3>פיצול חכם בין חנויות: '+money(bt.splitTotal)+
+  (best&&bt.splitTotal<best.total-0.01?' · חוסך '+money(best.total-bt.splitTotal)+' מול חנות אחת':'')+'</h3>'+
+  (best&&bt.splitTotal<best.total-0.01?'<p class="note">הפיצול דורש '+new Set(bt.splitLines.map(l=>l.storeName)).size+' חנויות. שווה אם החיסכון גדול מהנסיעה הנוספת.</p>':'')+
   (best&&bt.splitTotal<best.total-0.01?'<p class="note">חוסך עוד '+money(best.total-bt.splitTotal)+' אם מפצלים:</p>'+
    bt.splitLines.map(l=>'<div class="item"><div class="grow"><div class="item-name">'+esc((productOffers(l.code)[0]||{item:{name:l.code}}).item.name)+' × '+l.qty+'</div>'+
    '<div class="item-sub">'+esc(chainById(l.chainId).name)+' '+esc(l.storeName)+(l.promo?' · 🏷️ '+esc(l.promo.desc):'')+'</div></div><div class="price">'+money(l.total)+'</div></div>').join('')

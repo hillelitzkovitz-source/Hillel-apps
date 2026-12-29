@@ -14,7 +14,7 @@ function natureFilterChips(){
  return '<div class="chips nature-chips"><span class="note" style="align-self:center">סינון טבע:</span>'+
   '<button class="chip'+(!on.length?' on':'')+'" onclick="setNatureFilters([])">הכל</button>'+
   NATURE_FILTERS.map(f=>'<button class="chip'+(on.includes(f.id)?' on':'')+'" onclick="toggleNatureFilter(\''+f.id+'\')">'+esc(f.label)+'</button>').join('')+
-  '</div><p class="note" style="margin:2px 2px 0">תגיות לפי שם ותוויות — לא אישור אורגני.</p>';
+  '</div>';
 }
 function setNatureFilters(f){S.natureFilters=f;save();
  document.querySelectorAll('.nature-chips').forEach(el=>{el.outerHTML=natureFilterChips();});

@@ -2,7 +2,9 @@
 /* קנייה אורגנית — pure nature logic (also unit-tested in Node).
    Tags come from the product name/manufacturer and, when available,
    Open Food Facts labels. A tag means "the name/label says so" —
-   never a claim of organic certification we did not verify. */
+   never a claim of organic certification we did not verify.
+   v1.4: full Hebrew search engine (normalization, synonyms, typo
+   tolerance), nature category lexicon, expanded store list. */
 (function(root){
 const NATURE_FILTERS=[
  {id:'organic',label:'🌿 אורגני'},
@@ -19,8 +21,8 @@ function natureTags(name,manuf,labels){
  const has=(re,labKeys)=>re.test(text)||labKeys.some(k=>lab.some(l=>l===k||l.endsWith(':'+k)));
  if(has(/אורגני|אורגנית|אורגניים|אורגניות|\borganic\b/,['organic','eu-organic','usda-organic']))tags.push('organic');
  if(has(/טבעוני|טבעונית|טבעוניים|\bvegan\b/,['vegan']))tags.push('vegan');
- if(has(/ללא גלוטן|נטול גלוטן|בלי גלוטן|gluten[\s-]?free/,['gluten-free','no-gluten']))tags.push('glutenFree');
- if(has(/ללא סוכר|ללא תוספת סוכר|בלי סוכר|נטול סוכר|sugar[\s-]?free|no added sugar/,['no-added-sugar','sugar-free','no-sugar']))tags.push('sugarFree');
+ if(has(/ללא גלוטן|נטול גלוטן|בלי גלוטן|לל["״׳']?ג\b|gluten[\s-]?free/,['gluten-free','no-gluten']))tags.push('glutenFree');
+ if(has(/ללא סוכר|ללא תוספת סוכר|בלי סוכר|נטול סוכר|לל["״׳']?ס\b|sugar[\s-]?free|no added sugar/,['no-added-sugar','sugar-free','no-sugar']))tags.push('sugarFree');
  if(has(/טבעי|טבעית|טבעיים|\bnatural\b/,['natural']))tags.push('natural');
  return tags;
 }
@@ -36,51 +38,236 @@ function natureScore(tags,filters){
  }
  return s;
 }
+
+/* ---------- Hebrew normalization & search ---------- */
+const FINAL={'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'};
+function normalizeHe(s){
+ let t=String(s==null?'':s).toLowerCase();
+ t=t.replace(/[\u0591-\u05C7]/g,''); /* nikud */
+ t=t.replace(/לל["״׳']ג/g,'ללא גלוטן').replace(/לל["״׳']ס/g,'ללא סוכר')
+    .replace(/ללת["״׳']ס/g,'ללא תוספת סוכר');
+ t=t.replace(/[ךםןףץ]/g,c=>FINAL[c]);
+ t=t.replace(/["״׳'`]/g,'').replace(/[-–—_/\\.,:;()[\]{}+*=<>|]/g,' ');
+ t=t.replace(/\bגר\b/g,'גרם').replace(/\bקג\b/g,'קילו').replace(/\bמל\b/g,'מיליליטר')
+    .replace(/\bליטר\b/g,'ליטר').replace(/\bיח\b/g,'יחידות');
+ t=t.replace(/\s+/g,' ').trim();
+ return t;
+}
+function tokenizeHe(s){return normalizeHe(s).split(' ').filter(Boolean);}
+/* light stem: plural / construct / definite article variants */
+function stemHe(w){
+ let t=w;
+ if(t.length>4&&t.startsWith('ה'))t=t.slice(1);
+ if(t.length>4&&(t.endsWith('ימ')||t.endsWith('ות')))t=t.slice(0,-2);
+ else if(t.length>3&&t.endsWith('י'))t=t.slice(0,-1);
+ if(t.length>3&&t.endsWith('ה'))t=t.slice(0,-1);
+ return t;
+}
+const SYNONYMS={
+ 'חלב':['משקה'],'משקה':['חלב'],
+ 'קוואקר':['שיבולת','שועל'],'שיבולת':['קוואקר'],
+ 'ציה':['צ׳יה'],'מאצה':['מאצ׳ה','מטצ׳ה'],'מאצ׳ה':['מאצה'],
+ 'סילאן':[],'מייפל':[],'אגבה':[],
+ 'קקאו':[],'חלבון':[],'פרוביוטיקה':['פרוביוטי'],'פרוביוטי':['פרוביוטיקה'],
+ 'ויטמינ':['ויטמין'],'ביצי':['ביצים'],'ביצימ':['ביצים'],'ירק':['ירקות'],'פרי':['פירות'],
+ 'אורגני':['אורגנית','אורגניים'],'אורגנית':['אורגני'],'טבעוני':['טבעונית'],'טבעונית':['טבעוני'],
+ 'ממרח':['חמאת'],'חמאת':['ממרח'],'גולמית':['גולמי'],'מלאה':['מלא'],'מלא':['מלאה'],
+ 'quinoa':['קינואה'],'tofu':['טופו'],'tahini':['טחינה'],'almond':['שקדים'],'oat':['שיבולת'],
+ 'soy':['סויה'],'coconut':['קוקוס'],'chia':['ציה'],'matcha':['מאצה'],'spirulina':['ספירולינה'],
+ 'tempeh':['טמפה'],'seitan':['סייטן'],'miso':['מיסו'],'maple':['מייפל'],'agave':['אגבה'],
+ 'cacao':['קקאו'],'granola':['גרנולה'],'lentil':['עדשים'],'lentils':['עדשים'],'beans':['שעועית'],
+ 'chickpeas':['חומוס'],'spelt':['כוסמין'],'buckwheat':['כוסמת'],'millet':['דוחן'],'flax':['פשתן'],
+ 'hemp':['המפ'],'organic':['אורגני'],'vegan':['טבעוני'],'gluten':['גלוטן'],'protein':['חלבון'],
+ 'honey':['דבש'],'dates':['תמרים'],'nuts':['אגוזים'],'seeds':['זרעים'],'flour':['קמח'],
+ 'rice':['אורז'],'pasta':['פסטה'],'chocolate':['שוקולד'],'yogurt':['יוגורט'],'cheese':['גבינה'],
+ 'eggs':['ביצים'],'tea':['תה'],'coffee':['קפה'],'vitamin':['ויטמין'],'probiotic':['פרוביוטיקה']
+};
+function expandQuery(q){
+ const toks=tokenizeHe(q);
+ const groups=toks.map(t=>{
+  const set=new Set([t,stemHe(t)]);
+  for(const s of (SYNONYMS[t]||[]))set.add(normalizeHe(s));
+  for(const s of (SYNONYMS[stemHe(t)]||[]))set.add(normalizeHe(s));
+  return Array.from(set).filter(Boolean);
+ });
+ return groups;
+}
+function editDist1(a,b){
+ if(a===b)return 0;
+ const la=a.length,lb=b.length;
+ if(Math.abs(la-lb)>1)return 2;
+ let i=0,j=0,d=0;
+ while(i<la&&j<lb){
+  if(a[i]===b[j]){i++;j++;continue;}
+  d++;if(d>1)return 2;
+  if(la>lb)i++;else if(lb>la)j++;
+  else{ /* substitution or transposition */
+   if(a[i+1]===b[j]&&a[i]===b[j+1]){i+=2;j+=2;}else{i++;j++;}
+  }
+ }
+ if(i<la||j<lb)d++;
+ return d;
+}
+/* score one query-token group against product tokens; 0 = no match */
+function tokenScore(group,prodToks,prodHay){
+ let best=0;
+ for(const g of group){
+  if(!g)continue;
+  if(prodHay===g)return 30;
+  for(const p of prodToks){
+   if(p===g)best=Math.max(best,20);
+   else if(g.length>=3&&p.startsWith(g))best=Math.max(best,14);
+   else if(p.length>=3&&g.startsWith(p))best=Math.max(best,10);
+   else if(g.length>=4&&p.length>=4&&stemHe(p)===stemHe(g))best=Math.max(best,12);
+   else if(g.length>=4&&editDist1(g,p)<=1)best=Math.max(best,8);
+  }
+  if(best===0&&g.length>=5&&prodHay.includes(' '+g))best=6;
+ }
+ return best;
+}
+/* Full query score. Returns -1 when nothing matches.
+   All-token match scores far above partial, so exact results lead
+   and partial/typo results still appear instead of an empty screen. */
+function matchScore(q,name,manuf,code){
+ const groups=expandQuery(q);
+ if(!groups.length)return -1;
+ if(code&&String(q).trim()===String(code))return 1000;
+ const hay=normalizeHe((name||'')+' '+(manuf||'')+' '+(code||''));
+ const toks=hay.split(' ').filter(Boolean);
+ let total=0,matched=0;
+ for(const g of groups){
+  const s=tokenScore(g,toks,hay);
+  if(s>0){matched++;total+=s;}
+ }
+ if(!matched)return -1;
+ if(matched===groups.length)total+=60;
+ else total+=matched*4-groups.length*2;
+ const nameHay=normalizeHe(name||'');
+ const nameToks=nameHay.split(' ').filter(Boolean);
+ if(nameHay===normalizeHe(q))total+=40;
+ if(groups.length&&nameToks.length){
+  if(groups[0].includes(nameToks[0]))total+=15;
+  else if(nameToks[1]&&groups[0].includes(nameToks[1]))total+=8;
+ }
+ total-=Math.min(10,nameToks.length);
+ return total;
+}
+
+/* ---------- nature categories (lexicon) ---------- */
+const CATEGORIES=[
+ {id:'grains',label:'דגנים וקינואה',icon:'🌾',kw:['קינואה','כוסמין','שיבולת שועל','קוואקר','אורז מלא','אורז אדום','אורז בסמטי','אורז בר','בורגול','גריס','דוחן','כוסמת','פסטה מלאה','פסטת כוסמין','קוסקוס מלא','לחם מלא','לחם כוסמין','לחם שיפון','פריכיות','קרקר','טורטיה','דגנים מלאים','חיטה מלאה','שעורה','אמרנט','פריקי']},
+ {id:'legumes',label:'קטניות',icon:'🫘',kw:['עדשים','שעועית','גרגירי חומוס','חומוס יבש','מאש','אזוקי','אדממה','פול יבש','אפונה יבשה','קטניות','לוביה','תורמוס']},
+ {id:'nuts',label:'אגוזים, זרעים ויבשים',icon:'🥜',kw:['אגוז','שקדים','קשיו','פקאן','בוטנים','גרעיני','זרעי','ציה','פשתן','שומשום','חמניה','תמר','צימוק','משמש מיובש','חמוציות','פירות יבשים','ערמונים','צנובר','מקדמיה','ברזיל','המפ','פרג','קימל','קצח']},
+ {id:'plant',label:'טופו ותחליפים',icon:'🌱',kw:['טופו','טמפה','סייטן','תחליף בשר','המבורגר טבעוני','שניצל טבעוני','נקניקיות טבעוניות','קבב טבעוני','שווארמה טבעונית','בשר טחון טבעוני','גבינה טבעונית','יוגורט סויה','יוגורט קוקוס','מעדן סויה','מיסו','שמרי בירה','שמרי תזונה','נטורפוד','טבעול']},
+ {id:'drinks',label:'משקאות צמחיים',icon:'🥛',kw:['מש סויה','מש שקדים','מש שיבולת','משקה שקדים','משקה סויה','משקה שיבולת','משקה אורז','משקה קוקוס','משקה אגוז','חלב שקדים','חלב סויה','חלב שיבולת','קרם קוקוס','מי קוקוס','אלפרו','דה ברידג']},
+ {id:'spreads',label:'ממרחים ושמנים',icon:'🫒',kw:['טחינה','חמאת בוטנים','חמאת שקדים','חמאת אגוז','ממרח','שמן קוקוס','שמן זית','שמן אבוקדו','שמן פשתן','שמן קצח','חומץ תפוחים','חומץ בלסמי','רוטב סויה','טמרי']},
+ {id:'sweet',label:'מתוקים טבעיים',icon:'🍯',kw:['דבש','סילאן','מייפל','אגבה','סטיביה','סוכר קוקוס','חרובים','ריבת','ללא תוספת סוכר']},
+ {id:'snacks',label:'גרנולה וחטיפים',icon:'🍫',kw:['גרנולה','חטיף אנרגיה','חטיף חלבון','חטיף תמרים','שוקולד מריר','מוזלי','פופקורן','חלבה','עוגיות ללא','וופל ללא','קרקרים']},
+ {id:'tea',label:'תה, קפה וקקאו',icon:'🍵',kw:['תה צמחים','תה ירוק','חליטה','חליטת','קפה אורגני','מאצה','קקאו','אבקת חרובים','צאי','רוייבוס','קמומיל','מליסה','היביסקוס']},
+ {id:'supp',label:'ויטמינים ותוספים',icon:'💊',kw:['ויטמין','פרוביוטי','ספירולינה','כלורלה','חלבון אפונה','אבקת חלבון','אומגה','מגנזיום','כורכומין','אשווגנדה','מורינגה','קולגן','ברזל','סידן','אבץ','בי 12','b12','תוסף תזונה','אנזימי עיכול']},
+ {id:'fresh',label:'טרי אורגני',icon:'🥦',kw:['ביצים אורגניות','ביצי חופש','ירקות אורגניים','פירות אורגניים','נבטים','מיץ סחוט','מיץ טבעי','שייק פירות','שייק טבעי']},
+ {id:'baking',label:'קמחים ואפייה',icon:'🍞',kw:['קמח כוסמין','קמח שקדים','קמח קוקוס','קמח טף','קמח אורז','קמח חומוס','קמח עדשים','קמח מלא','קמח שיפון','אבקת אפייה','שמרים יבשים']}
+];
+const EXCLUDE_RE=/מצופים שוקולד|מצופה שוקולד|בונבוניירה|נקטר|זרעי שקית|ממרח טונה|ממרח סלמון|ריבת חלב|ויטמינציק|קרם עיניים|קצף ניקוי|ניקוי לפנים|תמרוק|פרגית|שייקר|שמפו|מרכך שיער|סבון|קרם גוף|קרם פנים|שפתון|מגבונ|חיתול|מזון כלבים|מזון חתולים|אוכל לכלב|אוכל לחתול|בירה|וודקה|וויסקי|סיגרי|טבק|אבקת כביסה|נוזל כביסה|מרכך כביסה|נוזל כלים|אקונומיקה|מטהר אוויר|דאודורנט|משחת שיניים|מברשת שיניים|תחבושת|טמפון|קונדום|שעווה|צבע שיער|לק לציפורניים/;
+const JUNK_RE=/תפוציפס|במבה|ביסלי|דוריטוס|ציטוס|מסטיק|סוכריות גומי|מרשמלו|קולה|ספרייט|פאנטה|משקה אנרגיה|רד בול/;
+const _catKw=CATEGORIES.map(c=>({id:c.id,kw:c.kw.map(k=>normalizeHe(k))}));
+function classifyNature(name,manuf){
+ const hay=' '+normalizeHe((name||'')+' '+(manuf||''))+' ';
+ const toks=hay.trim().split(' ');
+ if(EXCLUDE_RE.test(name||''))return null;
+ const tags=natureTags(name,manuf);
+ const explicit=tags.includes('organic')||tags.includes('vegan')||tags.includes('glutenFree')||tags.includes('sugarFree');
+ if(JUNK_RE.test(name||'')&&!explicit)return null;
+ for(const c of _catKw){
+  for(const k of c.kw){
+   if(k.includes(' ')){if(hay.includes(k))return c.id;}
+   else if(k.length<=4){if(toks.some(t=>t.startsWith(k)))return c.id;}
+   else if(hay.includes(k))return c.id;
+  }
+ }
+ if(tags.includes('organic')&&/עגבני|מלפפון|גזר|בצל|חסה|פלפל|קישוא|חציל|בטטה|ברוקולי|כרוב|תפוח|בננה|לימון|אבוקדו|פטריות|שום|סלק|דלעת|ענבים|קיווי|תפוז|אגס|מנגו|אננס|רימון|תות|אוכמניות|דובדבן|משמש|פומלה|אשכולית|קלמנטינה|נבטים|פטרוזיליה|כוסברה|סלרי|כרישה|שומר|ארטישוק|תירס|גמבה|צנון|קולורבי|זנגביל/.test(name||''))return 'fresh';
+ if(explicit)return 'other';
+ /* natural-tag alone (e.g. "בטעם טבעי") is not enough */
+ return null;
+}
+function isNatureRelevant(name,manuf){return classifyNature(name,manuf)!==null;}
+function categoryById(id){return CATEGORIES.find(c=>c.id===id)||{id:'other',label:'טבע ואורגני',icon:'🌿'};}
+
 /* Nature stores: honest status per store.
    connected = prices really enter the comparison automatically.
-   link = official site verified live 2026-12-21, but no public price
-          file/API, so prices do NOT enter automatically; the user can
-          search there and type in a price they saw.
+   link = official site verified live, but no public price file/API,
+          so prices do NOT enter automatically; search there and
+          type in a price you saw.
    excluded = deliberately not included at הלל's request. */
 const NATURE_STORES=[
  {id:'shufersalgreen',name:'שופרסל גרין',status:'connected',
-  statusLabel:'✓ מחוברת מחירים — בתוך קבצי שופרסל',
+  statusLabel:'✓ מחוברת מחירים — מחלקת טבע בשופרסל',
   home:'https://www.shufersal.co.il/online/he/',searchTemplate:null,
-  note:'מותג הבריאות ומתחמי גרין של שופרסל. מוצרי גרין נמצאים בקבצי שקיפות המחירים של שופרסל, ולכן המחירים שלהם נכנסים להשוואה אוטומטית כמו כל מוצר שופרסל.'},
+  note:'מחלקת הטבע והבריאות בתוך סניפי שופרסל. המחירים מקבצי שקיפות המחירים הרשמיים של שופרסל, מסומנים בתאריך.'},
  {id:'nizat',name:'ניצת הדובדבן',status:'link',
-  statusLabel:'⌕ חיפוש באתר הרשמי — מחירים שם, לא נכנסים אוטומטית',
+  statusLabel:'⌕ חיפוש באתר הרשמי — מחירים שם',
   home:'https://www.nizat.com',
   searchTemplate:'https://www.google.com/search?q=site%3Anizat.com+{q}',
-  note:'חנות אונליין עם מחירים ציבוריים באתר הרשמי (אומת חי 21.12.26: עמודי מוצר עם מחיר). אין קובץ שקיפות/API ציבורי, ולכן לא מושכים מחיר אוטומטית בלי לגירוד את האתר. הכפתור פותח חיפוש מוכן בעמודי המוצרים של ניצת; ראית מחיר — הזן אותו מהר והוא ייכנס להשוואה.'},
+  note:'רשת בתי טבע ארצית, חנות אונליין עם מחירים. אין קובץ שקיפות/API ציבורי.'},
  {id:'tevcastel',name:'טבע קסטל',status:'link',
   statusLabel:'⌕ חיפוש בחנות טבע קסטל ב־Wolt — מחירים שם',
   home:'https://wolt.com/he/isr/tel-aviv/venue/teva-castel',searchTemplate:null,
-  note:'באתר הרשמי אין חנות מחירים, אבל טבע קסטל מוכרת ב־Wolt עם מחירים ציבוריים (אומת חי 21.12.26). הכפתור פותח את חנות טבע קסטל ב־Wolt ושם המוצר מועתק להדבקה בחיפוש שם. המחיר לא נכנס אוטומטית — הזן אותו מהר והוא ייכנס להשוואה.'},
+  note:'מוכרת ב־Wolt עם מחירים ציבוריים. שם המוצר מועתק להדבקה בחיפוש שם.'},
  {id:'anise',name:'אניס',status:'link',
   statusLabel:'⌕ חיפוש באתר הרשמי — מבצעים וסניפים',
   home:'https://www.anise-teva.co.il',
   searchTemplate:'https://anise-teva.co.il/?s={q}',
-  note:'האתר הרשמי חי עם סניפים ומבצעי חודש עם מחירים (אומת חי 21.12.26), אבל אין חנות מוצרים עם מחיר לכל מוצר ואין קובץ שקיפות. הכפתור פותח חיפוש מוכן באתר אניס; מחיר שראית במבצע או בסניף הזן מהר והוא ייכנס להשוואה.'},
+  note:'רשת בתי טבע, מבצעי חודש עם מחירים באתר. אין קובץ שקיפות.'},
  {id:'binyamina',name:'טבע מרקט בנימינה',status:'link',
-  statusLabel:'⌕ חיפוש ישיר באתר — מחירים שם, לא נכנסים אוטומטית',
+  statusLabel:'⌕ חיפוש ישיר באתר — מחירים שם',
   home:'https://www.binyaminamarket.co.il/',
   searchTemplate:'https://www.binyaminamarket.co.il/?s={q}&post_type=product',
-  note:'חנות אונליין חיה עם מחירים באתר (אומת חי). החיפוש פותח ישירות את חיפוש המוצרים באתר הרשמי עם השאילתה מוכנה. אין קובץ שקיפות/API ציבורי, לכן המחיר לא נכנס אוטומטית — הזן אותו מהר והוא ייכנס להשוואה.'},
+  note:'חנות טבע אונליין עם מחירים וחיפוש מוצרים ישיר.'},
  {id:'eranorgani',name:'ערן אורגני',status:'link',
-  statusLabel:'⌕ חיפוש באתר — מחירים שם, לא נכנסים אוטומטית',
+  statusLabel:'⌕ חיפוש באתר — מחירים שם',
   home:'https://www.eranorgani.co.il',
   searchTemplate:'https://www.google.com/search?q=site%3Aeranorgani.co.il+{q}',
-  note:'חנות אורגנית אונליין עם מחירים ציבוריים באתר (אומת חי 21.12.26). הכפתור פותח חיפוש מוכן בעמודי ערן אורגני; מחיר שראית הזן מהר והוא ייכנס להשוואה.'},
+  note:'חנות אורגנית אונליין עם מחירים ציבוריים.'},
  {id:'zest',name:'זסט מעדניית טבע',status:'link',
-  statusLabel:'⌕ חיפוש באתר — מחירים שם, לא נכנסים אוטומטית',
+  statusLabel:'⌕ חיפוש באתר — מחירים שם',
   home:'https://www.zest.co.il',
   searchTemplate:'https://www.google.com/search?q=site%3Azest.co.il+{q}',
-  note:'חנות טבע אונליין עם מחירים באתר. הכפתור פותח חיפוש מוכן בעמודי זסט; מחיר שראית הזן מהר והוא ייכנס להשוואה.'},
+  note:'חנות טבע אונליין עם מחירים.'},
  {id:'vegansupplies',name:'מחסני הטבעונות',status:'link',
-  statusLabel:'⌕ חיפוש באתר — מחירים שם, לא נכנסים אוטומטית',
+  statusLabel:'⌕ חיפוש באתר — מחירים שם',
   home:'https://www.vegansupplies.co.il',
   searchTemplate:'https://www.google.com/search?q=site%3Avegansupplies.co.il+{q}',
-  note:'סופר טבעוני אונליין עם מחירים באתר. הכפתור פותח חיפוש מוכן בעמודי מחסני הטבעונות; מחיר שראית הזן מהר והוא ייכנס להשוואה.'},
+  note:'סופר טבעוני אונליין עם מחירים.'},
+ {id:'zinger',name:'משק זינגר',status:'link',
+  statusLabel:'⌕ חיפוש באתר — מכולת אורגנית, מחירים שם',
+  home:'https://www.zinger-organic.com',
+  searchTemplate:'https://www.google.com/search?q=site%3Azinger-organic.com+{q}',
+  note:'מכולת אורגנית אונליין עם מחירים (אומת חי 29.12.26).'},
+ {id:'michaeli',name:'משק מיכאלי',status:'link',
+  statusLabel:'⌕ חיפוש באתר — ירקות ופירות אורגניים',
+  home:'https://michaelio.co.il',
+  searchTemplate:'https://www.google.com/search?q=site%3Amichaelio.co.il+{q}',
+  note:'משק אורגני, תוצרת טרייה במשלוח עד הבית (אומת חי 29.12.26).'},
+ {id:'farmdirect',name:'משק טל דיירקט',status:'link',
+  statusLabel:'⌕ חיפוש באתר — אורגני וטבעוני, מחירים שם',
+  home:'https://farmdirect.co.il',
+  searchTemplate:'https://www.google.com/search?q=site%3Afarmdirect.co.il+{q}',
+  note:'חנות משק עם קטגוריית אורגני וטבעוני ומחירים (אומת חי 29.12.26).'},
+ {id:'htiveit',name:'חזרה לטבע',status:'link',
+  statusLabel:'⌕ חיפוש באתר — צמחי מרפא ותבלינים',
+  home:'https://www.htiveit.co.il',
+  searchTemplate:'https://www.google.com/search?q=site%3Ahtiveit.co.il+{q}',
+  note:'חנות טבע אונליין, צמחי מרפא ותבלינים עם מחירים (אומת חי 29.12.26).'},
+ {id:'megozim',name:'ממלכת האגוזים',status:'link',
+  statusLabel:'⌕ חיפוש באתר — אגוזים ויבשים, מחירים שם',
+  home:'https://m-egozim.co.il',
+  searchTemplate:'https://www.google.com/search?q=site%3Am-egozim.co.il+{q}',
+  note:'אגוזים, פירות יבשים, קטניות וקמחים אונליין (אומת חי 29.12.26).'},
+ {id:'shoval',name:'שובל בשכונה',status:'link',
+  statusLabel:'⌕ חיפוש באתר — חנות טבע, מחירים שם',
+  home:'https://shovalbashhuna.co.il',
+  searchTemplate:'https://www.google.com/search?q=site%3Ashovalbashhuna.co.il+{q}',
+  note:'חנות טבע אונליין עם מחירים (אומת חי 29.12.26).'},
  {id:'edenteva',name:'עדן טבע מרקט',status:'excluded',
   statusLabel:'לא נכללת — בבעלות טיב טעם, לפי בקשתך',
   home:null,searchTemplate:null,
@@ -101,7 +288,9 @@ function validManualPrice(price,dateStr){
  return !isNaN(d)&&d.getTime()<=Date.now()+86400000;
 }
 const api={NATURE_FILTERS,TAG_LABEL,natureTags,matchesNatureFilters,natureScore,
- NATURE_STORES,natureStoreById,storeSearchUrl,validManualPrice};
+ NATURE_STORES,natureStoreById,storeSearchUrl,validManualPrice,
+ normalizeHe,tokenizeHe,stemHe,expandQuery,matchScore,editDist1,
+ CATEGORIES,classifyNature,isNatureRelevant,categoryById};
 root.NatureLogic=api;
 for(const k of Object.keys(api))root[k]=api[k];
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
