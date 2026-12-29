@@ -96,7 +96,7 @@ nav button.on{color:#ffe9b0;background:#ffffff1e}
 <body>
 <header>
   <div class="logo" aria-label="לוגו ביקורת בונה"><svg width="46" height="46" viewBox="0 0 64 64"><rect x="10" y="6" width="34" height="46" rx="4" fill="#fff8e6" stroke="#e8c87a" stroke-width="3"/><path d="M36 6l8 8h-8z" fill="#e8c87a"/><path d="M17 22h20M17 31h15" stroke="#c69a3e" stroke-width="3.5" stroke-linecap="round"/><circle cx="42" cy="42" r="12" fill="#fffdf6" stroke="#e8c87a" stroke-width="4"/><path d="m51 51 8 8" stroke="#e8c87a" stroke-width="5" stroke-linecap="round"/><circle cx="42" cy="42" r="4.5" fill="#c0392b"/><path d="M42 39.5v5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
-  <div><h1>ביקורת בונה</h1><div class="sub">ממצא ברור · רואים כל ממצא</div></div></div><div class="verchip">v3.2.1</div>
+  <div><h1>ביקורת בונה</h1><div class="sub">ממצא ברור · רואים כל ממצא</div></div></div><div class="verchip">v3.3.0</div>
 </header>
 <main>
 <!-- HOME -->
@@ -189,7 +189,7 @@ nav button.on{color:#ffe9b0;background:#ffffff1e}
       <button class="btn ghost" onclick="importTranscriptFile()">ייבא מהורדות TXT / DOCX</button>
       <button class="btn ghost" onclick="pasteFromClipboard()">הדבק מהלוח</button>
     </div>
-    <button class="btn gold" style="width:100%;margin-top:12px" onclick="memoFromPaste(false)">בנה תרשומת (בלי מפתח)</button>
+    <button class="btn gold" style="width:100%;margin-top:12px" onclick="memoFromPaste(false)">בנה טיוטה מקומית (בלי מפתח)</button>
     <button class="btn" style="width:100%;margin-top:10px" onclick="memoFromPaste(true)">בנה ושפר בסגנון שלי (מפתח Gemini)</button>
     <p class="small">התרשומת נבנית מהתמלול בלבד, בלי להמציא עובדות. אחר כך אפשר לערוך, לייצא DOCX ולשתף לוואטסאפ או Outlook. הכול נשמר במכשיר.</p>
   </div>
@@ -309,6 +309,7 @@ nav button.on{color:#ffe9b0;background:#ffffff1e}
   </div>
   <div class="card">
     <h2>הפריטים שלי</h2>
+    <input placeholder="חיפוש במעקב: כותרת, אחראי, מקור, ראיה" oninput="followQuery=this.value.trim();renderFollow()" style="width:100%;margin:8px 0">
     <div class="row" style="flex-wrap:wrap" id="followFilters"></div>
     <div id="followList"></div>
   </div>
@@ -398,7 +399,11 @@ nav button.on{color:#ffe9b0;background:#ffffff1e}
     <p class="small" id="keyTestState"></p>
     <p class="small">אל תשלח מפתח בצ׳אט. צור מפתח Gemini חינמי ב־Google AI Studio והדבק רק כאן.</p><button class="btn ghost" style="width:100%" onclick="window.open('https://aistudio.google.com/apikey','_blank')">פתח Google AI Studio ליצירת מפתח חינמי</button>
   </div>
-  <div class="card">
+  <div class="card"><h2>גיבוי מלא</h2>
+    <p class="small">שיחות, תרשומות, מעקב, סגנון ופורמט דוח — בקובץ אחד במכשיר. בלי מפתחות API.</p>
+    <div class="row"><button class="btn" onclick="exportAllBackup()">ייצא גיבוי</button>
+    <label class="btn ghost" style="cursor:pointer">ייבא גיבוי<input type="file" accept="application/json" hidden onchange="importAllBackup(this)"></label></div></div>
+    <div class="card">
     <h2>פרטיות ועדכונים</h2>
     <p class="small">שיחות, הקלטות, תמלולים ומפתחות נשמרים במכשיר בלבד. תמלול חי משתמש במנוע הדיבור של המכשיר, שעלול לשלוח שמע לשרתי הספק שלו לפי הגדרות המכשיר. תמלול קובץ ושיפור סגנון שולחים את התוכן רק למנוע שהזנת לו מפתח, ורק בלחיצה שלך.</p>
     <p class="small" id="verLine"></p>
@@ -427,7 +432,7 @@ nav button.on{color:#ffe9b0;background:#ffffff1e}
 <div class="toast" id="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VC=25, APP_VN='3.2.1';
+const APP_VC=26, APP_VN='3.3.0';
 const INSTALLED_VC=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||APP_VC;
 const VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/version.json';
 let sessions=[]; try{sessions=JSON.parse(localStorage.getItem('tar_sessions')||'[]')}catch(e){sessions=[]}
@@ -845,7 +850,7 @@ const MEMO_TOPICS=[
  ['כרטסות והוצאות',[[/כרטסת|שיפורים|הוצאות|רחפנים/,4]]],
  ['חשבונות בנק ופקדונות',[[/חשבונות בנק|פקדונות|מורשה חתימה|זכויות חתימה|התאמות בנק|ערבויות|משועבד/,4]]],
  ['כרטיסי אשראי וצ׳קים',[[/כרטיסי אשראי|כרטיס אשראי|צ.קים|קבלות|ויז.י-בוקס/,4]]],
- ['תביעות, שכירות והסכמים',[[/תביעה|מכתב תביעה|הסכם שכירות|שכירות|עורך דין|עו.ד|הפרשות/,4]]],
+ ['תביעות, שכירות והסכמים',[[/תביעה|מכתב תביעה|הסכם שכירות|שכירות|עורך דין|עו[״"]ד|הפרשות/,4]]],
  ['הנהלת חשבונות ושכר',[[/הנהלת חשבונות|שכר|ביקורת|ייעוץ מס|ראיית חשבון/,3]]],
  ['רקע ומבנה האחריות',[[/רקע|החלה פעילות|מעבר|ממוקם|אחראי|אחריות|כפוף|מבנה|בעלי תפקידים/,3],[/צוות|מנהל|עובד/,1]]],
  ['צי הרכבים והמלגזות',[[/משאיות|מלגזות|רכבים פרטיים|(?<![א-ת])צי(?![א-ת])|ליסינג|שכורות|בבעלות החברה/,3]]],
@@ -884,7 +889,7 @@ function topicOf(x){
 }
 const FINDING_RE=/(אין |אינו |אינה |אינם |אינן |לא ניתן|לא קיים|לא קיימת|לא קיימים|ליקוי(?!ים)|חריג|מושבת|המתינו|לא תמיד|ידני|באופן ידני|לא מנוהל|לא נמצא|חסר|חסרה|בעיה|תקלה|אינו מנוצל|אינה מנוצלת|עיכוב|ללא |לא הוסדר|לא מתועד|לא מעודכן)/;
 const DOC_HEAD=/^(דוחות|דוח|קובץ|קבצי|הסכם|הסכמי|הסכמים|פוליסת|פוליסות|רשימת|פירוט|מצגת|פרוטוקול|חשבונית|חשבוניות|מערכת|כרטיס|כרטיסי)$/;
-const DOC_STOP=/^(או|שתשלח|שלח|הרי|מניח|מה|איזה|שלך|שלי|שלו|שלה|איסי|רוני|Speaker|אינה|אינו|אינם|אינן|אין|לא|הכולל|אשר|כי|את|ואת|ואל|ועל|על|בין|יש|אין|הוא|היא|הם|הן|מתעדכן|מתעדכנת|שמתעדכן|שמתעדכנת|מועבר|מועברת|נמצא|נמצאת|שמורים|שמור|כולל|לרבות|בשעה|בעוד|אחרי|לפני|עם|בלי|ללא|אצל|מול|נגד|לפי|בהתאם|כדי|אם|אבל|אולם|וגם|גם|רק|כבר|עדיין|מאוד|ממש)$/;
+const DOC_STOP=/^(או|שתשלח|שלח|הרי|מניח|מה|איזה|שלך|שלי|שלו|שלה|איסי|רוני|Speaker|אינה|אינו|אינם|אינן|אין|לא|הכולל|אשר|כי|את|ואת|ואל|ועל|על|בין|יש|אין|הוא|היא|הם|הן|מתעדכן|מתעדכנת|שמתעדכן|שמתעדכנת|מועבר|מועברת|נמצא|נמצאת|שמורים|שמור|שמורה|שמורות|כולל|לרבות|בשעה|בעוד|אחרי|לפני|עם|בלי|ללא|אצל|מול|נגד|לפי|בהתאם|כדי|אם|אבל|אולם|וגם|גם|רק|כבר|עדיין|מאוד|ממש)$/;
 function docNamesIn(text){
   const out=[];
   const KNOWN=[/הסכם התקשרות/g,/קובץ ספקים/g,/דוח נוכחות/g,/טופס י[״"]א/g,/רשימות מלאי/g,/פוליסת הביטוח/g,/כרטסת השיפורים/g,/כרטסת כרטיסי אשראי/g,/אישור מורשה חתימה/g,/זכויות חתימה/g,/מכתב תביעה/g,/הסכם שכירות/g,/חשבוניות/g];
@@ -1002,7 +1007,7 @@ function materialsFrom(all){
     docNamesIn(x).forEach(name=>{
       const line=materialLine(name,allText);
       const k=docKey(line.split(',')[0]);
-      for(const x of seen){if(k===x||k.includes(x)||x.includes(k))return}
+      for(const x of seen){if(k===x||k.includes(x)||x.includes(k)||k.split(' ').slice(0,3).join(' ')===x.split(' ').slice(0,3).join(' '))return}
       seen.add(k);out.push(line);
     });
   });
@@ -1031,7 +1036,7 @@ function buildMemoLocal(s){
   out+='משתתפים מטעם המשרד: '+(s.partsOffice||'הלל איצקוביץ')+'\n\n';
   const groups=new Map();
   main.forEach(x=>{
-    const name=topicOf(x); if(!name)return;
+    const name=topicOf(x)||'נושאים נוספים שעלו בשיחה';
     if(!groups.has(name))groups.set(name,[]);
     groups.get(name).push(x);
   });
@@ -1138,7 +1143,7 @@ function qualityCheck(memo,s){
     ['טבלת מקום ומשתתפים (חברה ומשרד)',lines.some(l=>/^מקום הפגישה:/.test(l))&&lines.some(l=>/^משתתפים מטעם החברה:/.test(l))&&lines.some(l=>/^משתתפים מטעם המשרד:/.test(l))],
     ['כותרות ממוספרות ברצף',seq&&headings.length>=3],
     ['סיום בדרישת חומרים',/דרישת חומרים$/.test(lastHeading)],
-    ['ממצאים בירוק בהיר',/\+\+.+?\+\+/.test(memo)],
+    ['ממצאים בירוק בהיר (כשיש ממצא)',/\+\+.+?\+\+/.test(memo)||!FINDING_RE.test(memo.replace(/דרישת חומרים[\s\S]*$/,''))],
     ['מסמכים בצהוב — אזכור ראשון בלבד',!yellowDup&&!/==/.test(matPart)],
     ['בלי שורת מקרא',!lines.some(l=>/^מקרא/.test(l))],
     ['ניסוח פורמלי, לא דיבורי',!/(כאילו|בעצם|אתה יודע|אוקיי|ממש בעיה)/.test(memo)],
@@ -1266,7 +1271,7 @@ function docxBytes(memo,opts){
       if(!t)return;
       const rPr=ltr=>'<w:rPr><w:rFonts w:ascii="David" w:hAnsi="David" w:cs="David" w:hint="cs"/>'
         +(stack.b?'<w:b/><w:bCs/>':'')+'<w:noProof/><w:sz w:val="24"/><w:szCs w:val="24"/>'
-        +(stack.u?'<w:u w:val="single"/>':'')+(stack.hl?'<w:highlight w:val="yellow"/>':(stack.gr?'<w:highlight w:val="green"/>':''))
+        +(stack.u?'<w:u w:val="single"/>':'')+(stack.hl?'<w:highlight w:val="yellow"/>':(stack.gr?'<w:shd w:val="clear" w:color="auto" w:fill="C6EFCE"/>':''))
         +(ltr?'':'<w:rtl/><w:cs/>')+'<w:lang w:val="he-IL" w:bidi="he-IL"/></w:rPr>';
       String(t).split(/([A-Za-z][A-Za-z0-9]*(?:[ ._-][A-Za-z0-9]+)*|\d[\d,:.\/%–-]*\d%?|\d%|₪\s?\d[\d,]*)/).forEach(seg=>{
         if(!seg)return;
@@ -1329,6 +1334,7 @@ function docxBytes(memo,opts){
     }
     const numbered=line.match(/^\d+\.\s+(.*)$/);
     if(numbered&&(i<3||(line.length<90&&!/[.:]$/.test(line)))){
+      if(opts.pageBreakChapters&&i>2)body+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
       body+=para(numbered[1],{num:1,bold:i>2});continue;
     }
     if(/^\*\*.+\*\*$/.test(raw.trim())){body+=para(line,{bold:true,underline:true});continue}
@@ -1495,10 +1501,10 @@ function buildAuditLocal(sources){
       if(/דרישת חומרים/.test(line)){inMats=true;return}
       if(/^\d+\.\s/.test(line)&&line.length<80){inMats=false;const h=line.replace(/^\d+\.\s*/,'');if(!/דרישת חומרים|רקע/.test(h)&&!topics.has(h))topics.set(h,[]);return}
       const green=[...raw.matchAll(/\+\+(.+?)\+\+/g)].map(m=>m[1].trim());
-      green.forEach(g=>{if(g&&!findings.includes(g))findings.push(g)});
+      green.forEach(g=>{if(g&&!findings.some(f=>f.includes(g)||g.includes(f)))findings.push(g)});
       if(inMats){const m=line.replace(/^[-•]\s*/,'').replace(/[;.]$/,'');if(m&&!materials.includes(m))materials.push(m);return}
-      if(/(אין|לא קיים|לא קיימת|חסר|חריג|לא תקין|לא אחיד|ידני|ללא|לא מנוצל|עיכוב|המתינו)/.test(line)&&line.length>15&&line.length<260){
-        const clean=line.replace(/\+\+|==/g,'');if(!findings.includes(clean))findings.push(clean);
+      if(!green.length&&/(אין|לא קיים|לא קיימת|חסר|חריג|לא תקין|לא אחיד|ידני|ללא|לא מנוצל|עיכוב|המתינו)/.test(line)&&line.length>15&&line.length<260){
+        const clean=line.replace(/\+\+|==/g,'');if(!findings.some(f=>f.includes(clean)||clean.includes(f)))findings.push(clean);
       }
       if(/(מומלץ|יש לבחון|יש לקבוע|יש להסדיר|נדרש להסדיר|ראוי)/.test(line)){const clean=line.replace(/\+\+|==/g,'');if(!recs.includes(clean))recs.push(clean)}
     });
@@ -1519,10 +1525,10 @@ function buildAuditLocal(sources){
   else out+='לא צוין.\n';
   out+='\n'+(n++)+'. המלצות\n';
   if(recs.length)out+=recs.slice(0,20).map(x=>'\t- '+x).join('\n')+'\n';
-  else if(findings.length)out+=findings.slice(0,10).map(f=>'\t- להסדיר את הנושא הבא ולתעד את הטיפול בו: '+f.replace(/[.]$/,'')+';').join('\n')+'\n';
+  else if(findings.length){const rr=findings.slice(0,10);out+=rr.map((f,i)=>'\t- להסדיר את הנושא הבא ולתעד את הטיפול בו: '+f.replace(/[;.]$/,'')+(i<rr.length-1?';':'.')).join('\n')+'\n';}
   else out+='\t- לא צוין.\n';
   out+='\n'+(n++)+'. דרישת חומרים\n';
-  out+=materials.length?materials.slice(0,30).map(x=>'\t- '+x.replace(/[;.]$/,'')+';').join('\n')+'\n':'\t- החומרים הרלוונטיים לממצאי הדוח, בהתאם לצורך.\n';
+  if(materials.length){const mm=materials.slice(0,30);out+=mm.map((x,i)=>'\t- '+x.replace(/[;.]$/,'')+(i<mm.length-1?';':'.')).join('\n')+'\n';}else out+='\t- החומרים הרלוונטיים לממצאי הדוח, בהתאם לצורך.\n';
   out+='\n'+(n++)+'. סיכום\nהדוח מבוסס על התרשומות שנבחרו בלבד, בלי להוסיף עובדות שלא עלו מהן. יש לבדוק את הממצאים וההמלצות מול החומרים שיומצאו, ולעדכן את הדוח בהתאם.\n';
   return dedupeDocHighlights(out);
 }
@@ -1551,10 +1557,10 @@ async function buildAuditReport(withStyle){
     $('auditHow').textContent='הדוח נכתב מהתרשומות בסגנון שלך. בדוק וערוך לפני שליחה.';
   }catch(e){$('auditHow').textContent='';toast('בניית הדוח נכשלה: '+e.message)}
 }
-function renderAuditPreview(){renderDocPage($('auditPreview'),$('auditText').value)}
+function renderAuditPreview(){renderDocPage($('auditPreview'),$('auditText').value)} /* פרק בעמוד חדש ב־DOCX */
 function exportAuditDocx(){
   const text=$('auditText').value.trim(); if(!text){toast('בנה דוח ביקורת קודם');return}
-  const saved=saveDocxNamed(auditTitle(),text); if(!saved){toast('יצירת הקובץ נכשלה');return}
+  const saved=saveDocxNamed(auditTitle(),text,{pageBreakChapters:true}); if(!saved){toast('יצירת הקובץ נכשלה');return}
   AndroidBridge.shareFile(saved,'application/vnd.openxmlformats-officedocument.wordprocessingml.document',auditTitle());
 }
 function exportAuditTemplate(){
@@ -1657,6 +1663,37 @@ function clearStyle(){
   if(!confirm('למחוק את דוגמאות הסגנון מהמכשיר?'))return;
   $('styleSamples').value='';localStorage.removeItem('tar_style');styleStatus();toast('הדוגמאות נמחקו');
 }
+
+/* ---- גיבוי מלא מקומי (בלי מפתחות) ---- */
+function exportAllBackup(){
+  const data={app:'bikoret-bona',version:APP_VN,exportedAt:new Date().toISOString(),
+    sessions:sessions,follow:followItems,auditImported:auditImported,
+    style:localStorage.getItem('tar_style')||'',auditFormat:localStorage.getItem('tar_audit_format')||''};
+  const name='bikoret-bona-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  const text=JSON.stringify(data);
+  if(window.AndroidBridge&&AndroidBridge.saveSharedFile){
+    const saved=AndroidBridge.saveSharedFile(name,b64Of(new TextEncoder().encode(text)));
+    if(String(saved).startsWith('err:')){toast('יצירת הגיבוי נכשלה');return;}
+    AndroidBridge.shareFile(saved,'application/json','גיבוי ביקורת בונה');}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click();}
+  toast('הגיבוי יוצא — שמור במקום בטוח');
+}
+async function importAllBackup(input){
+  const f=input.files&&input.files[0];if(!f)return;
+  try{
+    const data=JSON.parse(await f.text());
+    if(!Array.isArray(data.sessions))throw new Error('מבנה לא תקין');
+    if(!confirm('לייבא '+data.sessions.length+' שיחות ומעקב? הנתונים הנוכחיים יוחלפו. המפתחות במכשיר לא ייפגעו.'))return;
+    sessions=data.sessions;save();
+    if(Array.isArray(data.follow)){followItems=data.follow;followSave();}
+    if(Array.isArray(data.auditImported)){auditImported=data.auditImported;saveAuditImported();}
+    if(data.style)localStorage.setItem('tar_style',data.style);
+    if(data.auditFormat)localStorage.setItem('tar_audit_format',data.auditFormat);
+    renderList();renderFollow();toast('הגיבוי יובא ✓');go('home');
+  }catch(e){toast('ייבוא נכשל: '+e.message);}
+  input.value='';
+}
+
 /* ---- updates ---- */
 
 /* ---- מעקב המלצות / שרשרת ראיות / דרישת חומרים (מקומי בלבד) ---- */
@@ -1725,6 +1762,9 @@ function followDelete(id){if(!confirm('למחוק את הפריט מהמעקב?'
 function followShare(){
   if(!followItems.length){toast('המעקב ריק');return;}
   const lines=['ביקורת בונה — סיכום מעקב המלצות, ראיות ודרישת חומרים',''];
+  const todayS=new Date().toISOString().slice(0,10);
+  const over=followItems.filter(x=>x.status!=='done'&&x.due&&x.due<todayS);
+  if(over.length){lines.push('באיחור ('+over.length+'):');over.forEach(x=>lines.push('- '+x.title+' · יעד '+x.due+(x.owner?' · אחראי: '+x.owner:'')));lines.push('');}
   Object.keys(FOL_KIND).forEach(k=>{
     const list=followItems.filter(x=>x.kind===k); if(!list.length)return;
     lines.push(FOL_KIND[k]+':');
@@ -1736,6 +1776,8 @@ function followShare(){
   else if(navigator.share)navigator.share({text});
   else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>toast('סיכום המעקב הועתק'));
 }
+let followQuery='';
+function followAgeDays(it){return Math.max(0,Math.floor((Date.now()-(it.chain&&it.chain[0]?it.chain[0].at:Date.now()))/86400000));}
 function renderFollow(){
   const today=new Date().toISOString().slice(0,10);
   const open=followItems.filter(x=>x.status!=='done');
@@ -1748,13 +1790,14 @@ function renderFollow(){
   let list=followItems.slice();
   if(followFilter==='over')list=over; else if(followFilter==='done')list=done;
   else if(followFilter!=='all')list=list.filter(x=>x.kind===followFilter);
+  if(followQuery)list=list.filter(x=>(x.title+' '+(x.owner||'')+' '+(x.source||'')+' '+(x.evidence||'')).includes(followQuery));
   list.sort((a,b)=>(a.status==='done')-(b.status==='done')||String(a.due||'9999').localeCompare(String(b.due||'9999')));
   $('followList').innerHTML=list.length?list.map(it=>{
     const isOver=it.status!=='done'&&it.due&&it.due<today;
     return '<div class="fol '+(isOver?'over':'')+(it.status==='done'?' done':'')+'">'+
     '<span class="pill '+it.kind+'">'+FOL_KIND[it.kind]+'</span><span class="pill">'+FOL_STATUS[it.status]+'</span>'+(isOver?'<span class="pill" style="background:#fdeceb;color:#b03a2e">באיחור</span>':'')+
     '<h3>'+esc(it.title)+'</h3>'+
-    '<div class="meta2">'+(it.source?'מקור: '+esc(it.source)+'<br>':'')+(it.evidence?'ראיה אחרונה: '+esc(it.evidence):'עדיין לא תועדה ראיה')+'</div>'+
+    '<div class="meta2">פתוח '+followAgeDays(it)+' ימים'+(it.source?' · מקור: '+esc(it.source)+'<br>':'<br>')+(it.evidence?'ראיה אחרונה: '+esc(it.evidence):'עדיין לא תועדה ראיה')+'</div>'+
     '<div class="row"><div><label>אחראי</label><input value="'+esc(it.owner)+'" onchange="followSet(\''+it.id+'\',\'owner\',this.value)"></div>'+
     '<div><label>מועד יעד</label><input type="date" value="'+esc(it.due)+'" onchange="followSet(\''+it.id+'\',\'due\',this.value)"></div>'+
     '<div><label>סטטוס</label><select onchange="followSet(\''+it.id+'\',\'status\',this.value)">'+
