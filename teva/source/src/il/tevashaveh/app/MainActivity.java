@@ -395,6 +395,13 @@ public class MainActivity extends Activity {
                     FeedClient.stores(adapter, username, storesUrl))).start();
         }
 
+        /** Async: {ok, items, error} — live nizat.com search (public page). */
+        @JavascriptInterface
+        public void feedNizat(final String query, final String cbId) {
+            new Thread(() -> deliverFeedResult(cbId,
+                    FeedClient.nizatSearch(query))).start();
+        }
+
         // ------------------------------------------------- background watch
 
         /** Store the watch config and (re)schedule the periodic price check. */
