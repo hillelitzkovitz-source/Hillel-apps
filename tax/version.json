@@ -1,9 +1,12 @@
 {
- "versionCode": 12,
- "versionName": "1.1.1",
- "changelog": "הורדת עדכון עם אחוזי התקדמות ותיקוני יציבות.",
- "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tax/tax-refund.apk.b64",
- "sha256": "2e00492f6180c642a0afc17e9203eec052301b402ed70cdf0f5394c694f970f2",
+ "versionCode": 13,
+ "versionName": "1.2.0",
+ "changelog": "חישוב מדויק לפי כללי כל שנה, רדאר 2020 עם תזכורות, גיבוי מלא כולל מסמכים.",
+ "apkBase64Parts": [
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tax/tax-refund.apk.b64.part1",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tax/tax-refund.apk.b64.part2"
+ ],
+ "sha256": "5bac9e43553d64e02086645428ca1af4289612976ed85158ec7bbebead7f999d",
  "mandatory": false,
  "apkSize": 185965,
  "apkBase64Size": 247956
