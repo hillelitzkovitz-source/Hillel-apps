@@ -200,6 +200,15 @@ input[type=time]{width:auto;padding:9px 11px}
     </div>
     <div class="card overall" id="overallCard"><h2>ההתקדמות שלי בחומש</h2><div id="overallBox"><small>טוען…</small></div></div>
     <div class="card">
+      <h2>חיפוש בתורה</h2>
+      <input type="search" id="tq" placeholder="מילה או ביטוי, למשל: וידבר ה׳ אל משה">
+      <div id="tqOut"></div>
+    </div>
+    <div class="card" id="hardCard" style="display:none">
+      <h2>פסוקים לחזרה ★</h2>
+      <div id="hardList"></div>
+    </div>
+    <div class="card">
       <input type="search" id="q" placeholder="חיפוש פרשה">
       <div id="parList"></div>
     </div>
@@ -290,7 +299,7 @@ input[type=time]{width:auto;padding:9px 11px}
     </div>
     <div class="card">
       <h2>אודות</h2>
-      <div class="row"><span>גרסה</span><b id="verName">2.8.7</b></div>
+      <div class="row"><span>גרסה</span><b id="verName">2.9.0</b></div>
       <div class="row"><span id="upd">עדכון</span><button class="btn sec" id="updBtn">בדיקה</button></div>
       <button class="btn" id="shareApkBtn" style="width:100%">שתף את האפליקציה</button>
       <div class="row"><small>מקרא על פי המסורה · אונקלוס · גופני סת״ם: פרויקט קולמוס</small></div>
@@ -459,6 +468,81 @@ function renderOverall(){
     +'</details>';
   box.querySelectorAll("[data-openpar]").forEach(r=>r.onclick=()=>openPar(+r.dataset.openpar));
 }
+/* ===== חיפוש מלא בתורה + פסוקים לחזרה =====
+   החיפוש על הטקסט המצורף במכשיר, בלי ניקוד וטעמים, בלי רשת.
+   פסוקים לחזרה נשמרים במפתח נפרד — ההתקדמות לא נוגעת בהם. */
+let hard=[]; try{hard=JSON.parse(localStorage.getItem("sm2-hard")||"[]")}catch(e){}
+const saveHard=()=>{try{localStorage.setItem("sm2-hard",JSON.stringify(hard))}catch(e){}};
+const isHard=k=>hard.includes(k);
+function toggleHard(k){
+  if(isHard(k)){hard=hard.filter(x=>x!==k);toast("הוסר מהחזרה")}
+  else{hard.push(k);toast("נוסף לחזרה ★")}
+  saveHard();
+}
+let _verseLoc=null;
+function verseLoc(){
+  if(_verseLoc)return _verseLoc;
+  _verseLoc={};
+  for(const par of PARSHIYOT){
+    for(const k of Object.keys(par.aliyot)){
+      if(k==="M")continue;
+      versesOf(par.aliyot[k]).forEach((v,i)=>{
+        if(!_verseLoc[v.key])_verseLoc[v.key]={num:par.num,aliyah:k,idx:i};
+      });
+    }
+  }
+  return _verseLoc;
+}
+function verseByKey(key){
+  const [bi,c,v]=key.split(":").map(Number);
+  const cell=TORAH&&TORAH.books[bi]&&TORAH.books[bi].chapters[c-1]&&TORAH.books[bi].chapters[c-1][v-1];
+  if(!cell)return null;
+  return{book:BOOKS[bi][0],ch:c,v,mikra:cell[0],onk:cell[1],key};
+}
+function jumpToVerse(key){
+  const loc=verseLoc()[key];
+  if(!loc){toast("הפסוק לא נמצא בפרשיות");return}
+  openPar(loc.num,loc.aliyah);
+  scope="verse"; verseIdx=loc.idx;
+  document.querySelectorAll("#scopeTabs .tab").forEach(x=>x.classList.toggle("on",x.dataset.scope==="verse"));
+  renderReader();
+}
+function renderHard(){
+  const card=$("hardCard"),list=$("hardList");
+  if(!card||!list)return;
+  const items=hard.map(verseByKey).filter(Boolean);
+  card.style.display=items.length?"":"none";
+  list.innerHTML=items.map(v=>
+    '<button class="par" data-hardjump="'+v.key+'"><span>★ '+BOOK_HE[v.book]+" "+heNum(v.ch)+":"+heNum(v.v)+
+    ' · '+esc(stripMarks(v.mikra).slice(0,42))+'…</span></button>').join("");
+  list.querySelectorAll("[data-hardjump]").forEach(b=>b.onclick=()=>jumpToVerse(b.dataset.hardjump));
+}
+let _tqTimer=null;
+function torahSearch(){
+  const q=stripMarks($("tq").value||"").replace(/ה׳|ה'/g,"יהוה");
+  const out=$("tqOut");
+  if(q.length<2){out.innerHTML="";return}
+  const hits=[];
+  outer:
+  for(let bi=0;bi<TORAH.books.length;bi++){
+    const chapters=TORAH.books[bi].chapters;
+    for(let c=0;c<chapters.length;c++){
+      for(let v=0;v<chapters[c].length;v++){
+        const plain=stripMarks(chapters[c][v][0].replace(/\{(פ|ס)\}/g,""));
+        if(plain.includes(q)){
+          hits.push({key:bi+":"+(c+1)+":"+(v+1),book:BOOKS[bi][0],ch:c+1,v:v+1,plain});
+          if(hits.length>=30)break outer;
+        }
+      }
+    }
+  }
+  out.innerHTML=hits.length
+    ? hits.map(h=>'<button class="par" data-tjump="'+h.key+'"><span>'+BOOK_HE[h.book]+" "+heNum(h.ch)+":"+heNum(h.v)+
+        ' · '+esc(h.plain.slice(0,60))+'…</span></button>').join("")+
+      (hits.length>=30?"<p><small>מוצגות 30 התוצאות הראשונות — דייק את החיפוש</small></p>":"")
+    : "<p><small>אין תוצאות</small></p>";
+  out.querySelectorAll("[data-tjump]").forEach(b=>b.onclick=()=>jumpToVerse(b.dataset.tjump));
+}
 function renderParList(){
   const q=$("q").value.trim().replace(/[\u0591-\u05C7]/g,"");
   let html="",lastBook="";
@@ -474,6 +558,7 @@ function renderParList(){
   document.querySelectorAll(".par").forEach(b=>b.onclick=()=>openPar(+b.dataset.num));
 }
 $("q").oninput=renderParList;
+$("tq").oninput=()=>{clearTimeout(_tqTimer);_tqTimer=setTimeout(torahSearch,180)};
 
 function renderCont(){
   const wk=weekPar;
@@ -569,7 +654,7 @@ function openParObj(par,aliyah){
   try{localStorage.setItem("sm2-last",JSON.stringify(lastPos))}catch(e){}
   renderReader(); showView("reader");
 }
-$("rBack").onclick=()=>{renderParList();renderCont();showView("home")};
+$("rBack").onclick=()=>{renderParList();renderCont();renderHard();showView("home")};
 document.querySelectorAll("#modeTabs .tab").forEach(t=>t.onclick=()=>{
   mode=t.dataset.mode; stopScroll();
   document.querySelectorAll("#modeTabs .tab").forEach(x=>x.classList.toggle("on",x===t));
@@ -748,9 +833,13 @@ function renderVerses(){
     return '<div class="verse'+(verseDone(v)?" read":"")+'" data-key="'+v.key+'">'+
       '<div class="vref"><span>'+BOOK_HE[v.book]+" פרק "+heNum(v.ch)+" פסוק "+heNum(v.v)+"</span></div>"+
       '<div class="mikra" style="'+fontStyle()+'">'+esc(v.mikra).replace(/\{(פ|ס)\}/g,'')+"</div>"+
+      '<div class="marks"><button class="mark'+(isHard(v.key)?" on":"")+'" data-hard="'+v.key+'">'+(isHard(v.key)?"★ בחזרה":"☆ סמן לחזרה")+"</button></div>"+
       (set.showOnk&&v.onk?'<div class="onk"><span class="lbl">אונקלוס</span>'+esc(v.onk)+"</div>":"")+
       rashiBox([v])+marks+"</div>";
   }).join("")+verseNavHtml();
+  document.querySelectorAll("[data-hard]").forEach(b=>b.onclick=()=>{
+    toggleHard(b.dataset.hard); renderVerses(); renderHard();
+  });
   document.querySelectorAll(".mark[data-i]").forEach(b=>b.onclick=()=>{
     const k=b.dataset.key,i=+b.dataset.i;
     prog[k]=prog[k]||[0,0,0]; prog[k][i]=prog[k][i]?0:1; saveProg();
@@ -1231,7 +1320,7 @@ window.__onAppResume=function(){$("todayLine").textContent=todayLine();renderWee
     const r=runLegacyRestore(false);
     if(r.changed)setTimeout(()=>toast("ההתקדמות מהגרסה הקודמת שוחזרה ✓"),600);
   }catch(e){}
-  renderParList(); renderWeek(); renderCont();
+  renderParList(); renderWeek(); renderCont(); renderHard();
   try{
     const q=new URLSearchParams(location.search);
     if(q.get("par")){

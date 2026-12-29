@@ -94,6 +94,7 @@ public class MainActivity extends Activity {
                 .putString("parsha", parsha == null ? "" : parsha)
                 .putInt("pct", pct).putString("week", week == null ? "" : week).apply();
             UpdateCheckJobService.showProgress(MainActivity.this);
+            ProgressWidgetProvider.refresh(MainActivity.this);
         }
         @JavascriptInterface public void setProgressNotifyEnabled(boolean on) {
             getSharedPreferences("weekly_progress", MODE_PRIVATE).edit().putBoolean("enabled", on).apply();

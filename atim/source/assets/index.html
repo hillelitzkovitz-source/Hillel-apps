@@ -594,6 +594,12 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
         <small style="color:var(--text-muted);display:block;margin-top:8px">● ראייה · ◎ הפסק · 1–7 נקיים · ★ טבילה · ! פרישה · ◐ ביוץ משוער</small>
       </div>
 
+      <div class="card" id="forecastCard">
+        <div class="card-header"><h3 class="card-title">תחזית קדימה</h3></div>
+        <div id="forecastList"><p style="color:var(--text-muted)">הזיני ראייה כדי לראות תחזית.</p></div>
+        <small style="color:var(--text-muted)">הערכה לפי ההיסטוריה שלך בלבד — לא פסק הלכה. בספק לשאול רב או מדריכה.</small>
+      </div>
+
       <div class="card" id="prepCard">
         <div class="card-header"><h3 class="card-title">צ׳קליסט הכנות</h3><span id="prepProg" style="color:var(--accent);font-weight:700"></span></div>
         <div id="prepList"></div>
@@ -757,7 +763,7 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
           <input type="file" id="restoreFile" accept=".json" style="display:none" />
           <button class="btn btn-sm" style="background:var(--danger-soft); color:var(--danger);" id="resetBtn">🗑 איפוס נתונים</button>
         </div>
-        <small style="color:var(--text-muted);display:block;margin-top:8px">שיתוף ה־APK שולח רק את קובץ ההתקנה — בלי הנתונים שלך. גרסה <span id="verLabel">1.3.2</span></small>
+        <small style="color:var(--text-muted);display:block;margin-top:8px">שיתוף ה־APK שולח רק את קובץ ההתקנה — בלי הנתונים שלך. גרסה <span id="verLabel">1.4.0</span></small>
       </div>
 
       <div class="card">
@@ -1132,7 +1138,7 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
 
       let isKavuah = false;
       let kavuahType = 'וסת שאינו קבוע';
-      if (intervals.length >= 2 && intervals[0] === intervals[1]) {
+      if (intervals.length >= 3 && intervals[0] === intervals[1] && intervals[1] === intervals[2]) {
         isKavuah = true;
         kavuahType = `וסת ההפלגה קבוע (${intervals[0] + 1} ימים)`;
       }
@@ -1866,7 +1872,7 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
         const ov=computeOvulationWindows(latest,calc.mikvahDate);
         add(ov.peakDate,'◐','ביוץ משוער (הערכה)');
         const stats=ov.stats;
-        add(addDays(latest.startDate,stats.avgLen-1),'○','ראייה הבאה משוערת (ממוצע '+stats.avgLen+' יום; טווח '+stats.minLen+'–'+stats.maxLen+')');
+        add(addDays(latest.startDate,stats.avgLen),'○','ראייה הבאה משוערת (ממוצע '+stats.avgLen+' יום; טווח '+stats.minLen+'–'+stats.maxLen+')');
       }
       return map;
     }
@@ -1884,7 +1890,7 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
       push(calc.mikvahDate, sunOf(calc.mikvahDate).tzeit.formatted, 'ליל טבילה — מצאת הכוכבים');
       calc.prishot.forEach(pr=>push(pr.date, pr.onah==='night'?subtractMinutes(sunOf(pr.date).sunset.formatted,30):(appState.settings.morningTime||'08:00'), pr.type+' · '+(pr.onah==='both'?'כל היממה':pr.onah==='day'?'עונת יום':'עונת לילה')));
       const ov=computeOvulationWindows(latest,calc.mikvahDate);
-      push(addDays(latest.startDate,ov.stats.avgLen-1), appState.settings.morningTime||'08:00', 'ראייה הבאה משוערת (טווח '+addDays(latest.startDate,ov.stats.minLen-1).slice(5)+' עד '+addDays(latest.startDate,ov.stats.maxLen-1).slice(5)+')');
+      push(addDays(latest.startDate,ov.stats.avgLen), appState.settings.morningTime||'08:00', 'ראייה הבאה משוערת (טווח '+addDays(latest.startDate,ov.stats.minLen).slice(5)+' עד '+addDays(latest.startDate,ov.stats.maxLen).slice(5)+')');
       return out.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,8);
     }
     function relDay(dateStr){ const t=isoOf(new Date()); const d=diffDays(t,dateStr); return d===0?'היום':d===1?'מחר':'בעוד '+d+' ימים'; }
@@ -1931,7 +1937,29 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
       document.getElementById('prepProg').textContent=done+'/'+items.length;
       el.querySelectorAll('input').forEach(cb=>cb.onchange=()=>{ appState.prep=appState.prep||{}; appState.prep[cb.dataset.k]=cb.checked; persistState(); renderPrep(); });
     }
-    function renderExtras(){ renderNext(); renderCal(); renderPrep(); if(appState.reminders) scheduleReminders(false); }
+    function renderForecast(){
+      const el=document.getElementById('forecastList'); if(!el) return;
+      if(!appState.cycles.length){ el.innerHTML='<p style="color:var(--text-muted)">הזיני ראייה כדי לראות תחזית.</p>'; return; }
+      const stats=getCycleStatistics();
+      const fmt=ds=>{ const [y,m,d]=ds.split('-').map(Number);
+        return d+'/'+m+' · '+formatHebDateFromStr(ds,false); };
+      let base=appState.cycles[0].startDate, html='';
+      for(let i=1;i<=3;i++){
+        const avg=addDays(base,stats.avgLen);
+        const lo=addDays(base,stats.minLen), hi=addDays(base,stats.maxLen);
+        const synth={id:'forecast',startDate:avg,onah:appState.cycles[0].onah||'day',checks:{}};
+        const calc=computeCycleData(synth,null);
+        html+='<div class="next-item"><span><b>מחזור '+(i===1?'הבא':'+'+i)+'</b> · ראייה משוערת '+fmt(avg)+
+          (lo!==hi?'<br><small style="color:var(--text-muted)">טווח '+fmt(lo)+' עד '+fmt(hi)+'</small>':'')+
+          '<br><small style="color:var(--text-muted)">ליל טבילה משוער '+fmt(calc.mikvahDate)+'</small></span></div>';
+        base=avg;
+      }
+      const spread=stats.maxLen-stats.minLen;
+      html+='<p style="color:var(--text-muted);margin-top:8px">ממוצע '+stats.avgLen+' יום · טווח '+stats.minLen+'–'+stats.maxLen+
+        (stats.intervals.length>=2?(spread<=2?' · סדיר יחסית':' · משתנה'):' · מעט נתונים עדיין')+'</p>';
+      el.innerHTML=html;
+    }
+    function renderExtras(){ renderNext(); renderCal(); renderPrep(); renderForecast(); if(appState.reminders) scheduleReminders(false); }
     function scheduleReminders(notify=true){
       const times=nextActions().map(i=>{ const [y,m,d]=i.date.split('-').map(Number); const [hh,mm]=i.time.split(':').map(Number);
         return new Date(y,m-1,d,hh,mm).getTime(); }).filter(t=>t>Date.now()+60000);
