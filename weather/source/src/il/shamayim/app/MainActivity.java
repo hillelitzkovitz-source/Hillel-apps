@@ -158,6 +158,10 @@ public class MainActivity extends Activity {
             } catch (Exception e) { return false; }
         }
         
+        @JavascriptInterface public String getAlertPrefs() { return WeatherAlerts.prefsJson(MainActivity.this); }
+        @JavascriptInterface public void setAlertPrefs(String json, String name, double lat, double lon) {
+            WeatherAlerts.savePrefs(MainActivity.this, json, name, lat, lon);
+        }
         @JavascriptInterface public void shareApk() { ApkShare.share(MainActivity.this); }
         @JavascriptInterface public void requestLocation() { runOnUiThread(() -> startLocation()); }
         @JavascriptInterface public void shareText(String text) {

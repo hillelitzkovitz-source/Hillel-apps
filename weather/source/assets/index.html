@@ -122,6 +122,16 @@ nav button{color:var(--mut)}nav button.on{color:#125ca8}
 #modal .box{background:#fff;color:var(--ink)}
 .tlrow{border-bottom:1px solid var(--line)}.dayrow{border-bottom:1px solid var(--line)}
 th,td{border-bottom:1px solid var(--line)}
+.radarwrap{position:relative;border-radius:20px;overflow:hidden;background:#dfeaf4;direction:ltr}
+.radarwrap canvas{width:100%;height:380px;display:block}
+.radarbar{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap}
+.radarbar .btn{min-height:44px}
+input[type=range]{flex:1;accent-color:#125ca8;min-height:44px}
+.tgl{display:flex;justify-content:space-between;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line);font-size:16px}
+.tgl button{min-width:74px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:15px;cursor:pointer}
+.tgl button.on{background:#125ca8;color:#fff;font-weight:700;border-color:transparent}
+.ensbar{height:9px;border-radius:99px;background:#e3edf8;overflow:hidden;direction:ltr;margin:6px 0}
+.ensbar i{display:block;height:100%;background:linear-gradient(90deg,#2dbecd,#125ca8)}
 </style>
 </head>
 <body>
@@ -146,6 +156,7 @@ th,td{border-bottom:1px solid var(--line)}
 <section id="tab-timeline"><div id="timeline"></div></section>
 <section id="tab-days"><div id="days"></div></section>
 <section id="tab-models"><div id="models"></div></section>
+<section id="tab-radar"><div id="radar"></div></section>
 <section id="tab-more"><div id="more"></div></section>
 </div>
 
@@ -154,6 +165,7 @@ th,td{border-bottom:1px solid var(--line)}
   <button data-tab="timeline"><span class="ni">🕐</span>מה יקרה</button>
   <button data-tab="days"><span class="ni">📅</span>14 יום</button>
   <button data-tab="models"><span class="ni">🧠</span>מודלים</button>
+  <button data-tab="radar"><span class="ni">📡</span>מכ״ם</button>
   <button data-tab="more"><span class="ni">⚙️</span>עוד</button>
 </nav>
 
@@ -170,11 +182,11 @@ th,td{border-bottom:1px solid var(--line)}
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const VC=7;
-const VN="1.2.1";
+const VC=8;
+const VN="2.0.0";
 let place=JSON.parse(localStorage.getItem("place")||"null")||{name:"פתח תקווה–גבעת שמואל",lat:32.084,lon:34.887};
 let favs=JSON.parse(localStorage.getItem("favs")||"[]");
-let D=null,M=null,AQ=null,updatedAt=null,pending=null,curTab="now";
+let D=null,M=null,AQ=null,ENS=null,SEA=null,updatedAt=null,pending=null,curTab="now";
 const CITIES=[["פתח תקווה–גבעת שמואל",32.084,34.887],["ירושלים",31.769,35.213],["תל אביב",32.085,34.782],["חיפה",32.794,34.99],["באר שבע",31.243,34.793],["אילת",29.558,34.948],["צפת",32.965,35.496],["טבריה",32.792,35.531],["נתניה",32.322,34.853],["אשדוד",31.804,34.656],["בני ברק",32.083,34.833],["מודיעין",31.9,35.01],["חריש",32.46,35.04],["נהריה",33.008,35.098],["קריית שמונה",33.207,35.57],["עפולה",32.61,35.29],["דימונה",31.068,35.033],["ערד",31.261,35.214]];
 const WMO={0:["בהיר","☀️","🌙"],1:["בהיר בעיקר","🌤️","🌙"],2:["מעונן חלקית","⛅","☁️"],3:["מעונן","☁️","☁️"],45:["ערפל","🌫️","🌫️"],48:["ערפל קפוא","🌫️","🌫️"],51:["טפטוף קל","🌦️","🌦️"],53:["טפטוף","🌦️","🌦️"],55:["טפטוף חזק","🌦️","🌦️"],56:["טפטוף קפוא","🌦️","🌦️"],57:["טפטוף קפוא חזק","🌦️","🌦️"],61:["גשם קל","🌧️","🌧️"],63:["גשם","🌧️","🌧️"],65:["גשם חזק","🌧️","🌧️"],66:["גשם קפוא קל","🌧️","🌧️"],67:["גשם קפוא חזק","🌧️","🌧️"],71:["שלג קל","🌨️","🌨️"],73:["שלג","🌨️","🌨️"],75:["שלג כבד","❄️","❄️"],77:["גרגרי שלג","🌨️","🌨️"],80:["ממטרים קלים","🌦️","🌦️"],81:["ממטרים","🌦️","🌦️"],82:["ממטרים עזים","⛈️","⛈️"],85:["ממטרי שלג קלים","🌨️","🌨️"],86:["ממטרי שלג","🌨️","🌨️"],95:["סופת רעמים","⛈️","⛈️"],96:["סופת רעמים וברד","⛈️","⛈️"],99:["סופת רעמים וברד כבד","⛈️","⛈️"]};
 const wmo=(c,day)=>{const w=WMO[c]||["—","🌡️","🌡️"];return{text:w[0],icon:day===0?w[2]:w[1]}};
@@ -262,17 +274,22 @@ async function load(){
   const md="https://api.open-meteo.com/v1/forecast?"+base+
     "&hourly=temperature_2m,precipitation,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_sum"+
     "&models=ecmwf_ifs025,ecmwf_aifs025_single,icon_seamless,ukmo_seamless,meteofrance_seamless,gfs_seamless,jma_seamless,gem_seamless&forecast_days=7";
-  const aq="https://air-quality-api.open-meteo.com/v1/air-quality?"+base+"&current=european_aqi,pm2_5,pm10,dust,ozone,nitrogen_dioxide";
+  const aq="https://air-quality-api.open-meteo.com/v1/air-quality?"+base+"&current=european_aqi,pm2_5,pm10,dust,ozone,nitrogen_dioxide"+
+    "&hourly=european_aqi,pm2_5,pm10,dust,alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,olive_pollen,ragweed_pollen&forecast_days=5";
+  const ens="https://ensemble-api.open-meteo.com/v1/ensemble?"+base+"&hourly=temperature_2m,precipitation&models=ecmwf_ifs025&forecast_days=7";
+  const sea="https://marine-api.open-meteo.com/v1/marine?"+base+"&hourly=wave_height,wave_period,wave_direction,sea_surface_temperature&forecast_days=7";
   try{
-    const [a,b,c]=await Promise.allSettled([fetch(fc).then(r=>r.json()),fetch(md).then(r=>r.json()),fetch(aq).then(r=>r.json())]);
+    const [a,b,c,e,f]=await Promise.allSettled([fetch(fc).then(r=>r.json()),fetch(md).then(r=>r.json()),fetch(aq).then(r=>r.json()),fetch(ens).then(r=>r.json()),fetch(sea).then(r=>r.json())]);
     if(a.status!=="fulfilled"||!a.value.current)throw new Error("fc");
     D=a.value;M=b.status==="fulfilled"?b.value:null;AQ=c.status==="fulfilled"?c.value:null;
+    ENS=e.status==="fulfilled"&&e.value.hourly?e.value:null;
+    SEA=f.status==="fulfilled"&&f.value.hourly?f.value:null;
     updatedAt=new Date();
-    localStorage.setItem("cache",JSON.stringify({place,D,M,AQ,at:updatedAt.toISOString()}));
+    try{localStorage.setItem("cache",JSON.stringify({place,D,M,AQ,ENS,SEA,at:updatedAt.toISOString()}))}catch(e2){try{localStorage.setItem("cache",JSON.stringify({place,D,M,AQ,at:updatedAt.toISOString()}))}catch(e3){}}
     renderAll();
   }catch(e){
     const cache=JSON.parse(localStorage.getItem("cache")||"null");
-    if(cache&&cache.D){place=cache.place;D=cache.D;M=cache.M;AQ=cache.AQ;updatedAt=new Date(cache.at);renderAll(true)}
+    if(cache&&cache.D){place=cache.place;D=cache.D;M=cache.M;AQ=cache.AQ;ENS=cache.ENS||null;SEA=cache.SEA||null;updatedAt=new Date(cache.at);renderAll(true)}
     else $("content").innerHTML='<div class="card"><h2>אין חיבור 🌐</h2><p class="summary">לא הצלחנו לטעון תחזית. בדקו חיבור לאינטרנט ונסו שוב.</p><button class="btn" onclick="load()">נסה שוב</button></div>';
   }
 }
@@ -451,6 +468,109 @@ function pressureTrend(){
 function uvText(uv){return uv<3?"נמוכה":uv<6?"בינונית":uv<8?"גבוהה":uv<11?"גבוהה מאוד":"קיצונית"}
 function aqiText(a){return a<=20?"טובה מאוד":a<=40?"טובה":a<=60?"בינונית":a<=80?"לא טובה לרגישים":a<=100?"לא טובה":"ירודה"}
 
+
+// ===== 2.0.0: אנסמבל 51 תרחישים, אבק/אבקנים, ים, שבת, ירח =====
+function ensMembers(kind,j){
+  if(!ENS||!ENS.hourly)return[];
+  const out=[];const base=ENS.hourly[kind];
+  if(base&&base[j]!=null)out.push(base[j]);
+  for(let m=1;m<=60;m++){
+    const a=ENS.hourly[kind+"_member"+String(m).padStart(2,"0")];
+    if(a&&a[j]!=null)out.push(a[j]);
+  }
+  return out;
+}
+function quantile(sorted,q){if(!sorted.length)return null;const i=Math.min(sorted.length-1,Math.max(0,Math.round(q*(sorted.length-1))));return sorted[i]}
+function ensHour(i){
+  if(!ENS||!ENS.hourly||!D)return null;
+  const j=ENS.hourly.time.indexOf(D.hourly.time[i]);
+  if(j<0)return null;
+  const rains=ensMembers("precipitation",j),temps=ensMembers("temperature_2m",j).slice().sort((a,b)=>a-b);
+  if(rains.length<10)return null;
+  const wet=rains.filter(v=>v>=0.1).length;
+  return{n:rains.length,rainChance:Math.round(100*wet/rains.length),
+    rainMedian:quantile(rains.slice().sort((a,b)=>a-b),0.5),
+    tempLo:quantile(temps,0.1),tempHi:quantile(temps,0.9),tempMed:quantile(temps,0.5)};
+}
+function ensCard(){
+  if(!ENS||!ENS.hourly)return"";
+  const s=nowIdx();let peak=null,totals=null;
+  // totals per member over next 24h
+  const j0=ENS.hourly.time.indexOf(D.hourly.time[s]);
+  if(j0<0)return"";
+  const memberKeys=Object.keys(ENS.hourly).filter(k=>k==="precipitation"||/^precipitation_member\d+$/.test(k));
+  totals=memberKeys.map(k=>{let t=0;for(let j=j0+1;j<Math.min(j0+25,ENS.hourly.time.length);j++)t+=ENS.hourly[k][j]||0;return t}).sort((a,b)=>a-b);
+  for(let i=s+1;i<Math.min(s+25,D.hourly.time.length);i++){
+    const e=ensHour(i);
+    if(e&&(!peak||e.rainChance>peak.e.rainChance))peak={i,e};
+  }
+  if(!peak||!totals.length)return"";
+  const med=quantile(totals,0.5),p90=quantile(totals,0.9);
+  let html='<div class="card"><h2>🎲 51 תרחישים · מה באמת יכול לקרות</h2>';
+  html+='<p class="summary">המודל האירופי הורץ '+peak.e.n+' פעמים עם שינויים קטנים בתנאי ההתחלה. '+
+    (peak.e.rainChance>=70?"ברוב התרחישים יורד גשם ביממה הקרובה.":peak.e.rainChance>=35?"בחלק מהתרחישים יורד גשם ובחלק לא — התזמון והכמות עוד יכולים לזוז.":"ברוב התרחישים לא יורד גשם משמעותי ביממה הקרובה.")+'</p>';
+  html+='<div class="small">סיכוי גשם מרבי: <b>'+peak.e.rainChance+'%</b> '+whenLabel(D.hourly.time[peak.i])+'</div><div class="ensbar"><i style="width:'+peak.e.rainChance+'%"></i></div>';
+  html+='<div class="grid"><div class="tile"><div class="k">גשם 24ש׳ · תרחיש טיפוסי</div><div class="v">'+r1(med)+' מ״מ</div><div class="n">חציון כל התרחישים</div></div>'+
+    '<div class="tile"><div class="k">גשם 24ש׳ · תרחיש רטוב</div><div class="v">'+r1(p90)+' מ״מ</div><div class="n">רק 10% מהתרחישים רטובים מזה</div></div></div>';
+  html+='<p class="small">זו לא הבטחה: זה טווח האפשרויות שהמודל רואה עכשיו. כשהתרחישים צפופים — התחזית ודאית; כשהם מפוזרים — היא עוד תשתנה.</p></div>';
+  return html;
+}
+const POLLEN=[["olive_pollen","זית"],["grass_pollen","עשב"],["birch_pollen","ליבנה"],["alder_pollen","אלמון"],["mugwort_pollen","לענה"],["ragweed_pollen","אמברוזיה"]];
+function dustLevel(v){return v==null?"—":v<20?"נמוך":v<50?"בינוני":v<100?"גבוה":"גבוה מאוד, אביך"}
+function pollenLevel(v){return v==null?"—":v<1?"כמעט אין":v<10?"נמוך":v<50?"בינוני":"גבוה"}
+function airCard(){
+  if(!AQ||!AQ.hourly||!AQ.hourly.time)return"";
+  const H=AQ.hourly,now=todayLocal();
+  let j0=H.time.findIndex(t=>t>=now);if(j0<0)j0=0;
+  const peak=(key,hours)=>{let mx=null,at=null;for(let j=j0;j<Math.min(j0+hours,H.time.length);j++){const v=H[key]?H[key][j]:null;if(v!=null&&(mx==null||v>mx)){mx=v;at=H.time[j]}}return{v:mx,at}};
+  const dust24=peak("dust",24),dust72=peak("dust",72),aqi24=peak("european_aqi",24);
+  if(dust24.v==null&&aqi24.v==null)return"";
+  let html='<div class="card"><h2>😷 אבק, אוויר ואבקנים</h2><div class="grid">';
+  if(dust24.v!=null)html+='<div class="tile"><div class="k">🌫️ אבק · שיא 24ש׳</div><div class="v">'+r0(dust24.v)+'</div><div class="n">'+dustLevel(dust24.v)+' · '+whenLabel(dust24.at)+'</div></div>';
+  if(aqi24.v!=null)html+='<div class="tile"><div class="k">😷 איכות אוויר · שיא 24ש׳</div><div class="v">'+r0(aqi24.v)+'</div><div class="n">'+aqiText(aqi24.v)+' · '+whenLabel(aqi24.at)+'</div></div>';
+  html+='</div>';
+  if(dust72.v!=null&&dust72.v>=50)html+='<p class="summary">⚠️ אבק '+dustLevel(dust72.v)+' צפוי '+whenLabel(dust72.at)+' ('+r0(dust72.v)+'). רגישים: חלונות סגורים, פחות מאמץ בחוץ.</p>';
+  const pol=POLLEN.map(p=>({name:p[1],...peak(p[0],72)})).filter(p=>p.v!=null&&p.v>=1).sort((a,b)=>b.v-a.v);
+  if(pol.length){
+    html+='<p class="summary">🌼 אבקנים ב־3 הימים הקרובים: '+pol.map(p=>p.name+' '+pollenLevel(p.v)+' ('+r0(p.v)+')').join(" · ")+'.</p>';
+  }else html+='<p class="small">🌼 אבקנים: כמעט אין ב־3 הימים הקרובים לפי CAMS.</p>';
+  html+='<p class="small">מקור: CAMS של האיחוד האירופי, דרך Open-Meteo. יחידות אבק ואבקנים: מיקרוגרם/גרגרים למטר מעוקב.</p></div>';
+  return html;
+}
+function seaCard(){
+  if(!SEA||!SEA.hourly||!SEA.hourly.wave_height)return"";
+  const H=SEA.hourly,now=todayLocal();
+  let j0=H.time.findIndex(t=>t>=now);if(j0<0)return"";
+  if(H.wave_height[j0]==null)return""; // inland: no sea data, hide honestly
+  let mx=0,at=null;
+  for(let j=j0;j<Math.min(j0+24,H.time.length);j++){const v=H.wave_height[j];if(v!=null&&v>mx){mx=v;at=H.time[j]}}
+  const w=H.wave_height[j0],per=H.wave_period?H.wave_period[j0]:null,sst=H.sea_surface_temperature?H.sea_surface_temperature[j0]:null;
+  const verdict=w<0.5?"ים רגוע":w<1?"גלים מתונים":w<1.8?"ים גלי, זהירות ברחצה":"ים סוער, לא להיכנס";
+  return '<div class="card"><h2>🌊 הים ליד '+esc(place.name)+'</h2><div class="grid">'+
+    '<div class="tile"><div class="k">גובה גלים עכשיו</div><div class="v">'+r1(w)+' מ׳</div><div class="n">'+verdict+'</div></div>'+
+    '<div class="tile"><div class="k">שיא ב־24ש׳</div><div class="v">'+r1(mx)+' מ׳</div><div class="n">'+(at?whenLabel(at):"")+'</div></div>'+
+    (sst!=null?'<div class="tile"><div class="k">טמפרטורת המים</div><div class="v">'+r1(sst)+'°</div><div class="n">פני הים</div></div>':"")+
+    (per!=null?'<div class="tile"><div class="k">מחזור גל</div><div class="v">'+r1(per)+' שנ׳</div><div class="n">בין גל לגל</div></div>':"")+
+    '</div><p class="small">מודל גלים של Open-Meteo לנקודת הים הקרובה. לא תחליף לדגל ולהוראות המציל.</p></div>';
+}
+function shabbatCard(){
+  const dy=D.daily;let fri=-1;
+  for(let i=0;i<dy.time.length;i++){const dow=new Date(dy.time[i]+"T12:00").getDay();if(dow===5){fri=i;break}}
+  if(fri<0)return"";
+  const line=i=>i<dy.time.length?'<b>'+dayName(dy.time[i])+' '+dateHe(dy.time[i])+'</b>: '+wmo(dy.weather_code[i],1).icon+' '+wmo(dy.weather_code[i],1).text+', '+r0(dy.temperature_2m_min[i])+'°–'+r0(dy.temperature_2m_max[i])+'°'+((dy.precipitation_sum[i]||0)>=0.1?', גשם כ־'+r1(dy.precipitation_sum[i])+' מ״מ':", בלי גשם משמעותי")+' · שקיעה '+hh(dy.sunset[i]):"";
+  return '<div class="card"><h2>🕯️ שבת הקרובה ב'+esc(place.name)+'</h2><p class="summary">'+line(fri)+'<br>'+line(fri+1)+'</p><p class="small">שקיעה מהתחזית; זמני הדלקת נרות והבדלה המדויקים — באפליקציית בית / הבית היהודי.</p></div>';
+}
+function moonCard(){
+  const synodic=29.53058867,known=Date.UTC(2000,0,6,18,14);
+  const age=((Date.now()-known)/864e5)%synodic;
+  const illum=Math.round(50*(1-Math.cos(2*Math.PI*age/synodic)));
+  const names=["מולד","סהר מתמלא","רבע ראשון","גיבן מתמלא","מלא","גיבן מתמעט","רבע אחרון","סהר מתמעט"];
+  const icons=["🌑","🌒","🌓","🌔","🌕","🌖","🌗","🌘"];
+  const k=Math.floor(((age/synodic)*8)+0.5)%8;
+  const toFull=Math.round((synodic/2-age+synodic)%synodic);
+  return '<div class="card"><h2>'+icons[k]+' הירח הלילה</h2><p class="summary">'+names[k]+' · '+illum+'% מואר · גיל הירח '+r1(age)+' ימים'+(k===4?".":", מלא בעוד כ־"+toFull+" ימים.")+'</p></div>';
+}
+
 function renderAll(stale){
   const C=D.current,H=D.hourly,dy=D.daily,s=nowIdx(),di=dailyIdx();
   document.body.className=C.is_day?"day":"";
@@ -491,9 +611,10 @@ function renderAll(stale){
   html+='<div class="card"><h2>כל הפרטים עכשיו</h2><div class="grid">'+
     tiles.map(t=>'<div class="tile"><div class="k">'+t[0]+'</div><div class="v">'+t[1]+'</div><div class="n">'+t[2]+'</div></div>').join("")+
     '</div></div>';
+  html+=ensCard()+airCard()+seaCard()+shabbatCard()+moonCard();
   $("content").innerHTML=html;
   drawChart();
-  renderTimeline();renderDays();renderModels();renderMore();
+  renderTimeline();renderDays();renderModels();renderMore();renderRadar();
 }
 function drawChart(){
   const cv=$("chart");if(!cv)return;
@@ -520,12 +641,13 @@ function renderTimeline(){
   html+='<p class="summary">🌧️ '+rainSentence()+'</p>';
   html+='';
   for(let i=s;i<Math.min(s+24,H.time.length);i++){
-    const mh=modelHour(i),adv=advice(i);
+    const mh=modelHour(i),adv=advice(i),eh=ensHour(i);
     html+='<div class="tlrow"><div class="tltime">'+(i===s?"עכשיו":hh(H.time[i])+(dayDiff(H.time[i])!==0?"<small>"+dayName(H.time[i])+"</small>":""))+'</div>'+
       '<div class="tlicon">'+wmo(H.weather_code[i],H.is_day[i]).icon+'</div>'+
       '<div class="tlmain"><b>'+r0(H.temperature_2m[i])+'°</b> · '+whatHappens(i)+
       '<br><span class="meta">מרגיש '+r0(H.apparent_temperature[i])+'° · רוח '+r0(H.wind_speed_10m[i])+' קמ״ש מ'+dirHe(H.wind_direction_10m[i])+' · לחות '+r0(H.relative_humidity_2m[i])+'%</span>'+
-      (adv?'<br><span class="tladv">'+adv+'</span>':"")+'</div>'+
+      (adv?'<br><span class="tladv">'+adv+'</span>':"")+
+      (eh&&(eh.rainChance>=20||eh.tempHi-eh.tempLo>=4)?'<br><span class="meta">🎲 '+eh.n+' תרחישים: גשם '+eh.rainChance+'% · טמפ׳ '+r0(eh.tempLo)+'°–'+r0(eh.tempHi)+'°</span>':"")+'</div>'+
       (mh?'<div class="conf '+mh.cls+'">ביטחון '+mh.conf+'</div>':"")+'</div>';
   }
   html+='</div>';
@@ -554,7 +676,7 @@ function renderDays(){
 }
 function toggleDay(i){const el=$("dd"+i);el.style.display=el.style.display==="block"?"none":"block"}
 function renderModels(){
-  let html='<div class="card"><h2>🧠 השוואת מודלים · '+esc(place.name)+'</h2>';
+  let html=ensCard()+'<div class="card"><h2>🧠 השוואת מודלים · '+esc(place.name)+'</h2>';
   if(!M||!M.hourly){html+='<p class="summary">נתוני המודלים לא נטענו כרגע.</p></div>';$("models").innerHTML=html;return}
   const s=nowIdx();
   let spreads=[];
@@ -627,8 +749,9 @@ function renderMore(){
   '<p><button class="btn" onclick="setWidgetSlot(1)">קבע כעיר ראשונה</button> <button class="btn" onclick="setWidgetSlot(2)">קבע כעיר שנייה</button></p>'+
   '<p><button class="btn" onclick="pinWidget()">➕ הוסף ווידג׳ט למסך הבית</button>'+(wc[1]&&wc[1].name?' <button class="btn" onclick="clearWidgetSlot2()">הסר עיר שנייה</button>':"")+'</p>'+
   '<p class="small">הווידג׳ט מתעדכן בערך כל 3 שעות דרך מנגנון החיסכון של אנדרואיד, רק כשיש רשת והסוללה לא נמוכה, בלי להעיר את הטלפון. אחרי שינוי ערים הוא מתעדכן מיד.</p></div>'+
+  alertsCard()+
   '<div class="card"><h2>⚙️ עוד</h2>'+
-  '<p class="summary">מקורות: Open-Meteo, 8 מודלים (ECMWF IFS, ECMWF AIFS, ICON, UKMO, Météo-France, GFS, JMA, GEM), ואיכות אוויר CAMS. חינמי, בלי מפתח.</p>'+
+  '<p class="summary">מקורות: Open-Meteo, 8 מודלים + אנסמבל ECMWF של 51 תרחישים, איכות אוויר ואבקנים CAMS, גלי ים, מכ״ם RainViewer. חינמי, בלי מפתח.</p>'+
   '<p class="small">אזהרות רשמיות של השירות המטאורולוגי דורשות מפתח גישה, לכן הן לא מוצגות כאן ישירות. ההתראות באפליקציה נגזרות מהמודלים. לאזהרות רשמיות:</p>'+
   '<p><button class="btn" onclick="openExt(\'https://ims.gov.il/he/warnings\')">אזהרות השירות המטאורולוגי ↗</button></p>'+
   '<p><button class="btn" onclick="load()">🔄 רענון תחזית</button> <button class="btn" onclick="notifyPerm()">🔔 התראות עדכון</button></p>'+
@@ -636,6 +759,89 @@ function renderMore(){
   '<p><button class="btn" onclick="shareApp()">שתף את האפליקציה</button> <button class="btn" onclick="checkUpdate(true)">בדוק עדכון</button></p>'+
   '<p class="small">המיקום נשמר רק במכשיר. תחזית היא הערכה, לא הבטחה, במיוחד מעבר לכמה ימים.</p></div>';
 }
+
+// ===== מכ״ם גשם חי (RainViewer) על מפת OSM =====
+let radarFrames=[],radarIdx=0,radarTimer=null,radarZoom=8,radarHost="";
+function tileXY(lat,lon,z){const n=Math.pow(2,z);const x=(lon+180)/360*n;const latR=lat*Math.PI/180;const y=(1-Math.log(Math.tan(latR)+1/Math.cos(latR))/Math.PI)/2*n;return[x,y]}
+function renderRadar(){
+  const el=$("radar");if(!el)return;
+  el.innerHTML='<div class="card"><h2>📡 מכ״ם גשם חי · '+esc(place.name)+'</h2>'+
+  '<p class="small">איפה הגשם באמת עכשיו, מהשעתיים האחרונות. ירוק = קל, צהוב/אדום = כבד.</p>'+
+  '<div class="radarwrap"><canvas id="radarCv" width="900" height="760"></canvas></div>'+
+  '<div class="radarbar"><button class="btn" id="radarPlay" onclick="radarToggle()">▶ נגן</button>'+
+  '<input type="range" id="radarRange" min="0" max="0" value="0" oninput="radarSeek(this.value)">'+
+  '<button class="btn" onclick="radarZoomBy(-1)">−</button><button class="btn" onclick="radarZoomBy(1)">+</button></div>'+
+  '<p class="summary" id="radarTime">טוען מכ״ם…</p>'+
+  '<p class="small">מקור: RainViewer · מפה: © OpenStreetMap. המכ״ם מראה גשם שכבר יורד, לא תחזית.</p></div>';
+  loadRadar();
+}
+async function loadRadar(){
+  try{
+    const j=await(await fetch("https://api.rainviewer.com/public/weather-maps.json")).json();
+    radarHost=j.host;radarFrames=(j.radar&&j.radar.past)||[];
+    if(!radarFrames.length)throw new Error("empty");
+    radarIdx=radarFrames.length-1;
+    const rg=$("radarRange");if(rg){rg.max=radarFrames.length-1;rg.value=radarIdx}
+    drawRadar();
+  }catch(e){const t=$("radarTime");if(t)t.textContent="המכ״ם לא נטען כרגע. בדקו חיבור ונסו שוב."}
+}
+function radarSeek(v){radarIdx=+v;drawRadar()}
+function radarZoomBy(d){radarZoom=Math.max(5,Math.min(10,radarZoom+d));drawRadar()}
+function radarToggle(){
+  const b=$("radarPlay");
+  if(radarTimer){clearInterval(radarTimer);radarTimer=null;if(b)b.textContent="▶ נגן";return}
+  if(b)b.textContent="⏸ עצור";
+  radarTimer=setInterval(()=>{radarIdx=(radarIdx+1)%Math.max(1,radarFrames.length);const rg=$("radarRange");if(rg)rg.value=radarIdx;drawRadar()},700);
+}
+function drawRadar(){
+  const cv=$("radarCv");if(!cv||!radarFrames.length)return;
+  const frame=radarFrames[radarIdx],z=radarZoom;
+  const [cx,cy]=tileXY(place.lat,place.lon,z);
+  const W=cv.width,H=cv.height,ts=256;
+  const ctx=cv.getContext("2d");ctx.fillStyle="#dfeaf4";ctx.fillRect(0,0,W,H);
+  const x0=Math.floor(cx-W/ts/2),x1=Math.floor(cx+W/ts/2),y0=Math.floor(cy-H/ts/2),y1=Math.floor(cy+H/ts/2);
+  const draw=(url,alpha)=>{const img=new Image();img.crossOrigin="anonymous";
+    img.onload=()=>{ctx.globalAlpha=alpha;ctx.drawImage(img,img._px,img._py,ts,ts);ctx.globalAlpha=1;drawRadarPin(ctx,W,H)};
+    img._px=0;img._py=0;return img};
+  for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++){
+    const px=Math.round(W/2+(tx-cx)*ts),py=Math.round(H/2+(ty-cy)*ts);
+    const base=new Image();base.crossOrigin="anonymous";
+    base.onload=()=>{ctx.globalAlpha=1;ctx.drawImage(base,px,py,ts,ts);
+      const ov=new Image();ov.crossOrigin="anonymous";
+      ov.onload=()=>{ctx.globalAlpha=.75;ctx.drawImage(ov,px,py,ts,ts);ctx.globalAlpha=1;drawRadarPin(ctx,W,H)};
+      ov.src=radarHost+frame.path+"/256/"+z+"/"+tx+"/"+ty+"/2/1_1.png";};
+    base.src="https://tile.openstreetmap.de/"+z+"/"+tx+"/"+ty+".png";
+  }
+  drawRadarPin(ctx,W,H);
+  const t=$("radarTime");
+  if(t){const d=new Date(frame.time*1000);const ageMin=Math.max(0,Math.round((Date.now()-frame.time*1000)/60000));
+    t.textContent="🕐 "+d.toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"})+" · לפני "+ageMin+" דק׳ · "+(radarIdx+1)+"/"+radarFrames.length;}
+}
+function drawRadarPin(ctx,W,H){
+  ctx.fillStyle="#c62828";ctx.strokeStyle="#fff";ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(W/2,H/2,10,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#10224a";ctx.font="bold 26px sans-serif";ctx.textAlign="center";
+  ctx.fillText(place.name,W/2,H/2-20);
+}
+// ===== התראות חכמות =====
+const ALERT_DEFS=[["rain","🌧️ גשם משמעותי ב־12 השעות הקרובות"],["heat","🥵 חום קיצוני / קור עז"],["wind","💨 משבי רוח חזקים"],["air","😷 אבק / איכות אוויר ירודה"]];
+function alertPrefs(){
+  try{if(window.AndroidBridge&&AndroidBridge.getAlertPrefs)return JSON.parse(AndroidBridge.getAlertPrefs())}catch(e){}
+  return JSON.parse(localStorage.getItem("alertPrefs")||'{"rain":true,"heat":true,"wind":true,"air":true}');
+}
+function toggleAlert(key){
+  const p=alertPrefs();p[key]=!p[key];
+  localStorage.setItem("alertPrefs",JSON.stringify(p));
+  try{if(window.AndroidBridge&&AndroidBridge.setAlertPrefs)AndroidBridge.setAlertPrefs(JSON.stringify(p),place.name,place.lat,place.lon)}catch(e){}
+  if(p[key])notifyPerm();
+  renderMore();
+}
+function alertsCard(){
+  const p=alertPrefs();
+  return '<div class="card"><h2>🔔 התראות חכמות</h2><p class="small">בדיקה חסכונית ברקע בערך כל 3 שעות, רק כשיש רשת והסוללה לא נמוכה. כל התראה פעם אחת ביום לכל סוג. נגזר מהמודלים, לא אזהרה רשמית של השמ״ט.</p>'+
+  ALERT_DEFS.map(d=>'<div class="tgl"><span>'+d[1]+'</span><button class="'+(p[d[0]]?"on":"")+'" onclick="toggleAlert(\''+d[0]+'\')">'+(p[d[0]]?"פעיל ✓":"כבוי")+'</button></div>').join("")+'</div>';
+}
+
 function shareApp(){if(window.AndroidBridge&&AndroidBridge.shareApk){AndroidBridge.shareApk();return}if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText('רוחות השמיים\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/weather/version.json')}
 function openExt(u){if(window.AndroidBridge&&AndroidBridge.openUrl)AndroidBridge.openUrl(u);else window.open(u,"_blank")}
 function notifyPerm(){
@@ -646,6 +852,7 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
   document.querySelectorAll("section").forEach(x=>x.classList.toggle("on",x.id==="tab-"+curTab));
   window.scrollTo(0,0);
+  if(curTab==="radar"&&!$("radarCv"))renderRadar();
 });
 window.__handleBack=()=>{
   if($("modal").style.display==="block"){$("modal").style.display="none";return true}

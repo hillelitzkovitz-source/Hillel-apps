@@ -43,6 +43,14 @@ public class PaisDraws {
             "([0-9][0-9,\\s]{5,40}?)\\s*המספר החזק\\s*([1-7])(?!\\d)",
             Pattern.DOTALL);
 
+    // Next draw on the homepage: sale close + first prizes.
+    // "סגירת המכירה להגרלה מס' 3996 בתאריך 19/12/26 בשעה 22:45"
+    private static final Pattern P_NEXT = Pattern.compile(
+            "סגירת המכירה להגרלה מס['׳]?\\s*(\\d{3,5})\\s*בתאריך\\s*(\\d{1,2})/(\\d{1,2})/(\\d{2,4})\\s*בשעה\\s*(\\d{1,2}:\\d{2})");
+    // "פרס ראשון 7 מיליון ₪ ובדאבל לוטו עד 14 מיליון ₪"
+    private static final Pattern P_PRIZE = Pattern.compile(
+            "פרס ראשון\\s*([0-9]+(?:\\.[0-9]+)?)\\s*מיליון[^0-9]{0,30}דאבל לוטו עד\\s*([0-9]+(?:\\.[0-9]+)?)\\s*מיליון");
+
     public static String cachedJson(Context ctx) {
         SharedPreferences p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         try {
@@ -51,6 +59,8 @@ public class PaisDraws {
             o.put("draws", new JSONArray(p.getString("draws", "[]")));
             o.put("lastFetch", p.getLong("last_fetch", 0));
             o.put("status", p.getString("status", ""));
+            String next = p.getString("next", "");
+            if (!next.isEmpty()) o.put("next", new JSONObject(next));
             o.put("source", PAGE);
             return o.toString();
         } catch (Exception e) {
@@ -66,8 +76,12 @@ public class PaisDraws {
         String status;
         int added = 0;
         try {
-            String html = httpGet(PAGE);
+            String html;
+            try { html = httpGet(PAGE, false); }
+            catch (Exception first) { html = httpGet(PAGE, true); }
             List<JSONObject> found = parse(html);
+            JSONObject next = parseNext(html);
+            if (next != null) p.edit().putString("next", next.toString()).apply();
             if (found.isEmpty()) {
                 status = "not-found";
             } else {
@@ -102,12 +116,15 @@ public class PaisDraws {
         }
     }
 
-    private static String httpGet(String url) throws Exception {
+    private static String httpGet(String url, boolean browserUa) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(10000);
         c.setReadTimeout(15000);
-        c.setRequestProperty("User-Agent", "MazalHacham/1.3 (personal non-commercial; reads latest public lotto result)");
+        c.setRequestProperty("User-Agent", browserUa
+                ? "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36"
+                : "MazalHacham/2.0 (personal non-commercial; reads latest public lotto result)");
         c.setRequestProperty("Accept-Language", "he-IL,he;q=0.9");
+        c.setRequestProperty("Accept", "text/html,application/xhtml+xml");
         StringBuilder sb = new StringBuilder();
         try (BufferedReader r = new BufferedReader(
                 new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8))) {
@@ -153,6 +170,32 @@ public class PaisDraws {
             }
         }
         return out;
+    }
+
+    static JSONObject parseNext(String html) {
+        try {
+            String raw = decodeUnicodeEscapes(html)
+                    .replace("&quot;", "\"").replace("&#39;", "'").replace("&apos;", "'")
+                    .replace("&nbsp;", " ");
+            String text = raw.replaceAll("(?s)<script.*?</script>", " ")
+                    .replaceAll("(?s)<style.*?</style>", " ")
+                    .replaceAll("<[^>]+>", " ")
+                    .replaceAll("\\s+", " ");
+            Matcher m = P_NEXT.matcher(text);
+            if (!m.find()) return null;
+            int year = Integer.parseInt(m.group(4));
+            if (year < 100) year += 2000;
+            JSONObject o = new JSONObject();
+            o.put("roll", Integer.parseInt(m.group(1)));
+            o.put("saleClose", String.format(java.util.Locale.US, "%04d-%02d-%02dT%s",
+                    year, Integer.parseInt(m.group(3)), Integer.parseInt(m.group(2)), m.group(5)));
+            Matcher pm = P_PRIZE.matcher(text);
+            if (pm.find()) {
+                o.put("firstPrizeM", Double.parseDouble(pm.group(1)));
+                o.put("doublePrizeM", Double.parseDouble(pm.group(2)));
+            }
+            return o;
+        } catch (Exception e) { return null; }
     }
 
     private static JSONObject makeDraw(int roll, String date, String numsText, int strong)

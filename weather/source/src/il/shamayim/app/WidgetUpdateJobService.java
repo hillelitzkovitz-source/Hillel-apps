@@ -49,7 +49,7 @@ public class WidgetUpdateJobService extends JobService {
 
     @Override public boolean onStartJob(final JobParameters params) {
         worker = new Thread(() -> {
-            try { WeatherWidgetProvider.updateAll(getApplicationContext()); }
+            try { WeatherWidgetProvider.updateAll(getApplicationContext()); WeatherAlerts.check(getApplicationContext()); }
             catch (Exception ignored) {}
             jobFinished(params, false);
         });

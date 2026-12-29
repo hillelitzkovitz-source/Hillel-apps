@@ -60,7 +60,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
 <header><div class="mark" aria-hidden="true">✦</div><div><h1>טור <span class="navy">מנצח</span></h1><div class="sub">סטטיסטיקה חכמה. בלי הבטחות.</div></div></header>
 <main>
 <section id="home" class="screen on">
-<div class="card hero"><div class="kicker">ההגרלה הבאה</div><div class="big" id="nextBig"></div><span class="pill" id="nextPill"></span><div class="ticket-ic" aria-hidden="true">🎟</div></div>
+<div class="card hero"><div class="kicker">ההגרלה הבאה</div><div class="big" id="nextBig"></div><span class="pill" id="nextPill"></span><div class="small" id="nextPrize" style="color:#DCEDE3;margin-top:8px"></div><div class="ticket-ic" aria-hidden="true">🎟</div></div>
 <div class="card warn">הסטטיסטיקה מתארת את העבר, לא מנבאת את ההגרלה הבאה. הלוטו אקראי — סיכוי לפרס ראשון: 1 ל־16,273,488. מגיל 18.</div>
 <div class="card latest"><h2>ההגרלה האחרונה</h2><div id="latestDraw"></div><div id="paisStatus" class="small"></div><button class="alt" onclick="fetchPais(true)">משוך תוצאה ממפעל הפיס</button><button class="ghost" onclick="openOfficial()">אתר מפעל הפיס</button><div class="small">מקור: אתר מפעל הפיס. אינו הרישום המחייב.</div></div>
 <div class="card"><h2>דאבל לוטו — שני טורים</h2><div id="doubleLines"></div>
@@ -86,16 +86,25 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
 <section id="stats" class="screen"><div class="card"><h2>סטטיסטיקה מלאה</h2><div id="statsInfo" class="small"></div>
 <div class="small">חלון ניתוח:</div><div id="winBtns"></div><div id="statsSummary"></div><div id="statsTable"></div><div id="statsExtra"></div>
 <div class="card"><h2>בדיקת הצלחה אחורה (Backtest)</h2><div class="small">כל אסטרטגיה נבדקת מול הגרלות העבר בלבד: לכל הגרלה נבנית שורה אחת קבועה וניתנת לשחזור מהנתונים שלפניה בלבד (בלי להציץ בתוצאה), ונספר כמה פגעה. זו בדיקה של הרעיון מאחורי כל אסטרטגיה — המחולל עצמו דוגם באקראי מתוך המאגר, אז שורה ספציפית תהיה שונה. <b>בכנות:</b> אם אסטרטגיה נראית מעט מעל או מתחת לצפוי האקראי, זה רעש סטטיסטי של מדגם קטן, לא יתרון ולא נוסחה מנבאת. ב־5 וב־6 פגיעות המדגם קטן מכדי לומר משהו.</div><button onclick="runBacktest()">▶ הרץ בדיקה מול כל העבר</button><div id="backtestOut"></div></div>
+<div class="card"><h2>⚖️ מעבדת הוגנות</h2><div class="small">מבחן חי־בריבוע: האם המספרים באמת יצאו בשוויון, כמו בהגרלה הוגנת? נבדק על חלון הניתוח שבחרת למעלה.</div><div id="fairness"></div></div>
 <button class="alt" onclick="openOfficial()">תוצאות רשמיות במפעל הפיס</button>
 <h3>הוסף תוצאת הגרלה</h3><input id="drawDate" type="date"><input id="drawNums" placeholder="6 מספרים, למשל 3 9 14 21 28 35"><input id="drawStrong" type="number" min="1" max="7" placeholder="מספר חזק"><button onclick="addDraw()">הוסף לסטטיסטיקה</button>
 <div class="small">מקור הנתונים המוטמעים: מאגר ציבורי של תוצאות לוטו (1,379 הגרלות רצופות, 5.3.2011–12.8.2023) + 13 ההגרלות האחרונות עד 26.12.2026 (הגרלה 3998) כפי שפורסמו מתוצאות מפעל הפיס. מעכשיו כל הגרלה חדשה נמשכת אוטומטית מהאתר הרשמי של מפעל הפיס בכל פתיחה וברקע, ומתווספת בלי כפילויות. בין 2023 ל־2026 לא נמצא מקור מרוכז חוקי להורדה, אז לא המצאנו. אפשר להוסיף הגרלות ידנית והן נכנסות לסטטיסטיקה. בכנות: כל זה מתאר עבר בלבד, לא מנבא ולא מעלה סיכוי. הכול בידי שמים.</div></div></section>
-<section id="tickets" class="screen"><div class="card"><h2>הטורים שלי</h2><div id="ticketList"></div>
+<section id="tickets" class="screen">
+<div class="card"><h2>🧮 שיטה חכמה — כיסוי מובטח</h2>
+<div class="small">בחר 7–10 מספרים שאתה מאמין בהם. נבנה את מספר הטורים הקטן ביותר שמבטיח: אם כל 6 הזוכים בתוך הבחירה שלך, לפחות טור אחד פגע ב־<b id="wheelGuaranteeLbl">4</b> מספרים. ההבטחה מתמטית ונבדקת מול כל האפשרויות. היא לא מעלה את סיכוי הפרס הראשון של כל טור — היא רק מפזרת כיסוי, ובמחיר של יותר טורים.</div>
+<div id="wheelPick" class="grid"></div>
+<div class="small">הבטחה:</div><div id="wheelBtns"></div>
+<label>מחיר לטור אחד בש״ח (לפי מה ששילמת)<input id="linePrice" type="number" min="0" step="0.5" placeholder="למשל 6"></label>
+<button class="wide" onclick="buildWheel()">בנה שיטה</button>
+<div id="wheelOut"></div></div>
+<div class="card"><h2>הטורים שלי</h2><div id="ticketSummary"></div><div id="ticketList"></div>
 <h3>בדיקת זכייה</h3><input id="winNums" placeholder="מספרים שעלו: 6 מספרים"><input id="winStrong" type="number" min="1" max="7" placeholder="מספר חזק שיצא"><button onclick="checkWin()">בדוק מול הטפסים</button><div id="winResult"></div></div></section>
 <section id="settings" class="screen"><div class="card"><h2>הגדרות</h2>
 <button class="alt" onclick="reminder()">תזכורת להגרלה הקרובה</button>
 <button onclick="shareApp()">שתף את האפליקציה</button> <button class="alt" onclick="checkUpdate(true)">בדוק עדכון</button><div id="upd" class="small"></div>
 <p class="small">פורמט מאומת ממקור רשמי של מפעל הפיס: 6 מספרים מ־1–37 ומספר חזק 1–7, הגרלות ביום שלישי ובמוצאי שבת, לעיתים גם חמישי. האפליקציה לא מוכרת כרטיסים ולא קשורה למפעל הפיס.</p>
-<p class="small">גרסה 1.4.1</p></div></section>
+<p class="small">גרסה 2.0.0</p></div></section>
 </main>
 <nav class="nav"><button data-s="home" class="on" onclick="go('home')">בית</button><button data-s="stats" onclick="go('stats')">סטטיסטיקה</button><button data-s="tickets" onclick="go('tickets')">טורים</button><button data-s="settings" onclick="go('settings')">הגדרות</button></nav>
 <div id="modal" style="display:none;position:fixed;inset:0;background:rgba(11,61,46,.55);z-index:9"><div class="card" style="margin:25vh 18px"><h2>יש עדכון זמין</h2><p id="updText"></p><button id="updNow" onclick="doUpdate()">עדכן עכשיו</button><button class="ghost" id="updLater" onclick="modal.style.display='none'">אחר כך</button></div></div>
@@ -114,6 +123,114 @@ function sample(pool,k){let a=[...pool],o=[];while(o.length<k&&a.length)o.push(a
 function stats(){let st=fullStats();return{d:st.d,f:st.f,gap:st.gap}}
 function gen(mode){curMode=mode;let line=genLine(mode);cur=line.nums;strong=line.strong;render()}
 function ballsHTML(nums,s){let rev=[...nums].sort((a,b)=>b-a);return `<div class="ballwrap"><div class="ball strong">${s}</div><span class="lbl">חזק</span></div>`+rev.map((n,i)=>`<div class="ballwrap"><div class="ball${i%2?'':' navy'}">${n}</div><span class="lbl">&nbsp;</span></div>`).join('')}
+
+// ===== 2.0.0: מעבדת הוגנות, שיטה חכמה, מעקב טורים =====
+function gammaP(a,x){ // regularized lower incomplete gamma (series/continued fraction)
+ if(x<0||a<=0)return 0;if(x===0)return 0;
+ const gln=(()=>{const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=a,x2=a,tmp=x2+5.5;tmp-=(x2+0.5)*Math.log(tmp);let ser=1.000000000190015;for(let j=0;j<6;j++){y++;ser+=c[j]/y}return -tmp+Math.log(2.5066282746310005*ser/x2)})();
+ if(x<a+1){let ap=a,sum=1/a,del=sum;for(let n=0;n<200;n++){ap++;del*=x/ap;sum+=del;if(Math.abs(del)<Math.abs(sum)*1e-12)break}
+  return sum*Math.exp(-x+a*Math.log(x)-gln)}
+ let b=x+1-a,c=1e300,d=1/b,h=d;
+ for(let i=1;i<200;i++){let an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;let del=d*c;h*=del;if(Math.abs(del-1)<1e-12)break}
+ return 1-Math.exp(-x+a*Math.log(x)-gln)*h;
+}
+function chi2PValue(chi,df){return 1-gammaP(df/2,chi/2)}
+function fairnessHTML(fs){
+ let d=fs.d,n=d.length;if(n<30)return '<div class="small">צריך לפחות 30 הגרלות בחלון למבחן משמעותי.</div>';
+ let exp=n*6/37,chi=0;for(let k=1;k<=37;k++)chi+=(fs.f[k]-exp)**2/exp;
+ let p=chi2PValue(chi,36);
+ let exps=n/7,chis=0;for(let k=1;k<=7;k++)chis+=(fs.sf[k]-exps)**2/exps;
+ let ps=chi2PValue(chis,6);
+ let verdict=p>0.05?'✅ עקבי עם הגרלה הוגנת ואקראית. אין מספר ״חם״ באמת — ההבדלים הם בדיוק מה שאקראיות מייצרת.'
+  :p>0.01?'⚠️ סטייה גבולית. במדגם כזה ובבדיקות חוזרות זה קורה גם בהגרלה הוגנת; לא הוכחה לשום דפוס.'
+  :'⚠️ סטייה חריגה מהצפוי האקראי בחלון הזה. שווה לבדוק חלון אחר — ובכל מקרה זה לא מנבא את ההגרלה הבאה.';
+ return '<p>מדגם: <b>'+n+'</b> הגרלות · כל מספר צפוי לצאת כ־<b>'+exp.toFixed(1)+'</b> פעמים.<br>'+
+ 'מספרים 1–37: חי־בריבוע <b>'+chi.toFixed(1)+'</b> (צפוי סביב 36) · p=<b>'+p.toFixed(3)+'</b><br>'+
+ 'מספר חזק 1–7: חי־בריבוע <b>'+chis.toFixed(1)+'</b> (צפוי סביב 6) · p=<b>'+ps.toFixed(3)+'</b></p>'+
+ '<div class="explain">'+verdict+'<br><span class="small">p הוא הסיכוי לראות סטייה כזו או גדולה ממנה אם ההגרלה הוגנת לגמרי. p גדול מ־0.05 = אין שום ראיה לסטייה.</span></div>';
+}
+let wheelPool=[],wheelGuarantee=4,wheelLines=[];
+function renderWheelPick(){
+ let el=$('wheelPick');if(!el)return;
+ el.innerHTML=[...Array(37)].map((_,i)=>i+1).map(n=>'<button class="num '+(wheelPool.includes(n)?'on':'')+'" onclick="toggleWheel('+n+')">'+n+'</button>').join('');
+ $('wheelBtns').innerHTML=[3,4].map(t=>'<button class="'+(wheelGuarantee===t?'':'alt')+'" onclick="wheelGuarantee='+t+';renderWheelPick()">לפחות '+t+' פגיעות</button>').join('');
+ $('wheelGuaranteeLbl').textContent=wheelGuarantee;
+}
+function toggleWheel(n){
+ if(wheelPool.includes(n))wheelPool=wheelPool.filter(x=>x!==n);
+ else if(wheelPool.length<10)wheelPool=[...wheelPool,n].sort((a,b)=>a-b);
+ else return alert('עד 10 מספרים בשיטה');
+ renderWheelPick();
+}
+function combinations(arr,k){let out=[];(function rec(start,cur){if(cur.length===k){out.push([...cur]);return}for(let i=start;i<arr.length;i++){cur.push(arr[i]);rec(i+1,cur);cur.pop()}})(0,[]);return out}
+function buildWheel(){
+ if(wheelPool.length<7)return alert('בחר לפחות 7 מספרים');
+ let t=wheelGuarantee,pool=wheelPool;
+ let subs=combinations(pool,t),cand=combinations(pool,6);
+ let uncovered=new Set(subs.map(s=>s.join(','))),lines=[];
+ while(uncovered.size){
+  let best=null,bestGain=[];
+  for(let L of cand){let set=new Set(L),gain=subs.filter(s=>uncovered.has(s.join(','))&&s.every(n=>set.has(n)));
+   if(gain.length>bestGain.length){best=L;bestGain=gain}}
+  if(!best||!bestGain.length)break;
+  lines.push(best);bestGain.forEach(s=>uncovered.delete(s.join(',')));
+ }
+ // verify guarantee by brute force over every possible winning 6 inside pool
+ let worst=6;
+ for(let win of combinations(pool,6)){
+  let bestHit=Math.max(...lines.map(L=>L.filter(n=>win.includes(n)).length));
+  worst=Math.min(worst,bestHit);
+ }
+ wheelLines=lines;
+ let price=+$('linePrice').value||0;
+ if(price)store.set('linePrice',price);
+ let full=combinations(pool,6).length;
+ $('wheelOut').innerHTML='<p>השיטה: <b>'+lines.length+' טורים</b> מתוך '+full+' בשיטה מלאה'+(price?' · עלות <b>'+(lines.length*price).toLocaleString('he-IL')+' ₪</b>':'')+
+ '<br>✅ נבדק מול כל '+full+' האפשרויות: אם 6 הזוכים בתוך הבחירה שלך, טור אחד לפחות פגע ב־<b>'+worst+'</b> מספרים.'+
+ '<br><span class="small">אם הזוכים לא כולם בבחירה — אין הבטחה. כל טור עדיין 1 ל־16,273,488 לפרס ראשון (עם החזק).</span></p>'+
+ lines.map((L,i)=>'<div class="ticket"><b>טור '+(i+1)+':</b> '+L.join(', ')+'</div>').join('')+
+ '<button class="alt" onclick="saveWheel()">שמור את כל טורי השיטה</button><button class="ghost" onclick="shareWheel()">שתף שיטה</button>';
+}
+function saveWheel(){
+ if(!wheelLines.length)return;
+ let t=store.get('tickets',[]),d=allDraws(),fromRoll=d.length?d[d.length-1].roll:0;
+ wheelLines.forEach((L,i)=>t.unshift({nums:L,strong:strong,date:new Date().toLocaleDateString('he-IL')+' · שיטה '+(i+1)+'/'+wheelLines.length,fromRoll}));
+ store.set('tickets',t);render();alert(wheelLines.length+' טורי השיטה נשמרו וייבדקו אוטומטית');
+}
+function shareWheel(){
+ let txt='שיטה חכמה ('+wheelLines.length+' טורים, הבטחת '+wheelGuarantee+' פגיעות אם הזוכים בבחירה):\n'+
+  wheelLines.map((L,i)=>(i+1)+'. '+L.join(', ')).join('\n')+'\nסטטיסטיקה חכמה, בלי הבטחות.';
+ if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText(txt);else alert(txt);
+}
+function ticketCheck(x,draws){
+ let relevant=x.fromRoll?draws.filter(d=>d.roll>x.fromRoll):draws.slice(-1);
+ let best=0,bestDraw=null,ge3=0;
+ relevant.forEach(d=>{let m=x.nums.filter(n=>d.nums.includes(n)).length;
+  if(m>=3)ge3++;if(m>best){best=m;bestDraw=d}});
+ return{checked:relevant.length,best,bestDraw,ge3};
+}
+function renderTickets(){
+ let t=store.get('tickets',[]),draws=allDraws(),price=store.get('linePrice',0);
+ let lp=$('linePrice');if(lp&&price&&!lp.value)lp.value=price;
+ let totalGe3=0,totalChecked=0;
+ let html=t.map((x,i)=>{
+  let c=ticketCheck(x,draws);totalGe3+=c.ge3;totalChecked+=c.checked;
+  let status=c.checked===0?'ממתין להגרלה הבאה ⏳':
+   'נבדק מול '+c.checked+' הגרלות · הכי טוב: <b>'+c.best+' מספרים</b>'+(c.bestDraw?' (הגרלה '+c.bestDraw.roll+')':'')+(c.ge3?' · '+c.ge3+' פעמים 3 ומעלה 🎉':'');
+  return '<div class="ticket"><div class="balls">'+ballsHTML(x.nums,x.strong)+'</div><div class="small">'+x.date+'<br>'+status+'</div><button class="ghost" onclick="delTicket('+i+')">מחק</button></div>';
+ }).join('');
+ // overlap warning
+ let overlaps=[];
+ for(let i=0;i<t.length;i++)for(let j=i+1;j<t.length;j++){
+  let shared=t[i].nums.filter(n=>t[j].nums.includes(n)).length;
+  if(shared>=5&&!(String(t[i].date).includes('שיטה')&&String(t[j].date).includes('שיטה')))overlaps.push('טורים '+(i+1)+' ו־'+(j+1)+' חולקים '+shared+' מספרים');
+ }
+ $('ticketSummary').innerHTML=t.length?'<p class="small">סך הכול <b>'+t.length+'</b> טורים'+(price?' · עלות לפי '+price+' ₪ לטור: <b>'+(t.length*price).toLocaleString('he-IL')+' ₪</b>':' · הזן מחיר לטור בשיטה החכמה כדי לראות עלות')+
+  '<br>בדיקות אוטומטיות: '+totalChecked+' · פגיעות 3 ומעלה: <b>'+totalGe3+'</b> (צפוי אקראי: כ־'+(totalChecked*0.04175).toFixed(1)+')'+
+  (overlaps.length?'<br>⚠️ חפיפה גבוהה: '+overlaps.join(' · ')+'. כיסוי מגוון יותר = פחות בזבוז.':'')+'</p>':'';
+ $('ticketList').innerHTML=html||'אין טפסים שמורים עדיין.';
+}
+
 function render(){$('balls').innerHTML=ballsHTML(cur,strong);
  let st=stats(),f=st.f,gap=st.gap,d=st.d,all=[...Array(37)].map((_,i)=>i+1),hot=[...all].sort((a,b)=>f[b]-f[a]).slice(0,6),cold=[...all].sort((a,b)=>gap[b]-gap[a]).slice(0,6);
  $('pick').innerHTML=all.map(n=>`<button class="num ${cur.includes(n)?'on':''} ${d.length&&hot.includes(n)?'hot':''} ${d.length&&cold.includes(n)?'cold':''}" onclick="toggleNum(${n})">${n}</button>`).join('');
@@ -126,8 +243,8 @@ function render(){$('balls').innerHTML=ballsHTML(cur,strong);
  let max=Math.max(1,...f);$('statsTable').innerHTML='<table><tr><th>מספר</th><th>שכיחות</th><th></th><th>אחוז</th><th>פער</th></tr>'+[...all].sort((a,b)=>f[b]-f[a]).map(n=>`<tr><td><b>${n}</b></td><td>${f[n]}</td><td><div class="bar"><i style="width:${f[n]/max*100}%"></i></div></td><td>${(f[n]/dd.length*100).toFixed(1)}%</td><td>${gap[n]}</td></tr>`).join('')+'</table>';
  let buckets={};fs.sums.forEach(s=>{let b=Math.floor(s/20)*20;buckets[b]=(buckets[b]||0)+1});
  $('statsExtra').innerHTML='<h3>👯 זוגות שכיחים</h3><p>'+topObj(fs.pairs,10).map(x=>x[0].replace('-','+')+' ('+x[1]+')').join(' · ')+'</p><h3>🔺 שלשות שכיחות</h3><p>'+topObj(fs.trips,10).map(x=>x[0].replace(/-/g,'+')+' ('+x[1]+')').join(' · ')+'</p><h3>📈 התפלגות סכום</h3>'+Object.entries(buckets).sort((a,b)=>a[0]-b[0]).map(x=>`<div class="small">סכום ${x[0]}–${+x[0]+19}: ${x[1]} הגרלות</div><div class="bar"><i style="width:${x[1]/Math.max(...Object.values(buckets))*100}%"></i></div>`).join('');
- $('stratExplain').innerHTML=stratHTML(curMode);$('doubleExplain').innerHTML=stratHTML(doubleMode);$('lineStats').innerHTML=lineStatsHTML(cur,strong,fs);$('homeStats').innerHTML='חושב על <b>'+dd.length+'</b> הגרלות.<br>🔥 הכי חמים: <b>'+[...all].sort((a,b)=>f[b]-f[a]).slice(0,6).join(', ')+'</b><br>❄️ הכי קרים: <b>'+[...all].sort((a,b)=>f[a]-f[b]).slice(0,6).join(', ')+'</b><br>⏳ הכי ממתינים: <b>'+[...all].sort((a,b)=>gap[b]-gap[a]).slice(0,6).map(n=>n+' ('+gap[n]+')').join(', ')+'</b><br>🎯 סכום ממוצע: <b>'+avgSum.toFixed(0)+'</b>';$('doubleLines').innerHTML=doubleLines.map((x,i)=>`<div class="tor-head"><b>טור ${i+1}</b><span>דאבל לוטו</span></div><div class="balls">${ballsHTML(x.nums,x.strong)}</div>`+lineStatsHTML(x.nums,x.strong,fs)).join('');
- let t=store.get('tickets',[]);$('ticketList').innerHTML=t.length?t.map((x,i)=>`<div class="ticket"><div class="balls">${ballsHTML(x.nums,x.strong)}</div><div class="small">${x.date}</div><button class="ghost" onclick="delTicket(${i})">מחק</button></div>`).join(''):'אין טפסים שמורים עדיין.';
+ $('fairness').innerHTML=fairnessHTML(fs);$('stratExplain').innerHTML=stratHTML(curMode);$('doubleExplain').innerHTML=stratHTML(doubleMode);$('lineStats').innerHTML=lineStatsHTML(cur,strong,fs);$('homeStats').innerHTML='חושב על <b>'+dd.length+'</b> הגרלות.<br>🔥 הכי חמים: <b>'+[...all].sort((a,b)=>f[b]-f[a]).slice(0,6).join(', ')+'</b><br>❄️ הכי קרים: <b>'+[...all].sort((a,b)=>f[a]-f[b]).slice(0,6).join(', ')+'</b><br>⏳ הכי ממתינים: <b>'+[...all].sort((a,b)=>gap[b]-gap[a]).slice(0,6).map(n=>n+' ('+gap[n]+')').join(', ')+'</b><br>🎯 סכום ממוצע: <b>'+avgSum.toFixed(0)+'</b>';$('doubleLines').innerHTML=doubleLines.map((x,i)=>`<div class="tor-head"><b>טור ${i+1}</b><span>דאבל לוטו</span></div><div class="balls">${ballsHTML(x.nums,x.strong)}</div>`+lineStatsHTML(x.nums,x.strong,fs)).join('');
+ renderTickets();renderWheelPick();
  let b=store.get('budget',{});$('budget').value=b.budget||'';$('spent').value=b.spent||'';$('budgetMsg').textContent=b.budget?((b.spent||0)>b.budget?'⚠️ עברת את התקציב החודשי. עצור כאן.':`נשארו ${b.budget-(b.spent||0)} ₪ מהתקציב החודשי.`):'';
  nextDraw();renderLatest()}
 function fmtDateHe(iso){if(!iso)return '';let d=new Date(iso+'T12:00:00');return isNaN(d)?iso:d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
@@ -138,10 +255,10 @@ function renderLatest(){let d=allDraws(),last=d[d.length-1];if(!last)return;
  $('paisStatus').textContent=st==='new'?'✅ נמשכה הגרלה חדשה ממפעל הפיס ('+when+') והתווספה לסטטיסטיקה.':st==='up-to-date'?'✅ נבדק מול מפעל הפיס ('+when+') — אין הגרלה חדשה מעבר למה שבמאגר.':st&&st!=='cache'?'⚠️ המשיכה האחרונה ממפעל הפיס לא הצליחה ('+when+'); מוצגת ההגרלה האחרונה שבמאגר. ננסה שוב בפתיחה הבאה וברקע.':'בודק תוצאה חדשה מול מפעל הפיס…'}
 let paisFetching=false;
 function fetchPais(manual){if(paisFetching)return;if(window.AndroidBridge&&AndroidBridge.paisFetch){paisFetching=true;try{AndroidBridge.paisFetch()}catch(e){paisFetching=false}}else if(manual)alert('המשיכה מהפיס עובדת באפליקציה המותקנת')}
-window.__paisDraws=function(json){paisFetching=false;try{let o=JSON.parse(json);if(Array.isArray(o.draws)){fetchedDraws=o.draws;store.set('paisDraws',fetchedDraws)}paisMeta={lastFetch:o.lastFetch||Date.now(),status:o.status||''};store.set('paisMeta',paisMeta);render()}catch(e){}};
-function loadPaisCache(){try{if(window.AndroidBridge&&AndroidBridge.paisCached){let o=JSON.parse(AndroidBridge.paisCached());if(Array.isArray(o.draws)&&o.draws.length){fetchedDraws=o.draws;store.set('paisDraws',fetchedDraws)}if(o.lastFetch){paisMeta={lastFetch:o.lastFetch,status:o.status||'cache'};store.set('paisMeta',paisMeta)}}}catch(e){}}
+window.__paisDraws=function(json){paisFetching=false;try{let o=JSON.parse(json);if(Array.isArray(o.draws)){fetchedDraws=o.draws;store.set('paisDraws',fetchedDraws)}paisMeta={lastFetch:o.lastFetch||Date.now(),status:o.status||''};store.set('paisMeta',paisMeta);if(o.next){paisNext=o.next;store.set('paisNext',paisNext)}render()}catch(e){}};
+function loadPaisCache(){try{if(window.AndroidBridge&&AndroidBridge.paisCached){let o=JSON.parse(AndroidBridge.paisCached());if(Array.isArray(o.draws)&&o.draws.length){fetchedDraws=o.draws;store.set('paisDraws',fetchedDraws)}if(o.lastFetch){paisMeta={lastFetch:o.lastFetch,status:o.status||'cache'};store.set('paisMeta',paisMeta)}if(o.next){paisNext=o.next;store.set('paisNext',paisNext)}}}catch(e){}}
 function toggleNum(n){if(cur.includes(n))cur=cur.filter(x=>x!==n);else if(cur.length<6)cur=[...cur,n].sort((a,b)=>a-b);else cur=[...cur.slice(1),n].sort((a,b)=>a-b);render()}
-function saveTicket(){if(cur.length!==6)return alert('בחר 6 מספרים');let t=store.get('tickets',[]);t.unshift({nums:cur,strong,date:new Date().toLocaleDateString('he-IL')});store.set('tickets',t);alert('הטופס נשמר')}
+function saveTicket(){if(cur.length!==6)return alert('בחר 6 מספרים');let t=store.get('tickets',[]),d=allDraws();t.unshift({nums:cur,strong,date:new Date().toLocaleDateString('he-IL'),fromRoll:d.length?d[d.length-1].roll:0});store.set('tickets',t);render();alert('הטופס נשמר וייבדק אוטומטית מול כל הגרלה חדשה')}
 function delTicket(i){let t=store.get('tickets',[]);t.splice(i,1);store.set('tickets',t);render()}
 function shareApp(){if(window.AndroidBridge&&AndroidBridge.shareApk){AndroidBridge.shareApk();return}if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText('טור מנצח\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/lotto/version.json')}
 function shareTicket(){window.AndroidBridge&&AndroidBridge.shareText(`טור מנצח: ${cur.join(', ')} | חזק ${strong}\nסטטיסטיקה חכמה, בלי הבטחות — לא מנבא הגרלה.`)}
@@ -150,11 +267,18 @@ function addDraw(){let nums=parseNums($('drawNums').value),s=+$('drawStrong').va
 function checkWin(){let w=parseNums($('winNums').value),s=+$('winStrong').value;if(w.length!==6)return alert('הזן 6 מספרים שעלו');let t=store.get('tickets',[]);$('winResult').innerHTML=t.map((x,i)=>{let m=x.nums.filter(n=>w.includes(n)).length;return `<div class="ticket">טופס ${i+1}: <b>${m} מספרים</b>${x.strong===s?' + המספר החזק 🎉':''}</div>`}).join('')||'אין טפסים שמורים.'}
 function saveBudget(){store.set('budget',{budget:+$('budget').value||0,spent:+$('spent').value||0});render()}
 function nextDrawDate(){let d=new Date();for(let i=0;i<8;i++){let x=new Date(d);x.setDate(d.getDate()+i);x.setHours(22,45,0,0);if([2,6].includes(x.getDay())&&x>d)return x}return d}
-function nextDraw(){let d=nextDrawDate();$('nextBig').textContent=d.toLocaleDateString('he-IL',{weekday:'long'});$('nextPill').textContent='דאבל לוטו • '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})+' • '+d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})}
+function nextDraw(){let d=nextDrawDate();$('nextBig').textContent=d.toLocaleDateString('he-IL',{weekday:'long'});$('nextPill').textContent='דאבל לוטו • סגירת מכירה '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})+' • '+d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'});
+ let el=$('nextPrize');if(!el)return;
+ let last=allDraws()[allDraws().length-1];
+ if(paisNext&&paisNext.roll>(last?last.roll:0)){
+  let close=paisNext.saleClose?new Date(paisNext.saleClose):null;
+  let cd='';if(close&&close>new Date()){let ms=close-new Date(),h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);cd=' · סגירת מכירה בעוד '+(h>=24?Math.floor(h/24)+' ימים ו־'+(h%24)+' שעות':h+' שעות ו־'+m+' דק׳')}
+  el.textContent='הגרלה מס׳ '+paisNext.roll+(paisNext.firstPrizeM?' · פרס ראשון '+paisNext.firstPrizeM+' מיליון ₪':'')+(paisNext.doublePrizeM?' · בדאבל עד '+paisNext.doublePrizeM+' מיליון ₪':'')+cd+' (מפעל הפיס)';
+ }else el.textContent='פרס ההגרלה הבאה יתעדכן במשיכה ממפעל הפיס.'}
 function reminder(){window.AndroidBridge&&AndroidBridge.requestNotifyPermission();let r=window.AndroidBridge&&AndroidBridge.scheduleDrawReminder(nextDrawDate().getTime()-2*3600e3);alert(r==='ok'?'תזכורת נקבעה לשעתיים לפני ההגרלה הקרובה':'לא ניתן לקבוע תזכורת')}
 function openOfficial(){window.AndroidBridge&&AndroidBridge.openUrl('https://www.pais.co.il/')}
 async function sha256(buf){let h=await crypto.subtle.digest('SHA-256',buf);return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-async function checkUpdate(manual){try{let v=await(await fetch('https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/lotto/version.json?t='+Date.now())).json();$('upd').textContent='בדיקת עדכון אחרונה: '+new Date().toLocaleTimeString('he-IL');if(v.versionCode>9){pending=v;$('updText').textContent=v.changelog||('גרסה '+v.versionName);$('modal').style.display='block'}else if(manual)alert('האפליקציה מעודכנת')}catch(e){if(manual)alert('לא ניתן לבדוק עדכון כרגע')}}
+async function checkUpdate(manual){try{let v=await(await fetch('https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/lotto/version.json?t='+Date.now())).json();$('upd').textContent='בדיקת עדכון אחרונה: '+new Date().toLocaleTimeString('he-IL');if(v.versionCode>10){pending=v;$('updText').textContent=v.changelog||('גרסה '+v.versionName);$('modal').style.display='block'}else if(manual)alert('האפליקציה מעודכנת')}catch(e){if(manual)alert('לא ניתן לבדוק עדכון כרגע')}}
 /* --- מעדכן: אחוזים אמיתיים, timeout בלי התקדמות, ניסיון חוזר --- */
 let updBusy=false;
 const updYield=()=>new Promise(r=>setTimeout(r,0));
@@ -279,7 +403,7 @@ function mergeDraws(embedded,fetched,manual){
  let sortKey=d=>d.roll>0?d.roll:5000+(d.date?Date.parse(d.date)/86400000/365:0);
  return out.sort((a,b)=>sortKey(a)-sortKey(b))}
 /*MERGE_END*/
-let fetchedDraws=store.get('paisDraws',[]),paisMeta=store.get('paisMeta',{});
+let fetchedDraws=store.get('paisDraws',[]),paisMeta=store.get('paisMeta',{}),paisNext=store.get('paisNext',null);
 function allDraws(){let user=store.get('draws',[]).map(d=>({roll:0,date:d.date,nums:d.nums,strong:d.strong,src:'manual'}));return mergeDraws(EMBEDDED,fetchedDraws,user)}
 function windowDraws(){let d=allDraws();return winN?d.slice(-winN):d}
 function fullStats(){let d=windowDraws(),f=Array(38).fill(0),sf=Array(8).fill(0),last=Array(38).fill(-1),pairs={},trips={},sums=[],odd=0,low=0;
@@ -373,7 +497,7 @@ function runBacktest(){
  },30);
 }
 
-if(!doubleLines.length)genDouble();let t=store.get('tickets',[]);doubleLines.forEach((x,i)=>t.unshift({nums:x.nums,strong:x.strong,date:new Date().toLocaleDateString('he-IL')+' · דאבל שורה '+(i+1)}));store.set('tickets',t);alert('שתי שורות הדאבל נשמרו')}
+if(!doubleLines.length)genDouble();let t=store.get('tickets',[]);let dd=allDraws();doubleLines.forEach((x,i)=>t.unshift({nums:x.nums,strong:x.strong,date:new Date().toLocaleDateString('he-IL')+' · דאבל שורה '+(i+1),fromRoll:dd.length?dd[dd.length-1].roll:0}));store.set('tickets',t);alert('שתי שורות הדאבל נשמרו')}
 function shareDouble(){if(!doubleLines.length)genDouble();window.AndroidBridge&&AndroidBridge.shareText('דאבל לוטו:\n'+doubleLines.map((x,i)=>'שורה '+(i+1)+': '+x.nums.join(', ')+' | חזק '+x.strong).join('\n'))}
 
 if(!doubleLines.length){let a=genLine('balanced');doubleLines=[a,genLine('balanced',a.nums)]}
