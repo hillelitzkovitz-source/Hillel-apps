@@ -1,10 +1,29 @@
 {
- "versionCode": 10,
- "versionName": "1.3.1",
- "changelog": "הורדת עדכון עם אחוזי התקדמות ותיקוני יציבות.",
+ "versionCode": 11,
+ "versionName": "1.4.0",
+ "changelog": "שליטה במינואט, מעבדת קצב, סולם האזנה.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/kinor-app.apk.b64",
- "sha256": "66312bc9889a08b96a6cfb01c7fdcab5bd46c28ae32cc6048109b6216e205ea4",
+ "apkBase64Parts": [
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/kinor-app.apk.b64.part1",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/kinor-app.apk.b64.part2",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/kinor-app.apk.b64.part3",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/kinor-app.apk.b64.part4",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/kinor-app.apk.b64.part5",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/kinor-app.apk.b64.part6",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/kinor-app.apk.b64.part7",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/kinor-app.apk.b64.part8",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/kinor-app.apk.b64.part9",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/kinor-app.apk.b64.part10",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/kinor-app.apk.b64.part11",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/kinor-app.apk.b64.part12",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/kinor-app.apk.b64.part13",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/kinor-app.apk.b64.part14",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/kinor-app.apk.b64.part15",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/kinor-app.apk.b64.part16",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/kinor-app.apk.b64.part17"
+ ],
+ "sha256": "ea6b254b1815a57a833e5ffb77375004be7acdbb0823aea800e04dbee5c0f431",
  "mandatory": false,
- "apkSize": 390702,
- "apkBase64Size": 520936
+ "apkSize": 394856,
+ "apkBase64Size": 526476
 }
