@@ -1,10 +1,10 @@
 {
- "versionCode": 16,
- "versionName": "1.6.0",
- "changelog": "חיפוש מוצרים חדש: 69,139 מוצרים ישראלים עם יצרן, ערכים ותמונות מוצר רשמיות, צמרת מלאה אופליין, הוספה ליומן בלחיצה.",
+ "versionCode": 17,
+ "versionName": "1.6.1",
+ "changelog": "תיקון תמונות מוצר: תמונת יצרן רשמית כשקיימת, איור קטגוריה נקי ברשימות, צילום משתמש מסומן בפרטי מוצר. הנתונים נשמרים.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64",
- "sha256": "1d23037101d54ce89c75e9154c358703384dbf0629e96842593669a9fb059b6b",
+ "sha256": "c817b180a6b8c3531bb49e8b43c75e3b08a311f12fdf3f940f2fb5ee9923b537",
  "mandatory": false,
- "apkSize": 2226975,
- "apkBase64Size": 2969300
+ "apkSize": 2227045,
+ "apkBase64Size": 2969396
 }
