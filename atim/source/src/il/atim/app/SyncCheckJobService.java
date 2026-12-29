@@ -21,6 +21,11 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 
 import javax.net.ssl.SSLSocket;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.HashMap;
+import java.util.Map;
+import org.json.JSONObject;
 import javax.net.ssl.SSLSocketFactory;
 
 /**
@@ -74,7 +79,22 @@ public class SyncCheckJobService extends JobService {
         String handled = p.getString("handledHash", "");
         String notified = p.getString("notifiedHash", "");
         if (channel == null) return true;
-        String[][] brokers = {{"broker.hivemq.com", "8883"}, {"test.mosquitto.org", "8886"}, {"broker.emqx.io", "8883"}};
+        // HTTPS on port 443 first: MQTT ports (8883/8886) are often blocked
+        // by network filtering, regular HTTPS usually passes.
+        String[] httpsHosts = {"https://ntfy.sh", "https://ntfy.envs.net"};
+        for (String host : httpsHosts) {
+            if (cancelled) return true;
+            try {
+                String hash = fetchHttpsPartnerHash(host, channel, device);
+                if (hash == null) continue;
+                if (!hash.equals(handled) && !hash.equals(notified)) {
+                    notifyPending();
+                    p.edit().putString("notifiedHash", hash).apply();
+                }
+                return true;
+            } catch (Exception ignored) { }
+        }
+        String[][] brokers = {{"test.mosquitto.org", "8886"}, {"broker.emqx.io", "8883"}, {"broker.hivemq.com", "8883"}};
         for (String[] b : brokers) {
             if (cancelled) return true;
             try {
@@ -88,6 +108,44 @@ public class SyncCheckJobService extends JobService {
             } catch (Exception ignored) { }
         }
         return false;
+    }
+
+    /** Poll the HTTPS relay (chunked encrypted blob) and hash the partner's latest complete blob. */
+    private String fetchHttpsPartnerHash(String host, String channel, String device) throws Exception {
+        String topic = "atim-" + channel.substring(channel.indexOf('/') + 1);
+        HttpURLConnection c = (HttpURLConnection) new URL(host + "/" + topic + "/json?poll=1&since=12h").openConnection();
+        c.setConnectTimeout(8000);
+        c.setReadTimeout(10000);
+        if (c.getResponseCode() != 200) return null;
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        try (InputStream in = c.getInputStream()) {
+            byte[] buf = new byte[8192]; int n;
+            while ((n = in.read(buf)) > 0) { bos.write(buf, 0, n); if (bos.size() > 4_000_000) break; }
+        }
+        Map<String, String[]> parts = new HashMap<>();
+        Map<String, Integer> totals = new HashMap<>();
+        String found = null;
+        for (String line : bos.toString("UTF-8").split("\n")) {
+            if (line.trim().isEmpty()) continue;
+            try {
+                JSONObject m = new JSONObject(line);
+                if (!"message".equals(m.optString("event"))) continue;
+                JSONObject chunk = new JSONObject(m.optString("message"));
+                String d = chunk.optString("d");
+                if (d.isEmpty() || d.equals(device)) continue;
+                String key = d + ":" + chunk.optString("id");
+                int total = chunk.optInt("n", 0), idx = chunk.optInt("i", -1);
+                if (total <= 0 || idx < 0 || idx >= total) continue;
+                String[] arr = parts.get(key);
+                if (arr == null) { arr = new String[total]; parts.put(key, arr); totals.put(key, total); }
+                arr[idx] = chunk.optString("data");
+                boolean complete = true;
+                StringBuilder blob = new StringBuilder();
+                for (String part : arr) { if (part == null) { complete = false; break; } blob.append(part); }
+                if (complete) found = sha256Hex(blob.toString().getBytes(StandardCharsets.UTF_8));
+            } catch (Exception ignored) { }
+        }
+        return found;
     }
 
     /** Minimal MQTT 3.1.1 over TLS: CONNECT, SUBSCRIBE channel/+, read retained. */

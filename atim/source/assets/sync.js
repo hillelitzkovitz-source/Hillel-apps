@@ -5,11 +5,32 @@
 (function () {
   'use strict';
   var LS_CFG = 'atim_sync_cfg_v1', LS_META = 'atim_sync_meta_v1', LS_PEND = 'atim_sync_pending_v1';
-  var BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081', 'wss://broker.emqx.io:8084/mqtt'];
+  // ערוצי MQTT משתמשים בפורטים לא־סטנדרטיים (8081/8084/8884) שסינון רשת
+  // (למשל רימון) עלול לחסום. לכן נוסף ערוץ HTTPS רגיל על פורט 443
+  // (ntfy, הודעות מוצפנות בלבד, בחלקים) שעובר כמו גלישה רגילה.
+  var BROKERS = [
+    { name: 'Mosquitto', url: 'wss://test.mosquitto.org:8081' },
+    { name: 'EMQX', url: 'wss://broker.emqx.io:8084/mqtt' },
+    { name: 'EMQX-CN', url: 'wss://broker-cn.emqx.io:8084/mqtt' },
+    { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' }
+  ];
+  var HTTPS_HOSTS = ['https://ntfy.sh', 'https://ntfy.envs.net'];
   var cfg = load(LS_CFG, null);           // {secret, deviceId, autoApprove, lastApplied, rejected:[], enabled}
   var meta = load(LS_META, null) || { cycles: {}, tomb: {}, settingsHash: '', settingsAt: 0, prepHash: '', prepAt: 0 };
   var pending = load(LS_PEND, null);      // {hash, snapshot, at}
-  var clients = [], connected = 0, publishTimer = null, lastPubHash = '', channel = '', encKey = null;
+  var clients = [], publishTimer = null, lastPubHash = '', channel = '', encKey = null;
+  var diag = { transports: {}, lastSendOk: 0, lastRecv: 0, lastError: '', dirty: false, sending: false };
+  function tState(name, state, err) {
+    var t = diag.transports[name] || (diag.transports[name] = {});
+    t.state = state; t.at = Date.now();
+    if (state === 'ok') { t.lastOk = Date.now(); t.err = ''; }
+    if (err) { t.err = err; diag.lastError = name + ': ' + err; }
+    updateStatus();
+  }
+  function connectedCount() {
+    return clients.filter(function (c) { return c.isAlive(); }).length +
+      HTTPS_HOSTS.filter(function (h) { var t = diag.transports[h.replace('https://', '')]; return t && t.state === 'ok'; }).length;
+  }
   var conflicts = load('atim_sync_conflicts_v1', []);
 
   function load(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
@@ -152,17 +173,21 @@
   function utf(s) { var b = new TextEncoder().encode(s); return [b.length >> 8, b.length & 255].concat(Array.from(b)); }
   function pkt(t, p) { return new Uint8Array([t].concat(encLen(p.length), p)); }
   var pidSeq = 1;
-  function mqttClient(url) {
-    var ws = null, buf = new Uint8Array(0), alive = false, pingT = null, retry = 2000;
-    function send(bytes) { if (ws && ws.readyState === 1) ws.send(bytes); }
+  function mqttClient(broker) {
+    var ws = null, buf = new Uint8Array(0), alive = false, pingT = null, retryT = null, retry = 2000, lastPacket = 0;
+    var acks = {};
+    function send(bytes) { if (ws && ws.readyState === 1) { ws.send(bytes); return true; } return false; }
     function connect() {
-      if (!cfg || !cfg.enabled) return;
-      try { ws = new WebSocket(url, 'mqtt'); } catch (e) { return schedule(); }
+      if (!cfg || !cfg.enabled || (ws && ws.readyState <= 1)) return;
+      tState(broker.name, 'connecting');
+      try { ws = new WebSocket(broker.url, 'mqtt'); } catch (e) { tState(broker.name, 'error', 'WebSocket נכשל'); return schedule(); }
       ws.binaryType = 'arraybuffer';
+      var openT = setTimeout(function () { if (!alive) { tState(broker.name, 'error', 'אין תשובה מהמתווך (ייתכן חסימה)'); try { ws.close(); } catch (e) {} } }, 12000);
       ws.onopen = function () {
         send(pkt(0x10, utf('MQTT').concat([4, 2, 0, 60], utf('atim-' + cfg.deviceId + '-' + Math.random().toString(16).slice(2, 8)))));
       };
       ws.onmessage = function (ev) {
+        lastPacket = Date.now();
         var d = new Uint8Array(ev.data), nb = new Uint8Array(buf.length + d.length);
         nb.set(buf); nb.set(d, buf.length); buf = nb;
         while (buf.length >= 2) {
@@ -173,48 +198,172 @@
           handle(head, body);
         }
       };
-      ws.onclose = function () { alive = false; connected = Math.max(0, connected - 1); updateStatus(); schedule(); };
-      ws.onerror = function () { try { ws.close(); } catch (e) {} };
-    }
-    function schedule() { if (cfg && cfg.enabled) setTimeout(connect, retry = Math.min(retry * 1.6, 60000)); }
-    function handle(head, body) {
-      var type = head >> 4;
-      if (type === 2) { // CONNACK
-        alive = true; retry = 2000; connected++; updateStatus();
-        send(pkt(0x82, [0, pidSeq++ & 255].concat(utf(channel + '/+'), [1])));
-        clearInterval(pingT); pingT = setInterval(function () { send(pkt(0xC0, [])); }, 45000);
-        publish(true);
-      } else if (type === 3) { // PUBLISH
-        var qos = (head >> 1) & 3, tl = (body[0] << 8) | body[1];
-        var topic = new TextDecoder().decode(body.slice(2, 2 + tl)), off = 2 + tl;
-        if (qos > 0) { var pid = (body[off] << 8) | body[off + 1]; off += 2; send(pkt(0x40, [pid >> 8, pid & 255])); }
-        var payload = new TextDecoder().decode(body.slice(off));
-        if (topic !== channel + '/' + cfg.deviceId && payload) onRemote(payload);
+      ws.onclose = function (ev) {
+        clearTimeout(openT);
+        var was = alive; alive = false;
+        Object.keys(acks).forEach(function (k) { acks[k](false); delete acks[k]; });
+        if (cfg && cfg.enabled) tState(broker.name, 'error', was ? 'החיבור נסגר' : 'לא ניתן להתחבר (ייתכן חסימה)');
+        schedule();
+      };
+      ws.onerror = function () { tState(broker.name, 'error', 'שגיאת רשת'); try { ws.close(); } catch (e) {} };
+      function handle(head, body) {
+        var type = head >> 4;
+        if (type === 2) { // CONNACK
+          clearTimeout(openT);
+          if (body[1] !== 0) { tState(broker.name, 'error', 'המתווך דחה את החיבור (' + body[1] + ')'); try { ws.close(); } catch (e) {} return; }
+          alive = true; retry = 2000; tState(broker.name, 'ok');
+          var spid = pidSeq++ & 0xffff;
+          send(pkt(0x82, [spid >> 8, spid & 255].concat(utf(channel + '/+'), [1])));
+          clearInterval(pingT);
+          pingT = setInterval(function () {
+            if (Date.now() - lastPacket > 100000) { try { ws.close(); } catch (e) {} return; }
+            send(pkt(0xC0, []));
+          }, 40000);
+          publish(false);
+        } else if (type === 3) { // PUBLISH
+          var qos = (head >> 1) & 3, tl = (body[0] << 8) | body[1];
+          var topic = new TextDecoder().decode(body.slice(2, 2 + tl)), off = 2 + tl;
+          if (qos > 0) { var pid = (body[off] << 8) | body[off + 1]; off += 2; send(pkt(0x40, [pid >> 8, pid & 255])); }
+          var payload = new TextDecoder().decode(body.slice(off));
+          if (topic !== channel + '/' + cfg.deviceId && payload) { tState(broker.name, 'ok'); onRemote(payload); }
+        } else if (type === 4) { // PUBACK — אישור שליחה אמיתי מהמתווך
+          var apid = (body[0] << 8) | body[1];
+          if (acks[apid]) { acks[apid](true); delete acks[apid]; }
+        }
       }
     }
+    function schedule() {
+      if (!cfg || !cfg.enabled || retryT) return;
+      retryT = setTimeout(function () { retryT = null; connect(); }, retry = Math.min(retry * 1.6, 60000));
+    }
     return {
+      name: broker.name,
       start: connect,
+      isAlive: function () { return alive; },
       publish: function (topic, payload) {
-        if (!alive) return false;
-        var pid = pidSeq++ & 0xffff;
-        send(pkt(0x33, utf(topic).concat([pid >> 8, pid & 255], Array.from(new TextEncoder().encode(payload)))));
-        return true;
+        if (!alive) return Promise.resolve(false);
+        var pid = pidSeq++ & 0xffff; if (!pid) pid = pidSeq++ & 0xffff;
+        return new Promise(function (resolve) {
+          var to = setTimeout(function () { delete acks[pid]; resolve(false); }, 8000);
+          acks[pid] = function (ok) { clearTimeout(to); resolve(ok); };
+          if (!send(pkt(0x33, utf(topic).concat([pid >> 8, pid & 255], Array.from(new TextEncoder().encode(payload)))))) {
+            clearTimeout(to); delete acks[pid]; resolve(false);
+          }
+        });
       },
-      stop: function () { clearInterval(pingT); if (ws) { ws.onclose = null; try { ws.close(); } catch (e) {} } alive = false; }
+      stop: function () {
+        clearInterval(pingT); clearTimeout(retryT); retryT = null;
+        if (ws) { ws.onclose = null; ws.onerror = null; try { ws.close(); } catch (e) {} }
+        alive = false;
+      }
     };
   }
 
+  // ---------- HTTPS transport (port 443, chunked encrypted blob) ----------
+  function httpsTopic() { return 'atim-' + channel.slice(5); }
+  function chunkBlob(blob, id) {
+    var size = 2400, n = Math.ceil(blob.length / size), out = [];
+    for (var i = 0; i < n; i++)
+      out.push(JSON.stringify({ d: cfg.deviceId, id: id, i: i, n: n, data: blob.slice(i * size, (i + 1) * size) }));
+    return out;
+  }
+  var assembled = {}, completedBlobs = {};
+  function feedChunk(text) {
+    var c; try { c = JSON.parse(text); } catch (e) { return; }
+    if (!c || c.d === cfg.deviceId || !c.id || typeof c.i !== 'number' || !c.n) return;
+    var key = c.d + ':' + c.id;
+    if (completedBlobs[key]) return;
+    var a = assembled[key] || (assembled[key] = { n: c.n, parts: {}, got: 0, at: Date.now() });
+    if (a.parts[c.i] === undefined) { a.parts[c.i] = c.data; a.got++; }
+    if (a.got >= a.n) {
+      var blob = '';
+      for (var i = 0; i < a.n; i++) blob += a.parts[i] || '';
+      delete assembled[key]; completedBlobs[key] = Date.now();
+      onRemote(blob);
+    }
+  }
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports.chunkBlob = chunkBlob; module.exports.feedChunk = feedChunk;
+  }
+  function fetchT(url, opts) {
+    var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var to = ctl ? setTimeout(function () { ctl.abort(); }, 12000) : null;
+    opts = opts || {}; if (ctl) opts.signal = ctl.signal;
+    return fetch(url, opts).then(function (r) { if (to) clearTimeout(to); return r; },
+      function (e) { if (to) clearTimeout(to); throw e; });
+  }
+  function httpsPublish(blob, id) {
+    var chunks = chunkBlob(blob, id);
+    function toHost(host) {
+      var name = host.replace('https://', '');
+      var chain = Promise.resolve(true);
+      chunks.forEach(function (ch) {
+        chain = chain.then(function (ok) {
+          if (!ok) return false;
+          return fetchT(host + '/' + httpsTopic(), { method: 'POST', body: ch })
+            .then(function (r) { return r.ok; }, function () { return false; });
+        });
+      });
+      return chain.then(function (ok) {
+        tState(name, ok ? 'ok' : 'error', ok ? '' : 'שליחת HTTPS נכשלה');
+        return ok;
+      });
+    }
+    return toHost(HTTPS_HOSTS[0]).then(function (ok) {
+      return ok ? true : toHost(HTTPS_HOSTS[1]);
+    });
+  }
+  var polling = false;
+  function httpsPoll() {
+    if (!cfg || !cfg.enabled || !channel || polling) return Promise.resolve(false);
+    polling = true;
+    var jobs = HTTPS_HOSTS.map(function (host) {
+      var name = host.replace('https://', '');
+      return fetchT(host + '/' + httpsTopic() + '/json?poll=1&since=12h')
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+        .then(function (text) {
+          tState(name, 'ok');
+          text.split('\n').forEach(function (line) {
+            if (!line.trim()) return;
+            try { var m = JSON.parse(line); if (m.event === 'message' && m.message) feedChunk(m.message); } catch (e) {}
+          });
+          return true;
+        })
+        .catch(function (e) { tState(name, 'error', 'בדיקת HTTPS נכשלה'); return false; });
+    });
+    return Promise.all(jobs).then(function (r) { polling = false; return r.indexOf(true) >= 0; });
+  }
+
   function publish(force) {
-    if (!cfg || !cfg.enabled || !encKey) return;
+    if (!cfg || !cfg.enabled || !encKey || diag.sending) return Promise.resolve(false);
     stampChanges();
     var snap = snapshot();
-    sha(stable(snap.state) + stable(snap.tomb)).then(function (h) {
-      if (!force && h === lastPubHash) return;
-      encryptObj(snap).then(function (blob) {
-        var sent = false;
-        clients.forEach(function (c) { if (c.publish(channel + '/' + cfg.deviceId, blob)) sent = true; });
-        if (sent) { lastPubHash = h; cfg.lastPubAt = Date.now(); save(LS_CFG, cfg); updateStatus(); }
+    return sha(stable(snap.state) + stable(snap.tomb)).then(function (h) {
+      if (!force && h === lastPubHash && !diag.dirty) return true;
+      diag.sending = true; updateStatus();
+      return encryptObj(snap).then(function (blob) {
+        var jobs = clients.map(function (c) { return c.publish(channel + '/' + cfg.deviceId, blob); });
+        jobs.push(httpsPublish(blob, h.slice(0, 16)));
+        return Promise.all(jobs).then(function (results) {
+          diag.sending = false;
+          var ok = results.indexOf(true) >= 0;
+          if (ok) {
+            // רק אישור אמיתי (PUBACK או HTTP 200) נחשב ״נשלח״.
+            lastPubHash = h; diag.dirty = false; diag.lastSendOk = Date.now();
+            cfg.lastPubAt = diag.lastSendOk; save(LS_CFG, cfg);
+          } else {
+            diag.dirty = true;
+            diag.lastError = 'השליחה לא אושרה באף ערוץ — ינוסה שוב';
+            setTimeout(function () { publish(true); }, 30000);
+          }
+          updateStatus();
+          return ok;
+        });
       });
+    }).catch(function (e) {
+      diag.sending = false; diag.dirty = true;
+      diag.lastError = 'שגיאת שליחה: ' + (e && e.message ? e.message : e);
+      updateStatus(); return false;
     });
   }
   function schedulePublish() { clearTimeout(publishTimer); publishTimer = setTimeout(function () { publish(false); }, 1500); }
@@ -225,6 +374,7 @@
       if (pending && pending.hash === h) return;
       decryptObj(blob).then(function (snap) {
         if (!snap || snap.device === cfg.deviceId || !snap.state) return;
+        diag.lastRecv = Date.now(); updateStatus();
         // האם באמת יש שינוי מול המקומי?
         var probe = mergeSnapshot(appState, snap, meta);
         if (stable(probe.state) === stable(appState) && !probe.notes.conflicts.length) {
@@ -234,7 +384,10 @@
         save(LS_PEND, pending); notifyNative(h);
         if (cfg.autoApprove) applyPending();
         else { renderBanner(); updateStatus(); toast('יש עדכון ממתין לאישור'); }
-      }).catch(function () { /* לא שלנו / פגום — מתעלמים בשקט */ });
+      }).catch(function () {
+        diag.lastError = 'התקבלה הודעה שלא ניתן לפענח — ודאו שאותו קוד צימוד בשני המכשירים';
+        updateStatus();
+      });
     });
   }
   function applyPending() {
@@ -299,12 +452,32 @@
     row.appendChild(ok); row.appendChild(no); card.appendChild(row);
     host.insertBefore(card, host.firstChild);
   }
+  function fmtTime(t) {
+    return t ? new Date(t).toLocaleString('he-IL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+  }
+  function diagText() {
+    var lines = [];
+    Object.keys(diag.transports).forEach(function (name) {
+      var t = diag.transports[name];
+      lines.push(name + ': ' + (t.state === 'ok' ? 'מחובר' : t.state === 'connecting' ? 'מתחבר…' : 'לא מחובר') +
+        (t.err ? ' (' + t.err + ')' : ''));
+    });
+    lines.push('שליחה מאושרת אחרונה: ' + fmtTime(diag.lastSendOk || (cfg && cfg.lastPubAt)));
+    lines.push('קבלה אחרונה מהמכשיר השני: ' + fmtTime(diag.lastRecv));
+    lines.push('ממתין לאישור: ' + (pending ? 'כן' : 'לא'));
+    if (diag.dirty) lines.push('יש שינוי שטרם נשלח — ינוסה שוב אוטומטית');
+    if (diag.lastError) lines.push('שגיאה אחרונה: ' + diag.lastError);
+    return lines.join('\n');
+  }
   function updateStatus() {
     if (!ui.status) return;
-    if (!cfg || !cfg.enabled) { ui.status.textContent = 'כבוי — הנתונים על המכשיר הזה בלבד.'; return; }
-    var when = cfg.lastPubAt ? new Date(cfg.lastPubAt).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }) : '—';
-    ui.status.textContent = (connected > 0 ? 'מחובר · ' : 'מתחבר… · ') + 'סונכרן לאחרונה ' + when +
+    if (!cfg || !cfg.enabled) { ui.status.textContent = 'כבוי — הנתונים על המכשיר הזה בלבד.'; if (ui.diag) ui.diag.textContent = ''; return; }
+    var n = connectedCount();
+    ui.status.textContent = diag.sending ? 'שולח…' :
+      (n > 0 ? 'מחובר (' + n + ' ערוצים) · ' : 'אין חיבור כרגע · ') +
+      'נשלח ואושר ' + fmtTime(diag.lastSendOk || cfg.lastPubAt) +
       (pending ? ' · יש עדכון ממתין לאישור' : '');
+    if (ui.diag) ui.diag.textContent = diagText();
   }
   function renderCard() {
     var host = document.getElementById('view-settings'); if (!host || ui.card) return;
@@ -313,6 +486,9 @@
     var intro = el('p', '', 'שינוי במכשיר אחד מתעדכן בשני, אחרי אישור. מוצפן מקצה לקצה — רק המכשירים עם קוד הצימוד יכולים לקרוא.');
     intro.style.cssText = 'line-height:1.7;font-size:.94rem'; card.appendChild(intro);
     ui.status = el('p', ''); ui.status.style.cssText = 'font-weight:700;margin:8px 0'; card.appendChild(ui.status);
+    ui.diag = el('pre', '');
+    ui.diag.style.cssText = 'white-space:pre-wrap;font-size:.82rem;line-height:1.6;color:var(--text-muted);background:rgba(127,127,127,.08);border-radius:10px;padding:8px 10px;margin:6px 0;font-family:inherit';
+    card.appendChild(ui.diag);
 
     ui.offBox = el('div');
     var b1 = el('button', 'btn btn-primary btn-sm', 'הפעלה ויצירת קוד צימוד');
@@ -358,7 +534,20 @@
       else toast(code);
     };
     var bSync = el('button', 'btn btn-outline btn-sm', 'סנכרון עכשיו');
-    bSync.onclick = function () { publish(true); toast('מסנכרן…'); };
+    bSync.onclick = function () {
+      toast('מסנכרן…');
+      Promise.all([publish(true), httpsPoll()]).then(function (r) {
+        toast(r[0] ? 'נשלח ואושר ✓' : 'לא נשלח — ראו אבחון למטה');
+        updateStatus();
+      });
+    };
+    var bDiag = el('button', 'btn btn-outline btn-sm', 'העתקת אבחון');
+    bDiag.onclick = function () {
+      var text = 'אבחון סנכרון\n' + diagText();
+      if (navigator.clipboard && navigator.clipboard.writeText)
+        navigator.clipboard.writeText(text).then(function () { toast('האבחון הועתק'); }, function () { toast(text); });
+      else toast(text);
+    };
     var bAuto = el('button', 'btn btn-outline btn-sm', '');
     ui.bAuto = bAuto;
     bAuto.onclick = function () {
@@ -371,7 +560,7 @@
     bOff.onclick = function () {
       askConfirm('לכבות סנכרון במכשיר הזה? הנתונים המקומיים נשארים.').then(function (yes) { if (yes) stopSync(); });
     };
-    row.appendChild(bCopy); row.appendChild(bSync); row.appendChild(bAuto); row.appendChild(bOff);
+    row.appendChild(bCopy); row.appendChild(bSync); row.appendChild(bDiag); row.appendChild(bAuto); row.appendChild(bOff);
     ui.onBox.appendChild(ui.codeShow); ui.onBox.appendChild(warn); ui.onBox.appendChild(row);
     card.appendChild(ui.onBox);
 
@@ -436,14 +625,16 @@
     if (isCreator) { meta.settingsAt = Date.now(); meta.prepAt = Date.now(); save(LS_META, meta); }
     derive(secretBytes).then(function () {
       notifyNative('');
+      clients.forEach(function (c) { c.stop(); });
       clients = BROKERS.map(mqttClient);
       clients.forEach(function (c) { c.start(); });
+      httpsPoll(); publish(true);
       refreshCard();
       toast(isCreator ? 'הסנכרון הופעל — הזיני את הקוד במכשיר השני' : 'הצטרפת לסנכרון ✓');
     });
   }
   function stopSync() {
-    clients.forEach(function (c) { c.stop(); }); clients = []; connected = 0;
+    clients.forEach(function (c) { c.stop(); }); clients = []; diag.transports = {}; diag.dirty = false;
     if (cfg) { cfg.enabled = false; save(LS_CFG, cfg); }
     try { if (window.AndroidBridge && AndroidBridge.clearSyncChannel) AndroidBridge.clearSyncChannel(); } catch (e) {}
     refreshCard(); toast('הסנכרון כובה');
@@ -455,6 +646,7 @@
         notifyNative(cfg.lastApplied || '');
         clients = BROKERS.map(mqttClient);
         clients.forEach(function (c) { c.start(); });
+        httpsPoll(); publish(false);
         refreshCard();
       });
     }
@@ -466,8 +658,12 @@
       if (h !== lastHash) { lastHash = h; schedulePublish(); }
     }, 3000);
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden && cfg && cfg.enabled) publish(true);
+      if (!document.hidden && cfg && cfg.enabled) { httpsPoll(); publish(false); }
     });
+    // בדיקת HTTPS תקופתית כשהאפליקציה פתוחה (ערוץ 443)
+    setInterval(function () {
+      if (cfg && cfg.enabled && !document.hidden) httpsPoll();
+    }, 25000);
   }
   if (typeof document !== 'undefined' && typeof appState !== 'undefined') {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
