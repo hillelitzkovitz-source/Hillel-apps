@@ -49,7 +49,7 @@ details.opt>summary::-webkit-details-marker{display:none}
 .jsub{opacity:.82;font-size:13px;line-height:1.5}
 .same{background:#14532d55;border:1px solid #4ade8066;color:#bbf7d0;border-radius:12px;padding:8px 12px;font-weight:800;margin:6px 0}
 .diff{background:#78350f55;border:1px solid #fbbf2466;color:#fde68a;border-radius:12px;padding:8px 12px;font-weight:800;margin:6px 0}body{font-size:14px;line-height:1.45}header{padding:11px 14px}h1{font-size:24px}.sub{font-size:12px}
-#gpsStatus{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45;overflow-wrap:anywhere}
+#gpsStatus{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45;overflow-wrap:anywhere;max-width:calc(100vw - 130px)}
 main{padding:10px 10px 86px}.card{border-radius:18px;padding:13px;margin:9px 0}
 label{font-size:12px}input,select{padding:11px 12px;border-radius:12px;font-size:15px;margin:4px 0 8px}
 button{border-radius:12px;padding:10px 12px;font-size:14px;min-height:42px}
@@ -93,8 +93,9 @@ main{padding-top:0}
 .sheet{margin-top:-34px;position:relative;z-index:3;background:rgba(13,29,44,.92);border:1px solid rgba(140,190,230,.25);border-radius:26px;backdrop-filter:blur(14px);box-shadow:0 24px 60px rgba(0,0,0,.55)}
 .sheet label{color:#8fa9bf}
 .sheet input,.sheet select{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:15px}
-.dayseg{display:flex;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:4px;gap:4px;margin:2px 0 8px}
-.dayseg .daychip{flex:1;border:none;background:transparent;color:#9fb4c8;font-size:16px;font-weight:700;padding:11px 0;border-radius:12px;white-space:nowrap;min-height:44px}
+.dayseg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:4px;gap:3px;margin:2px 0 8px;width:100%}
+.dayseg .daychip{min-width:0;border:none;background:transparent;color:#9fb4c8;font-size:14px;font-weight:800;padding:7px 1px;border-radius:12px;white-space:nowrap;min-height:48px;line-height:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;overflow:hidden}
+.dayseg .daychip small{font-size:11px;font-weight:700;opacity:.75;direction:ltr}
 .dayseg .daychip.on{background:linear-gradient(135deg,#ffb02e,#ff8a1e);color:#1a1206;box-shadow:0 4px 16px rgba(255,160,40,.35)}
 .timerow{display:flex;gap:8px;margin:0 0 8px}
 .timerow input,.timerow select{flex:1;margin:0;width:auto;text-align:center;font-weight:800}
@@ -158,7 +159,7 @@ nav button{color:#7e97ad}nav button.on{color:#ffb02e;text-shadow:none}
  <div><label>מחיר ליטר (₪)</label><input id="fuelPrice" type="number" inputmode="decimal" step="0.1" style="direction:ltr" onchange="saveFuel()"></div></div>
  <div id="plannedMore"></div>
  <p><button onclick="shareApp()">שתף את האפליקציה</button> <button class="ghost" onclick="checkUpdate(true)">בדוק עדכון</button></p>
- <div class="muted" id="upd">גרסה 2.0.0</div></div>
+ <div class="muted" id="upd">גרסה 2.0.1</div></div>
  <div class="card"><div class="big" style="font-size:18px">🚗 עדכוני תנועה רשמיים</div><p class="muted">חסימות ועומסים בכבישים הבין־עירוניים — נתיבי ישראל. אין מקור פתוח לקריאה בתוך האפליקציה, לכן זה נפתח באתר הרשמי.</p><div class="row"><button class="sec" onclick="openOfficial('http://iroads.co.il')">אתר נתיבי ישראל</button><button class="ghost" onclick="openOfficial('tel:*2120')">מוקד ‎*2120</button></div></div>
  <div class="card"><b>מקורות</b><p class="muted">כתובות מדויקות: GovMap, המרכז למיפוי ישראל. לוחות ומיקומי אוטובוסים: משרד התחבורה, מקור פתוח. ליד כל אוטובוס כתוב לפני כמה דקות דווח. שעות היציאה מתוכננות.</p><div id="diag" class="muted"></div><p><button class="ghost" onclick="copyDiag()">העתק אבחון</button></p></div>
 </section>
@@ -177,7 +178,7 @@ nav button{color:#7e97ad}nav button.on{color:#ffb02e;text-shadow:none}
 <div class="modal" id="modal"><div class="box"><div class="big">יש עדכון זמין</div><p id="updText"></p><div id="updProgWrap" style="display:none;height:8px;border-radius:99px;background:rgba(120,120,120,.25);overflow:hidden;margin:10px 0"><div id="updProgBar" style="height:100%;width:0%;background:#0b8a7a;transition:width .2s"></div></div><div class="row"><button id="updDoBtn" onclick="doUpdate()">עדכן עכשיו</button><button class="ghost" id="updLaterBtn" onclick="laterUpdate()">אחר כך</button></div></div></div>
 <script src="planner.js"></script><script src="raptor.js"></script><script src="addr.js"></script>
 <script>
-const $=id=>document.getElementById(id), STRIDE='https://open-bus-stride-api.hasadna.org.il', VC=13;
+const $=id=>document.getElementById(id), STRIDE='https://open-bus-stride-api.hasadna.org.il', VC=14;
 let STOPS=[], places={from:null,to:null}, gps=null, gpsTarget=null, pending=null, lastItins=[];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
 function hasHeb(s){return /[\u0590-\u05FF]/.test(String(s||''))}
@@ -353,6 +354,9 @@ function useGPS(which){gpsTarget=which;$('gpsStatus').textContent='📍 מאתר
 window.__loc=(lat,lon,acc,fin)=>{onGps(lat,lon,acc,fin)};
 window.__locErr=why=>{$('gpsStatus').textContent='📍 מיקום לא זוהה — אפשר להזין כתובת ידנית';if(gpsTarget)alert('לא הצלחתי לקבל מיקום. בדוק הרשאת מיקום.');gpsTarget=null};
 let gpsAcc=1e9;
+function renderGpsStatus(){let el=$('gpsStatus');if(!el)return;
+ let l1='📍 '+(window._gpsName||'מיקום זוהה')+(window._gpsAccTxt||'');
+ el.innerHTML=esc(l1)+(window._gpsNear?'<br>'+esc(window._gpsNear):'')}
 async function onGps(lat,lon,acc,fin){
  // Refinement of an already-delivered fix: update the picked place in place,
  // never move the user to a worse fix.
@@ -360,18 +364,18 @@ async function onGps(lat,lon,acc,fin){
  let moved=gps?hav(gps.lat,gps.lon,lat,lon):1e9;
  if(!gps)gps={lat,lon,name:'המיקום שלי'};else{gps.lat=lat;gps.lon=lon}
  if(acc&&acc>0)gpsAcc=Math.min(gpsAcc,acc);
- let near=STOPS.length?nearStops(gps,1500,1)[0]:null;
- $('gpsStatus').textContent='📍 מיקום זוהה'+(acc&&acc>0?' · דיוק כ-'+Math.round(acc)+' מ׳':'')+(fin?'':' · מדייק…')+(near?' · תחנה קרובה: '+near.name+' ('+Math.round(near.dist)+' מ׳)':'');
+ window._gpsAccTxt=(acc&&acc>0?' · דיוק כ-'+Math.round(acc)+' מ׳':'')+(fin?'':' · מדייק…');
+ renderGpsStatus();
  if(moved>40||fin){try{let d=await jget('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=he&lat='+lat+'&lon='+lon);
   let a=d&&d.address||{},nm='';
   if(a.road&&hasHeb(a.road))nm=a.road+(a.house_number?' '+a.house_number:'')+((a.city||a.town||a.village)?', '+(a.city||a.town||a.village):'');
   if(!nm)nm=heName(d&&d.display_name);
   if(nm){gps.name='המיקום שלי · '+nm;
    ['from','to'].forEach(w=>{if(places[w]===gps)$(w).value=gps.name});
-   $('gpsStatus').textContent='📍 '+nm+(acc&&acc>0?' · דיוק כ-'+Math.round(acc)+' מ׳':'')}}catch(e){}}
+   window._gpsName=nm;renderGpsStatus()}}catch(e){}}
  if(STOPS.length&&(moved>40||fin)){try{let cand=nearStops(gps,1500,5);let ws=await realWalks(gps,cand);
   let bi=ws.reduce((b,w,i)=>w.dist<ws[b].dist?i:b,0);
-  if(cand[bi])$('gpsStatus').textContent+=' · 🚏 '+cand[bi].name+' · 🚶 '+fmtDist(ws[bi].dist)+' · '+paceMin(ws[bi].dist)+' דק׳';
+  if(cand[bi]){window._gpsNear='🚏 '+cand[bi].name+' · 🚶 '+fmtDist(ws[bi].dist)+' · '+paceMin(ws[bi].dist)+' דק׳';renderGpsStatus()}
  }catch(e){}}
  if(gpsTarget==='walk'){gpsTarget=null;startWalk(gps)}else if(gpsTarget==='near'){gpsTarget=null;renderNearby()}
  else if(gpsTarget){pick(gpsTarget,gps);gpsTarget=null}
@@ -478,13 +482,13 @@ async function loadGtfs(offsetDays){
  let t=ilYMD(offsetDays||0),type=gtfsType(t.dow);
  gtfsLabel=(type==='friday'?'לוח יום שישי':type==='saturday'?'לוח שבת':'לוח יום חול')
   +' · GTFS '+fmtGtfsDate(gtfsDates[type]);
- let gi=$('gtfsInfo');if(gi)gi.textContent='📅 '+dayLabelIL(offsetDays||0)+' · '+gtfsLabel+(offsetDays>1?' · לפי סוג יום':'');
+ let gi=$('gtfsInfo');if(gi)gi.textContent='📅 '+dayLabelIL(offsetDays||0)+' · '+(type==='friday'?'לוח שישי':type==='saturday'?'לוח שבת':'לוח יום חול');
  if(gtfsCache[type]){GTFS=gtfsCache[type];return GTFS}
  let buf=null;
  let stored=await idbGet('idx_'+type);
  if(stored&&stored.date> BUNDLED_GTFS[type]&&stored.buf){buf=stored.buf;gtfsDates[type]=stored.date;
   gtfsLabel=(type==='friday'?'לוח יום שישי':type==='saturday'?'לוח שבת':'לוח יום חול')+' · GTFS '+fmtGtfsDate(stored.date);
-  if(gi)gi.textContent='📅 '+dayLabelIL(offsetDays||0)+' · '+gtfsLabel+(offsetDays>1?' · לפי סוג יום':'');}
+  if(gi)gi.textContent='📅 '+dayLabelIL(offsetDays||0)+' · '+(type==='friday'?'לוח שישי':type==='saturday'?'לוח שבת':'לוח יום חול');}
  if(!buf)buf=await (await fetch('gtfs/'+BUNDLED_GTFS[type]+'.bin')).arrayBuffer();
  GTFS=Raptor.parseIndex(buf);gtfsCache[type]=GTFS;
  if(!REL){let rc=store.get('relCache',null);if(rc&&rc.lines){REL=rc.lines;relWindow=rc.from+' עד '+rc.to}else{try{let r=await jget('reliability.json');REL=r.lines;relWindow=r.from+' עד '+r.to}catch(e){REL={}}}}
@@ -536,8 +540,8 @@ let planDay=0;
 function renderDayChips(){
  let seg=$('daySeg');if(!seg)return;
  seg.innerHTML=[0,1,2,3,4,5,6].map(d=>{let t=ilYMD(d);
-  let lbl=d===0?'היום':d===1?'מחר':['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','שבת'][t.dow]+' '+t.d+'.'+t.m;
-  return '<button id="day'+d+'" class="daychip'+(planDay===d?' on':'')+'" onclick="setDay('+d+')">'+lbl+'</button>'}).join('');
+  let lbl=d===0?'היום':d===1?'מחר':['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','שבת'][t.dow];
+  return '<button id="day'+d+'" class="daychip'+(planDay===d?' on':'')+'" onclick="setDay('+d+')"><span>'+lbl+'</span><small>'+t.d+'.'+t.m+'</small></button>'}).join('');
 }
 function setDay(d){planDay=d;renderDayChips();
  if(d>=1&&!$('exactTime').value)$('exactTime').value='08:00';
@@ -1098,12 +1102,12 @@ function drawMap(it){
   pts.forEach((p,i)=>{let x=px(p[1])-(cx-W/2),y=py(p[0])-(cy-H/2);ctx.fillStyle=i===0?'#16a34a':(i===pts.length-1?'#dc2626':'#f59e0b');ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke()});
  }
 }
-function copyDiag(){let t='המסלול המהיר 2.0.0 · '+($('diag').textContent||'')+' · '+($('gpsStatus').textContent||'');if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText(t);else navigator.clipboard&&navigator.clipboard.writeText(t)}
+function copyDiag(){let t='המסלול המהיר 2.0.1 · '+($('diag').textContent||'')+' · '+($('gpsStatus').textContent||'');if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText(t);else navigator.clipboard&&navigator.clipboard.writeText(t)}
 function openOfficial(u){if(window.AndroidBridge&&AndroidBridge.openUrl)AndroidBridge.openUrl(u);else location.href=u}
 function shareApp(){if(window.AndroidBridge&&AndroidBridge.shareApk)AndroidBridge.shareApk();else if(window.AndroidBridge)AndroidBridge.shareText('המסלול המהיר\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/version.json')}
 async function sha256(buf){let h=await crypto.subtle.digest('SHA-256',buf);return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function checkUpdate(manual){try{let v=await jget('https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/version.json?t='+Date.now());
- $('upd').textContent='גרסה 2.0.0 · בדיקת עדכון אחרונה: '+new Date().toLocaleTimeString('he-IL');
+ $('upd').textContent='גרסה 2.0.1 · בדיקת עדכון אחרונה: '+new Date().toLocaleTimeString('he-IL');
  if(v.versionCode>VC){let sil=store.get('updSilence',{});if(manual||!(sil.vc===v.versionCode&&Date.now()-sil.at<86400000)){pending=v;updResetUi();$('updText').textContent=v.changelog||('גרסה '+v.versionName);$('modal').style.display='block'}}
  else if(manual)alert('האפליקציה מעודכנת')}catch(e){if(manual)alert('לא ניתן לבדוק עדכון כרגע')}}
 function laterUpdate(){if(updBusy)return;if(pending)store.set('updSilence',{vc:pending.versionCode,at:Date.now()});$('modal').style.display='none'}
