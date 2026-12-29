@@ -97,9 +97,10 @@ let catalogs={}; /* storeKey -> {chainId,storeName,city,address,subchain,storeId
 let onStatusCb=null, syncing=false, syncPromise=null, loadPromise=null, lastAttemptAt=0;
 let chainPool={}, nationIndex=new Map(), nationSyncing=false, nationDone=0, nationTotal=0, nationMsg='', nationStop=false;
 let _indexCache=null,_lastInvalidate=0,_invalidateTimer=null,_statusCache=null,_statusAt=0;
-let _searchIndex=null;
-function invalidateIndex(){_indexCache=null;_statusCache=null;_searchIndex=null;_lastInvalidate=Date.now();}
-function invalidateIndexThrottled(){_statusCache=null;_lastInvalidate=Date.now();}
+let _universe=null,_lastUniverseRefresh=0;
+function invalidateIndex(){_indexCache=null;_statusCache=null;_universe=null;_lastInvalidate=Date.now();}
+function invalidateIndexThrottled(){_statusCache=null;_lastInvalidate=Date.now();
+ if(Date.now()-_lastUniverseRefresh>15000){_lastUniverseRefresh=Date.now();_universe=null;notify();}}
 function loadMeta(){
  try{
   const raw=(typeof localStorage!=='undefined')&&localStorage.getItem(LS_KEY);
@@ -163,7 +164,7 @@ async function loadNationIndex(){
   if(Array.isArray(raw))for(const a of raw)nationIndex.set(a[0],
    {code:a[0],price:a[1],regular:a[2],chainId:a[3],storeName:a[4],city:a[5],distKm:a[6],
     date:a[7],promoDesc:a[8],count:a[9],maxPrice:a[10],storeKey:a[11],name:a[12]||'',
-    address:a[13]||''});
+    address:a[13]||'',manuf:a[14]||'',qty:a[15]||'',unit:a[16]||''});
   for(const e of nationIndex.values())relabelStore(e);
  }catch(e){}
 }
@@ -172,14 +173,14 @@ function saveNationIndex(){
  clearTimeout(nationSaveTimer);
  nationSaveTimer=setTimeout(()=>{try{idb.put('__nationIndex',
   Array.from(nationIndex.values()).map(e=>[e.code,e.price,e.regular,e.chainId,e.storeName,
-   e.city,e.distKm,e.date,e.promoDesc,e.count,e.maxPrice,e.storeKey,e.name,e.address||'']));}catch(e){}},60000);
+   e.city,e.distKm,e.date,e.promoDesc,e.count,e.maxPrice,e.storeKey,e.name,e.address||'',e.manuf||'',e.qty||'',e.unit||'']));}catch(e){}},15000);
 }
 async function loadCatalogs(){
  await Promise.all((M.stores||[]).map(async st=>{
   try{const raw=await idb.get(st.key);if(raw)catalogs[st.key]=hydrate(st,raw);}catch(e){}
  }));
  refreshDistances();invalidateIndex();
- setTimeout(()=>{try{buildSearchIndex();}catch(e){}},600);
+ setTimeout(()=>{loadProductIndex();try{getUniverse();}catch(e){}},600);
  setTimeout(()=>{loadNationIndex().then(()=>{invalidateIndex();notify();});},2500);
 }
 
@@ -279,7 +280,7 @@ function bestPromoLabel(item,promos){
 }
 
 /* ---------- location / distance ---------- */
-const normHe=s=>String(s||'').replace(/["'׳״]/g,'').replace(/-/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
+const normHe=s=>root.SearchCore?root.SearchCore.normHe(s):String(s||'').replace(/["'׳״]/g,'').replace(/-/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
 /* שם סניף קריא לאדם (הלל 21.12: ״מה זה סניף 2, סניף 6? מאיפה אדע?״):
    לעולם לא מציגים מספר סניף פנימי. שם אמיתי מקובץ הסניפים, ואם הרשת
    לא פרסמה שם — תת־רשת/עיר/כתובת, ואם גם זה אין — אומרים זאת בכנות. */
@@ -426,8 +427,15 @@ function productOffers(code){
  if(ne&&!catalogs[ne.storeKey])offers.push({storeKey:ne.storeKey,chainId:ne.chainId,
   storeName:ne.storeName,city:ne.city||'',distKm:ne.distKm,date:ne.date,nationIndex:true,
   nationCount:ne.count,nationMax:ne.maxPrice,
-  item:{code,name:ne.name||code,manuf:'',qty:'',unit:'',price:ne.regular},promos:[],
+  item:{code,name:ne.name||code,manuf:ne.manuf||'',qty:ne.qty||'',unit:ne.unit||'',price:ne.regular},promos:[],
   best:ne.promoDesc?{promo:{desc:ne.promoDesc},minQty:1}:null,eff1:{unit:ne.price,total:ne.price}});
+ const ix=productIndexEntry(code);
+ if(ix&&ix.price>0&&!offers.some(o=>o.chainId===ix.chainId&&Math.abs(o.eff1.unit-ix.price)<0.005))
+  offers.push({storeKey:'__index__',chainId:ix.chainId,indexOnly:true,
+   storeName:'נצפה ב'+chainById(ix.chainId).name+(ix.city&&!/^\d+$/.test(String(ix.city))?' · '+ix.city:''),
+   city:ix.city||'',distKm:null,date:ix.date,
+   item:{code,name:ix.name,manuf:/^(---|לא ידוע|כללי)$/.test(String(ix.manuf||'').trim())?'':(ix.manuf||''),qty:ix.qty||'',unit:ix.unit||'',price:ix.price},promos:[],
+   best:null,eff1:{unit:ix.price,total:ix.price}});
  offers.sort((a,b)=>(a.eff1.unit-b.eff1.unit)||
   ((a.distKm==null?999:a.distKm)-(b.distKm==null?999:b.distKm)));
  return offers;
@@ -448,39 +456,67 @@ function allProducts(){
  _indexCache=map;
  return map;
 }
-function buildSearchIndex(){
+/* מאגר חיפוש ארצי: אינדקס מובנה + סנכרון ארצי + קטלוגים קרובים.
+   החיפוש לא מסתיר מוצר בגלל רדיוס — מחיר קרוב רק מדרג גבוה יותר. */
+let _productIndex=null,_productIndexLoading=false;
+function loadProductIndex(){
+ if(_productIndex||_productIndexLoading||typeof document==='undefined')return;
+ _productIndexLoading=true;
+ const sc=document.createElement('script');
+ sc.src='product-index.js';
+ sc.onload=()=>{_productIndex=root.PRODUCT_INDEX||{};_productIndexLoading=false;
+  invalidateIndex();notify();};
+ sc.onerror=()=>{_productIndexLoading=false;_productIndex={};};
+ document.head.appendChild(sc);
+}
+function productIndexEntry(code){
+ const a=_productIndex&&_productIndex[code];if(!a)return null;
+ return {code,name:a[0],manuf:/^(---|לא ידוע|כללי)$/.test(String(a[1]||'').trim())?'':(a[1]||''),qty:a[2]||'',unit:a[3]||'',price:a[4]||0,
+  chainId:a[5]||'',city:a[6]||'',date:a[7]||'',chainsSeen:a[8]||0};
+}
+function universeCount(){
+ return _universe?_universe.list.length:(_productIndex?Object.keys(_productIndex).length:0);
+}
+function getUniverse(){
+ if(_universe)return _universe;
  const map=new Map();
- for(const key of Object.keys(catalogs)){const c=catalogs[key];
-  for(const item of c.items.values()){
-   if(!map.has(item.code))map.set(item.code,{code:item.code,name:item.name,manuf:item.manuf,
-    qty:item.qty,unit:item.unit,hay:normHe(item.name+' '+item.manuf+' '+item.code),
-    nameHay:normHe(item.name)});
-  }}
- for(const e of nationIndex.values()){
-  if(!map.has(e.code)&&e.name)map.set(e.code,{code:e.code,name:e.name,manuf:'',qty:'',unit:'',
-   hay:normHe(e.name+' '+e.code),nameHay:normHe(e.name)});
+ const put=(code,fields,boost)=>{
+  if(!code||!fields.name)return null;
+  let e=map.get(code);
+  if(!e){e={code,name:fields.name,manuf:fields.manuf||'',qty:fields.qty||'',unit:fields.unit||'',boost:boost||0};map.set(code,e);}
+  if((boost||0)>e.boost)e.boost=boost;
+  if(fields.name&&fields.name.length>e.name.length&&boost>=20)e.name=fields.name;
+  if(!e.manuf&&fields.manuf)e.manuf=fields.manuf;
+  if(!e.qty&&fields.qty)e.qty=fields.qty;
+  if(!e.unit&&fields.unit)e.unit=fields.unit;
+  return e;
+ };
+ if(_productIndex)for(const code of Object.keys(_productIndex)){
+  const ix=productIndexEntry(code);
+  const e=put(code,ix,ix.price>0?0:-6);
+  if(e){e.indexPrice=ix.price;e.indexChain=ix.chainId;e.indexCity=/^\d+$/.test(String(ix.city||''))?'':(ix.city||'');e.indexDate=ix.date;e.chainsSeen=ix.chainsSeen;}
  }
- _searchIndex=Array.from(map.values());return _searchIndex;
+ for(const e of nationIndex.values())if(e.name)put(e.code,e,20);
+ for(const key of Object.keys(catalogs)){const c=catalogs[key];
+  const boost=storeVisible(c)?45:28;
+  for(const item of c.items.values())put(item.code,item,boost);
+ }
+ _universe=root.SearchCore?root.SearchCore.buildUniverse(Array.from(map.values()))
+  :{list:Array.from(map.values()),byCode:map};
+ return _universe;
 }
 function searchByName(q,limit){
- const words=normHe(q).split(' ').filter(Boolean);if(!words.length)return[];
- const idx=_searchIndex||buildSearchIndex();
- const scored=[];
- for(const p of idx){
-  if(!words.every(w=>p.hay.includes(w)))continue;
-  let score=p.code===String(q).trim()?100:0;
-  for(const w of words){
-   if(p.nameHay.startsWith(w))score+=10;
-   else if(p.nameHay.split(' ').some(x=>x.startsWith(w)))score+=6;
-   else if(p.nameHay.includes(w))score+=3; else score+=1;
-  }
-  scored.push({p,score});
- }
- scored.sort((a,b)=>b.score-a.score||a.p.name.length-b.p.name.length);
- return scored.slice(0,limit||40).map(x=>Object.assign({},x.p,
-  {offers:productOffers(x.p.code)})).filter(p=>p.offers.length);
+ const U=getUniverse();
+ if(!root.SearchCore)return[];
+ return root.SearchCore.search(U,q,(limit||40)*2).map(h=>{
+  const e=h.entry;const offers=productOffers(e.code);
+  return {code:e.code,name:e.name,manuf:e.manuf||'',qty:e.qty||'',unit:e.unit||'',
+   score:h.score,relaxed:h.relaxed,offers,
+   indexPrice:e.indexPrice||0,indexChain:e.indexChain||'',indexCity:e.indexCity||'',indexDate:e.indexDate||''};
+ }).sort((a,b)=>((b.offers.some(o=>!o.nationIndex&&!o.indexOnly)?1:0)-
+   (a.offers.some(o=>!o.nationIndex&&!o.indexOnly)?1:0))||(b.score-a.score))
+  .slice(0,limit||40);
 }
-
 /* ---------- sync: רשימת קבצים / סניפים / סניף ---------- */
 async function listChainFiles(chain,storeId){
  const r=await feedCall('feedList',[chain.adapter,chain.username||'',String(storeId||'')],90000);
@@ -558,11 +594,16 @@ async function discoverChain(chain){
   if(a.distKm!=null)return -1;if(b.distKm!=null)return 1;return 0;});
  const limit=Math.max(M.radiusKm,10);
  const near=cands.filter(st=>st.distKm==null||st.distKm<=limit);
- const pool=near.length?near:cands; /* הקרוב ביותר גם אם רחוק מהרדיוס */
- const take=M.radiusKm>=10?2:1;
+ const poolAll=near.length?near:cands;
+ /* הקרוב ביותר מכל תת־רשת (שלי/דיל/יש/BE), עד 3 — לא סניף אחד לרשת */
+ const take=M.radiusKm>=10?4:3;
+ const seenSub=new Set(),pool=[];
+ for(const st of poolAll){const sub=String(st.subchain||'');
+  if(!seenSub.has(sub)){seenSub.add(sub);pool.push(st);}}
+ for(const st of poolAll)if(!pool.includes(st))pool.push(st);
  let items=0,lastErr=null,attempts=0;const okStores=[];
  for(const st of pool){
-   if(okStores.length>=take||attempts>=8)break;
+   if(okStores.length>=take||attempts>=10)break;
    attempts++;
    try{
     const r=await syncStore(st,files);
@@ -705,7 +746,7 @@ async function mergeNationStore(st,items,promos,date){
  let _n=0;
  for(const a of items||[]){
   if(++_n%1000===0)await new Promise(r=>setTimeout(r,0));
-  const item={code:a[0],name:a[1],price:a[5]};
+  const item={code:a[0],name:a[1],manuf:a[2]||'',qty:a[3]||'',unit:a[4]||'',price:a[5]};
   if(!(item.price>0))continue;
   const pr=promosByCode.get(item.code)||[];
   const eff=pr.length?effectivePrice(item,pr,1):{unit:item.price,total:item.price};
@@ -715,7 +756,7 @@ async function mergeNationStore(st,items,promos,date){
    nationIndex.set(item.code,{code:item.code,price:eff.unit,regular:item.price,
     chainId:st.chainId,storeName:st.storeName,city:st.city||'',address:st.address||'',distKm:st.distKm,
     date,promoDesc:best?(best.promo.desc||''):'',count:1,maxPrice:eff.unit,
-    storeKey:st.key,name:item.name||''});
+    storeKey:st.key,name:item.name||'',manuf:item.manuf,qty:item.qty,unit:item.unit});
   }else{
    if(cur.storeKey!==st.key)cur.count=(cur.count||1)+1;
    if(eff.unit>cur.maxPrice)cur.maxPrice=eff.unit;
@@ -724,6 +765,7 @@ async function mergeNationStore(st,items,promos,date){
     cur.storeName=st.storeName;cur.city=st.city||'';cur.address=st.address||'';cur.distKm=st.distKm;
     cur.date=date;cur.promoDesc=best?(best.promo.desc||''):'';
     cur.storeKey=st.key;if(item.name)cur.name=item.name;
+    if(item.manuf)cur.manuf=item.manuf;if(item.qty)cur.qty=item.qty;if(item.unit)cur.unit=item.unit;
    }
   }
  }
@@ -757,8 +799,12 @@ function nationJobs(){
    jobs.push({chain,st:c,files:pool.files});
   }
  }
- jobs.sort((a,b)=>((a.st.distKm==null?9999:a.st.distKm)-(b.st.distKm==null?9999:b.st.distKm)));
- return {jobs,total,done};
+ const dist=j=>(j.st.distKm==null?9999:j.st.distKm);
+ jobs.sort((a,b)=>dist(a)-dist(b));
+ const seenCombo=new Set(),first=[],rest=[];
+ for(const j of jobs){const combo=j.chain.id+'|'+String(j.st.subchain||'');
+  if(!seenCombo.has(combo)){seenCombo.add(combo);first.push(j);}else rest.push(j);}
+ return {jobs:first.concat(rest),total,done};
 }
 async function startNationwide(){
  if(nationSyncing||syncing)return;
@@ -768,9 +814,9 @@ async function startNationwide(){
  if(!plan.jobs.length){nationMsg='';notify();return;}
  nationSyncing=true;nationStop=false;M.nationPaused=false;saveMeta();notify();
  const queue=plan.jobs.slice();
- async function worker(){
-  while(queue.length&&!nationStop){
-   const job=queue.shift();
+ let cerberusChain=Promise.resolve(),lastCerberusAt=0;
+ function runJob(job){
+  const exec=async()=>{
    nationMsg=job.chain.name+' · '+(job.st.city||job.st.storeName);
    notify();
    try{
@@ -778,11 +824,27 @@ async function startNationwide(){
      new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),100000))]);
    }catch(e){}
    nationDone++;
-   if(nationDone%100===0)saveMeta();
-   await new Promise(r=>setTimeout(r,400));
+   if(nationDone%50===0)saveMeta();
+  };
+  if(job.chain.adapter==='cerberus'){
+   cerberusChain=cerberusChain.then(async()=>{
+    const wait=4000-(Date.now()-lastCerberusAt);
+    if(wait>0&&lastCerberusAt)await new Promise(r=>setTimeout(r,wait));
+    lastCerberusAt=Date.now();
+    if(!nationStop)await exec();
+   });
+   return cerberusChain;
+  }
+  return exec();
+ }
+ async function worker(){
+  while(queue.length&&!nationStop){
+   const job=queue.shift();
+   await runJob(job);
+   await new Promise(r=>setTimeout(r,250));
   }
  }
- await worker();
+ await Promise.all([worker(),worker()]);
  nationSyncing=false;nationMsg='';
  if(nationStop)M.nationPaused=true;
  saveMeta();saveNationIndex();invalidateIndex();notify();
@@ -829,7 +891,7 @@ function status(){
  _statusCache={syncing,chains,stores:Object.keys(catalogs).length,
   nationStores:nationKeys.size,nationSyncing,nationDone,nationTotal,nationMsg,
   nationPaused:!!M.nationPaused,
-  products:totalProducts,syncedAt:syncedAtMs(),
+  products:totalProducts,universeProducts:universeCount(),syncedAt:syncedAtMs(),
   location:{lat:M.loc.lat,lon:M.loc.lon,label:M.loc.label},radiusKm:M.radiusKm};
  _statusAt=Date.now();return _statusCache;
 }
@@ -886,7 +948,7 @@ function publicOffer(o){
   promoLabel:o.best?(o.best.promo.desc||''):'',
   promoEnd:o.best?(o.best.promo.end||''):'',
   date:o.date||'',dateLabel:fmtPriceDate(o.date),
-  nation:!!o.nationIndex,nationCount:o.nationCount||null};
+  nation:!!o.nationIndex,indexOnly:!!o.indexOnly,nationCount:o.nationCount||null};
 }
 function offers(code){
  return productOffers(String(code==null?'':code).trim()).map(publicOffer);
@@ -899,10 +961,10 @@ function search(q,limit){
  return searchByName(String(q==null?'':q),limit||40).map(p=>{
   const prices=p.offers.map(o=>o.eff1.unit);
   return {code:p.code,name:p.name,manuf:p.manuf||'',qty:p.qty||'',unit:p.unit||'',
-   offersCount:p.offers.length,
-   priceMin:Math.round(Math.min.apply(null,prices)*100)/100,
-   priceMax:Math.round(Math.max.apply(null,prices)*100)/100,
-   cheapest:publicOffer(p.offers[0])};
+   offersCount:p.offers.length,relaxed:!!p.relaxed,
+   priceMin:prices.length?Math.round(Math.min.apply(null,prices)*100)/100:null,
+   priceMax:prices.length?Math.round(Math.max.apply(null,prices)*100)/100:null,
+   cheapest:p.offers.length?publicOffer(p.offers[0]):null};
  });
 }
 function setLocation(lat,lon,label){
@@ -917,8 +979,18 @@ function setLocation(lat,lon,label){
 }
 function refresh(){return ensureSynced(true);}
 
+function ready(timeoutMs){
+ loadProductIndex();
+ const t0=Date.now();
+ return new Promise(res=>{
+  (function poll(){
+   if(_productIndex||Date.now()-t0>(timeoutMs||8000))return res(!!_productIndex);
+   setTimeout(poll,120);
+  })();
+ });
+}
 root.BayitPrices={
- init,ensureSynced,status,offers,cheapest,search,setLocation,refresh,startNationwide,stopNationwide,fmtPriceDate,
+ init,ensureSynced,status,offers,cheapest,search,setLocation,refresh,startNationwide,stopNationwide,fmtPriceDate,ready,
  CHAINS,
  _test:{parseFileName,latestFile,effectivePrice,bestPromoLabel,promoActive,
   haversineKm,normHe,CHAINS,PRIORITY,syncOrder,productOffers,searchByName,

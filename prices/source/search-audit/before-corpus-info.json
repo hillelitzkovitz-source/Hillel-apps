@@ -1,0 +1,62 @@
+{
+ "citymarket": {
+  "file": "citymarket_PriceFull7290058266241-000-013-20261229-025422.GZ",
+  "items": 4975,
+  "newCodes": 4975
+ },
+ "goodpharm": {
+  "file": "goodpharm_PriceFull7290058197699-000-075-20261229-035533.GZ",
+  "items": 4976,
+  "newCodes": 4414
+ },
+ "kingstore": {
+  "file": "kingstore_PriceFull7290058108879-000-001-20261228-045728.GZ",
+  "items": 7188,
+  "newCodes": 4720
+ },
+ "maayan2000": {
+  "file": "maayan2000_PriceFull7290058159628-000-001-20261229-035428.GZ",
+  "items": 1469,
+  "newCodes": 615
+ },
+ "meshnat": {
+  "file": "meshnat_PriceFull7290058289400-000-001-20261229-025500.GZ",
+  "items": 3591,
+  "newCodes": 1686
+ },
+ "shefa": {
+  "file": "shefa_PriceFull7290058134977-000-001-20261228-065935.GZ",
+  "items": 1761,
+  "newCodes": 504
+ },
+ "shufersal": {
+  "file": "shufersal_PriceFull7290027600007-001-001-20261229-030000.gz",
+  "items": 5131,
+  "newCodes": 2810
+ },
+ "shukhayir": {
+  "file": "shukhayir_PriceFull7290058148776-000-011-20261228-065514.GZ",
+  "items": 5990,
+  "newCodes": 1906
+ },
+ "superbareket": {
+  "file": "superbareket_PriceFull7290875100001-001-002-20261228-045856.GZ",
+  "items": 6539,
+  "newCodes": 1562
+ },
+ "supersapir": {
+  "file": "supersapir_PriceFull7290058156016-000-078-20261228-072929.GZ",
+  "items": 6355,
+  "newCodes": 1151
+ },
+ "wolt": {
+  "file": "wolt_PriceFull7290058249350-000-001-20261229-000002.gz",
+  "items": 6227,
+  "newCodes": 2619
+ },
+ "zol": {
+  "file": "zol_PriceFull7290058173198-000-003-20261228-045535.GZ",
+  "items": 3151,
+  "newCodes": 419
+ }
+}

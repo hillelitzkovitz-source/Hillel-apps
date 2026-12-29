@@ -1131,12 +1131,28 @@ public final class FeedClient {
             String day = df.format(new Date(System.currentTimeMillis() - back * 86400000L));
             try {
                 String html = session.getText(base + "/" + day + ".html");
-                Matcher m = FILE_NAME_ANYWHERE.matcher(html);
+                // Real download links are download/<yyyy-MM-dd>/<name> —
+                // base+"/"+name 404s (verified live 2026-12-29), so Wolt
+                // never actually synced before this fix.
+                Matcher m = Pattern.compile(
+                        "href=\"(download/[^\"]+?\\.(?:gz|xml))\"",
+                        Pattern.CASE_INSENSITIVE).matcher(html);
                 while (m.find()) {
-                    String name = m.group(0);
+                    String rel = m.group(1);
+                    String name = rel.substring(rel.lastIndexOf('/') + 1);
                     if (!seen.add(name)) continue;
-                    JSONObject fo = fileObject(name, base + "/" + name);
+                    JSONObject fo = fileObject(name, base + "/" + rel);
                     if (fo != null) out.put(fo);
+                }
+                if (out.length() == 0) {
+                    Matcher fm = FILE_NAME_ANYWHERE.matcher(html);
+                    while (fm.find()) {
+                        String name = fm.group(0);
+                        if (!seen.add(name)) continue;
+                        JSONObject fo = fileObject(name,
+                                base + "/download/" + day + "/" + name);
+                        if (fo != null) out.put(fo);
+                    }
                 }
             } catch (Exception e) { lastErr = hebrewError(e); }
         }

@@ -138,7 +138,7 @@
 
   /* ---------- Open Food Facts ---------- */
   var OFF_FIELDS = 'code,product_name,product_name_he,brands,quantity,' +
-    'image_front_url,image_url,image_front_small_url,nutriscore_grade,' +
+    'image_front_url,image_url,image_front_small_url,data_sources,data_sources_tags,nutriscore_grade,' +
     'ingredients_text,ingredients_text_he,allergens,allergens_tags,' +
     'labels_tags,categories_tags,nutriments';
   var LABEL_HE = {
@@ -273,7 +273,7 @@
   /* ---------- lookupBarcode ---------- */
   function skeleton(code) {
     return {
-      code: code, name: '', brand: '', size: '', sizeGrams: null, image: null,
+      code: code, name: '', brand: '', size: '', sizeGrams: null, image: null, imageKind: null, userImage: null,
       nutrition: emptyNutrition(), nutriscore: null, ingredients: '',
       allergens: [], labels: [], labelsTags: [], categories: [],
       source: '', estimated: false, estimateNote: null,
@@ -305,7 +305,12 @@
         if (p.quantity) out.size = String(p.quantity).trim();
         var grams = parseQuantityGrams(p.quantity);
         if (grams) out.sizeGrams = grams;
-        out.image = https(p.image_front_url || p.image_url || p.image_front_small_url || '');
+        /* תמונה: יצרן רשמי בלבד כתמונה ראשית; צילום משתמש נשמר בנפרד ומסומן */
+        var kind = (global.ProductImages && global.ProductImages.kindFromOff(p)) || null;
+        var imgUrl = https(p.image_front_url || p.image_url || p.image_front_small_url || '');
+        out.imageKind = kind;
+        if (kind === 'producer') out.image = imgUrl;
+        else if (imgUrl) out.userImage = imgUrl;
         var grade = String(p.nutriscore_grade || '').toLowerCase();
         out.nutriscore = /^[a-e]$/.test(grade) ? grade : null;
         out.ingredients = String(p.ingredients_text_he || p.ingredients_text || '').trim();
@@ -378,7 +383,7 @@
     results.forEach(function (r) { byCode[r.code] = r; });
     var url = 'https://world.openfoodfacts.org/cgi/search.pl?search_terms=' +
       encodeURIComponent(q) + '&search_simple=1&action=process&json=1&page_size=10&fields=' +
-      'code,product_name,product_name_he,brands,quantity,image_front_url,image_front_small_url';
+      'code,product_name,product_name_he,brands,quantity,image_front_url,image_front_small_url,data_sources,data_sources_tags';
     return fetchT(url, 12000).then(function (res) {
       if (!res.ok) return results;
       return res.json().then(function (data) {
@@ -386,8 +391,10 @@
           var code = String(p.code || '').replace(/\D/g, '');
           var name = String(p.product_name_he || p.product_name || '').trim();
           if (!code || !name) return;
-          var image = https(p.image_front_url || p.image_front_small_url || '');
-          if (byCode[code]) { /* אותו מוצר: משלימים תמונה/מותג מה-OFF, לא מכפילים */
+          var kind2 = (global.ProductImages && global.ProductImages.kindFromOff(p)) || null;
+          var image = kind2 === 'producer'
+            ? https(p.image_front_url || p.image_front_small_url || '') : null;
+          if (byCode[code]) { /* אותו מוצר: משלימים תמונת יצרן/מותג מה-OFF, לא מכפילים */
             if (!byCode[code].image && image) byCode[code].image = image;
             if (!byCode[code].brand && p.brands) byCode[code].brand = String(p.brands).trim();
             return;

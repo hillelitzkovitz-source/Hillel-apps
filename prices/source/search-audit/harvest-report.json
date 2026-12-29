@@ -1,0 +1,92 @@
+{
+ "chains": {
+  "shufersal": {
+   "pricefullStores": 429,
+   "storesFile": 419,
+   "sampledBranches": 80,
+   "itemsIngested": 448582,
+   "errors": []
+  },
+  "shefa": {
+   "pricefullStores": 22,
+   "storesFile": 22,
+   "sampledBranches": 10,
+   "itemsIngested": 28774,
+   "errors": []
+  },
+  "meshnat": {
+   "pricefullStores": 4,
+   "storesFile": 4,
+   "sampledBranches": 4,
+   "itemsIngested": 17096,
+   "errors": []
+  },
+  "superbareket": {
+   "pricefullStores": 14,
+   "storesFile": 15,
+   "sampledBranches": 10,
+   "itemsIngested": 57994,
+   "errors": []
+  },
+  "kingstore": {
+   "pricefullStores": 48,
+   "storesFile": 48,
+   "sampledBranches": 10,
+   "itemsIngested": 37393,
+   "errors": []
+  },
+  "maayan2000": {
+   "pricefullStores": 38,
+   "storesFile": 38,
+   "sampledBranches": 10,
+   "itemsIngested": 32587,
+   "errors": []
+  },
+  "shukhayir": {
+   "pricefullStores": 25,
+   "storesFile": 26,
+   "sampledBranches": 10,
+   "itemsIngested": 35678,
+   "errors": []
+  },
+  "supersapir": {
+   "pricefullStores": 96,
+   "storesFile": 130,
+   "sampledBranches": 10,
+   "itemsIngested": 55506,
+   "errors": []
+  },
+  "zol": {
+   "pricefullStores": 34,
+   "storesFile": 35,
+   "sampledBranches": 10,
+   "itemsIngested": 45051,
+   "errors": []
+  },
+  "citymarket": {
+   "pricefullStores": 27,
+   "storesFile": 34,
+   "sampledBranches": 10,
+   "itemsIngested": 32894,
+   "errors": []
+  },
+  "goodpharm": {
+   "pricefullStores": 84,
+   "storesFile": 85,
+   "sampledBranches": 10,
+   "itemsIngested": 33088,
+   "errors": []
+  },
+  "wolt": {
+   "pricefullStores": 37,
+   "storesFile": 37,
+   "sampledBranches": 10,
+   "itemsIngested": 47224,
+   "errors": []
+  }
+ },
+ "built": "2026-12-29 02:19",
+ "ilIndexExtras": 3139,
+ "totalProducts": 59185,
+ "withPrice": 56046
+}

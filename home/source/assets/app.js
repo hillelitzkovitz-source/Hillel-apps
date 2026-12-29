@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const Bridge=window.AndroidBridge||null;
-const APP_VERSION='2.4.2', APP_VERSION_CODE=18;
+const APP_VERSION='2.5.0', APP_VERSION_CODE=19;
 const GH='https://raw.githubusercontent.com/hillelitzkovitz-source/';
 const VERSION_URL=GH+'Hillel-Apps/main/home/version.json';
 const REGISTRY_URL=GH+'Hillel-Apps/main/home/apps.json';
@@ -867,6 +867,7 @@ function priceStatusHTML(){
   const bad=st.chains.filter(c=>c.state==='error');
   let h=(st.syncing?'מסנכרן מחירים ברקע… ':'')+
     ok+' רשתות מסונכרנות · '+st.stores+' סניפים קרובים'+
+    (st.universeProducts?' · מאגר ארצי: '+st.universeProducts.toLocaleString('he-IL')+' מוצרים':'')+
     (st.nationStores?' · 🇮🇱 '+st.nationStores+' סניפים בארץ':'')+
     (S.priceLoc?' · 📍 '+esc(S.priceLoc.label):' · פתח תקווה–גבעת שמואל');
   if(st.nationSyncing)h+='<br>מסנכרן את כל הסניפים בארץ ברקע: '+st.nationDone+'/'+st.nationTotal+
@@ -910,9 +911,10 @@ function viewScan(){
 function histRowHTML(f){
   return '<button class="appRow" onclick="lookupCode(\''+esc(f.code)+'\')">'+
     (f.image?'<img class="histImg" src="'+esc(f.image)+'" alt="">':
-      '<span class="badge" style="background:#256b4c">🛒</span>')+
+      '<span class="histTile">'+(window.ProductImages?ProductImages.tileHtml(f.name||'',f.brand||''):'🛒')+'</span>')+
     '<span class="grow"><span class="an">'+esc(f.name||f.code)+'</span>'+
-    '<span class="ad" style="display:block;direction:ltr;text-align:right">'+esc(f.code)+'</span></span>'+
+    '<span class="ad" style="display:block">'+(f.source?esc(f.source)+' · ':'')+
+    '<span dir="ltr">'+esc(f.code)+'</span></span></span>'+
     '<span class="chev">‹</span></button>';
 }
 function scanResultsHTML(){
@@ -950,7 +952,18 @@ async function searchProduct(){
   scanBusy=true;currentProduct=null;scanResults=null;render();
   try{
     await BayitScan.loadIlIndex();
-    scanResults=await BayitScan.searchByName(t);
+    const fromScan=await BayitScan.searchByName(t);
+    /* חיפוש גם במאגר הארצי של מנוע המחירים (כל הרשתות + אינדקס מובנה,
+       מבין שגיאות כתיב/רבים) — לא רק באינדקס התזונה */
+    let fromPrices=[];
+    try{ensurePrices();if(BayitPrices.ready)await BayitPrices.ready(9000);fromPrices=(BayitPrices.search(t,40)||[]).map(h=>({
+      code:h.code,name:h.name,image:'',
+      source:(h.cheapest?('הכי זול: ₪'+h.cheapest.effPrice+' · '+h.cheapest.chain):'במאגר הארצי')}));}catch(e){}
+    const seen=new Set(),merged=[];
+    for(const r of fromPrices.concat(fromScan||[])){
+      if(!r||!r.code||seen.has(r.code))continue;seen.add(r.code);merged.push(r);
+    }
+    scanResults=merged.slice(0,40);
   }catch(e){scanResults=[]}
   scanBusy=false;if(screen==='scan')render();
 }
@@ -989,22 +1002,22 @@ function fillOffers(){
   if(!offers.length){
     el.innerHTML='<p class="note">'+(st.syncing?
       'המחירים עדיין מסתנכרנים ברקע, הכרטיס יתעדכן לבד…':
-      'המוצר לא נמצא בסניפים הקרובים שסונכרנו. אפשר לפתוח בקנייה חכמה לחיפוש רחב יותר, כולל כל הארץ.')+'</p>';
+      'אין מחיר למוצר במאגר הארצי ובסניפים שסונכרנו עדיין.')+'</p>';
     return;
   }
-  const near=offers.filter(o=>!o.nation);
-  const nat=offers.filter(o=>o.nation);
+  const near=offers.filter(o=>!o.nation&&!o.indexOnly);
+  const nat=offers.filter(o=>o.nation||o.indexOnly);
   const shown=near.length?near:offers;
   const prices=shown.map(o=>o.effPrice!=null?o.effPrice:o.price);
   const lo=Math.min.apply(null,prices),hi=Math.max.apply(null,prices);
-  let h='<div class="bestPrice"><div><div class="bpLabel">הכי זול קרוב</div>'+
+  let h='<div class="bestPrice"><div><div class="bpLabel">'+(near.length?'הכי זול קרוב':'הכי זול בארץ (אין מחיר קרוב עדיין)')+'</div>'+
     '<div class="bpStore">'+esc(shown[0].chain)+' · '+esc(shown[0].store||shown[0].city||'')+
     (shown[0].distKm!=null?' · '+(shown[0].distKm<1?Math.round(shown[0].distKm*1000)+' מ׳':
       (Math.round(shown[0].distKm*10)/10)+' ק״מ'):'')+
     (shown[0].dateLabel?' · מעודכן לתאריך '+esc(shown[0].dateLabel):'')+'</div></div>'+
     '<div class="bpVal">'+money(lo)+'</div></div>';
-  h+='<p class="note" style="margin:8px 2px">טווח בקרבתך: '+money(lo)+'–'+money(hi)+
-    ' · '+shown.length+' סניפים</p>';
+  h+='<p class="note" style="margin:8px 2px">'+(near.length?'טווח בקרבתך: ':'טווח בארץ: ')+money(lo)+'–'+money(hi)+
+    ' · '+shown.length+' הצעות'+(shown.some(o=>o.indexOnly)?' · ״נצפה״ = מחיר מתוארך מהאינדקס הארצי':'')+'</p>';
   if(nat.length)h+='<p class="note" style="margin:8px 2px">🇮🇱 הכי זול בארץ: <b>'+
     money(nat[0].effPrice!=null?nat[0].effPrice:nat[0].price)+'</b> · '+esc(nat[0].chain)+' '+
     esc(nat[0].store||nat[0].city||'')+
@@ -1053,7 +1066,9 @@ function productCardHTML(p){
   let h='<div class="card prodCard">';
   h+='<div class="prodHead">'+
     (p.image?'<img class="prodImg" src="'+esc(p.image)+'" alt="">':
-      '<div class="prodImg prodPlaceholder"><span>🛒</span><small>'+esc(p.name||'מוצר')+'</small></div>')+
+      '<div class="prodImg prodPlaceholder">'+
+      (window.ProductImages?ProductImages.tileHtml(p.name||'',p.brand||'','big')
+        :'<span>🛒</span>')+'</div>')+
     '<div class="grow"><div class="prodName">'+esc(p.name||'מוצר לא מזוהה')+'</div>'+
     (p.brand?'<div class="note">'+esc(p.brand)+(p.size?' · '+esc(p.size):'')+'</div>':
       (p.size?'<div class="note">'+esc(p.size)+'</div>':''))+
@@ -1105,7 +1120,10 @@ function productCardHTML(p){
       '</span></span><span class="chev">‹</span></button>').join(''):
       '<p class="note">פתח את שף־בית למתכון עם המוצר.</p>')+
     '<div class="row"><button class="btn ghost" onclick="openAppBarcode(\'chef\')">פתח בשף־בית</button></div></div>';
-  if(p.source)h+='<p class="note" style="margin-bottom:0">מקור: '+esc(p.source)+'</p>';
+  if(p.userImage)h+='<div class="userPhoto"><img src="'+esc(p.userImage)+'" alt="" loading="lazy">'+
+    '<span>צילום משתמש · Open Food Facts (CC BY-SA) — לא תמונת יצרן רשמית</span></div>';
+  if(p.source)h+='<p class="note" style="margin-bottom:0">מקור: '+esc(p.source)+
+    (p.image?' · תמונת יצרן רשמית':'')+'</p>';
   h+='</div>';
   return h;
 }
