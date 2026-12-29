@@ -1,7 +1,7 @@
 # קנייה אורגנית — נבט 🌱
 
 אפליקציית אנדרואיד להשוואת מחירי מוצרי טבע ואורגני, על מנוע ״קנייה חכמה״.
-גרסה 1.5.0 (vc9) · חבילה `il.tevashaveh.app` · התקנה ישירה (APK), בלי Google Play.
+גרסה 1.5.2 (vc11) · חבילה `il.tevashaveh.app` · התקנה ישירה (APK), בלי Google Play.
 עדכונים: GitHub `Hillel-Apps/teva/version.json` + חלקי `teva-app.apk.b64.partNN` (בלי שורות חדשות), אימות SHA-256.
 יש לשמור את `debug.keystore` בפרויקט כדי שעדכונים יותקנו מעל הקיים.
 

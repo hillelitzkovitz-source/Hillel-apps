@@ -2,7 +2,21 @@
 /* קנייה אורגנית 1.2.0 — השוואה לחנויות טבע ומוצרים אורגניים, על מנוע שווה.
    מחירים אוטומטיים רק מרשתות שמפרסמות קבצי שקיפות; חנויות טבע בלי קובץ
    ציבורי הן קישור לאתר הרשמי + מחיר ידני, בלי להמציא מחירים. */
-const APP_VERSION='1.5.1', APP_VERSION_CODE=10;
+const APP_VERSION='1.5.2', APP_VERSION_CODE=11;
+/* אבחון גלוי (1.5.2): שגיאה אחרונה, חיפוש אחרון, בדיקת ניצת אחרונה —
+   נשמרים במכשיר ומוצגים במסך האבחון, כדי שצילום מסך אחד יספר הכל. */
+const DIAG={startedAt:Date.now(),lastError:null,lastSearch:null,nizat:null,scan:null};
+try{const _d=JSON.parse(localStorage.getItem('tevashaveh-diag')||'null');
+ if(_d){DIAG.lastError=_d.lastError||null;DIAG.nizat=_d.nizat||null;DIAG.scan=_d.scan||null;}}catch(e){}
+function saveDiag(){try{localStorage.setItem('tevashaveh-diag',JSON.stringify(
+ {lastError:DIAG.lastError,nizat:DIAG.nizat,scan:DIAG.scan}));}catch(e){}}
+function recordError(where,err){
+ DIAG.lastError={at:Date.now(),where:String(where||''),
+  msg:String((err&&err.message)||err||'שגיאה').slice(0,300)};
+ saveDiag();
+}
+window.addEventListener('error',e=>recordError('window',e.message||'שגיאת JS'));
+window.addEventListener('unhandledrejection',e=>recordError('promise',e.reason));
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/version.json';
 /* הלל 21.12: ״מה הקשר של כל החנויות ששמת בקנייה אורגנית?״ — צודק.
    כאן רק חנויות טבע/אורגני. המקור האוטומטי היחיד הוא שופרסל גרין,
@@ -135,35 +149,74 @@ async function loadNationIndex(){
    localStorage.removeItem('tevashaveh-rebuild-nation');
    nationIndex.clear();await idb.del('__nationIndex');return;}
   const raw=await idb.get('__nationIndex');
-  if(Array.isArray(raw))for(const a of raw)nationIndex.set(a[0],
-   {code:a[0],price:a[1],regular:a[2],chainId:a[3],storeName:a[4],city:a[5],distKm:a[6],
-    date:a[7],promoDesc:a[8],count:a[9],maxPrice:a[10],storeKey:a[11],name:a[12]||''});
- for(const e of nationIndex.values())relabelStore(e);
- }catch(e){}
+  /* 1.5.2: אינדקס ארצי ישן הכיל את כל מוצרי שופרסל (עשרות אלפים) —
+     משאירים רק טבע/קטלוג/במעקב, אחרת החיפוש והזיכרון נחנקים. */
+  let dropped=0;
+  if(Array.isArray(raw))for(const a of raw){
+   const name=a[12]||'';
+   if(!catalogMap().has(a[0])&&!watchedCodes().includes(a[0])&&!isNatureQuick(name,'')){dropped++;continue;}
+   nationIndex.set(a[0],
+    {code:a[0],price:a[1],regular:a[2],chainId:a[3],storeName:a[4],city:a[5],distKm:a[6],
+     date:a[7],promoDesc:a[8],count:a[9],maxPrice:a[10],storeKey:a[11],name});
+  }
+  for(const e of nationIndex.values())relabelStore(e);
+  if(dropped)saveNationIndex(2000);
+ }catch(e){recordError('loadNationIndex',e);}
 }
 let nationSaveTimer=null;
-function saveNationIndex(){
+function saveNationIndex(delayMs){
  clearTimeout(nationSaveTimer);
  nationSaveTimer=setTimeout(()=>{try{idb.put('__nationIndex',
   Array.from(nationIndex.values()).map(e=>[e.code,e.price,e.regular,e.chainId,e.storeName,
-   e.city,e.distKm,e.date,e.promoDesc,e.count,e.maxPrice,e.storeKey,e.name]));}catch(e){}},60000);
+   e.city,e.distKm,e.date,e.promoDesc,e.count,e.maxPrice,e.storeKey,e.name]));}catch(e){}},delayMs||60000);
+}
+/* סיווג טבע עם מטמון לפי ברקוד: אותו מוצר ב־6 סניפים מסווג פעם אחת.
+   מסנן מהיר קודם — רוב מוצרי הסופר אינם טבע ולא מגיעים לסיווג המלא. */
+const _classCache=new Map();
+function classifyCached(code,name,manuf){
+ if(_classCache.has(code))return _classCache.get(code);
+ const cat=isNatureQuick(name,manuf)?classifyNature(name,manuf):null;
+ _classCache.set(code,cat);
+ return cat;
+}
+function keptItem(code,name,manuf,watched){
+ return catalogMap().has(code)||watched.has(code)||
+  classifyCached(code,name,manuf)!==null;
 }
 async function loadCatalogs(){
  /* קרובים קודם ובמקביל: החיפוש עובד עליהם מיד. אינדקס כל הארץ
-    (עשרות אלפי רשומות) נטען אחר כך ברקע ולא חוסם פתיחה. */
+    נטען אחר כך ברקע ולא חוסם פתיחה. */
  await Promise.all((S.stores||[]).map(async st=>{
-  try{const raw=await idb.get(st.key);if(raw)catalogs[st.key]=hydrate(st,raw);}catch(e){}
+  try{const raw=await idb.get(st.key);if(raw)catalogs[st.key]=await hydrate(st,raw);}
+  catch(e){recordError('loadCatalogs',e);}
  }));
  invalidateIndex();
- setTimeout(()=>{try{buildSearchIndex();}catch(e){}},600);
- setTimeout(()=>{loadNationIndex().then(()=>{invalidateIndex();refreshSyncUi();
+ setTimeout(()=>{loadNationIndex().then(()=>{invalidateIndex();try{buildSearchIndex();}catch(e){recordError('nation.index',e);}refreshSyncUi();
   if(searchQ.trim())renderSearchResults();});},2500);
 }
-function hydrate(st,raw){
+/* בזיכרון רק מוצרי טבע/קטלוג/במעקב (1.5.2). קובץ PriceFull מלא של
+   סניף גדול הוא עשרות אלפי מוצרים; שישה כאלה בזיכרון חנקו את
+   ה־WebView והחיפוש נראה מת. הקובץ המלא נשאר ב־IndexedDB, וברקוד
+   לא־טבע שנסרק נמצא שם לפי דרישה (findStoredItem). */
+async function hydrate(st,raw){
+ const watched=new Set(watchedCodes());
  const items=new Map(),promosByCode=new Map();
- for(const a of raw.items||[])items.set(a[0],{code:a[0],name:a[1],manuf:a[2],qty:a[3],unit:a[4],price:a[5],unitPrice:a[6],weighted:a[7]});
- for(const p of raw.promos||[])for(const pi of p.items){if(!promosByCode.has(pi[0]))promosByCode.set(pi[0],[]);promosByCode.get(pi[0]).push(p);}
- const c=Object.assign({},st,{syncedAt:raw.syncedAt,priceDate:raw.priceDate||'',items,promos:raw.promos||[],promosByCode,distKm:st.distKm});
+ const all=raw.items||[];
+ for(let i=0;i<all.length;i++){
+  if(i&&i%4000===0)await new Promise(r=>setTimeout(r,0)); /* לא לחסום ממשק */
+  const a=all[i];
+  if(!keptItem(a[0],a[1],a[2],watched))continue;
+  items.set(a[0],{code:a[0],name:a[1],manuf:a[2],qty:a[3],unit:a[4],price:a[5],unitPrice:a[6],weighted:a[7]});
+ }
+ const promos=[];
+ for(const p of raw.promos||[]){
+  const kept=(p.items||[]).filter(pi=>items.has(pi[0]));
+  if(!kept.length)continue;
+  const pp=Object.assign({},p,{items:kept});promos.push(pp);
+  for(const pi of kept){if(!promosByCode.has(pi[0]))promosByCode.set(pi[0],[]);promosByCode.get(pi[0]).push(pp);}
+ }
+ const c=Object.assign({},st,{syncedAt:raw.syncedAt,priceDate:raw.priceDate||'',
+  items,promos,promosByCode,distKm:st.distKm,totalItems:all.length});
  return relabelStore(c);
 }
 
@@ -187,7 +240,41 @@ function feedCall(method,args,timeoutMs){
   setTimeout(()=>{if(feedWaiters[cbId]){delete feedWaiters[cbId];reject(new Error('הבקשה לשרת הרשת התעכבה מעל '+Math.round((timeoutMs||95000)/1000)+' שניות ('+method+')'));}},timeoutMs||95000);
  });
 }
-window.__onBarcode=function(code){if(code)openProduct(String(code).trim());};
+/* ברקוד שנסרק יכול להגיע כ־UPC-A (12 ספרות) כשהקטלוג מחזיק EAN-13
+   עם אפס מוביל, ולהפך. מנסים את כל הווריאציות לפני ״לא נמצא״. */
+function barcodeVariants(code){
+ const c=String(code||'').trim().replace(/[\s-]/g,'');
+ const out=[c];
+ if(/^\d+$/.test(c)){
+  if(c.length<13)out.push(c.padStart(13,'0'));
+  const stripped=c.replace(/^0+(?=\d)/,'');
+  if(stripped!==c)out.push(stripped);
+  if(c.length===13&&c[0]==='0')out.push(c.slice(1));
+ }
+ return [...new Set(out.filter(Boolean))];
+}
+function resolveBarcode(code){
+ for(const v of barcodeVariants(code)){
+  if(catalogMap().has(v)||(S.manualNames||{})[v]||nationIndex.has(v))return v;
+  for(const c of Object.values(catalogs))if(c.items.has(v))return v;
+ }
+ return String(code||'').trim();
+}
+window.__onBarcode=function(code){
+ if(!code)return;
+ const resolved=resolveBarcode(code);
+ DIAG.scan={at:Date.now(),code:String(code),resolved,
+  found:resolved!==String(code).trim()||catalogMap().has(resolved)};
+ saveDiag();
+ openProduct(resolved);
+};
+window.__onBarcodeError=function(kind){
+ DIAG.scan={at:Date.now(),error:String(kind||'unknown')};saveDiag();
+ if(kind==='cancelled')return;
+ toast(kind==='permanent'||kind==='denied'
+  ?'הרשאת המצלמה חסומה — אפשר להקליד ברקוד בחיפוש'
+  :'הסריקה לא הצליחה — נסה שוב או הקלד ברקוד בחיפוש');
+};
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add('hidden'),3200);}
 
 /* ---------- filename parsing ---------- */
@@ -282,6 +369,7 @@ function setScope(sc){S.scope=sc;save();invalidateIndex();render();
  if(sc==='nation'&&!nationSyncing&&!discovering)startNationwide(false);}
 let _indexCache={},_offersMemo={},_lastInvalidate=0,_invalidateTimer=null;
 function invalidateIndex(){_indexCache={};_offersMemo={};_dealsCache=null;_coverageCache=null;_searchIndex=null;_lastInvalidate=Date.now();}
+function rebuildIndex(){invalidateIndex();try{buildSearchIndex();}catch(e){recordError('rebuildIndex',e);}}
 /* סנכרון ארצי: לא מבטלים אינדקס בכל סניף (בנייה מחדש על מאות אלפי
    מוצרים בכל סניף הקפיאה את הממשק) — לכל היותר פעם ב־5 שניות */
 function invalidateIndexThrottled(){
@@ -340,27 +428,34 @@ function catalogMap(){
    generic:String(r[0]).startsWith('gen:')});
  return _catalogMap;
 }
+function hasLiveOffer(code){
+ if(((S.manualPrices||{})[code]||[]).length)return true;
+ if(nationIndex.has(code))return true;
+ for(const c of Object.values(catalogs))if(c.items.has(code))return true;
+ return false;
+}
 function buildSearchIndex(){
- /* קטלוג הטבע המובנה תמיד בפנים — החיפוש עובד מיד, גם בלי סנכרון.
-    מעליו: מוצרים מסונכרנים (מחיר חי), אינדקס ארצי ומחירים ידניים. */
+ /* קטלוג הטבע המובנה תמיד בפנים — החיפוש עובד מיד, גם בלי רשת.
+    מעליו: מוצרי טבע מסונכרנים, אינדקס ארצי (מסונן לטבע) וידניים.
+    1.5.2: בלי סיווג מחדש של עשרות אלפי מוצרים ובלי נרמול בכל
+    הקלדה — hay/tokens/tags מחושבים פעם אחת כאן. */
  const map=new Map();
- for(const p of catalogMap().values())map.set(p.code,Object.assign({},p));
- for(const key of Object.keys(catalogs)){const c=catalogs[key];
+ const add=p=>{if(!map.has(p.code))map.set(p.code,prepareEntry(
+  Object.assign({},p,{tags:tagsFor(p.code,p.name,p.manuf)})));};
+ for(const p of catalogMap().values())add(p);
+ for(const c of Object.values(catalogs)){
   for(const item of c.items.values()){
-   const prev=map.get(item.code);
-   if(!prev){
-    if(!isNatureRelevant(item.name,item.manuf))continue;
-    map.set(item.code,{code:item.code,name:item.name,manuf:item.manuf,
-     qty:item.qty,unit:item.unit,cat:classifyNature(item.name,item.manuf)});
-   }else if(!prev.manuf&&item.manuf)prev.manuf=item.manuf;
+   if(map.has(item.code))continue;
+   add({code:item.code,name:item.name,manuf:item.manuf,qty:item.qty,
+    unit:item.unit,cat:classifyCached(item.code,item.name,item.manuf)||'other'});
   }}
  for(const e of nationIndex.values()){
-  if(!map.has(e.code)&&e.name&&isNatureRelevant(e.name,''))
-   map.set(e.code,{code:e.code,name:e.name,manuf:'',qty:'',unit:'',cat:classifyNature(e.name,'')});
+  if(!map.has(e.code)&&e.name)
+   add({code:e.code,name:e.name,manuf:'',qty:'',unit:'',cat:'other'});
  }
  for(const code of Object.keys(S.manualNames||{})){
-  if(!map.has(code))map.set(code,{code,name:S.manualNames[code],manuf:'',qty:'',unit:'',
-   cat:classifyNature(S.manualNames[code],'')});
+  if(!map.has(code))add({code,name:S.manualNames[code],manuf:'',qty:'',unit:'',
+   cat:classifyCached(code,S.manualNames[code],'')||'other'});
  }
  _searchIndex=Array.from(map.values());
  return _searchIndex;
@@ -368,65 +463,86 @@ function buildSearchIndex(){
 let _filterRelaxed=false;
 function searchProducts(q,limit){
  _lastSearchAt=Date.now();
- if(!String(q||'').trim())return[];
- const idx=_searchIndex||buildSearchIndex();
- const run=(filters)=>{
-  const scored=[];
-  for(const p of idx){
-   const ms=matchScore(q,p.name,p.manuf,p.code);
-   if(ms<0)continue;
-   const tags=tagsFor(p.code,p.name,p.manuf);
-   if(!matchesNatureFilters(tags,filters))continue;
-   let score=ms+natureScore(tags,filters);
-   const offers=productOffers(p.code,'nation');
-   if(offers.length)score+=18; /* מחיר חי קודם */
-   if(p.generic)score-=4;
-   scored.push({p,score,offers,full:ms>=60});
+ const query=String(q||'').trim();
+ if(!query)return[];
+ const t0=Date.now();
+ try{
+  const idx=_searchIndex||buildSearchIndex();
+  /* ברקוד מוקלד: התאמה מדויקת כולל וריאציות אפס מוביל */
+  if(/^\d{8,}$/.test(query.replace(/[\s-]/g,''))){
+   const code=resolveBarcode(query);
+   const hit=idx.find(p=>p.code===code);
+   if(hit){DIAG.lastSearch={q:query,count:1,ms:Date.now()-t0,at:Date.now(),index:idx.length};
+    return [Object.assign({},hit,{offers:productOffers(code,'nation')})];}
   }
-  scored.sort((a,b)=>b.score-a.score||a.p.name.length-b.p.name.length);
-  return scored;
- };
- let scored=run(S.natureFilters||[]);
- _filterRelaxed=false;
- if(!scored.length&&(S.natureFilters||[]).length){
-  scored=run([]);_filterRelaxed=scored.length>0;
+  const groups=expandQuery(query),qNorm=normalizeHe(query);
+  const run=filters=>{
+   const scored=[];
+   for(const p of idx){
+    const ms=matchScorePrepared(groups,qNorm,p);
+    if(ms<0)continue;
+    if(!matchesNatureFilters(p.tags,filters))continue;
+    let score=ms+natureScore(p.tags,filters);
+    if(hasLiveOffer(p.code))score+=18; /* מחיר חי קודם */
+    if(p.generic)score-=4;
+    scored.push({p,score,full:ms>=60});
+   }
+   scored.sort((a,b)=>b.score-a.score||a.p.name.length-b.p.name.length);
+   return scored;
+  };
+  let scored=run(S.natureFilters||[]);
+  _filterRelaxed=false;
+  if(!scored.length&&(S.natureFilters||[]).length){
+   scored=run([]);_filterRelaxed=scored.length>0;
+  }
+  /* תוצאות חלקיות רק כשאין מספיק מלאות — לא להציף.
+     הצעות מחיר מחושבות רק לתוצאות שנבחרו, לא לכל התאמה. */
+  const full=scored.filter(x=>x.full);
+  const chosen=(full.length>=8?full:scored).slice(0,(limit||40)*2);
+  const seenName=new Set(),out=[];
+  for(const x of chosen){
+   if(out.length>=(limit||40))break;
+   const offers=productOffers(x.p.code,'nation');
+   if(seenName.has(x.p.nameHay)&&!offers.length)continue;
+   seenName.add(x.p.nameHay);
+   out.push(Object.assign({},x.p,{offers,partial:!x.full}));
+  }
+  DIAG.lastSearch={q:query,count:out.length,ms:Date.now()-t0,at:Date.now(),index:idx.length};
+  return out;
+ }catch(e){
+  /* חיפוש לא נופל בשקט: נפילה לחיפוש פשוט בקטלוג המובנה */
+  recordError('searchProducts',e);
+  const needle=normalizeHe(query);
+  return Array.from(catalogMap().values())
+   .filter(p=>normalizeHe(p.name).includes(needle))
+   .slice(0,limit||40)
+   .map(p=>Object.assign({},p,{offers:productOffers(p.code,'nation')}));
  }
- /* תוצאות חלקיות רק כשאין מספיק מלאות — לא להציף */
- const full=scored.filter(x=>x.full);
- const chosen=(full.length>=8?full:scored).slice(0,limit||40);
- const seenName=new Set(),out=[];
- for(const x of chosen){
-  const nk=normalizeHe(x.p.name);
-  if(seenName.has(nk)&&!x.offers.length)continue;
-  seenName.add(nk);
-  out.push(Object.assign({},x.p,{offers:x.offers,partial:!x.full}));
- }
- return out;
 }
 function browseCategory(catId,limit){
  const idx=_searchIndex||buildSearchIndex();
  const rows=idx.filter(p=>p.cat===catId)
-  .map(p=>({p,offers:productOffers(p.code,'nation')}))
-  .sort((a,b)=>(b.offers.length?1:0)-(a.offers.length?1:0)||a.p.name.length-b.p.name.length)
+  .map(p=>({p,live:hasLiveOffer(p.code)}))
+  .sort((a,b)=>(b.live?1:0)-(a.live?1:0)||a.p.name.length-b.p.name.length)
   .slice(0,limit||60);
- return rows.map(x=>Object.assign({},x.p,{offers:x.offers}));
+ return rows.map(x=>Object.assign({},x.p,{offers:productOffers(x.p.code,'nation')}));
 }
 function substitutesFor(code,limit){
  const idx=_searchIndex||buildSearchIndex();
- const me=idx.find(p=>p.code===code)||catalogMap().get(code);
+ const me=idx.find(p=>p.code===code);
  if(!me||!me.cat)return[];
- const myToks=new Set(tokenizeHe(me.name));
+ const myToks=new Set(me.nameToks);
  const scored=[];
  for(const p of idx){
   if(p.code===code||p.cat!==me.cat)continue;
-  const toks=tokenizeHe(p.name);
-  const overlap=toks.filter(t=>myToks.has(t)).length;
-  const offers=productOffers(p.code,'nation');
-  if(!offers.length&&overlap<1)continue;
-  scored.push({p,offers,score:overlap*10+(offers.length?15:0)-Math.min(8,toks.length)});
+  const overlap=p.nameToks.filter(t=>myToks.has(t)).length;
+  const live=hasLiveOffer(p.code);
+  if(!live&&overlap<1)continue;
+  scored.push({p,score:overlap*10+(live?15:0)-Math.min(8,p.nameToks.length)});
  }
  scored.sort((a,b)=>b.score-a.score);
- return scored.slice(0,limit||6).map(x=>Object.assign({},x.p,{offers:x.offers}));
+ return scored.slice(0,limit||6)
+  .map(x=>Object.assign({},x.p,{offers:productOffers(x.p.code,'nation')}));
 }
 function parseQtyGrams(qty,unit,name){
  const txt=String(qty||'')+' '+String(unit||'')+' '+String(name||'');
@@ -554,8 +670,10 @@ async function syncStore(st,onProgress,prefetchedFiles){
  const r=await feedCall('feedSyncStore',[chain.adapter,chain.username||'',priceFile.url,promoFile?promoFile.url:''],90000);
  if(!r.ok||!(r.items&&r.items.length))throw new Error('הורדת מחירים: '+(r.error||'הקובץ חזר ריק'));
  const raw={items:r.items||[],promos:r.promos||[],syncedAt:Date.now(),priceDate:(parseFileName(priceFile.name)||{}).date||todayYmd()};
- await idb.put(st.key,raw);
- catalogs[st.key]=hydrate(st,raw);invalidateIndex();
+ try{await idb.put(st.key,raw);}
+ catch(e){recordError('idb.put '+st.key,e);} /* כשל שמירה לא מפיל סנכרון */
+ catalogs[st.key]=await hydrate(st,raw);invalidateIndex();
+ if(searchQ.trim())renderSearchResults(); /* מחירים חיים נכנסים לחיפוש פתוח */
  S.lastSync[st.key]=Date.now();save();
  recordHistory();
  const alerts=detectAlerts(prevPrices,catalogs,watchedCodes(),S.targets,S.seenPromos)
@@ -812,10 +930,14 @@ async function mergeNationStore(st,items,promos,date){
   if(!promosByCode.has(pi[0]))promosByCode.set(pi[0],[]);
   promosByCode.get(pi[0]).push(p);}
  let _n=0;
+ const watched=new Set(watchedCodes());
  for(const a of items||[]){
   if(++_n%1000===0)await new Promise(r=>setTimeout(r,0)); /* yield: לא חוסמים ממשק */
   const item={code:a[0],name:a[1],price:a[5]};
   if(!(item.price>0))continue;
+  /* רק טבע/קטלוג/במעקב נכנס לאינדקס הארצי (1.5.2) */
+  if(!catalogMap().has(item.code)&&!watched.has(item.code)&&
+     !isNatureQuick(item.name,a[2]||''))continue;
   const pr=promosByCode.get(item.code)||[];
   const eff=pr.length?effectivePrice(item,pr,1):{unit:item.price,total:item.price};
   const best=pr.length?bestPromoLabel(item,pr):null;
@@ -903,7 +1025,7 @@ async function startNationwide(force){
  await worker(); /* עובד אחד: שניים חנקו את הממשק והרשת */
  nationSyncing=false;nationMsg='';S.lastNation=Date.now();
  if(nationStop){S.nationPaused=true;}
- save();saveNationIndex();refreshDistances();invalidateIndex();pushBgConfig();render();
+ save();saveNationIndex();refreshDistances();rebuildIndex();pushBgConfig();render();
  saveNationIndex();toast(nationStop?'הסנכרון הארצי נעצר: '+nationDone+'/'+nationTotal+' סניפים — אפשר להמשיך בכל רגע'
   :'כל הסניפים סונכרנו: '+coverageText()+' ✓');
 }
@@ -1052,9 +1174,10 @@ async function discoverAndSync(force){
   }
  }
  discovering=false;discoverMsg='';S.lastDiscover=Date.now();save();
- refreshDistances();invalidateIndex();pushBgConfig();render();
+ refreshDistances();rebuildIndex();pushBgConfig();render();
  toast(discoverOk?'סונכרנו '+discoverOk+' סניפים בסביבה ✓':'לא הצלחנו לסנכרן סניפים בסביבה — בדוק חיבור');
- if(discoverOk&&!discoverStop)setTimeout(()=>{if(!discovering)startNationwide(false);},15000); /* ארצי אחרי שהקרוב התייצב */
+ /* 1.5.2: אין סנכרון ארצי אוטומטי. מאות סניפים ברקע חנקו את המכשיר
+    והחיפוש נראה מת. כל הארץ מתחיל רק בלחיצה על ״כל הארץ״. */
 }
 /* Update sync status + live results without rebuilding the screen,
    so typing in the product search is never interrupted by a sync. */
@@ -1199,7 +1322,7 @@ function dealsFeed(){
    for(const pi of p.items){const item=c.items.get(pi[0]);if(!item)continue;
     const minQty=Math.max(1,pi[1]||1);
     const eff=effectivePrice(item,[p],minQty);
-    if(eff.saving>0.5&&isNatureRelevant(item.name,item.manuf))deals.push({code:pi[0],name:item.name,manuf:item.manuf,qty:item.qty,unit:item.unit,chainId:c.chainId,storeName:c.storeName,distKm:c.distKm,desc:p.desc,end:p.end,price:item.price,unitP:eff.unit,saving:eff.saving,minQty});
+    if(eff.saving>0.5&&classifyCached(item.code,item.name,item.manuf))deals.push({code:pi[0],name:item.name,manuf:item.manuf,qty:item.qty,unit:item.unit,chainId:c.chainId,storeName:c.storeName,distKm:c.distKm,desc:p.desc,end:p.end,price:item.price,unitP:eff.unit,saving:eff.saving,minQty});
    }}}
  deals.sort((a,b)=>b.saving-a.saving);
  const seen=new Set(),out=[];
@@ -1283,7 +1406,9 @@ function renderHome(){
   '<p>חפש מוצר טבע או סרוק ברקוד.</p>'+
   '<div class="kpi" style="margin-top:14px"><div class="box"><b>'+catalogMap().size.toLocaleString('he-IL')+'</b><span>מוצרי טבע בקטלוג</span></div>'+
   '<div class="box"><b>'+Object.keys(catalogs).length+'</b><span>סניפי גרין מסונכרנים</span></div>'+
-  '<div class="box"><b>'+unread+'</b><span>התראות מבצעים</span></div></div></div>'+
+  '<div class="box"><b>'+unread+'</b><span>התראות מבצעים</span></div></div>'+
+  '<div class="row" style="margin-top:10px"><span class="note">גרסה '+esc(nativeVersion())+'</span>'+
+  '<button class="chip" onclick="go(\'settings\')">🩺 אבחון</button></div></div>'+
   productSearchCard('Home')+
   categoryChipsCard()+
   naturePreviewCard()+
@@ -1321,43 +1446,59 @@ function nizatSectionHtml(q){
    '<div class="price">'+money(it.price)+'</div></div>').join('')+'</div>';
 }
 function loadNizat(q){
- if(_nizatCache[q]||q.trim().length<2)return;
- const seq=++_nizatSeq;
+ /* ניצת היא תוספת, לא תנאי: כשל שלה (חסימה/רשת/גשר) מציג שורה אחת
+    בתיבה שלה ולא נוגע בתוצאות הקטלוג. שגיאה לא נתקעת לנצח —
+    ניסיון חוזר אחרי דקה. */
+ const cached=_nizatCache[q];
+ if(q.trim().length<2)return;
+ if(cached&&(!cached.error||Date.now()-(cached.at||0)<60000))return;
+ const t0=Date.now();
  const done=r=>{
-  _nizatCache[q]=r&&r.ok?{items:r.items||[],date:new Date().toLocaleDateString('he-IL')}
-   :{error:(r&&r.error)||'לא הצלחנו לטעון',items:[]};
+  const ok=!!(r&&r.ok);
+  _nizatCache[q]=ok?{items:r.items||[],date:new Date().toLocaleDateString('he-IL'),at:Date.now()}
+   :{error:(r&&r.error)||'לא הצלחנו לטעון',items:[],at:Date.now()};
+  DIAG.nizat={at:Date.now(),q,ok,count:ok?(r.items||[]).length:0,
+   error:ok?null:_nizatCache[q].error,ms:Date.now()-t0,
+   bridge:!!(Bridge&&Bridge.feedNizat)};
+  saveDiag();
   const box=$('#nizatBox');
   if(box&&searchQ.trim()===q)box.outerHTML=nizatSectionHtml(q);
  };
  if(Bridge&&Bridge.feedNizat)feedCall('feedNizat',[q],30000).then(done).catch(e=>done({ok:false,error:e.message}));
- else done({ok:false,error:'זמין באפליקציה'});
+ else done({ok:false,error:'הגשר לניצת לא זמין בגרסה הזו'});
 }
 function renderSearchResults(){
  const box=$('#searchResults'+(currentScreen==='search'?'':'Home'))||$('#searchResults')||$('#searchResultsHome');if(!box)return;
- const synced=Object.keys(catalogs).length;
- if(browseCatId&&currentScreen==='search'&&!searchQ.trim()){
-  const cat=categoryById(browseCatId);
-  const res=browseCategory(browseCatId,60);
-  box.innerHTML='<p class="note">'+cat.icon+' '+esc(cat.label)+' · '+res.length+' מוצרים (מחיר חי קודם)</p>'+
-   res.map(productRow).join('');
-  ensureImages(res.map(p=>p.code));return;
+ try{
+  if(browseCatId&&currentScreen==='search'&&!searchQ.trim()){
+   const cat=categoryById(browseCatId);
+   const res=browseCategory(browseCatId,60);
+   box.innerHTML='<p class="note">'+cat.icon+' '+esc(cat.label)+' · '+res.length+' מוצרים (מחיר חי קודם)</p>'+
+    res.map(productRow).join('');
+   ensureImages(res.map(p=>p.code));return;
+  }
+  if(!searchQ.trim()){
+   box.innerHTML='<p class="note">רשום שם מוצר — גם חלקי, גם עם שגיאת כתיב. הקטלוג עובד מיד, בלי לחכות לסנכרון.</p>';
+   return;
+  }
+  const res=searchProducts(searchQ,40);
+  const storeLinks='<div style="margin-top:12px"><p class="note">⌕ חפש גם בחנויות הטבע עצמן (נפתח מוכן, המחירים שם):</p><div class="chips">'+natureStoreButtons(searchQ)+'</div></div>';
+  if(res.length){
+   const priced=res.filter(p=>p.offers&&p.offers.length).length;
+   box.innerHTML='<p class="note">'+res.length+' תוצאות'+(priced?' · '+priced+' עם מחיר חי':'')+
+    (_filterRelaxed?' · הסינון לא מצא כלום, מציג בלי סינון':'')+
+    (discovering?' · מחירים חיים עוד נטענים ברקע':'')+'</p>'+
+    res.map(productRow).join('')+nizatSectionHtml(searchQ.trim())+storeLinks;
+  }else{
+   box.innerHTML='<div class="empty">לא נמצא ״'+esc(searchQ)+'״ בקטלוג הטבע.<br>נסה מילה אחת, או חפש בחנויות:</div>'+nizatSectionHtml(searchQ.trim())+storeLinks;
+  }
+  loadNizat(searchQ.trim());
+  ensureImages(res.map(p=>p.code));
+ }catch(e){
+  recordError('renderSearchResults',e);
+  box.innerHTML='<div class="empty">החיפוש נתקל בשגיאה: '+esc(e.message||e)+
+   '<br>צלם את מסך האבחון (סביבה ← אבחון) ושלח.</div>';
  }
- if(!searchQ.trim()){
-  box.innerHTML='<p class="note">רשום שם מוצר — גם חלקי, גם עם שגיאת כתיב. הקטלוג עובד מיד, בלי לחכות לסנכרון.</p>';
-  return;
- }
- const res=searchProducts(searchQ,40);
- const storeLinks='<div style="margin-top:12px"><p class="note">⌕ חפש גם בחנויות הטבע עצמן (נפתח מוכן, המחירים שם):</p><div class="chips">'+natureStoreButtons(searchQ)+'</div></div>';
- if(res.length){
-  const priced=res.filter(p=>p.offers&&p.offers.length).length;
-  box.innerHTML='<p class="note">'+res.length+' תוצאות'+(priced?' · '+priced+' עם מחיר חי':'')+
-   (_filterRelaxed?' · הסינון לא מצא כלום, מציג בלי סינון':'')+
-   (discovering?' · מחירים חיים עוד נטענים ברקע':'')+'</p>'+
-   res.map(productRow).join('')+nizatSectionHtml(searchQ.trim())+storeLinks;loadNizat(searchQ.trim());
- }else{
-  box.innerHTML='<div class="empty">לא נמצא ״'+esc(searchQ)+'״ בקטלוג הטבע.<br>נסה מילה אחת, או חפש בחנויות:</div>'+nizatSectionHtml(searchQ.trim())+storeLinks;loadNizat(searchQ.trim());
- }
- ensureImages(res.map(p=>p.code));
 }
 function scanBarcode(){
  if(Bridge&&Bridge.startBarcodeScan)Bridge.startBarcodeScan();
@@ -1396,12 +1537,35 @@ function openCatalogProduct(code){
  ensureImages([code],true);
  const subs=substitutesFor(code,6);ensureImages(subs.map(x=>x.code));
 }
+/* ברקוד שלא בזיכרון (לא טבע/לא בקטלוג): מחפשים בקבצי הסניפים
+   המלאים השמורים במכשיר, ומכניסים לזיכרון אם נמצא. */
+async function findStoredItem(code){
+ const variants=new Set(barcodeVariants(code));
+ for(const st of (S.stores||[])){
+  try{
+   const raw=await idb.get(st.key);
+   if(!raw||!raw.items)continue;
+   const a=raw.items.find(x=>variants.has(String(x[0])));
+   if(a&&catalogs[st.key]){
+    catalogs[st.key].items.set(a[0],{code:a[0],name:a[1],manuf:a[2],qty:a[3],
+     unit:a[4],price:a[5],unitPrice:a[6],weighted:a[7]});
+    invalidateIndex();
+    return a[0];
+   }
+  }catch(e){recordError('findStoredItem',e);}
+ }
+ return null;
+}
 function openProduct(code){
+ code=resolveBarcode(code);
  const offers=productOffers(code,'nation');
  if(!offers.length){
   if(catalogMap().has(code)||(S.manualNames||{})[code]){openCatalogProduct(code);return;}
   if(!discovering&&!Object.keys(catalogs).length)discoverAndSync(false);
   openUnknownProduct(code);
+  findStoredItem(code).then(found=>{
+   if(found&&modalOpen)openProduct(found);
+  }).catch(e=>recordError('openProduct.stored',e));
   return;
  }
  const it=offers[0].item;const fav=!!S.favs[code];
@@ -1549,12 +1713,50 @@ function chainRow(c){
   (c.adapter==='none'?'':'<button class="chip'+(S.excludedChains[c.id]?'':' on')+'" onclick="toggleChain(\''+c.id+'\')">'+(S.excludedChains[c.id]?'כבוי':'פעיל')+'</button>')+
   '</div>';
 }
+/* ---------- אבחון גלוי ---------- */
+function nativeVersion(){
+ try{if(Bridge&&Bridge.appVersion)return Bridge.appVersion();}catch(e){}
+ return APP_VERSION+' ('+APP_VERSION_CODE+')';
+}
+function diagTime(at){return at?new Date(at).toLocaleString('he-IL'):'—';}
+function diagRows(){
+ const stores=Object.values(catalogs);
+ const kept=stores.reduce((a,c)=>a+c.items.size,0);
+ const total=stores.reduce((a,c)=>a+(c.totalItems||c.items.size),0);
+ const nz=DIAG.nizat,ls=DIAG.lastSearch,le=DIAG.lastError,sc=DIAG.scan;
+ const upd=updateDiag();
+ return [
+  ['גרסה במכשיר',nativeVersion()+(nativeVersion().startsWith(APP_VERSION)?' ✓':' ⚠️ קוד '+APP_VERSION)],
+  ['קטלוג טבע מובנה',catalogMap().size.toLocaleString('he-IL')+' מוצרים'+(catalogMap().size?' ✓':' ⚠️ ריק!')],
+  ['אינדקס חיפוש',(_searchIndex?_searchIndex.length.toLocaleString('he-IL'):'טרם נבנה')],
+  ['סניפי גרין מסונכרנים',stores.length+' · '+kept.toLocaleString('he-IL')+' מוצרי טבע בזיכרון (מתוך '+total.toLocaleString('he-IL')+' בקבצים)'],
+  ['אינדקס כל הארץ',nationIndex.size.toLocaleString('he-IL')+' מוצרים'+(nationSyncing?' · מסנכרן '+nationDone+'/'+nationTotal:'')],
+  ['גשר נייטיב',Bridge?('✓ ניצת '+(Bridge.feedNizat?'✓':'✗')+' · סורק '+(Bridge.startBarcodeScan?'✓':'✗')):'✗ לא באפליקציה'],
+  ['ניצת הדובדבן — בדיקה אחרונה',nz?(nz.ok?'✓ '+nz.count+' תוצאות ל״'+nz.q+'״':'✗ '+nz.error)+' · '+diagTime(nz.at)+' · '+nz.ms+'ms':'טרם נבדקה'],
+  ['חיפוש אחרון',ls?'״'+ls.q+'״ ← '+ls.count+' תוצאות · '+ls.ms+'ms · '+diagTime(ls.at):'—'],
+  ['סריקה אחרונה',sc?(sc.error?'✗ '+sc.error:sc.code+(sc.resolved!==sc.code?' ← '+sc.resolved:'')+(sc.found?' ✓ נמצא':' — לא בקטלוג'))+' · '+diagTime(sc.at):'—'],
+  ['בדיקת עדכון אחרונה',upd?upd.result+(upd.vc?' · vc'+upd.vc:'')+(upd.err?' · '+upd.err:'')+' · '+diagTime(upd.at):'—'],
+  ['שגיאה אחרונה',le?'⚠️ '+le.where+': '+le.msg+' · '+diagTime(le.at):'אין ✓'],
+ ];
+}
+function diagCardHtml(){
+ return '<div class="card"><h2>🩺 אבחון</h2>'+
+  diagRows().map(r=>'<div class="item"><div class="grow"><div class="item-sub">'+esc(r[0])+'</div>'+
+   '<div class="item-name" style="font-size:15px">'+esc(r[1])+'</div></div></div>').join('')+
+  Object.values(catalogs).map(c=>'<div class="item"><div class="grow"><div class="item-name" style="font-size:14px">'+
+   esc(chainById(c.chainId).name)+' · '+esc(c.storeName)+(c.city?' · '+esc(c.city):'')+'</div>'+
+   '<div class="item-sub">'+c.items.size.toLocaleString('he-IL')+' מוצרי טבע · '+priceDateLabel(c.priceDate||c.syncedAt)+
+   (c.distKm!=null?' · '+fmtDist(c.distKm):'')+'</div></div></div>').join('')+
+  '<div class="row" style="margin-top:12px"><button class="btn small" onclick="showDiagnostics()">שלח אבחון למפתח</button>'+
+  '<button class="btn small ghost" onclick="render()">⟳ רענן אבחון</button></div>'+
+  '<p class="note">אם משהו לא עובד — צלם את המסך הזה ושלח.</p></div>';
+}
 function renderSettings(){
  const el=$('#scr-settings');
  const ok=CHAINS.filter(c=>{const st=S.chainStatus[c.id];return st&&st.state==='ok';});
  const failed=CHAINS.filter(c=>{const st=S.chainStatus[c.id];return st&&(st.state==='error'||st.state==='net'||st.state==='blocked')&&!S.excludedChains[c.id];});
  const rest=CHAINS.filter(c=>!ok.includes(c)&&!failed.includes(c));
- el.innerHTML=locationBar()+nearbyStoresCard()+
+ el.innerHTML=diagCardHtml()+locationBar()+nearbyStoresCard()+
   '<div class="card"><h2>חנויות טבע ('+ok.length+' עם מחירים אוטומטיים)</h2>'+
   '<p class="note">מחיר אוטומטי: שופרסל גרין. שאר החנויות בלשונית 🌿 טבע. אין סופרים רגילים באפליקציה.</p>'+
   (ok.length?ok.map(chainRow).join(''):'<p class="note">עוד לא סונכרן שופרסל גרין בסביבה — לחץ ״סנכרן שופרסל גרין בסביבה״.</p>')+
@@ -1577,6 +1779,7 @@ function renderSettings(){
 }
 function diagnosticsText(){
  const lines=['אבחון קנייה אורגנית '+APP_VERSION+' (vc'+APP_VERSION_CODE+') · '+new Date().toLocaleString('he-IL'),
+  ...diagRows().map(r=>r[0]+': '+r[1]),
   'סביבה: '+(S.loc.label||S.city)+' · רדיוס '+S.radiusKm+' ק״מ · מצב: '+(S.scope==='nation'?'כל הארץ':'רדיוס')+' · כיסוי ארצי: '+coverageText()+(nationSyncing||nationTotal?' · סנכרון כל הסניפים '+nationDone+'/'+nationTotal+(S.nationPaused?' (נעצר)':''):'')+' · רק חנויות טבע + שופרסל גרין (מחלקת טבע בשופרסל)'];
  const np=lastNetProbe||(()=>{try{return JSON.parse(localStorage.getItem('tevashaveh-net')||'null');}catch(e){return null;}})();
  lines.push(np?('חיבור: '+np.type+' · בדיקת DNS '+(np.ok?'✓':'✗')+' ('+np.detail+') · '+new Date(np.at).toLocaleTimeString('he-IL'))
@@ -1635,7 +1838,7 @@ $('#importInput').addEventListener('change',async e=>{
   S.city=d.city||S.city;S.loc=d.loc||S.loc;S.radiusKm=d.radiusKm||S.radiusKm;
   S.stores=d.stores||[];S.favs=d.favs||{};S.cart=d.cart||{};S.targets=d.targets||{};
   S.excludedChains=d.excludedChains||{};S.manualPrices=d.manualPrices||{};S.manualNames=d.manualNames||{};S.natureFilters=d.natureFilters||[];S.stores=S.stores.filter(st=>ALLOWED_CHAINS.has(st.chainId));for(const st of S.stores)relabelStore(st);for(const id of Object.keys(S.excludedChains||{}))if(!ALLOWED_CHAINS.has(id))delete S.excludedChains[id];
-  save();await loadCatalogs();invalidateIndex();pushBgConfig();render();toast('הגיבוי יובא ✓');
+  save();await loadCatalogs();rebuildIndex();pushBgConfig();render();toast('הגיבוי יובא ✓');
   discoverAndSync(false);
  }catch(err){toast('שגיאת ייבוא: '+err.message);}
  e.target.value='';
@@ -1846,7 +2049,9 @@ function ingestPendingAlerts(){
 
 /* ---------- init ---------- */
 applyTheme();
-loadCatalogs().then(()=>{refreshDistances();invalidateIndex();render();ingestPendingAlerts();pushBgConfig();
- discoverAndSync(false);});
+/* אינדקס מהקטלוג המובנה מיד — חיפוש ראשון לא מחכה לסנכרון/רשת */
+try{buildSearchIndex();}catch(e){recordError('init.buildSearchIndex',e);}
 render();
+loadCatalogs().then(()=>{refreshDistances();invalidateIndex();try{buildSearchIndex();}catch(e){recordError('init.index2',e);}render();ingestPendingAlerts();pushBgConfig();
+ discoverAndSync(false);}).catch(e=>recordError('init.loadCatalogs',e));
 setTimeout(autoCheckUpdate,1500);

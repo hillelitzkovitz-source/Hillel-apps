@@ -119,7 +119,7 @@ function tokenScore(group,prodToks,prodHay){
    else if(g.length>=3&&p.startsWith(g))best=Math.max(best,14);
    else if(p.length>=3&&g.startsWith(p))best=Math.max(best,10);
    else if(g.length>=4&&p.length>=4&&stemHe(p)===stemHe(g))best=Math.max(best,12);
-   else if(g.length>=4&&editDist1(g,p)<=1)best=Math.max(best,8);
+   else if(g.length>=4&&p.length>=4&&(g[0]===p[0]||g[1]===p[1])&&editDist1(g,p)<=1)best=Math.max(best,8);
   }
   if(best===0&&g.length>=5&&prodHay.includes(' '+g))best=6;
  }
@@ -127,30 +127,39 @@ function tokenScore(group,prodToks,prodHay){
 }
 /* Full query score. Returns -1 when nothing matches.
    All-token match scores far above partial, so exact results lead
-   and partial/typo results still appear instead of an empty screen. */
-function matchScore(q,name,manuf,code){
- const groups=expandQuery(q);
+   and partial/typo results still appear instead of an empty screen.
+   Prepared form (1.5.2): query groups expanded ONCE and product
+   hay/tokens precomputed in the index. The old per-product form
+   re-expanded the query and re-normalized every name on every
+   keystroke — on a phone that froze search completely. */
+function matchScorePrepared(groups,qNorm,entry){
  if(!groups.length)return -1;
- if(code&&String(q).trim()===String(code))return 1000;
- const hay=normalizeHe((name||'')+' '+(manuf||'')+' '+(code||''));
- const toks=hay.split(' ').filter(Boolean);
+ if(entry.code&&qNorm===String(entry.code))return 1000;
  let total=0,matched=0;
  for(const g of groups){
-  const s=tokenScore(g,toks,hay);
+  const s=tokenScore(g,entry.toks,entry.hay);
   if(s>0){matched++;total+=s;}
  }
  if(!matched)return -1;
  if(matched===groups.length)total+=60;
  else total+=matched*4-groups.length*2;
- const nameHay=normalizeHe(name||'');
- const nameToks=nameHay.split(' ').filter(Boolean);
- if(nameHay===normalizeHe(q))total+=40;
- if(groups.length&&nameToks.length){
-  if(groups[0].includes(nameToks[0]))total+=15;
-  else if(nameToks[1]&&groups[0].includes(nameToks[1]))total+=8;
+ if(entry.nameHay===qNorm)total+=40;
+ if(groups.length&&entry.nameToks.length){
+  if(groups[0].includes(entry.nameToks[0]))total+=15;
+  else if(entry.nameToks[1]&&groups[0].includes(entry.nameToks[1]))total+=8;
  }
- total-=Math.min(10,nameToks.length);
+ total-=Math.min(10,entry.nameToks.length);
  return total;
+}
+function prepareEntry(p){
+ const hay=normalizeHe((p.name||'')+' '+(p.manuf||'')+' '+(p.code||''));
+ const nameHay=normalizeHe(p.name||'');
+ return Object.assign({},p,{hay,toks:hay.split(' ').filter(Boolean),
+  nameHay,nameToks:nameHay.split(' ').filter(Boolean)});
+}
+function matchScore(q,name,manuf,code){
+ return matchScorePrepared(expandQuery(q),normalizeHe(q),
+  prepareEntry({name,manuf,code}));
 }
 
 /* ---------- nature categories (lexicon) ---------- */
@@ -191,6 +200,19 @@ function classifyNature(name,manuf){
  return null;
 }
 function isNatureRelevant(name,manuf){return classifyNature(name,manuf)!==null;}
+/* Fast prefilter (1.5.2): one regex over the raw name instead of
+   classifyNature's ~150 keyword scans. Used before classifying the
+   tens of thousands of items in synced PriceFull files — classifying
+   all of them on the phone froze the app. A name with none of these
+   words cannot classify as nature anyway (explicit tag or category
+   keyword is required), so this only skips sure negatives. */
+const _escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const QUICK_NATURE_RE=new RegExp(
+ 'אורגנ|טבעונ|ללא גלוטן|נטול גלוטן|בלי גלוטן|לל["״׳\']?ג|ללא סוכר|ללא תוספת סוכר|בלי סוכר|נטול סוכר|לל["״׳\']?ס|organic|vegan|gluten|sugar[\\s-]?free|'+
+ CATEGORIES.flatMap(c=>c.kw).map(_escRe).join('|'),'i');
+function isNatureQuick(name,manuf){
+ return QUICK_NATURE_RE.test((name||'')+' '+(manuf||''));
+}
 function categoryById(id){return CATEGORIES.find(c=>c.id===id)||{id:'other',label:'טבע ואורגני',icon:'🌿'};}
 
 /* Nature stores: honest status per store.
@@ -289,8 +311,9 @@ function validManualPrice(price,dateStr){
 }
 const api={NATURE_FILTERS,TAG_LABEL,natureTags,matchesNatureFilters,natureScore,
  NATURE_STORES,natureStoreById,storeSearchUrl,validManualPrice,
- normalizeHe,tokenizeHe,stemHe,expandQuery,matchScore,editDist1,
- CATEGORIES,classifyNature,isNatureRelevant,categoryById};
+ normalizeHe,tokenizeHe,stemHe,expandQuery,matchScore,matchScorePrepared,
+ prepareEntry,editDist1,
+ CATEGORIES,classifyNature,isNatureRelevant,isNatureQuick,categoryById};
 root.NatureLogic=api;
 for(const k of Object.keys(api))root[k]=api[k];
 if(typeof module!=='undefined'&&module.exports)module.exports=api;

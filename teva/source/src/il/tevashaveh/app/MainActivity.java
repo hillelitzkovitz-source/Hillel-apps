@@ -59,6 +59,20 @@ public class MainActivity extends Activity {
     private static final int LOCATION_REQ = 1005;
 
     public class Bridge {
+        /** Real installed version for the diagnostics screen. */
+        @JavascriptInterface
+        public String appVersion() {
+            try {
+                android.content.pm.PackageInfo pi =
+                        getPackageManager().getPackageInfo(getPackageName(), 0);
+                long code = Build.VERSION.SDK_INT >= 28
+                        ? pi.getLongVersionCode() : pi.versionCode;
+                return pi.versionName + " (" + code + ")";
+            } catch (Exception e) {
+                return "unknown";
+            }
+        }
+
         /** Share this app's current installation file (no personal data). */
         @JavascriptInterface
         public boolean shareApk() {

@@ -25,12 +25,13 @@ ok(N.natureScore(['vegan'],['vegan'])>N.natureScore(['natural'],['vegan']),'filt
 // stores honesty
 const byId=id=>N.NATURE_STORES.find(s=>s.id===id);
 ok(byId('shufersalgreen').status==='connected','green connected');
-for(const id of ['nizat','tevcastel','anise','binyamina','eranorgani','zest','vegansupplies','zinger','michaeli','farmdirect','htiveit','megozim','shoval'])
+ok(byId('nizat').status==='connected','nizat live prices in-app (1.5.1)');
+for(const id of ['tevcastel','anise','binyamina','eranorgani','zest','vegansupplies','zinger','michaeli','farmdirect','htiveit','megozim','shoval'])
   ok(byId(id).status==='link'&&byId(id).home.startsWith('https://'),id+' link only');
 ok(byId('edenteva').status==='excluded'&&!byId('edenteva').home,'eden excluded, no link');
 ok(N.storeSearchUrl(byId('edenteva'),'קינואה')===null,'eden no search url');
-ok(N.storeSearchUrl(byId('nizat'),'קינואה אורגנית').includes('site%3Anizat.com')&&N.storeSearchUrl(byId('nizat'),'קינואה אורגנית').includes(encodeURIComponent('קינואה אורגנית')),'nizat prepared site search');
-ok(N.storeSearchUrl(byId('anise'),'קינואה').startsWith('https://anise-teva.co.il/?s='),'anise site search');
+ok(N.storeSearchUrl(byId('nizat'),'קינואה אורגנית').includes('nizat.com/productslist.aspx?wsearch=')&&N.storeSearchUrl(byId('nizat'),'קינואה אורגנית').includes(encodeURIComponent('קינואה אורגנית')),'nizat official search');
+ok(N.storeSearchUrl(byId('anise'),'קינואה')==='https://www.anise-teva.co.il','anise no online store, home only');
 ok(N.storeSearchUrl(byId('tevcastel'),'קינואה').includes('wolt.com/he/isr/tel-aviv/venue/teva-castel'),'teva castel wolt store');
 for(const id of ['eranorgani','zest','vegansupplies'])
   ok(N.storeSearchUrl(byId(id),'טופו').includes(encodeURIComponent('טופו')),id+' prepared search');
@@ -60,3 +61,12 @@ ok(N.classifyNature('שמפו אורגני')===null,'cosmetic excluded');
 ok(N.classifyNature('עגבניה אורגנית במשקל')==='fresh','organic produce fresh');
 ok(N.isNatureRelevant('עדשים כתומות 500'),'lentils relevant');
 console.log('nature tests v1.4 extra passed, total '+n);
+// v1.5.2 fast paths
+ok(N.isNatureQuick('טחינה גולמית 500'),'quick tahini');
+ok(N.isNatureQuick('קינואה אורגנית'),'quick quinoa');
+ok(!N.isNatureQuick('קולה 1.5 ליטר'),'quick cola negative');
+ok(!N.isNatureQuick('לחם אחיד פרוס'),'quick plain bread negative');
+{const e=N.prepareEntry({code:'7290013927804',name:'אחווה טחינה גולמית',manuf:''});
+ ok(N.matchScorePrepared(N.expandQuery('טחינה'),N.normalizeHe('טחינה'),e)>60,'prepared match');
+ ok(N.matchScorePrepared(N.expandQuery('7290013927804'),N.normalizeHe('7290013927804'),e)===1000,'prepared barcode');}
+console.log('nature tests v1.5.2 extra passed, total '+n);
