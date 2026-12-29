@@ -1,17 +1,17 @@
 {
- "versionCode": 10,
- "versionName": "1.5.1",
- "changelog": "מידע מניצת הדובדבן, טבע קסטל ואניס ככל שהמקור מאפשר.",
+ "versionCode": 11,
+ "versionName": "1.5.2",
+ "changelog": "תיקון חיפוש: קטלוג טבע מיד בפתיחה, בלי תקיעות. מסך אבחון חדש בסביבה.",
  "apkBase64Parts": [
-  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part1",
-  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part2",
-  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part3",
-  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part4",
-  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part5",
-  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part6",
-  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part7",
-  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part8",
-  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part9",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part01",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part02",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part03",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part04",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part05",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part06",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part07",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part08",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part09",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part10",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part11",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part12",
@@ -20,8 +20,8 @@
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part15",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part16"
  ],
- "sha256": "33bc5c3a6ad58a36e260f8ec7b338467d4cb2d30ecf32a80df386908d2a34b5c",
+ "sha256": "0c206ee06f8e3d5c136ff1128a795cbf4f5992a09cb8e1ef6e87293977bc5604",
  "mandatory": false,
- "apkSize": 481094,
- "apkBase64Size": 641460
+ "apkSize": 485190,
+ "apkBase64Size": 646920
 }
