@@ -264,7 +264,10 @@ td,th{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.14);text-align:r
       <button class="card modecard" data-mode="timetrial"><div class="ic">⏱️</div><h3>נגד השעון</h3><p>הקפה מול השיא שלך</p></button>
       <button class="card modecard" data-mode="free"><div class="ic">🌃</div><h3>נהיגה חופשית</h3><p>בלי לחץ, בלי יריבים</p></button>
       <button class="card modecard" data-mode="daily"><div class="ic">📅</div><h3>אתגר יומי</h3><p id="dailyDesc">פרס כפול</p></button>
+      <button class="card modecard" data-mode="elimination"><div class="ic">💥</div><h3>הדחה</h3><p>כל 45 שניות האחרון מודח</p></button>
+      <button class="card modecard" data-mode="drift"><div class="ic">🔥</div><h3>דריפט נגד השעון</h3><p>90 שניות · זהב ב־2,500</p></button>
     </div>
+    <div class="card"><h3>🏁 מסלול</h3><div class="row" id="trackRow" style="flex-wrap:wrap"></div></div>
     <div class="card"><h3>🏆 קריירה</h3><div id="careerList"></div></div>
     <div class="card"><h3>🌍 סביבת מרוץ</h3>
       <div class="row" id="envRow">
@@ -367,7 +370,7 @@ td,th{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.14);text-align:r
         <button class="btn alt small" id="rtcShare">📤 שתף</button>
         <button class="btn gold small" id="rtcApply">✔ אשר קוד מהחבר</button>
       </div>
-      <p class="small-note" id="rtcStatus">מצב: לא מחובר</p>
+      <p class="small-note" id="rtcStatus">מצב: לא מחובר</p><p class="small-note">חיבור ישיר בין שני טלפונים, בלי שרת ממסר. ברוב הרשתות עובד; ברשתות סלולריות מסוימות עלול להיכשל — אז נסו Wi-Fi או אתגר רוח, שעובד תמיד. המארח בוחר את המסלול.</p>
     </div>
   </div>
 </div>
@@ -404,7 +407,7 @@ td,th{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.14);text-align:r
       <label>אפקטים ומנוע</label><input type="range" id="volSfx" min="0" max="100">
     </div>
     <div class="card"><h3>אודות ועדכונים</h3>
-      <p>מהירות שיא — מרוצי ארקייד בשקיעה מדברית · גרסה <b id="appVersion">6.0.1</b></p>
+      <p>מהירות שיא — מרוצי ארקייד בשקיעה מדברית · גרסה <b id="appVersion">6.1.0</b></p>
       <div class="row" style="margin-top:10px">
         <button class="btn alt small" id="checkUpdate">בדוק עדכון</button>
         <button class="btn gold small" id="dlUpdate" style="display:none">הורד והתקן</button>

@@ -1,6 +1,6 @@
 'use strict';
-/* מהירות שיא — מרוצי ארקייד בשקיעה מדברית כתום־אדום (אפשרות א׳), גרסה 6.0.1. משחק מקורי, רכבים בלי מותגים. מנוע תלת־ממד: Three.js (MIT). היגוי בהטיה כברירת מחדל. */
-const APP_VERSION_CODE=16,APP_VERSION_NAME='6.0.1';
+/* מהירות שיא — מרוצי ארקייד בשקיעה מדברית כתום־אדום (אפשרות א׳), גרסה 6.1.0. משחק מקורי, רכבים בלי מותגים. מנוע תלת־ממד: Three.js (MIT). היגוי בהטיה כברירת מחדל. */
+const APP_VERSION_CODE=17,APP_VERSION_NAME='6.1.0';
 const DEFAULT_UPDATE_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/racing/version.json';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -31,7 +31,7 @@ const GLOWS=[0xff7a1a,0xff3d1e,0xffb300,0xff9100,0xd500f9,0x2979ff,0x000000];
 const SAVE_KEY='neonDriftSaveV1';
 let save={coins:600,xp:0,owned:['wolf'],car:'wolf',paint:0xd90429,glow:0xff7a1a,
  upg:{engine:0,tires:0,nitro:0},livery:1,wheel:0,bestLap:null,bestSprint:null,wins:0,races:0,
- settings:{quality:'auto',music:55,sfx:80,tilt:true,steerMode:'tilt',tiltSens:5,tiltInvert:false,tiltInvertTouched:false,tiltCal:0,vibrate:true,updateUrl:DEFAULT_UPDATE_URL,env:'canyon'},
+ settings:{quality:'auto',music:55,sfx:80,tilt:true,steerMode:'tilt',tiltSens:5,tiltInvert:false,tiltInvertTouched:false,tiltCal:0,vibrate:true,updateUrl:DEFAULT_UPDATE_URL,env:'canyon',track:'sunset'},
  daily:{date:'',done:false},ach:{},seenTutorial:false,diff:0.93,career:{},damageCar:0};
 try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));
  if(s){const defSettings=save.settings;save=Object.assign(save,s);
@@ -73,6 +73,8 @@ try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));
  save.settings.tiltSens=num(save.settings.tiltSens,5,1,10);
  save.settings.tiltCal=num(save.settings.tiltCal,0,-60,60);
  if(!['city','coast','canyon'].includes(save.settings.env))save.settings.env='canyon';
+ if(!['sunset','hairpin','speedway','coastloop'].includes(save.settings.track))save.settings.track='sunset';
+ if(!save.bestByTrack||typeof save.bestByTrack!=='object')save.bestByTrack={};
  if(!save.v6Sunset){save.v6Sunset=true;save.settings.env='canyon';if(save.paint===0xff2ea6||save.paint===0xff3d1e)save.paint=0xd90429;if(save.glow===0x00e5ff||save.glow===0xff9e2c)save.glow=0xff7a1a;}
  if(!['auto','low','med','high'].includes(save.settings.quality))save.settings.quality='auto';
  save.settings.updateUrl=DEFAULT_UPDATE_URL; /* תמיד רק קובץ הגרסה של המשחק עצמו */
@@ -320,7 +322,7 @@ function initGL(){
  sunLight.shadow.bias=-0.0006;
  scene.add(sunLight);scene.add(sunLight.target);
  hemiLight=new THREE.HemisphereLight(0x2a3566,0x0c0e22,0.75);scene.add(hemiLight);
- buildTrack();buildCity();buildDesert();buildSky();buildShowroom();
+ buildTrack(save.settings.track||'sunset');buildCity();buildDesert();buildSky();buildShowroom();
  applyEnvironment(save.settings.env||'city',true);
  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 }
@@ -342,11 +344,20 @@ function applyQuality(){
  if(rainPts)rainPts.visible=tier>0&&ENVIRONMENTS[save.settings.env||'city'].rain;
  scene&&scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});
 }
-/* מסלול סגור */
-const TRACK_CTRL=[[0,-260],[150,-240],[235,-140],[205,-30],[265,80],[190,185],[70,225],[-40,175],[-150,215],[-245,120],[-205,0],[-260,-110],[-165,-205],[-70,-175]];
+/* מסלולים סגורים — 4 פריסות מקוריות */
+const TRACKS={
+ sunset:{label:'🌅 מעגל השקיעה',desc:'המסלול הקלאסי בשקיעה המדברית',ctrl:[[0,-260],[150,-240],[235,-140],[205,-30],[265,80],[190,185],[70,225],[-40,175],[-150,215],[-245,120],[-205,0],[-260,-110],[-165,-205],[-70,-175]]},
+ hairpin:{label:'🐍 סרפנטינות הקניון',desc:'פניות חדות ודריפטים בלי סוף',ctrl:[[0,-240],[120,-230],[190,-150],[120,-80],[190,-10],[120,60],[190,140],[90,210],[-30,180],[-120,220],[-210,140],[-150,50],[-220,-40],[-160,-140],[-70,-190]]},
+ speedway:{label:'🚀 אובל המהירות',desc:'ישורות ארוכות, מהירות שיא אמיתית',ctrl:[[0,-280],[170,-260],[260,-140],[270,0],[260,140],[170,260],[0,280],[-170,260],[-260,140],[-270,0],[-260,-140],[-170,-260]]},
+ coastloop:{label:'🌊 לולאת החוף',desc:'עקומות זורמות מול הים',ctrl:[[0,-260],[150,-200],[240,-90],[180,10],[250,110],[150,210],[20,250],[-110,190],[-230,210],[-260,80],[-170,-20],[-240,-130],[-130,-220]]},
+};
 let curve;
-function buildTrack(){
- curve=new THREE.CatmullRomCurve3(TRACK_CTRL.map(p=>new THREE.Vector3(p[0],0,p[1])),true,'catmullrom',0.55);
+function buildTrack(trackId){
+ const def=TRACKS[trackId]||TRACKS.sunset;
+ WORLD.trackId=trackId||'sunset';
+ WORLD.trackGroup=new THREE.Group();scene.add(WORLD.trackGroup);
+ WORLD._instParent=WORLD.trackGroup;
+ curve=new THREE.CatmullRomCurve3(def.ctrl.map(p=>new THREE.Vector3(p[0],0,p[1])),true,'catmullrom',0.55);
  WORLD.trackLen=curve.getLength();
  const N=420;WORLD.trackPts=[];
  for(let i=0;i<N;i++){const u=i/N;const p=curve.getPointAt(u),t=curve.getTangentAt(u);
@@ -367,7 +378,7 @@ function buildTrack(){
  norTex.wrapS=norTex.wrapT=THREE.RepeatWrapping;
  const road=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:roadTex,normalMap:norTex,
    normalScale:new THREE.Vector2(0.55,0.55),roughness:0.38,metalness:0.3,envMap:ENV_TEX,envMapIntensity:0.65}));
- road.receiveShadow=true;WORLD.roadMesh=road;scene.add(road);
+ road.receiveShadow=true;WORLD.roadMesh=road;WORLD.trackGroup.add(road);
  // מדרכות זוהרות בצדדים
  [-1,1].forEach(side=>{
    const p2=[],i2=[];
@@ -377,12 +388,12 @@ function buildTrack(){
      if(i<N){const k=i*2;i2.push(k,k+1,k+2,k+1,k+3,k+2);}}
    const gg=new THREE.BufferGeometry();
    gg.setAttribute('position',new THREE.Float32BufferAttribute(p2,3));gg.setIndex(i2);gg.computeVertexNormals();
-   scene.add(new THREE.Mesh(gg,new THREE.MeshBasicMaterial({color:side<0?0xff3d1e:0xff9e2c})));
+   WORLD.trackGroup.add(new THREE.Mesh(gg,new THREE.MeshBasicMaterial({color:side<0?0xff3d1e:0xff9e2c})));
  });
  // קרקע
  const ground=new THREE.Mesh(new THREE.CircleGeometry(900,48),new THREE.MeshStandardMaterial({color:0x141832,roughness:0.95}));
  ground.rotation.x=-Math.PI/2;ground.position.y=-0.05;ground.receiveShadow=true;
- WORLD.groundMesh=ground;scene.add(ground);
+ WORLD.groundMesh=ground;WORLD.trackGroup.add(ground);
  // מדרכות רחבות עם אבני שפה
  [-1,1].forEach(side=>{
    const p3=[],uv3=[],i3=[];
@@ -397,16 +408,16 @@ function buildTrack(){
    gg.setIndex(i3);gg.computeVertexNormals();
    const walkTex=makeSidewalkTexture();
    const walk=new THREE.Mesh(gg,new THREE.MeshStandardMaterial({map:walkTex,roughness:0.9}));
-   walk.receiveShadow=true;scene.add(walk);
+   walk.receiveShadow=true;WORLD.trackGroup.add(walk);
  });
  buildTrackFurniture(N,roadW);
  // שער התחלה
  const s0=WORLD.trackPts[0],n0=new THREE.Vector3(-s0.t.z,0,s0.t.x);
  const archMat=new THREE.MeshBasicMaterial({color:0xff3d1e});
  [-1,1].forEach(side=>{const post=new THREE.Mesh(new THREE.BoxGeometry(0.7,9,0.7),archMat);
-   const pp=s0.p.clone().addScaledVector(n0,side*(roadW/2+1));post.position.set(pp.x,4.5,pp.z);scene.add(post);});
+   const pp=s0.p.clone().addScaledVector(n0,side*(roadW/2+1));post.position.set(pp.x,4.5,pp.z);WORLD.trackGroup.add(post);});
  const beam=new THREE.Mesh(new THREE.BoxGeometry(roadW+3,1.1,0.7),new THREE.MeshBasicMaterial({map:makeSignTexture('🏁 מהירות שיא · קו הזינוק','#ff9e2c','#000000')}));
- beam.position.set(s0.p.x,9.2,s0.p.z);beam.rotation.y=Math.atan2(s0.t.x,s0.t.z)+Math.PI/2;scene.add(beam);
+ beam.position.set(s0.p.x,9.2,s0.p.z);beam.rotation.y=Math.atan2(s0.t.x,s0.t.z)+Math.PI/2;WORLD.trackGroup.add(beam);
  // מחסומי צמיגים בפניות
  const tireGeo=new THREE.CylinderGeometry(0.55,0.55,0.8,10);
  const tireMat=new THREE.MeshLambertMaterial({color:0x22242e});
@@ -414,7 +425,7 @@ function buildTrack(){
  for(let i=0;i<N;i+=7){const pt=WORLD.trackPts[i];const n=new THREE.Vector3(-pt.t.z,0,pt.t.x);
    [-1,1].forEach(side=>{const pp=pt.p.clone().addScaledVector(n,side*(roadW/2+1.8));
      const tire=new THREE.Mesh(tireGeo,(i/7)%2?tireMat:tireMat2);
-     tire.position.set(pp.x,0.4,pp.z);scene.add(tire);});}
+     tire.position.set(pp.x,0.4,pp.z);WORLD.trackGroup.add(tire);});}
  // פנסי רחוב
  const poleGeo=new THREE.CylinderGeometry(0.09,0.09,7,6);
  const poleMat=new THREE.MeshLambertMaterial({color:0x39415e});
@@ -422,14 +433,15 @@ function buildTrack(){
  const bulbMat=new THREE.MeshBasicMaterial({color:0xffe9a8});
  for(let i=0;i<N;i+=14){const pt=WORLD.trackPts[i];const n=new THREE.Vector3(-pt.t.z,0,pt.t.x);
    const side=(i/14)%2?1:-1;const pp=pt.p.clone().addScaledVector(n,side*(roadW/2+2.6));
-   const pole=new THREE.Mesh(poleGeo,poleMat);pole.position.set(pp.x,3.5,pp.z);scene.add(pole);
-   const bulb=new THREE.Mesh(bulbGeo,bulbMat);bulb.position.set(pp.x,7.1,pp.z);scene.add(bulb);
-   const halo=glowSprite(0xffd98a,7.5,0.5);halo.position.copy(bulb.position);scene.add(halo);
+   const pole=new THREE.Mesh(poleGeo,poleMat);pole.position.set(pp.x,3.5,pp.z);WORLD.trackGroup.add(pole);
+   const bulb=new THREE.Mesh(bulbGeo,bulbMat);bulb.position.set(pp.x,7.1,pp.z);WORLD.trackGroup.add(bulb);
+   const halo=glowSprite(0xffd98a,7.5,0.5);halo.position.copy(bulb.position);WORLD.trackGroup.add(halo);
    const puddle=new THREE.Mesh(new THREE.CircleGeometry(rand(2.4,4.2),18),
      new THREE.MeshBasicMaterial({color:(i/14)%2?0xff9e2c:0xff3d1e,transparent:true,opacity:0.15,
        blending:THREE.AdditiveBlending,depthWrite:false}));
    puddle.rotation.x=-Math.PI/2;puddle.position.set(pp.x*0.985,0.06,pp.z*0.985);
-   puddle.scale.y=0.45;scene.add(puddle);}
+   puddle.scale.y=0.45;WORLD.trackGroup.add(puddle);}
+ WORLD._instParent=null;
 }
 function makeSidewalkTexture(){
  const c=document.createElement('canvas');c.width=128;c.height=128;const x=c.getContext('2d');
@@ -477,15 +489,15 @@ function buildTrackFurniture(N,roadW){
    [-1,1].forEach(side=>{
      const pp=pt.p.clone().addScaledVector(n,side*(roadW/2+3.1));
      const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,5.6,6),dark);
-     pole.position.set(pp.x,2.8,pp.z);pole.castShadow=true;scene.add(pole);
+     pole.position.set(pp.x,2.8,pp.z);pole.castShadow=true;WORLD.trackGroup.add(pole);
      const box=new THREE.Mesh(new THREE.BoxGeometry(0.55,1.5,0.4),dark);
-     box.position.set(pp.x,5.4,pp.z);box.rotation.y=heading;scene.add(box);
+     box.position.set(pp.x,5.4,pp.z);box.rotation.y=heading;WORLD.trackGroup.add(box);
      [0xff1744,0xffb300,0x00e676].forEach((col,j)=>{
        const lamp=new THREE.Mesh(new THREE.SphereGeometry(0.17,10,10),
          new THREE.MeshBasicMaterial({color:j===2?col:0x2a2f42}));
        const off=new THREE.Vector3(Math.sin(heading),0,Math.cos(heading)).multiplyScalar(-0.24*side);
-       lamp.position.set(pp.x+off.x,5.85-j*0.45,pp.z+off.z);scene.add(lamp);
-       if(j===2){const gl=glowSprite(col,1.7,0.55);gl.position.copy(lamp.position);scene.add(gl);}
+       lamp.position.set(pp.x+off.x,5.85-j*0.45,pp.z+off.z);WORLD.trackGroup.add(lamp);
+       if(j===2){const gl=glowSprite(col,1.7,0.55);gl.position.copy(lamp.position);WORLD.trackGroup.add(gl);}
      });
    });}
  instancedMesh(new THREE.PlaneGeometry(1.25,4.6),
@@ -519,17 +531,17 @@ function buildTrackFurniture(N,roadW){
  const deck=new THREE.Mesh(new THREE.BoxGeometry(64,1.6,11),
    new THREE.MeshStandardMaterial({color:0x2a3050,roughness:0.6,metalness:0.35}));
  deck.position.set(bp.p.x,10.5,bp.p.z);deck.rotation.y=bHeading+Math.PI/2;
- deck.castShadow=true;scene.add(deck);
+ deck.castShadow=true;WORLD.trackGroup.add(deck);
  const deckGlow=new THREE.Mesh(new THREE.BoxGeometry(64,0.35,0.35),
    new THREE.MeshBasicMaterial({color:0xff9e2c}));
- deckGlow.position.set(bp.p.x,9.6,bp.p.z);deckGlow.rotation.y=bHeading+Math.PI/2;scene.add(deckGlow);
+ deckGlow.position.set(bp.p.x,9.6,bp.p.z);deckGlow.rotation.y=bHeading+Math.PI/2;WORLD.trackGroup.add(deckGlow);
  [-24,24].forEach(off=>{const n=new THREE.Vector3(-bp.t.z,0,bp.t.x);
    const pp=bp.p.clone().addScaledVector(n,off);
    const pillar=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.9,10.5,10),dark);
-   pillar.position.set(pp.x,5.25,pp.z);pillar.castShadow=true;scene.add(pillar);});
+   pillar.position.set(pp.x,5.25,pp.z);pillar.castShadow=true;WORLD.trackGroup.add(pillar);});
  const bridgeSign=new THREE.Mesh(new THREE.PlaneGeometry(26,3),
    new THREE.MeshBasicMaterial({map:makeSignTexture('🌅 מהירות שיא','#ff9e2c','rgba(6,8,26,.95)'),transparent:true,side:THREE.DoubleSide}));
- bridgeSign.position.set(bp.p.x,12.6,bp.p.z);bridgeSign.rotation.y=bHeading;scene.add(bridgeSign);
+ bridgeSign.position.set(bp.p.x,12.6,bp.p.z);bridgeSign.rotation.y=bHeading;WORLD.trackGroup.add(bridgeSign);
 }
 function buildShowroom(){
  showroom=new THREE.Group();
@@ -552,6 +564,8 @@ function applyEnvironment(envId,silent){
  const env=ENVIRONMENTS[envId]||ENVIRONMENTS.city;
  save.settings.env=envId;if(!silent)persist();
  scene.background=new THREE.Color(env.sky);
+ if(WORLD.skyDome&&SKY_TEX[envId])WORLD.skyDome.material.map=SKY_TEX[envId];
+ if(WORLD.starPts)WORLD.starPts.visible=envId==='city';
  scene.fog=new THREE.Fog(env.fog,env.fogNear,env.fogFar);
  ambLight.color.setHex(env.amb);ambLight.intensity=env.ambI;
  sunLight.color.setHex(env.sun);sunLight.intensity=env.sunI;
@@ -723,12 +737,27 @@ function buildCity(){
  const beacon=new THREE.Mesh(new THREE.SphereGeometry(2.4,10,10),new THREE.MeshBasicMaterial({color:0xff3d1e}));
  beacon.position.set(0,193,0);WORLD.cityGroup.add(beacon);WORLD.beacon=beacon;
 }
+function makeSkyTexture(top,mid,low){
+ const c=document.createElement('canvas');c.width=64;c.height=512;const x=c.getContext('2d');
+ const gr=x.createLinearGradient(0,0,0,512);
+ gr.addColorStop(0,top);gr.addColorStop(0.52,mid);gr.addColorStop(0.72,low);gr.addColorStop(1,low);
+ x.fillStyle=gr;x.fillRect(0,0,64,512);
+ const t=new THREE.CanvasTexture(c);return t;
+}
+const SKY_TEX={};
 function buildSky(){
+ // כיפת שמיים מדורגת — שקיעה אמיתית, לא רקע שטוח
+ SKY_TEX.city=makeSkyTexture('#05030f','#150a2e','#2a1038');
+ SKY_TEX.coast=makeSkyTexture('#2a1440','#8a2d4d','#ff8a3c');
+ SKY_TEX.canyon=makeSkyTexture('#2a0e24','#7a2436','#ff7a1a');
+ const dome=new THREE.Mesh(new THREE.SphereGeometry(1100,24,16),
+   new THREE.MeshBasicMaterial({map:SKY_TEX.canyon,side:THREE.BackSide,fog:false,depthWrite:false}));
+ dome.renderOrder=-10;scene.add(dome);WORLD.skyDome=dome;
  const starGeo=new THREE.BufferGeometry();const sp=[];
  for(let i=0;i<700;i++){const a=rand(0,Math.PI*2),e=rand(0.12,1.4),r=900;
    sp.push(Math.cos(a)*Math.cos(e)*r,Math.sin(e)*r,Math.sin(a)*Math.cos(e)*r);}
  starGeo.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
- scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xcfe4ff,size:2.2,sizeAttenuation:false})));
+ WORLD.starPts=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xcfe4ff,size:2.2,sizeAttenuation:false,fog:false}));scene.add(WORLD.starPts);
  const moon=new THREE.Mesh(new THREE.CircleGeometry(34,24),new THREE.MeshBasicMaterial({color:0xf4f7ff}));
  moon.position.set(-520,430,-700);moon.lookAt(0,0,0);scene.add(moon);WORLD.moonMesh=moon;
  const moonGlow=glowSprite(0xcfe4ff,190,0.4);moonGlow.position.copy(moon.position);scene.add(moonGlow);
@@ -1865,6 +1894,7 @@ function updateCheckpoints(){
 /* ---------- התחלת מרוץ ---------- */
 function startRace(mode,opts){
  opts=opts||{};
+ ensureTrack(opts.track||save.settings.track||'sunset');
  AudioSys.init();AudioSys.resume();AudioSys.startMusic();
  clearRacers();
  if(showcase){scene.remove(showcase.mesh);disposeMesh(showcase.mesh);showcase=null;}
@@ -1881,7 +1911,7 @@ function startRace(mode,opts){
  const startS=30;
  placeOnTrack(G.player,startS,0);
  G.player.progress=0;
- const wantRivals=['circuit','sprint','daily'].includes(mode)||opts.live;
+ const wantRivals=['circuit','sprint','daily','elimination'].includes(mode)||opts.live;
  if(wantRivals&&!opts.live){
    const rivalCars=CARS.filter(c=>c.id!==save.car&&c.id!=='police');
    for(let i=0;i<5;i++){
@@ -1912,8 +1942,11 @@ function startRace(mode,opts){
  } else if(mode==='sprint'||mode==='daily'){
    G.lapsTotal=1;
    makeCheckpoints(8,startS,startS+WORLD.trackLen*0.92);
- } else if(mode==='circuit'){
+ } else if(mode==='circuit'||mode==='elimination'){
    G.lapsTotal=3;G.checkpoints=[];
+   G.elimTimer=45;G.elimCount=0;
+ } else if(mode==='drift'){
+   G.lapsTotal=999;G.checkpoints=[];G.timeLimit=90;
  } else if(mode==='timetrial'||opts.ghost||opts.live){
    G.lapsTotal=1;G.checkpoints=[];
    if(opts.ghost)setupGhost(opts.ghost);
@@ -1930,7 +1963,7 @@ function startRace(mode,opts){
  toast(modeLabel(mode)+' — בהצלחה!',2200);
 }
 function modeLabel(m){return {circuit:'🏆 מרוץ מסלול',sprint:'⚡ ספרינט נקודות',police:'🚓 בריחה מהמשטרה',
- timetrial:'⏱️ נגד השעון',free:'🌃 נהיגה חופשית',daily:'📅 אתגר יומי',ghost:'👻 אתגר רוח',live:'🔴 מרוץ חי'}[m]||'מרוץ';}
+ timetrial:'⏱️ נגד השעון',free:'🌃 נהיגה חופשית',daily:'📅 אתגר יומי',ghost:'👻 אתגר רוח',live:'🔴 מרוץ חי',elimination:'💥 הדחה',drift:'🔥 דריפט נגד השעון'}[m]||'מרוץ';}
 function spawnPolice(s){
  const pd=carDef('police');
  const r=makeRacer(pd,0x14161f,0x2979ff,true,'med');
@@ -2049,7 +2082,11 @@ function updateHUD(){
    $('tiltState').textContent='📱 הטה את הטלפון להיגוי';
  $('wanted').textContent=G.mode==='police'?'★'.repeat(G.wanted):'';
  let html='';
- if(G.mode==='circuit'||G.mode==='daily'&&G.rivals.length)
+ if(G.mode==='elimination')
+   html='<span class="big">💥 מקום '+G.position+'/'+(1+G.rivals.filter(r=>!r.eliminated).length)+'</span><br>הדחה בעוד '+Math.ceil(Math.max(0,G.elimTimer||0))+' שנ׳ · הקפה '+Math.min(G.lap,G.lapsTotal)+'/'+G.lapsTotal;
+ else if(G.mode==='drift')
+   html='<span class="big">🔥 דריפט '+G.driftScore+'</span><br>נשאר '+fmtTime(Math.max(0,(G.timeLimit||90)-G.time))+' · יעד זהב 2,500';
+ else if(G.mode==='circuit'||G.mode==='daily'&&G.rivals.length)
    html='<span class="big">מקום '+G.position+'/6</span><br>הקפה '+Math.min(G.lap,G.lapsTotal)+'/'+G.lapsTotal;
  else if(G.mode==='police')
    html='<span class="big">🚓 ברח!</span><br>נקודות '+G.cpIndex+'/'+G.checkpoints.length+' · נשאר '+fmtTime(Math.max(0,G.timeLimit-G.time));
@@ -2072,7 +2109,7 @@ function updateHUD(){
 /* ---------- לולאת מרוץ ---------- */
 function racePosition(){
  if(!G.rivals.length)return 1;
- const sorted=[G.player,...G.rivals].sort((a,b)=>b.progress-a.progress);
+ const sorted=[G.player,...G.rivals.filter(r=>!r.eliminated)].sort((a,b)=>b.progress-a.progress);
  return sorted.indexOf(G.player)+1;
 }
 function updateRace(dt){
@@ -2129,6 +2166,26 @@ function updateRace(dt){
    } else G.bustMeter=Math.max(0,G.bustMeter-dt*1.5);
    if(G.time>G.timeLimit)return finishRace(false,'נגמר הזמן ⏰');
  } else if(G.police.length){G.police.forEach(r=>updatePolice(r,dt));}
+ // הדחה: כל 45 שניות האחרון מודח
+ if(G.mode==='elimination'){
+   G.elimTimer-=dt;
+   const active=[G.player,...G.rivals.filter(r=>!r.eliminated&&!r.finished)];
+   if(G.elimTimer<=10&&G.elimTimer+dt>10)popup('💥 הדחה בעוד 10 שניות — אל תהיה אחרון!');
+   if(G.elimTimer<=0&&active.length>1){
+     G.elimTimer=45;
+     const last=active.slice().sort((a,b)=>a.progress-b.progress)[0];
+     if(last===G.player)return finishRace(false,'הודחת! 💥');
+     last.eliminated=true;last.finished=true;G.elimCount++;
+     if(last.mesh)last.mesh.visible=false;
+     popup('💥 '+(last.name||'יריב')+' הודח! נשארו '+(active.length-1));
+     AudioSys.beep(220,0.3,'square',0.3);vibrate(80);
+     if(G.rivals.every(r=>r.eliminated))return finishRace(true,'נשארת האחרון! 👑');
+   }
+ }
+ if(G.mode==='drift'&&G.time>=(G.timeLimit||90)){
+   const medal=G.driftScore>=2500?'🥇 זהב!':G.driftScore>=1500?'🥈 כסף!':G.driftScore>=800?'🥉 ארד!':'';
+   return finishRace(G.driftScore>=800,'דריפט '+G.driftScore+' '+medal);
+ }
  // נקודות בקרה
  if(G.checkpoints.length&&updateCheckpoints()){
    if(G.mode==='police')return finishRace(true,'ברחת מהמשטרה! 🎉');
@@ -2140,7 +2197,7 @@ function updateRace(dt){
    const lapTime=G.time-G.lastLapTime;G.lastLapTime=G.time;
    if(!G.bestLapRace||lapTime<G.bestLapRace)G.bestLapRace=lapTime;
    G.lap=lapNow;
-   if(G.lap>G.lapsTotal&&['circuit','timetrial'].includes(G.mode)||
+   if(G.lap>G.lapsTotal&&['circuit','timetrial','elimination'].includes(G.mode)||
       G.lap>G.lapsTotal&&(G.ghostChallenge||RTC.live)){
      return finishRace(true,'סיימת! 🏁');
    }
@@ -2218,6 +2275,8 @@ function finishRace(finished,title){
    else if(G.mode==='police')coins+=800+G.wanted*120;
    else if(G.mode==='sprint')coins+=520;
    else if(G.mode==='timetrial')coins+=300;
+   else if(G.mode==='elimination')coins+=[0,1200,800,550,380,260,180][position]||180;
+   else if(G.mode==='drift')coins+=Math.floor(G.driftScore/4);
    else if(G.ghost||G.remote)coins+=position===1?700:300;
    else coins+=250;
    xp+=position===1?160:80;
@@ -2228,6 +2287,12 @@ function finishRace(finished,title){
  let recordNote='';
  if(G.bestLapRace&&(!save.bestLap||G.bestLapRace<save.bestLap)){
    save.bestLap=G.bestLapRace;recordNote='🏅 שיא הקפה חדש! ';}
+ if(G.bestLapRace&&WORLD.trackId){
+   save.bestByTrack=save.bestByTrack||{};
+   if(!save.bestByTrack[WORLD.trackId]||G.bestLapRace<save.bestByTrack[WORLD.trackId])
+     save.bestByTrack[WORLD.trackId]=G.bestLapRace;}
+ if(G.mode==='drift'&&(!save.bestDrift||G.driftScore>save.bestDrift)){
+   save.bestDrift=G.driftScore;recordNote+='🏅 שיא דריפט חדש! ';}
  if(G.mode==='sprint'&&finished&&(!save.bestSprint||G.time<save.bestSprint)){
    save.bestSprint=G.time;recordNote+='🏅 שיא ספרינט חדש! ';}
  // אתגר יומי
@@ -2255,7 +2320,7 @@ function finishRace(finished,title){
  const rows=[
    ['מצב',modeLabel(G.ghost?'ghost':RTC.live?'live':G.mode)],
    ['זמן',fmtTime(G.time)],
-   G.rivals.length?['מיקום',position+' מתוך 6']:null,
+   G.rivals.length?['מיקום',position+' מתוך '+(G.mode==='elimination'?6:6)]:null,
    (G.ghost||G.remote)?['מול החבר',position===1?'ניצחת! 🏆':'החבר ניצח']:null,
    G.bestLapRace?['הקפה הכי טובה',fmtTime(G.bestLapRace)]:null,
    ['נקודות דריפט',G.driftScore],
@@ -2287,7 +2352,7 @@ function b64ToBytes(str){const s=atob(str);const a=new Uint8Array(s.length);
  for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a;}
 function encodeGhost(){
  if(!G.record.length)return '';
- const header=JSON.stringify({v:1,name:'השחקן',car:save.car,time:+G.time.toFixed(2),mode:G.mode});
+ const header=JSON.stringify({v:1,name:'השחקן',car:save.car,time:+G.time.toFixed(2),mode:G.mode,track:WORLD.trackId||save.settings.track});
  const hb=new TextEncoder().encode(header);
  const bytes=new Uint8Array(2+hb.length+G.record.length*9);
  bytes[0]=hb.length>>8;bytes[1]=hb.length&255;bytes.set(hb,2);
@@ -2333,13 +2398,13 @@ function rtcSanitizePeer(d){RTC.peerCar=CARS.some(c=>c.id===d.car)?d.car:'milano
 function rtcSetupChannel(dc){
  RTC.dc=dc;
  dc.onopen=()=>{RTC.live=true;rtcStatus('מחובר! המרוץ מתחיל...');
-   RTC.send({t:'hello',car:save.car,paint:save.paint,name:'השחקן'});
-   if(RTC.isHost)setTimeout(()=>{RTC.send({t:'start'});rtcBeginRace();},900);};
+   RTC.send({t:'hello',car:save.car,paint:save.paint,name:'השחקן',track:save.settings.track});
+   if(RTC.isHost)setTimeout(()=>{RTC.send({t:'start',track:save.settings.track});rtcBeginRace();},900);};
  dc.onclose=()=>{RTC.live=false;rtcStatus('החיבור נסגר');toast('החיבור לחבר נסגר');};
  dc.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(err){return;}
    if(m.t==='hello'){rtcSanitizePeer(m);
      if(G.remote){scene.remove(G.remote.mesh);setupRemote();}}
-   else if(m.t==='start'){rtcBeginRace();}
+   else if(m.t==='start'){if(m.track&&TRACKS[m.track]){save.settings.track=m.track;persist();}rtcBeginRace();}
    else if(m.t==='pos'&&G.remote){
      G.remote.targetPos=new THREE.Vector3(m.x,0,m.z);
      G.remote.targetHeading=m.h;G.remote.progress=m.p;G.remote.speed=m.s;}
@@ -2364,7 +2429,7 @@ async function rtcHost(){
   await RTC.pc.setLocalDescription(offer);
   rtcStatus('יוצר קוד הזמנה...');
   await waitIce(RTC.pc);
-  $('rtcCode').value=rtcEncode({type:'offer',sdp:RTC.pc.localDescription.sdp,car:save.car,paint:save.paint,name:'השחקן'});
+  $('rtcCode').value=rtcEncode({type:'offer',sdp:RTC.pc.localDescription.sdp,car:save.car,paint:save.paint,name:'השחקן',track:save.settings.track});
   rtcStatus('שלח את הקוד לחבר, ואז הדבק כאן את קוד התשובה שלו ולחץ ״אשר״');
  }catch(e){rtcStatus('שגיאה ביצירת הזמנה: '+e.message);}
 }
@@ -2382,7 +2447,7 @@ async function rtcJoin(){
   await RTC.pc.setLocalDescription(answer);
   rtcStatus('יוצר קוד תשובה...');
   await waitIce(RTC.pc);
-  $('rtcCode').value=rtcEncode({type:'answer',sdp:RTC.pc.localDescription.sdp,car:save.car,paint:save.paint,name:'השחקן'});
+  $('rtcCode').value=rtcEncode({type:'answer',sdp:RTC.pc.localDescription.sdp,car:save.car,paint:save.paint,name:'השחקן',track:save.settings.track});
   rtcStatus('שלח את קוד התשובה הזה למארח. המרוץ יתחיל כשהוא יאשר');
  }catch(e){rtcStatus('שגיאה: '+e.message);}
 }
@@ -2538,10 +2603,12 @@ function previewGarageCar(){
  if(showroom){showroom.position.set(tp.pos.x,0,tp.pos.z);showroom.visible=true;}
 }
 const CAREER=[
- {id:'c1',mode:'sprint',env:'city',lvl:1,reward:500,label:'אירוע 1 · ספרינט לילה',desc:'ספרינט נקודות בעיר הגשומה. פרס: 500 מטבעות.'},
- {id:'c2',mode:'circuit',env:'coast',lvl:2,reward:1200,label:'אירוע 2 · גביע השקיעה',desc:'מרוץ מסלול בחוף בשקיעה. נפתח ברמה 2. פרס: 1,200.'},
- {id:'c3',mode:'police',env:'canyon',lvl:3,reward:2500,label:'אירוע 3 · מרדף בשקיעה',desc:'בריחה מהמשטרה בשקיעה המדברית. נפתח ברמה 3. פרס: 2,500.'},
- {id:'c4',mode:'circuit',env:'city',lvl:5,reward:5000,label:'אירוע 4 · אליפות הלילה',desc:'מרוץ מסלול בעיר מול היריבים החזקים. נפתח ברמה 5. פרס: 5,000.'},
+ {id:'c1',mode:'sprint',env:'city',track:'sunset',lvl:1,reward:500,label:'אירוע 1 · ספרינט לילה',desc:'ספרינט נקודות בעיר הגשומה. פרס: 500 מטבעות.'},
+ {id:'c2',mode:'circuit',env:'coast',track:'coastloop',lvl:2,reward:1200,label:'אירוע 2 · גביע השקיעה',desc:'מרוץ מסלול בחוף בשקיעה. נפתח ברמה 2. פרס: 1,200.'},
+ {id:'c3',mode:'police',env:'canyon',track:'hairpin',lvl:3,reward:2500,label:'אירוע 3 · מרדף בשקיעה',desc:'בריחה מהמשטרה בשקיעה המדברית. נפתח ברמה 3. פרס: 2,500.'},
+ {id:'c4',mode:'circuit',env:'city',track:'speedway',lvl:5,reward:5000,label:'אירוע 4 · אליפות הלילה',desc:'מרוץ מסלול בעיר מול היריבים החזקים. נפתח ברמה 5. פרס: 5,000.'},
+ {id:'c5',mode:'elimination',env:'canyon',track:'hairpin',lvl:6,reward:6500,label:'אירוע 5 · הדחה בסרפנטינות',desc:'אל תהיה אחרון כשהשעון נגמר. נפתח ברמה 6. פרס: 6,500.'},
+ {id:'c6',mode:'drift',env:'coast',track:'coastloop',lvl:7,reward:8000,label:'אירוע 6 · מלך הדריפט',desc:'2,500 נקודות דריפט ב־90 שניות לזהב. נפתח ברמה 7. פרס: 8,000.'},
 ];
 function renderCareer(){
  const el=$('careerList');if(!el)return;
@@ -2560,7 +2627,7 @@ function renderCareer(){
  el.querySelectorAll('[data-career]').forEach(b=>b.onclick=()=>{
    const ev=CAREER.find(e=>e.id===b.dataset.career);
    applyEnvironment(ev.env,true);
-   startRace(ev.mode,{career:ev});
+   startRace(ev.mode,{career:ev,track:ev.track});
  });
 }
 function renderRecords(){
@@ -2607,7 +2674,10 @@ const MISSIONS=[
  {id:'m_lvl5',icon:'⭐',label:'עולה רמה',desc:'הגע לרמה 5',goal:5,val:()=>level()},
  {id:'m_coins',icon:'🪙',label:'קופה מלאה',desc:'צבור 10,000 מטבעות',goal:10000,val:()=>save.coins},
  {id:'m_lap',icon:'⏱️',label:'שיא הקפה',desc:'קבע זמן הקפה רשום',goal:1,val:()=>save.bestLap?1:0},
- {id:'m_sprint',icon:'⚡',label:'שיא ספרינט',desc:'סיים ספרינט נקודות',goal:1,val:()=>save.bestSprint?1:0}];
+ {id:'m_sprint',icon:'⚡',label:'שיא ספרינט',desc:'סיים ספרינט נקודות',goal:1,val:()=>save.bestSprint?1:0},
+ {id:'m_tracks',icon:'🗺️',label:'כל המסלולים',desc:'קבע שיא הקפה בכל 4 המסלולים',goal:4,val:()=>Object.keys(save.bestByTrack||{}).length},
+ {id:'m_drift',icon:'🔥',label:'מלך הדריפט',desc:'צבור 2,500 נקודות במצב דריפט',goal:2500,val:()=>save.bestDrift||0},
+ {id:'m_cars12',icon:'👑',label:'אוסף מלא',desc:'החזק את כל 12 הרכבים',goal:12,val:()=>save.owned.length}];
 function renderMissions(){const el=$('missionsList');if(!el)return;
  el.innerHTML=MISSIONS.map(m=>{const v=Math.min(m.val(),m.goal),done=v>=m.goal;
   const pct=Math.round(v/m.goal*100);
@@ -2625,7 +2695,9 @@ function renderRecordsCard(){const el=$('recordsCard');if(!el)return;
   '<tr><td>הקפה הכי טובה</td><td><b>'+fmtTime(save.bestLap)+'</b></td></tr>'+
   '<tr><td>ספרינט הכי טוב</td><td><b>'+fmtTime(save.bestSprint)+'</b></td></tr>'+
   '<tr><td>משימות שהושלמו</td><td><b>'+done+' / '+MISSIONS.length+'</b></td></tr>'+
-  '<tr><td>רכבים במוסך</td><td><b>'+save.owned.length+' / '+CARS.length+'</b></td></tr></table>';}
+  '<tr><td>רכבים במוסך</td><td><b>'+save.owned.length+' / '+CARS.length+'</b></td></tr>'+
+  Object.keys(TRACKS).map(id=>'<tr><td>שיא · '+TRACKS[id].label+'</td><td><b>'+fmtTime(save.bestByTrack&&save.bestByTrack[id])+'</b></td></tr>').join('')+
+  '<tr><td>שיא דריפט</td><td><b>'+(save.bestDrift||0).toLocaleString('he-IL')+'</b></td></tr></table>';}
 /* מדבר שקיעה: הרי שולחן, סלעים וקקטוסים סביב המסלול (נראים בסביבת canyon) */
 function buildDesert(){
  const grp=new THREE.Group();WORLD.desertGroup=grp;
@@ -2676,11 +2748,53 @@ function buildDesert(){
  grp.visible=false;scene.add(grp);
 }
 
+/* החלפת מסלול: בונה מחדש מסלול+עיר+מדבר בלי לדלוף גאומטריה */
+function disposeGroup(grp){
+ if(!grp)return;scene.remove(grp);
+ grp.traverse(o=>{
+   if(o.geometry&&!o.isSprite)o.geometry.dispose();
+   const mats=Array.isArray(o.material)?o.material:o.material?[o.material]:[];
+   mats.forEach(m=>{if(m.map&&m.map.isCanvasTexture)m.map.dispose();m.dispose();});
+ });
+}
+function ensureTrack(trackId){
+ if(!TRACKS[trackId])trackId='sunset';
+ if(WORLD.trackId===trackId&&WORLD.trackGroup)return;
+ disposeGroup(WORLD.trackGroup);
+ disposeGroup(WORLD.cityGroup);
+ disposeGroup(WORLD.desertGroup);
+ WORLD.buildings=[];WORLD.beacon=null;
+ buildTrack(trackId);buildCity();buildDesert();
+ applyEnvironment(save.settings.env||'canyon',true);
+ if(typeof renderTracks==='function')renderTracks();
+}
+function trackLengthLabel(id){
+ const def=TRACKS[id];if(!def)return'';
+ const c=new THREE.CatmullRomCurve3(def.ctrl.map(p=>new THREE.Vector3(p[0],0,p[1])),true,'catmullrom',0.55);
+ return (c.getLength()/1000).toFixed(1)+' ק״מ';
+}
+function renderTracks(){
+ const el=document.getElementById('trackRow');if(!el)return;
+ el.innerHTML=Object.keys(TRACKS).map(id=>{
+   const t=TRACKS[id],best=save.bestByTrack&&save.bestByTrack[id];
+   return '<button class="btn alt small trackBtn" data-track="'+id+'" style="'+
+    (save.settings.track===id?'outline:3px solid #ffd54f;':'')+'">'+t.label+
+    '<br><span style="font-weight:600;opacity:.85">'+t.desc+' · '+trackLengthLabel(id)+
+    (best?' · שיא '+fmtTime(best):'')+'</span></button>';
+ }).join('');
+ el.querySelectorAll('[data-track]').forEach(b=>b.onclick=()=>{
+   save.settings.track=b.dataset.track;persist();
+   ensureTrack(b.dataset.track);
+   toast('🏁 מסלול: '+TRACKS[b.dataset.track].label);
+   if(typeof updateShowcase==='function')updateShowcase();
+ });
+}
+
 /* ---------- חיווט ממשק ---------- */
 function bindUI(){
  document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{
    showScreen('scrMenu');updateShowcase();});
- $('mRace').onclick=()=>{AudioSys.init();AudioSys.resume();showScreen('scrModes');};
+ $('mRace').onclick=()=>{AudioSys.init();AudioSys.resume();renderTracks();renderCareer();renderMissions();renderRecordsCard();showScreen('scrModes');};
  const mMis=$('mMissions');if(mMis)mMis.onclick=()=>{AudioSys.init();AudioSys.resume();showScreen('scrModes');
    setTimeout(()=>{const e=$('missionsList');if(e&&e.scrollIntoView)e.scrollIntoView({behavior:'smooth'})},120);};
  const mCh=$('mChase');if(mCh)mCh.onclick=()=>{AudioSys.init();AudioSys.resume();applyEnvironment('canyon',true);startRace('police');};
@@ -2730,7 +2844,7 @@ function bindUI(){
  $('ghostRace').onclick=()=>{
    try{const data=decodeGhost($('ghostCode').value);
      $('ghostInfo').textContent='מתחרה מול '+(data.name||'החבר')+' · זמן שלו: '+fmtTime(data.time);
-     startRace('timetrial',{ghost:data});
+     startRace('timetrial',{ghost:data,track:data.track});
    }catch(e){toast('הקוד לא תקין — בדוק שהעתקת את כולו');}};
  // חי
  $('rtcHost').onclick=rtcHost;
@@ -3225,6 +3339,7 @@ window.addEventListener('load',()=>{
  const qp=new URLSearchParams(location.search);
  if(qp.get('q'))save.settings.quality=qp.get('q');
  if(qp.get('env'))save.settings.env=qp.get('env');
+ if(qp.get('track')&&TRACKS[qp.get('track')])save.settings.track=qp.get('track');
  if(qp.get('angle'))window.__shotT=parseFloat(qp.get('angle'));
  const dots=$('carDots');if(dots)dots.innerHTML=CARS.map(()=>'<span class="carDot"></span>').join('');
  initGL();bindUI();bindControls();refreshMenu();updateShowcase();loop();
