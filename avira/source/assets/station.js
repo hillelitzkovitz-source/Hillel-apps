@@ -54,11 +54,24 @@ window.__onSharedText=function(){pollOrderInbox();if(adminUnlocked){if(curScr!==
 setInterval(()=>{if(curScr==='station'&&!document.hidden)pollOrderInbox();},5000);
 function setOrderStatus(id,status){
  const o=station.orders.find(x=>x.id===id);if(!o)return;
- o.status=status;saveStation();renderStation();
+ o.status=status;o.statusAt=Date.now();
+ if(status==='done')o.doneAt=Date.now();
+ saveStation();renderStation();
 }
 function deleteStationOrder(id){
  if(!confirm('למחוק את ההזמנה מהעמדה?'))return;
  station.orders=station.orders.filter(o=>o.id!==id);saveStation();renderStation();
+}
+function orderAgeMin(o){return Math.max(0,Math.floor((Date.now()-o.at)/60000));}
+function stationDaySummary(){
+ const today=new Date().toDateString();
+ const todays=station.orders.filter(o=>new Date(o.at).toDateString()===today);
+ const revenue=todays.reduce((s,o)=>s+(parseFloat(String(o.total||'').replace(/,/g,''))||0),0);
+ const done=todays.filter(o=>o.status==='done').length;
+ const late=station.orders.filter(o=>o.status!=='done'&&orderAgeMin(o)>=30).length;
+ return '<div class="badges"><span class="badge">היום: '+todays.length+' הזמנות</span>'+
+  '<span class="badge">הושלמו: '+done+'</span><span class="badge">סך בונים היום: ₪'+revenue.toLocaleString('he-IL')+'</span>'+
+  (late?'<span class="badge" style="background:#fdeceb;color:#b03a2e">⏰ '+late+' ממתינות 30+ דקות</span>':'')+'</div>';
 }
 function stationCounts(){
  const c={new:0,prep:0,ready:0,out:0};
@@ -232,13 +245,13 @@ function renderStation(){
  const c=stationCounts();
  const notifOk=window.AndroidBridge&&AndroidBridge.isNotificationAccessEnabled
   ?AndroidBridge.isNotificationAccessEnabled():false;
- const active=station.orders.filter(o=>o.status!=='done');
+ const active=station.orders.filter(o=>o.status!=='done').slice().sort((a,b)=>a.at-b.at);
  const done=station.orders.filter(o=>o.status==='done').slice(0,5);
  const orderCard=o=>'<div class="card" style="border:2px solid '+(o.status==='new'?'#c0392b':'#e5d9c5')+'">'+
   '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'+
   '<b style="font-size:19px">'+esc(o.num||'הזמנה')+'</b>'+
   '<span class="badge">'+ST_STATUS[o.status]+'</span></div>'+
-  '<p class="note">'+new Date(o.at).toLocaleString('he-IL')+' · '+esc(o.source)+
+  '<p class="note">'+new Date(o.at).toLocaleString('he-IL')+' · לפני '+orderAgeMin(o)+' דקות'+(o.status!=='done'&&orderAgeMin(o)>=30?' ⏰':'')+' · '+esc(o.source)+
   (o.type?' · '+esc(o.type):'')+(o.total?' · ₪'+esc(o.total):'')+'</p>'+
   '<pre style="white-space:pre-wrap;font-family:inherit;font-size:16px;line-height:1.55;background:#fffdf7;border:1px dashed #d8c8a8;border-radius:10px;padding:12px;margin:8px 0">'+esc(o.msg.replace(/\*/g,''))+'</pre>'+
   '<div class="row" style="flex-wrap:wrap">'+
@@ -253,6 +266,7 @@ function renderStation(){
   '<button class="btn small ghost" onclick="deleteStationOrder(\''+o.id+'\')">מחק</button></div></div>';
  el.innerHTML='<h2 class="sec" style="margin-top:4px">🧾 עמדת הזמנות</h2>'+
  '<p class="note">לטלפון ייעודי במסעדה: ההזמנות מגיעות לכאן, העובדים לא נוגעים בטלפונים שלהם, והבון מודפס במטבח ובעמדת הפיצה.</p>'+
+ stationDaySummary()+
  '<div class="badges"><span class="badge">🔴 חדשות: '+c.new+'</span><span class="badge">👨‍🍳 בהכנה: '+c.prep+
  '</span><span class="badge">✅ מוכנות: '+c.ready+'</span><span class="badge">🛵 במשלוח: '+c.out+'</span></div>'+
  '<div class="card"><h3>קליטת הזמנות מוואטסאפ</h3>'+
@@ -408,6 +422,7 @@ function closureAdminHtml(){
  '<p class="note" id="clStatus"></p></div>';
 }
 function saveClosureFromAdmin(){
+ if(window.syncSoldOut)syncSoldOut(); /* מבצע + מוצרים שנגמרו מהטופס, לפני שמירה/פרסום */
  closure.closed=$('#clClosed').checked;
  closure.deliveryClosed=$('#clDelivery').checked;
  closure.pickupClosed=$('#clPickup').checked;
@@ -443,3 +458,5 @@ async function publishClosureRemote(){
  }catch(e){el.textContent='הפרסום נכשל: '+e.message;}
 }
 setTimeout(fetchRemoteClosure,1500);setTimeout(maybeShowPromo,2200);
+setInterval(()=>{if(!document.hidden)fetchRemoteClosure();},5*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fetchRemoteClosure();});

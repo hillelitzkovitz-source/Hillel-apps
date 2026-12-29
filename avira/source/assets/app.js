@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='1.3.2',APP_VERSION_CODE=17;
+const APP_VERSION='1.4.0',APP_VERSION_CODE=18;
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/avira/version.json';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -164,19 +164,24 @@ function hoursCard(){
 }
 
 /* ---------- תפריט ---------- */
+let menuQuery='';
 function renderMenu(){
  const cats=['הכל','מועדפים'].concat(CATEGORIES);
  let items=state.menu.filter(i=>i.available!==false);
  if(curCat==='מועדפים')items=items.filter(i=>state.favorites.includes(i.id));
  else if(curCat!=='הכל')items=items.filter(i=>i.cat===curCat);
+ if(menuQuery)items=items.filter(i=>(i.name+' '+(i.desc||'')+' '+i.cat).includes(menuQuery));
  $('#scr-menu').innerHTML=(window.closureBannerHtml?closureBannerHtml():'')+'<h2 class="sec" style="margin-top:4px">התפריט</h2>'+
+ '<input placeholder="חיפוש מנה בתפריט" value="'+esc(menuQuery)+'" oninput="menuQuery=this.value.trim();renderMenuKeepFocus(this)" style="width:100%;margin:6px 0 10px">'+
  '<div class="chips">'+cats.map(c=>'<button class="chip'+(c===curCat?' active':'')+'" onclick="curCat=\''+c+'\';renderMenu()">'+c+'</button>').join('')+'</div>'+
  (items.length?'<div class="menu-grid">'+items.map(itemCard).join('')+'</div>'
-  :'<div class="empty"><div class="big">🍕</div><p>אין פריטים בקטגוריה הזו עדיין</p></div>')+
+  :'<div class="empty"><div class="big">🍕</div><p>'+(menuQuery?'לא נמצאה מנה בשם הזה':'אין פריטים בקטגוריה הזו עדיין')+'</p></div>')+
  '<p class="note" style="margin-top:14px">'+esc(MENU_NOTES)+'</p><p class="note"><b>⚠️ '+esc(ALLERGEN_WARNING)+'</b></p>';
  updateCartFab();
 }
 
+function renderMenuKeepFocus(inp){const pos=inp.selectionStart;renderMenu();
+ const n=document.querySelector('#scr-menu input');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
 /* ---------- פריט / בניית פיצה ---------- */
 let draft=null;
 function openItem(id){
@@ -543,6 +548,7 @@ function renderAdmin(){
  }
  const s=state.settings;
  el.innerHTML='<h3>🔐 עמדת מנהל</h3><p class="note">הזמנות ומדפסות בלשונית ״עמדה״ · מלאי ומבצעים כאן. מעבר למסך לקוח נועל את הניהול.</p>'+
+ (s.adminPin==='1234'?'<div class="card" style="border:2px solid #c0392b;background:#fff6f3"><b>⚠️ קוד הניהול עדיין ברירת המחדל.</b><p class="note">שנו אותו עכשיו למטה — כל מי שמכיר את האפליקציה יכול להיכנס לניהול.</p></div>':'')+
  '<div style="border:2px solid var(--gold,#c9a227);border-radius:14px;padding:14px;margin:12px 0"><h3 style="margin:0 0 8px">שינוי קוד ניהול</h3>'+
  '<label class="f">קוד ניהול חדש</label><input id="newAdminPin" dir="ltr" type="password" inputmode="numeric" autocomplete="new-password" placeholder="לפחות 4 ספרות">'+
  '<label class="f">אישור קוד חדש</label><input id="newAdminPin2" dir="ltr" type="password" inputmode="numeric" autocomplete="new-password" placeholder="הזינו שוב">'+
