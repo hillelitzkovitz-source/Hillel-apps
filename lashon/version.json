@@ -1,10 +1,10 @@
 {
- "versionCode": 12,
- "versionName": "1.4.1",
- "changelog": "הורדת עדכון עם אחוזי התקדמות ותיקוני יציבות.",
+ "versionCode": 13,
+ "versionName": "1.5.0",
+ "changelog": "180 טקסטים מקוריים, בנק תרגילים מורחב, תוכנית אישית, דוח חודשי ונעילת PIN.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/lashon/lashon-app.apk.b64",
- "sha256": "2e2941cffc631f16be737af0b20c2d127de54b4611b7b319a698549e89a684d0",
+ "sha256": "01c1531c89bc5c0bffcc18fb97d44429f9fb8527a60d595871df1c935b3d606d",
  "mandatory": false,
- "apkSize": 358462,
- "apkBase64Size": 477952
+ "apkSize": 387339,
+ "apkBase64Size": 516452
 }
