@@ -1,12 +1,13 @@
 /* מס־חכם — מנוע חישוב וטבלאות מס 2020-2026
    מקורות: לוחות הניכויים של רשות המסים, סעיף 121 לפקודה, דף שירות טופס 135 ב-gov.il.
-   הערכים ניתנים לעריכה בהגדרות. יש לאמת מול לוח הניכויים של שנת המס. */
+   אומת 29.12.2026: מדרגות ונקודת זיכוי 2020 (219₪) ומועד 31.12.2026 מול דף טופס 135 ב־gov.il
+   ומול טבלאות המבוססות על לוחות הניכויים; נקודות ילדים לפי שנה (שינויי 2022/2024). הערכים ניתנים לעריכה. */
 (function (root) {
 'use strict';
 /* brackets: [ceilingAnnual, rate] ; last rate applies above previous ceiling (incl. surtax where noted) */
 var TAX_YEARS = {
   2020: { creditPoint: 219, brackets: [[75960,.10],[108960,.14],[174960,.20],[243120,.31],[505920,.35],[651600,.47],[Infinity,.50]] },
-  2021: { creditPoint: 223, brackets: [[75960,.10],[108960,.14],[174960,.20],[243120,.31],[505920,.35],[651600,.47],[Infinity,.50]] },
+  2021: { creditPoint: 218, brackets: [[75960,.10],[108960,.14],[174960,.20],[243120,.31],[505920,.35],[651600,.47],[Infinity,.50]] },
   2022: { creditPoint: 223, brackets: [[77400,.10],[110880,.14],[178080,.20],[247440,.31],[514920,.35],[663240,.47],[Infinity,.50]] },
   2023: { creditPoint: 235, brackets: [[81480,.10],[116760,.14],[187440,.20],[260520,.31],[542160,.35],[698280,.47],[Infinity,.50]] },
   2024: { creditPoint: 242, brackets: [[84120,.10],[120720,.14],[193800,.20],[269280,.31],[560280,.35],[721560,.47],[Infinity,.50]] },
@@ -38,22 +39,29 @@ function bracketTax(income, year, tables){
   return {tax:tax, rows:rows, marginal:marginal};
 }
 /* נקודות זיכוי לילדים לפי גיל בשנת המס. isMother: נקודות אם, אחרת אב */
-function childPoints(age, isMother){
+function childPoints(age, isMother, year){
+  year=+year||2025;
   if(age<0||age>18) return 0;
-  if(age===0) return 2.5;
-  if(age<=2) return 4.5;
-  if(age===3) return 3.5;
-  if(age<=5) return 2.5;
-  if(age<=17) return isMother?2:1;
+  if(year>=2024){
+    if(age===0) return 2.5;
+    if(age<=2) return 4.5;
+    if(age===3) return 3.5;
+    if(age<=5) return 2.5;
+    if(age<=17) return isMother?2:1;
+    return isMother?0.5:0;
+  }
+  if(age<=5) return age===0?1.5:2.5;
+  if(age<=12) return year>=2022?(isMother?2:1):(isMother?1:0);
+  if(age<=17) return isMother?1:0;
   return isMother?0.5:0; /* 18 */
 }
 function creditPoints(p, year){
   p=p||{}; var pts=2.25, detail=[['תושב ישראל',2.25]];
   if(p.sex==='female'){ pts+=0.5; detail.push(['אישה',0.5]); }
   if(p.singleParent){ pts+=1; detail.push(['הורה יחיד',1]); }
-  var isMother = p.sex==='female';
+  var isMother = p.sex==='female'||!!p.singleParent;
   (p.children||[]).forEach(function(by){
-    var age=year-(+by||0), cp=childPoints(age,isMother);
+    var age=year-(+by||0), cp=childPoints(age,isMother,year);
     if(cp>0){ pts+=cp; detail.push(['ילד/ה יליד/ת '+by+' (גיל '+age+')',cp]); }
   });
   [['olehPoints','עולה חדש'],['soldierPoints','חייל משוחרר'],['degreePoints','תואר אקדמי'],
@@ -100,7 +108,8 @@ function calcYear(y, year, tables, now){
   var selfRes=taxFor(taxable,pointsValue,mainCredits);
   var spouseTaxable=sp.hasSpouse?Math.max(0,nn(sp.income)-nn(sp.deductions)):0;
   var spouseWithheld=sp.hasSpouse?nn(sp.withheld):0;
-  var spouseCp={points:2.25+(sp.sex==='female'?0.5:0)};
+  /* בן/בת הזוג מקבל/ת נקודות ילדים בעמודה שלו/ה, לפי כללי אותה שנה */
+  var spouseCp=creditPoints({sex:sp.sex,children:p.children||[]},year);
   var spousePointsValue=spouseCp.points*t.creditPoint*12;
   if(sp.hasSpouse && spouseTaxable>0){
     var spouseRes=taxFor(spouseTaxable,spousePointsValue,0);
@@ -131,7 +140,7 @@ function calcYear(y, year, tables, now){
   var interest=refund*0.04*yearsElapsed;
   return {
     year:year, taxable:taxable, spouseTaxable:spouseTaxable, employers:employers,
-    points:cp.points, pointsDetail:cp.detail, pointsValue:pointsValue, creditPointValue:t.creditPoint,
+    points:cp.points, pointsDetail:cp.detail, spousePoints:sp.hasSpouse?spouseCp.points:0, spousePointsDetail:sp.hasSpouse?spouseCp.detail:[], pointsValue:pointsValue, creditPointValue:t.creditPoint,
     donCredit:donCredit, pensionCredit:pensionCredit, lifeCredit:lifeCredit,
     peripheryCredit:peripheryCredit, otherCredits:otherCredits,
     bracket:chosen.bracket, mode:mode,

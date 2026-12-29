@@ -1,6 +1,6 @@
-/* מס־חכם 1.0.6 — בדיקת זכאות להחזר מס ללקוחות (טופס 135) */
+/* מס־חכם 1.2.0 — בדיקת זכאות להחזר מס ללקוחות (טופס 135) */
 'use strict';
-const APP_VERSION='1.1.1', APP_VERSION_CODE=12;
+const APP_VERSION='1.2.0', APP_VERSION_CODE=13;
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tax/version.json';
 const GOV_SIMULATOR='https://www.gov.il/en/service/simulator-employee';
 const GOV_135='https://www.gov.il/he/service/itc135';
@@ -169,11 +169,27 @@ function deadlineRadarHtml(){
   const closing=open[0];
   return '<div class="card radar"><h2>📡 רדאר דדליינים</h2>'+rows+'<p class="mut">שנים פתוחות נוספות: '+open.join('–')+' (טופס 135), כל אחת נסגרת ב־31.12 של השנה השישית אחריה.</p>'+
     '<p class="mut">סוף שנת '+now.getFullYear()+' בעוד '+toYE+' ימים. שנת '+closing+' היא השנה הפתוחה הוותיקה ביותר ונסגרת ב־31.12.'+now.getFullYear()+' — בדוק למי חסרים מסמכים לפני שהיא ננעלת.</p>'+
+    closingRemindersHtml(closing)+
     '<div class="row"><button class="btn small" onclick="setTab(\'docs\')">למסמכים החסרים</button>'+
     '<button class="btn small ghost" onclick="yearEndChecklist()">מסך סוף שנה</button></div>'+
     '<p class="mut" style="margin-top:10px">💾 '+backupAgeText()+'</p>'+
     '<div class="row"><button class="btn small" onclick="exportBackup()">ייצא גיבוי עכשיו</button>'+
     '<button class="btn small ghost" onclick="setTab(\'settings\')">גיבוי ושחזור</button></div></div>';
+}
+
+function closingRemindersHtml(year){
+  const rows=state.clients.filter(c=>c.status!=='done'&&c.status!=='filed')
+    .map(c=>{const d=(c.years||{})[year];const prog=d?TaxCalc.docProgress(d.docs):null;
+      const r=d?calc(c,year):null;
+      return {c,has:!!d,missing:prog?prog.missing:[],refund:r?r.refund:0};})
+    .filter(x=>x.has||x.missing.length);
+  if(!rows.length)return '';
+  return '<h3>לקוחות לטיפול לפני סגירת '+year+'</h3>'+rows.slice(0,12).map(x=>
+    '<div class="row between" style="padding:6px 0;border-top:1px solid var(--line,#333)"><div><b>'+esc(x.c.name||'ללא שם')+'</b>'+
+    '<div class="mut">'+(x.refund>0?'החזר משוער '+fmt(x.refund)+' · ':'')+
+    (x.missing.length?'חסרים: '+x.missing.map(esc).join(', '):'מסמכי חובה מלאים')+'</div></div>'+
+    (x.c.phone?'<a class="btn small grn" style="text-decoration:none" target="_blank" href="'+
+      waLink(x.c.phone,docRequestText(x.c,year))+'">💬 תזכורת</a>':'<span class="mut">אין טלפון</span>')+'</div>').join('');
 }
 function yearEndChecklist(){
   const now=new Date(), y=now.getFullYear(), closing=TaxCalc.openYears()[0];
@@ -368,7 +384,7 @@ function viewCalc(){
     d.incomes.map((r,i)=>incomeRow(r,i)).join('')+'</div>'+
     '<div class="row" style="margin-top:10px"><button class="btn small ghost" onclick="addIncome()">＋ מעסיק / מקור נוסף</button>'+
     '<button class="btn small blue" onclick="document.getElementById(\'ocrFile\').click()">📷 קריאת 106 עם Gemini</button>'+
-    '<input type="file" id="ocrFile" accept="image/*" capture="environment" hidden onchange="ocr106(this)"></div>'+
+    '<input type="file" id="ocrFile" accept="image/*,application/pdf" hidden onchange="ocr106(this)"></div>'+
     '<div class="grid2">'+fld('קצבאות ביטוח לאומי חייבות','blBenefits',d.blBenefits)+
     fld('הכנסות אחרות חייבות','otherIncome',d.otherIncome)+
     fld('רווחי הון (867)','capitalGains',d.capitalGains)+
@@ -390,7 +406,7 @@ function viewCalc(){
     fld('הכנסה חייבת של בן/בת הזוג','spouse.income',sp.income)+
     fld('מס שנוכה לבן/בת הזוג','spouse.withheld',sp.withheld)+
     fld('ניכויים של בן/בת הזוג','spouse.deductions',sp.deductions)+'</div>'+
-    '<p class="mut">האפליקציה משווה חישוב נפרד מול משותף ובוחרת את הנמוך. נקודות הילדים מיוחסות ללקוח; יש לאמת חלוקה מול ההוראות.</p></details>';
+    '<p class="mut">חישוב נפרד מול משותף — נבחר הנמוך. כל הורה מקבל נקודות ילדים בעמודה שלו לפי כללי אותה שנה (המקבל קצבה / השני). הערכה בלבד.</p><div id="spousePointsBox" class="mut"></div></details>';
 
   h+='<details><summary>🎁 זיכויים וניכויים</summary><div class="grid2">'+
     fld('תרומות סעיף 46 (₪)','credits.donations',cr.donations)+
@@ -465,6 +481,7 @@ function resultHtml(c,y){
   (r.peripheryCredit?'<tr><td>זיכוי פריפריה</td><td>−'+fmt(r.peripheryCredit)+'</td></tr>':'')+
   (r.capGainTax?'<tr><td>מס רווחי הון 25%</td><td>'+fmt(r.capGainTax)+'</td></tr>':'')+
   (r.rentalTax?'<tr><td>מס שכירות 10%</td><td>'+fmt(r.rentalTax)+'</td></tr>':'')+
+  (r.spousePoints?'<tr><td>נקודות זיכוי בן/בת זוג</td><td>'+r.spousePoints+'</td></tr>':'')+
   (r.jointDue!=null?'<tr><td>חישוב נפרד / משותף</td><td>'+fmt(r.separateDue)+' / '+fmt(r.jointDue)+' ('+(r.mode==='joint'?'נבחר משותף':'נבחר נפרד')+')</td></tr>':'')+
   '<tr><td><b>מס סופי מחושב</b></td><td><b>'+fmt(r.totalDue)+'</b></td></tr></table>'+
   (r.flags.length?'<h3>סיבות אפשריות להחזר</h3><ul style="margin:4px 0;padding-inline-start:20px;line-height:1.7">'+
@@ -505,7 +522,7 @@ function viewDocs(){
                       :'<div class="alert good">כל מסמכי החובה התקבלו ✓</div>')+
   '<div class="row"><button class="btn grn" onclick="requestDocs()">💬 שלח בקשת מסמכים בוואטסאפ</button>'+
   '<button class="btn ghost" onclick="copyDocRequest()">📋 העתק רשימה</button></div>'+
-  '<p class="mut">הקבצים נשמרים במכשיר בלבד (IndexedDB). גיבוי JSON כולל מטא־דאטה בלבד, לא את הקבצים עצמם.</p></div>';
+  '<p class="mut">הקבצים נשמרים במכשיר בלבד (IndexedDB). גיבוי מלא כולל גם את קבצי המסמכים.</p></div>';
   DOC_CATS.forEach(cat=>{
     h+='<div class="card"><h2><span class="badge '+cat[2]+'">'+cat[1]+'</span></h2>';
     TaxCalc.DOCS.filter(x=>x[2]===cat[0]).forEach(doc=>{
@@ -551,7 +568,7 @@ async function uploadDoc(id,input){
 }
 async function openDocFile(id,i){
   const c=client(),d=yearData(c,state.ui.year),f=d.docs[id].files[i];
-  if(!f.key){toast('הקובץ לא נמצא במכשיר (גיבוי כולל מטא־דאטה בלבד)');return;}
+  if(!f.key){toast('הקובץ לא נמצא במכשיר');return;}
   const blob=await idbGet(f.key);if(!blob){toast('הקובץ לא נמצא במכשיר');return;}
   if(window.AndroidBridge&&AndroidBridge.beginFile){
     const ext=(f.name.match(/\.[A-Za-z0-9]+$/)||['.bin'])[0];
@@ -634,7 +651,7 @@ async function ocr106(input){
     const b64=await new Promise((res,rej)=>{const r=new FileReader();
       r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(f);});
     const model=state.settings.geminiModel||'gemini-3.5-flash-lite';
-    const prompt='זהו טופס 106 ישראלי. חלץ JSON בלבד במבנה {"employer":"שם מעסיק","income":הכנסה חייבת שנתית במספר,"withheld":מס הכנסה שנוכה במספר,"months":חודשי עבודה}. אם שדה לא ברור שים null.';
+    const prompt='זהו טופס 106 ישראלי. חלץ JSON בלבד במבנה {"employer":"שם מעסיק","year":שנת המס במספר,"income":הכנסה חייבת שנתית במספר (שדה 158/172),"withheld":מס הכנסה שנוכה במספר (שדה 042),"months":חודשי עבודה}. אם שדה לא ברור שים null. אל תנחש מספרים.';
     const call=async m=>{
       const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{
         method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
@@ -647,8 +664,13 @@ async function ocr106(input){
     let out;
     try{out=await call(model);}
     catch(e){ if(String(e.message).includes('404')){state.settings.geminiModel='gemini-3.5-flash-lite';save();out=await call('gemini-3.5-flash-lite');} else throw e; }
+    const warn=[];
+    if(out.year&&+out.year!==state.ui.year)warn.push('⚠️ הטופס משנת '+out.year+' ואתה מחשב את '+state.ui.year);
+    if(+out.income>0&&+out.withheld>+out.income*0.6)warn.push('⚠️ המס שנוכה גבוה במיוחד ביחס להכנסה — בדוק קריאה');
+    if(!(+out.income>0))warn.push('⚠️ לא נקראה הכנסה חייבת');
     showModal('<h2 style="margin-top:0">📷 תוצאת קריאת 106</h2>'+
-    '<p class="mut">בדוק את הערכים לפני הוספה למחשבון:</p>'+
+    (warn.length?'<div class="alert warn">'+warn.map(esc).join('<br>')+'</div>':'')+
+    '<p class="mut">קריאה אוטומטית — בדוק מול הטופס לפני הוספה:</p>'+
     '<label class="f">מעסיק</label><input id="ocr_name" value="'+esc(out.employer||'')+'">'+
     '<div class="grid2"><div><label class="f">הכנסה חייבת</label><input id="ocr_income" type="number" value="'+esc(Math.max(0,+out.income||0)||'')+'"></div>'+
     '<div><label class="f">מס שנוכה</label><input id="ocr_withheld" type="number" value="'+esc(Math.max(0,+out.withheld||0)||'')+'"></div>'+
@@ -682,12 +704,12 @@ function viewSettings(){
   '<div class="alert warn">המפתח נשמר במכשיר בלבד. <b>לעולם אל תשלח מפתח API בצ׳אט, בוואטסאפ או בצילום מסך.</b> אם שיתפת מפתח — מחק אותו ב־Google AI Studio וצור חדש.</div>'+
   '<label class="f">מפתח Gemini אישי'+(s.geminiKey?' (מפתח שמור במכשיר)':'')+'</label><input type="password" value="" placeholder="'+(s.geminiKey?'להחלפה הדבק מפתח חדש':'הדבק כאן בלבד')+'" onchange="if(this.value.trim()){state.settings.geminiKey=this.value.trim();save();toast(\'המפתח נשמר במכשיר\');render();}">'+
   '<label class="f">מודל</label><select onchange="state.settings.geminiModel=this.value;save()">'+
-  ['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-4-hydrogen','gemini-4-neon','gemini-4-carbon'].map(m=>
+  ['gemini-3.5-flash-lite'].map(m=>
     '<option value="'+m+'"'+(s.geminiModel===m?' selected':'')+'>'+m+(m==='gemini-3.5-flash-lite'?' (מומלץ)':'')+'</option>').join('')+'</select>'+
   '<button class="btn small danger" style="margin-top:10px" onclick="state.settings.geminiKey=\'\';save();render();toast(\'המפתח נמחק\')">מחק מפתח</button></div>'+
 
   '<div class="card"><h2>טבלאות מס</h2><p class="mut">מדרגות ונקודת זיכוי לשנים 2020–2026 לפי לוחות הניכויים של רשות המסים. '+
-  'ערכים לשנים מוקדמות יש לאמת מול לוח הניכויים של אותה שנה.</p>'+
+  'אומת 29.12.2026: 2020 — נקודה 219₪/חודש, מדרגות 75,960/108,960/174,960/243,120/505,920/651,600, הגשה עד 31.12.2026 (דף טופס 135 ב־gov.il). נקודות ילדים מחושבות לפי כללי כל שנה (שינויי 2022 ו־2024). 2026 ניתנת לעריכה אם תתעדכן.</p>'+
   '<table><tr><th>שנה</th><th>נקודת זיכוי/חודש</th><th>מדרגות שנתיות</th></tr>'+
   Object.keys(TaxCalc.TAX_YEARS).map(y=>{const t=(s.tables&&s.tables[y])||TaxCalc.TAX_YEARS[y];
     return '<tr><td>'+y+'</td><td>'+t.creditPoint+'₪</td><td style="font-size:12px">'+
@@ -698,7 +720,7 @@ function viewSettings(){
   '<button class="btn small ghost" onclick="state.settings.tables=null;save();render();toast(\'שוחזרו טבלאות ברירת המחדל\')">שחזר ברירת מחדל</button></div></details></div>'+
 
   '<div class="card"><h2>גיבוי ופרטיות</h2>'+
-  '<p class="mut">כל הנתונים מקומיים במכשיר, בלי חשבון ובלי שרת. גיבוי JSON כולל לקוחות, חישובים ומטא־דאטה של מסמכים — <b>לא</b> את קבצי המסמכים עצמם ולא את מפתח ה־Gemini. שמור את הגיבוי במקום מוצפן.</p><p class="mut">💾 '+backupAgeText()+'</p>'+
+  '<p class="mut">כל הנתונים מקומיים במכשיר, בלי חשבון ובלי שרת. גיבוי מלא כולל לקוחות, חישובים ו<b>קבצי המסמכים עצמם</b> — לא מפתח Gemini ולא PIN. שמור את הגיבוי במקום מוצפן.</p><p class="mut">💾 '+backupAgeText()+'</p>'+
   '<div class="row"><button class="btn small" onclick="exportBackup()">ייצוא גיבוי</button>'+
   '<label class="btn small ghost" style="cursor:pointer">ייבוא גיבוי<input type="file" accept="application/json" hidden onchange="importBackup(this)"></label></div></div>'+
 
@@ -727,43 +749,65 @@ async function setPin(){
   state.settings.pinHash=await sha256Hex(new TextEncoder().encode('mashechzer:'+v));
   save();toast('הנעילה הופעלה 🔒');render();
 }
-function exportBackup(){
-  try{localStorage.setItem('mas_last_backup',String(Date.now()))}catch(e){}
-  const data={app:'mashechzer',version:APP_VERSION,exportedAt:new Date().toISOString(),
-    clients:state.clients,settings:{theme:state.settings.theme,commissionPct:state.settings.commissionPct,
-    vatPct:state.settings.vatPct,tables:state.settings.tables}};
-  const text=JSON.stringify(data,null,1);
-  const name='mashechzer-backup-'+new Date().toISOString().slice(0,10)+'.json';
-  if(window.AndroidBridge&&AndroidBridge.downloadText){
-    AndroidBridge.downloadText(name,text,'application/json');
-    toast('בחר לאן לשמור את הגיבוי — במקום מוצפן');return;
-  }
-  const blob=new Blob([text],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download=name;a.click();
-  toast('הגיבוי יוצא — שמור אותו במקום מוצפן');
+async function blobToB64(blob){const buf=new Uint8Array(await blob.arrayBuffer());let s='';
+  for(let i=0;i<buf.length;i+=32768)s+=String.fromCharCode.apply(null,buf.subarray(i,i+32768));return btoa(s);}
+function b64ToBlob(b64,type){const bin=atob(b64),buf=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);return new Blob([buf],{type:type||'application/octet-stream'});}
+async function exportBackup(){
+  toast('מכין גיבוי מלא כולל מסמכים…');
+  try{
+    const clients=JSON.parse(JSON.stringify(state.clients));let fileCount=0,missing=0;
+    for(const c of clients)for(const y of Object.keys(c.years||{})){
+      const docs=(c.years[y]||{}).docs||{};
+      for(const k of Object.keys(docs))for(const f of (docs[k].files||[])){
+        if(f.key){const blob=await idbGet(f.key);
+          if(blob){f.dataB64=await blobToB64(blob);fileCount++;}else missing++;}
+      }
+    }
+    try{localStorage.setItem('mas_last_backup',String(Date.now()))}catch(e){}
+    const data={app:'mashechzer',version:APP_VERSION,exportedAt:new Date().toISOString(),includesDocuments:true,
+      clients:clients,settings:{theme:state.settings.theme,commissionPct:state.settings.commissionPct,
+      vatPct:state.settings.vatPct,tables:state.settings.tables}};
+    const text=JSON.stringify(data);
+    const name='mashechzer-backup-full-'+new Date().toISOString().slice(0,10)+'.json';
+    if(window.AndroidBridge&&AndroidBridge.downloadText){
+      AndroidBridge.downloadText(name,text,'application/json');
+    }else{
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+      a.download=name;a.click();
+    }
+    toast('גיבוי מלא יוצא: '+clients.length+' לקוחות, '+fileCount+' מסמכים'+(missing?' ('+missing+' קבצים חסרו במכשיר)':'')+' — שמור במקום מוצפן');
+  }catch(e){toast('הגיבוי נכשל: '+e.message);}
 }
 async function importBackup(input){
   const f=input.files&&input.files[0];if(!f)return;
   try{const data=JSON.parse(await f.text());
     if(!Array.isArray(data.clients))throw new Error('מבנה לא תקין');
-    if(!confirm('לייבא '+data.clients.length+' לקוחות? הנתונים הנוכחיים יוחלפו, וקבצי המסמכים שבמכשיר יימחקו (הגיבוי אינו כולל קבצים).'))return;
+    const hasDocs=data.clients.some(c=>Object.values(c.years||{}).some(y=>Object.values((y||{}).docs||{}).some(d=>(d.files||[]).some(x=>x.dataB64))));
+    if(!confirm('לייבא '+data.clients.length+' לקוחות'+(hasDocs?' כולל קבצי המסמכים':' (גיבוי ישן — בלי קבצי מסמכים)')+'? הנתונים הנוכחיים יוחלפו.'))return;
     for(const c of state.clients)for(const y of Object.keys(c.years||{})){
       const docs=(c.years[y]||{}).docs||{};
-      for(const k of Object.keys(docs))for(const f of (docs[k].files||[]))
-        if(f.key)await idbDel(f.key);
+      for(const k of Object.keys(docs))for(const ff of (docs[k].files||[]))
+        if(ff.key)await idbDel(ff.key);
     }
     const keep={geminiKey:state.settings.geminiKey,geminiModel:state.settings.geminiModel,
       versionUrl:state.settings.versionUrl,pinHash:state.settings.pinHash};
     const imported=normalizeState(data,false); /* בלי PIN/מפתח/כתובת עדכונים מהקובץ */
-    imported.clients.forEach(c=>Object.keys(c.years).forEach(y=>{
-      const docs=c.years[y].docs||{};
-      Object.keys(docs).forEach(k=>{(docs[k].files||[]).forEach(f=>{f.key='';});});
-    }));
+    /* שחזור קבצי המסמכים ל־IndexedDB (מפתחות חדשים, בלי לסמוך על מפתחות מהקובץ) */
+    let restored=0;
+    for(const c of imported.clients)for(const y of Object.keys(c.years||{})){
+      const docs=(c.years[y]||{}).docs||{};
+      for(const k of Object.keys(docs))for(const ff of (docs[k].files||[])){
+        if(ff.dataB64){const key=c.id+'_'+y+'_'+k+'_'+uid();
+          try{await idbPut(key,b64ToBlob(ff.dataB64,ff.type));ff.key=key;restored++;}catch(e){ff.key='';}
+          delete ff.dataB64;
+        }else ff.key='';
+      }
+    }
     state.clients=imported.clients;
     Object.assign(state.settings,imported.settings,keep);
     state.ui.clientId=state.clients[0]?state.clients[0].id:null;
-    save();toast('הגיבוי יובא ✓');render();
+    save();toast('הגיבוי יובא ✓'+(restored?' שוחזרו '+restored+' מסמכים':''));render();
   }catch(e){toast('ייבוא נכשל: '+e.message);}
   input.value='';
 }
