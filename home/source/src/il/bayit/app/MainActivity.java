@@ -51,6 +51,16 @@ public class MainActivity extends Activity {
     private static final String APP_ORIGIN = "https://app.bayit.local";
 
     public class Bridge {
+        /** Real installed version from PackageManager, for diagnostics. */
+        @JavascriptInterface
+        public String appVersion() {
+            try {
+                PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+                long vc = Build.VERSION.SDK_INT >= 28
+                        ? pi.getLongVersionCode() : pi.versionCode;
+                return pi.versionName + " (vc" + vc + ")";
+            } catch (Exception e) { return ""; }
+        }
         @JavascriptInterface
         public void vibrate(int ms) {
             try {
