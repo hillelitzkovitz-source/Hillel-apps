@@ -1,0 +1,452 @@
+// מים טהורים — סנכרון שיתופי מוצפן בין שני מכשירים (אופציונלי, כבוי כברירת מחדל).
+// הצפנה מקצה לקצה: המפתח נגזר מקוד הצימוד ונשאר במכשירים בלבד.
+// המתווך הציבורי רואה רק טקסט מוצפן וערוץ אקראי. שינוי מהצד השני נכנס
+// לתוקף רק אחרי אישור מפורש במכשיר הזה (אלא אם הופעל אישור אוטומטי).
+(function () {
+  'use strict';
+  var LS_CFG = 'atim_sync_cfg_v1', LS_META = 'atim_sync_meta_v1', LS_PEND = 'atim_sync_pending_v1';
+  var BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081', 'wss://broker.emqx.io:8084/mqtt'];
+  var cfg = load(LS_CFG, null);           // {secret, deviceId, autoApprove, lastApplied, rejected:[], enabled}
+  var meta = load(LS_META, null) || { cycles: {}, tomb: {}, settingsHash: '', settingsAt: 0, prepHash: '', prepAt: 0 };
+  var pending = load(LS_PEND, null);      // {hash, snapshot, at}
+  var clients = [], connected = 0, publishTimer = null, lastPubHash = '', channel = '', encKey = null;
+  var conflicts = load('atim_sync_conflicts_v1', []);
+
+  function load(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function toast(m) { if (typeof showToast === 'function') showToast(m); }
+  function b64e(buf) { var u = new Uint8Array(buf), s = ''; for (var i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); }
+  function b64d(str) { return Uint8Array.from(atob(str), function (c) { return c.charCodeAt(0); }); }
+  function hex(buf) { return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join(''); }
+  function sha(str) { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(hex); }
+  function stable(o) {
+    if (o === null || typeof o !== 'object') return JSON.stringify(o);
+    if (Array.isArray(o)) return '[' + o.map(stable).join(',') + ']';
+    return '{' + Object.keys(o).sort().map(function (k) { return JSON.stringify(k) + ':' + stable(o[k]); }).join(',') + '}';
+  }
+
+  // ---------- pairing code (base32) ----------
+  var B32 = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  function toCode(bytes) {
+    var bits = 0, val = 0, out = '';
+    bytes.forEach(function (b) { val = (val << 8) | b; bits += 8; while (bits >= 5) { out += B32[(val >>> (bits - 5)) & 31]; bits -= 5; } });
+    if (bits > 0) out += B32[(val << (5 - bits)) & 31];
+    return out.replace(/(.{4})/g, '$1-').replace(/-$/, '');
+  }
+  function fromCode(code) {
+    var clean = code.toUpperCase().replace(/[^A-Z2-9]/g, ''), bits = 0, val = 0, out = [];
+    for (var i = 0; i < clean.length; i++) {
+      var idx = B32.indexOf(clean[i]); if (idx < 0) return null;
+      val = (val << 5) | idx; bits += 5;
+      if (bits >= 8) { out.push((val >>> (bits - 8)) & 255); bits -= 8; }
+    }
+    return out.length >= 16 ? new Uint8Array(out) : null;
+  }
+
+  // ---------- crypto ----------
+  function derive(secretBytes) {
+    return crypto.subtle.importKey('raw', secretBytes, 'HKDF', false, ['deriveKey', 'deriveBits']).then(function (base) {
+      var salt = new TextEncoder().encode('atim-sync-v1');
+      return Promise.all([
+        crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: salt, info: new TextEncoder().encode('enc') },
+          base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']),
+        crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: salt, info: new TextEncoder().encode('topic') }, base, 160)
+      ]);
+    }).then(function (r) { encKey = r[0]; channel = 'atim/' + hex(r[1]); });
+  }
+  function encryptObj(obj) {
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, encKey, new TextEncoder().encode(JSON.stringify(obj)))
+      .then(function (ct) { return JSON.stringify({ v: 1, iv: b64e(iv), data: b64e(ct) }); });
+  }
+  function decryptObj(text) {
+    var o = JSON.parse(text);
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(o.iv) }, encKey, b64d(o.data))
+      .then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); });
+  }
+
+  // ---------- change stamping (diff polling, no monkey-patching) ----------
+  function cycHash(c) { var x = Object.assign({}, c); delete x._u; return stable(x); }
+  function stampChanges() {
+    var now = Date.now(), changed = false, seen = {};
+    (appState.cycles || []).forEach(function (c) {
+      seen[c.id] = 1;
+      var h = cycHash(c), m = meta.cycles[c.id];
+      if (!m) { meta.cycles[c.id] = { hash: h, at: c._u || now }; if (!c._u) c._u = now; changed = true; }
+      else if (m.hash !== h) { c._u = Math.max(now, (c._u || 0) + 1); meta.cycles[c.id] = { hash: cycHash(c), at: c._u }; changed = true; }
+      else if (c._u && m.at !== c._u) { meta.cycles[c.id] = { hash: h, at: c._u }; }
+      if (meta.tomb[c.id] && (c._u || 0) > meta.tomb[c.id]) delete meta.tomb[c.id];
+    });
+    Object.keys(meta.cycles).forEach(function (id) {
+      if (!seen[id] && !meta.tomb[id]) { meta.tomb[id] = now; changed = true; }
+    });
+    var sh = stable(appState.settings || {});
+    if (sh !== meta.settingsHash) { if (meta.settingsHash) meta.settingsAt = now; meta.settingsHash = sh; changed = true; }
+    var ph = stable({ prep: appState.prep || {}, prepCustom: appState.prepCustom || [] });
+    if (ph !== meta.prepHash) { if (meta.prepHash) meta.prepAt = now; meta.prepHash = ph; changed = true; }
+    if (changed) save(LS_META, meta);
+    return changed;
+  }
+  function snapshot() {
+    return {
+      v: 1, device: cfg.deviceId, ts: Date.now(),
+      state: JSON.parse(JSON.stringify({
+        settings: appState.settings, cycles: appState.cycles,
+        prep: appState.prep || {}, prepCustom: appState.prepCustom || [], reminders: !!appState.reminders
+      })),
+      tomb: meta.tomb, settingsAt: meta.settingsAt, prepAt: meta.prepAt
+    };
+  }
+
+  // ---------- merge: per-record last-writer-wins, loser kept locally ----------
+  function mergeSnapshot(local, snap, localMeta) {
+    var out = JSON.parse(JSON.stringify(local)), notes = { added: 0, changed: 0, deleted: 0, conflicts: [] };
+    var byId = {}; out.cycles.forEach(function (c) { byId[c.id] = c; });
+    (snap.state.cycles || []).forEach(function (rc) {
+      var lc = byId[rc.id];
+      if (!lc) {
+        if (localMeta.tomb[rc.id] && localMeta.tomb[rc.id] >= (rc._u || 0)) return;
+        out.cycles.push(JSON.parse(JSON.stringify(rc))); notes.added++;
+      } else if (cycHash(lc) !== cycHash(rc)) {
+        if ((rc._u || 0) > (lc._u || 0)) {
+          notes.conflicts.push({ id: rc.id, kept: 'remote', local: lc, remote: rc, at: Date.now() });
+          out.cycles[out.cycles.indexOf(lc)] = JSON.parse(JSON.stringify(rc)); notes.changed++;
+        } else if ((lc._u || 0) > (rc._u || 0)) {
+          notes.conflicts.push({ id: rc.id, kept: 'local', local: lc, remote: rc, at: Date.now() });
+        }
+      }
+    });
+    Object.keys(snap.tomb || {}).forEach(function (id) {
+      var lc = out.cycles.find(function (c) { return c.id === id; });
+      if (lc && snap.tomb[id] >= (lc._u || 0)) {
+        notes.conflicts.push({ id: id, kept: 'deleted-remote', local: lc, at: Date.now() });
+        out.cycles = out.cycles.filter(function (c) { return c.id !== id; }); notes.deleted++;
+      }
+    });
+    out.cycles.sort(function (a, b) { return (b.startDate || '').localeCompare(a.startDate || ''); });
+    var localIsDefault = typeof defaultState !== 'undefined' && stable(out.settings) === stable(defaultState.settings);
+    if (((snap.settingsAt || 0) > (localMeta.settingsAt || 0) || (localIsDefault && (snap.settingsAt || 0) >= (localMeta.settingsAt || 0))) && stable(snap.state.settings) !== stable(out.settings)) {
+      out.settings = JSON.parse(JSON.stringify(snap.state.settings)); notes.settings = true;
+    }
+    if ((snap.prepAt || 0) > (localMeta.prepAt || 0) || ((snap.prepAt || 0) === 0 && (localMeta.prepAt || 0) === 0)) {
+      out.prep = JSON.parse(JSON.stringify(snap.state.prep || {}));
+      var union = (out.prepCustom || []).slice();
+      (snap.state.prepCustom || []).forEach(function (x) { if (union.indexOf(x) < 0) union.push(x); });
+      out.prepCustom = union;
+    }
+    return { state: out, notes: notes };
+  }
+  if (typeof module !== 'undefined' && module.exports) module.exports = { mergeSnapshot: mergeSnapshot, stable: stable };
+
+  // ---------- minimal MQTT 3.1.1 over WebSocket ----------
+  function encLen(n) { var o = []; do { var d = n % 128; n = Math.floor(n / 128); if (n) d |= 128; o.push(d); } while (n); return o; }
+  function utf(s) { var b = new TextEncoder().encode(s); return [b.length >> 8, b.length & 255].concat(Array.from(b)); }
+  function pkt(t, p) { return new Uint8Array([t].concat(encLen(p.length), p)); }
+  var pidSeq = 1;
+  function mqttClient(url) {
+    var ws = null, buf = new Uint8Array(0), alive = false, pingT = null, retry = 2000;
+    function send(bytes) { if (ws && ws.readyState === 1) ws.send(bytes); }
+    function connect() {
+      if (!cfg || !cfg.enabled) return;
+      try { ws = new WebSocket(url, 'mqtt'); } catch (e) { return schedule(); }
+      ws.binaryType = 'arraybuffer';
+      ws.onopen = function () {
+        send(pkt(0x10, utf('MQTT').concat([4, 2, 0, 60], utf('atim-' + cfg.deviceId + '-' + Math.random().toString(16).slice(2, 8)))));
+      };
+      ws.onmessage = function (ev) {
+        var d = new Uint8Array(ev.data), nb = new Uint8Array(buf.length + d.length);
+        nb.set(buf); nb.set(d, buf.length); buf = nb;
+        while (buf.length >= 2) {
+          var mult = 1, len = 0, i = 1, ok = true;
+          while (i < buf.length) { var b = buf[i++]; len += (b & 127) * mult; mult *= 128; if (!(b & 128)) break; if (i > 5) { ok = false; break; } }
+          if (!ok || buf.length < i + len) break;
+          var head = buf[0], body = buf.slice(i, i + len); buf = buf.slice(i + len);
+          handle(head, body);
+        }
+      };
+      ws.onclose = function () { alive = false; connected = Math.max(0, connected - 1); updateStatus(); schedule(); };
+      ws.onerror = function () { try { ws.close(); } catch (e) {} };
+    }
+    function schedule() { if (cfg && cfg.enabled) setTimeout(connect, retry = Math.min(retry * 1.6, 60000)); }
+    function handle(head, body) {
+      var type = head >> 4;
+      if (type === 2) { // CONNACK
+        alive = true; retry = 2000; connected++; updateStatus();
+        send(pkt(0x82, [0, pidSeq++ & 255].concat(utf(channel + '/+'), [1])));
+        clearInterval(pingT); pingT = setInterval(function () { send(pkt(0xC0, [])); }, 45000);
+        publish(true);
+      } else if (type === 3) { // PUBLISH
+        var qos = (head >> 1) & 3, tl = (body[0] << 8) | body[1];
+        var topic = new TextDecoder().decode(body.slice(2, 2 + tl)), off = 2 + tl;
+        if (qos > 0) { var pid = (body[off] << 8) | body[off + 1]; off += 2; send(pkt(0x40, [pid >> 8, pid & 255])); }
+        var payload = new TextDecoder().decode(body.slice(off));
+        if (topic !== channel + '/' + cfg.deviceId && payload) onRemote(payload);
+      }
+    }
+    return {
+      start: connect,
+      publish: function (topic, payload) {
+        if (!alive) return false;
+        var pid = pidSeq++ & 0xffff;
+        send(pkt(0x33, utf(topic).concat([pid >> 8, pid & 255], Array.from(new TextEncoder().encode(payload)))));
+        return true;
+      },
+      stop: function () { clearInterval(pingT); if (ws) { ws.onclose = null; try { ws.close(); } catch (e) {} } alive = false; }
+    };
+  }
+
+  function publish(force) {
+    if (!cfg || !cfg.enabled || !encKey) return;
+    stampChanges();
+    var snap = snapshot();
+    sha(stable(snap.state) + stable(snap.tomb)).then(function (h) {
+      if (!force && h === lastPubHash) return;
+      encryptObj(snap).then(function (blob) {
+        var sent = false;
+        clients.forEach(function (c) { if (c.publish(channel + '/' + cfg.deviceId, blob)) sent = true; });
+        if (sent) { lastPubHash = h; cfg.lastPubAt = Date.now(); save(LS_CFG, cfg); updateStatus(); }
+      });
+    });
+  }
+  function schedulePublish() { clearTimeout(publishTimer); publishTimer = setTimeout(function () { publish(false); }, 1500); }
+
+  function onRemote(blob) {
+    sha(blob).then(function (h) {
+      if (h === cfg.lastApplied || (cfg.rejected || []).indexOf(h) >= 0) return;
+      if (pending && pending.hash === h) return;
+      decryptObj(blob).then(function (snap) {
+        if (!snap || snap.device === cfg.deviceId || !snap.state) return;
+        // האם באמת יש שינוי מול המקומי?
+        var probe = mergeSnapshot(appState, snap, meta);
+        if (stable(probe.state) === stable(appState) && !probe.notes.conflicts.length) {
+          cfg.lastApplied = h; save(LS_CFG, cfg); notifyNative(h); return;
+        }
+        pending = { hash: h, snapshot: snap, at: Date.now() };
+        save(LS_PEND, pending); notifyNative(h);
+        if (cfg.autoApprove) applyPending();
+        else { renderBanner(); updateStatus(); toast('יש עדכון ממתין לאישור'); }
+      }).catch(function () { /* לא שלנו / פגום — מתעלמים בשקט */ });
+    });
+  }
+  function applyPending() {
+    if (!pending) return;
+    var res = mergeSnapshot(appState, pending.snapshot, meta);
+    if (res.notes.conflicts.length) {
+      conflicts = conflicts.concat(res.notes.conflicts).slice(-20);
+      save('atim_sync_conflicts_v1', conflicts);
+    }
+    appState = res.state;
+    Object.keys(pending.snapshot.tomb || {}).forEach(function (id) {
+      meta.tomb[id] = Math.max(meta.tomb[id] || 0, pending.snapshot.tomb[id]);
+    });
+    meta.settingsAt = Math.max(meta.settingsAt, pending.snapshot.settingsAt || 0);
+    meta.prepAt = Math.max(meta.prepAt, pending.snapshot.prepAt || 0);
+    cfg.lastApplied = pending.hash; pending = null;
+    localStorage.removeItem(LS_PEND); save(LS_CFG, cfg); save(LS_META, meta);
+    persistState(); stampChanges(); renderAll(); renderBanner(); updateStatus();
+    notifyNative(cfg.lastApplied);
+    toast('העדכון אושר וסונכרן ✓');
+    publish(true);
+  }
+  function rejectPending() {
+    if (!pending) return;
+    cfg.rejected = (cfg.rejected || []).concat([pending.hash]).slice(-10);
+    pending = null; localStorage.removeItem(LS_PEND); save(LS_CFG, cfg);
+    renderBanner(); updateStatus(); toast('העדכון נדחה');
+  }
+  function notifyNative(hash) {
+    try {
+      if (window.AndroidBridge && AndroidBridge.setSyncChannel)
+        AndroidBridge.setSyncChannel(channel, cfg.deviceId, hash || cfg.lastApplied || '');
+    } catch (e) {}
+  }
+
+  // ---------- UI ----------
+  var ui = {};
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function pendingSummary() {
+    if (!pending) return '';
+    var n = mergeSnapshot(appState, pending.snapshot, meta).notes, parts = [];
+    if (n.added) parts.push(n.added + ' רשומות חדשות');
+    if (n.changed) parts.push(n.changed + ' רשומות עודכנו');
+    if (n.deleted) parts.push(n.deleted + ' רשומות נמחקו');
+    if (n.settings) parts.push('הגדרות עודכנו');
+    if (n.conflicts.length) parts.push('שינוי מקביל — הגרסה שלא נבחרה נשמרת במכשיר');
+    return parts.join(' · ') || 'עדכון מהמכשיר השני';
+  }
+  function renderBanner() {
+    var host = document.getElementById('view-dashboard');
+    if (!host) return;
+    var old = document.getElementById('syncBanner'); if (old) old.remove();
+    if (!pending) return;
+    var card = el('div', 'card'); card.id = 'syncBanner';
+    card.style.cssText = 'border:1.5px solid var(--accent);margin-bottom:12px';
+    card.appendChild(el('h3', 'card-title', 'עדכון ממתין לאישור'));
+    var p = el('p', '', pendingSummary()); p.style.cssText = 'line-height:1.7;font-size:.94rem';
+    card.appendChild(p);
+    var row = el('div'); row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px';
+    var ok = el('button', 'btn btn-primary btn-sm', '✓ אישור וסנכרון'); ok.onclick = applyPending;
+    var no = el('button', 'btn btn-outline btn-sm', 'דחייה'); no.onclick = rejectPending;
+    row.appendChild(ok); row.appendChild(no); card.appendChild(row);
+    host.insertBefore(card, host.firstChild);
+  }
+  function updateStatus() {
+    if (!ui.status) return;
+    if (!cfg || !cfg.enabled) { ui.status.textContent = 'כבוי — הנתונים על המכשיר הזה בלבד.'; return; }
+    var when = cfg.lastPubAt ? new Date(cfg.lastPubAt).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }) : '—';
+    ui.status.textContent = (connected > 0 ? 'מחובר · ' : 'מתחבר… · ') + 'סונכרן לאחרונה ' + when +
+      (pending ? ' · יש עדכון ממתין לאישור' : '');
+  }
+  function renderCard() {
+    var host = document.getElementById('view-settings'); if (!host || ui.card) return;
+    var card = el('div', 'card'); ui.card = card;
+    card.appendChild(el('h3', 'card-title', '🔐 סנכרון שיתופי מוצפן'));
+    var intro = el('p', '', 'שינוי במכשיר אחד מתעדכן בשני, אחרי אישור. מוצפן מקצה לקצה — רק המכשירים עם קוד הצימוד יכולים לקרוא.');
+    intro.style.cssText = 'line-height:1.7;font-size:.94rem'; card.appendChild(intro);
+    ui.status = el('p', ''); ui.status.style.cssText = 'font-weight:700;margin:8px 0'; card.appendChild(ui.status);
+
+    ui.offBox = el('div');
+    var b1 = el('button', 'btn btn-primary btn-sm', 'הפעלה ויצירת קוד צימוד');
+    b1.onclick = function () {
+      askConfirm('להפעיל סנכרון מוצפן? הנתונים יישלחו מוצפנים בלבד, ורק למכשיר עם קוד הצימוד.').then(function (yes) {
+        if (!yes) return;
+        var secret = crypto.getRandomValues(new Uint8Array(20));
+        startSync(secret, true);
+      });
+    };
+    var joinRow = el('div'); joinRow.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px';
+    ui.codeInput = el('input'); ui.codeInput.placeholder = 'קוד צימוד מהמכשיר השני';
+    ui.codeInput.style.cssText = 'flex:1;min-width:180px;direction:ltr;text-align:center';
+    var b2 = el('button', 'btn btn-outline btn-sm', 'הצטרפות עם קוד');
+    b2.onclick = function () {
+      var secret = fromCode(ui.codeInput.value);
+      if (!secret) return toast('קוד לא תקין');
+      askConfirm('להצטרף לסנכרון? עדכונים מהמכשיר השני יגיעו לאישורך לפני שייכנסו לתוקף.').then(function (yes) {
+        if (yes) startSync(secret, false);
+      });
+    };
+    joinRow.appendChild(ui.codeInput); joinRow.appendChild(b2);
+    ui.offBox.appendChild(b1); ui.offBox.appendChild(joinRow); card.appendChild(ui.offBox);
+
+    ui.onBox = el('div');
+    ui.codeShow = el('p', ''); ui.codeShow.style.cssText = 'direction:ltr;text-align:center;font-size:1.15rem;font-weight:800;letter-spacing:1px;margin:8px 0;word-break:break-all';
+    var warn = el('p', '', 'הקוד הוא המפתח — לשתף רק עם בן/בת הזוג, פנים אל פנים. מי שיש לו את הקוד יכול לקרוא ולעדכן.');
+    warn.style.cssText = 'font-size:.88rem;color:var(--text-muted);line-height:1.6';
+    var row = el('div'); row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px';
+    var bSync = el('button', 'btn btn-outline btn-sm', 'סנכרון עכשיו');
+    bSync.onclick = function () { publish(true); toast('מסנכרן…'); };
+    var bAuto = el('button', 'btn btn-outline btn-sm', '');
+    ui.bAuto = bAuto;
+    bAuto.onclick = function () {
+      cfg.autoApprove = !cfg.autoApprove; save(LS_CFG, cfg); refreshCard();
+      toast(cfg.autoApprove ? 'אישור אוטומטי הופעל' : 'אישור ידני — כל עדכון ימתין לאישורך');
+      if (cfg.autoApprove && pending) applyPending();
+    };
+    var bOff = el('button', 'btn btn-sm', 'כיבוי סנכרון');
+    bOff.style.cssText = 'background:var(--danger-soft);color:var(--danger)';
+    bOff.onclick = function () {
+      askConfirm('לכבות סנכרון במכשיר הזה? הנתונים המקומיים נשארים.').then(function (yes) { if (yes) stopSync(); });
+    };
+    row.appendChild(bSync); row.appendChild(bAuto); row.appendChild(bOff);
+    ui.onBox.appendChild(ui.codeShow); ui.onBox.appendChild(warn); ui.onBox.appendChild(row);
+    card.appendChild(ui.onBox);
+
+    var privacy = host.querySelector('.card');
+    if (privacy && privacy.nextSibling) host.insertBefore(card, privacy.nextSibling);
+    else host.appendChild(card);
+    refreshCard();
+  }
+  function refreshCard() {
+    if (!ui.card) return;
+    var on = !!(cfg && cfg.enabled);
+    ui.offBox.style.display = on ? 'none' : '';
+    ui.onBox.style.display = on ? '' : 'none';
+    if (on) {
+      ui.codeShow.textContent = toCode(b64d(cfg.secret));
+      ui.bAuto.textContent = cfg.autoApprove ? 'אישור אוטומטי: פעיל' : 'אישור אוטומטי: כבוי';
+    }
+    updateStatus();
+  }
+
+  // ---------- in-app modal (confirm/prompt are dead in WebView without a chrome client) ----------
+  var modalResolve = null;
+  function modal(html, buttons) {
+    return new Promise(function (resolve) {
+      var old = document.getElementById('atimModal'); if (old) old.remove();
+      var back = el('div'); back.id = 'atimModal';
+      back.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
+      var box = el('div', 'card'); box.style.cssText = 'max-width:420px;width:100%';
+      box.innerHTML = html;
+      var row = el('div'); row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:14px';
+      buttons.forEach(function (b) {
+        var btn = el('button', 'btn btn-sm ' + (b.primary ? 'btn-primary' : 'btn-outline'), b.label);
+        btn.onclick = function () { back.remove(); resolve(b.value(box)); };
+        row.appendChild(btn);
+      });
+      box.appendChild(row); back.appendChild(box); document.body.appendChild(back);
+      var inp = box.querySelector('input'); if (inp) setTimeout(function () { inp.focus(); }, 50);
+    });
+  }
+  if (typeof window !== 'undefined') window.askConfirmModal = function (msg) {
+    return modal('<p style="line-height:1.7">' + msg + '</p>', [
+      { label: 'אישור', primary: true, value: function () { return true; } },
+      { label: 'ביטול', value: function () { return false; } }
+    ]);
+  };
+  if (typeof window !== 'undefined') window.askPasswordModal = function () {
+    return modal('<p style="line-height:1.7;margin-bottom:8px">סיסמת הגיבוי:</p><input type="password" id="modalPass" style="width:100%" autocomplete="off">', [
+      { label: 'שחזור', primary: true, value: function (box) { return box.querySelector('#modalPass').value; } },
+      { label: 'ביטול', value: function () { return null; } }
+    ]);
+  };
+  function askConfirm(msg) { return window.askConfirmModal(msg); }
+
+  // ---------- lifecycle ----------
+  function startSync(secretBytes, isCreator) {
+    cfg = {
+      enabled: true, secret: b64e(secretBytes),
+      deviceId: (cfg && cfg.deviceId) || Array.from(crypto.getRandomValues(new Uint8Array(6))).map(function (b) { return b.toString(16).padStart(2, '0'); }).join(''),
+      autoApprove: false, lastApplied: '', rejected: [], lastPubAt: 0
+    };
+    save(LS_CFG, cfg);
+    if (isCreator) { meta.settingsAt = Date.now(); meta.prepAt = Date.now(); save(LS_META, meta); }
+    derive(secretBytes).then(function () {
+      notifyNative('');
+      clients = BROKERS.map(mqttClient);
+      clients.forEach(function (c) { c.start(); });
+      refreshCard();
+      toast(isCreator ? 'הסנכרון הופעל — הזיני את הקוד במכשיר השני' : 'הצטרפת לסנכרון ✓');
+    });
+  }
+  function stopSync() {
+    clients.forEach(function (c) { c.stop(); }); clients = []; connected = 0;
+    if (cfg) { cfg.enabled = false; save(LS_CFG, cfg); }
+    try { if (window.AndroidBridge && AndroidBridge.clearSyncChannel) AndroidBridge.clearSyncChannel(); } catch (e) {}
+    refreshCard(); toast('הסנכרון כובה');
+  }
+  function boot() {
+    renderCard(); renderBanner();
+    if (cfg && cfg.enabled && cfg.secret) {
+      derive(b64d(cfg.secret)).then(function () {
+        notifyNative(cfg.lastApplied || '');
+        clients = BROKERS.map(mqttClient);
+        clients.forEach(function (c) { c.start(); });
+        refreshCard();
+      });
+    }
+    // שינוי מקומי -> פרסום מוצפן (בדיקת שינוי קלה, בלי להקפיא ממשק)
+    var lastHash = '';
+    setInterval(function () {
+      if (!cfg || !cfg.enabled) return;
+      var h = stable(appState);
+      if (h !== lastHash) { lastHash = h; schedulePublish(); }
+    }, 3000);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && cfg && cfg.enabled) publish(true);
+    });
+  }
+  if (typeof document !== 'undefined' && typeof appState !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+  }
+})();

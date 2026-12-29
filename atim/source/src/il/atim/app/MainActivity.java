@@ -19,6 +19,12 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebChromeClient;
+import android.webkit.JsResult;
+import android.webkit.JsPromptResult;
+import android.app.AlertDialog;
+import android.content.SharedPreferences;
+import android.widget.EditText;
 import org.json.JSONObject;
 import java.io.*;
 import java.util.Locale;
@@ -145,6 +151,19 @@ public class MainActivity extends Activity {
                 startActivityForResult(i, 32);
             });
         }
+        // Encrypted couple sync: native side stores only the hashed channel
+        // (never the pairing secret) for the discreet background check.
+        @JavascriptInterface public void setSyncChannel(String channel, String device, String handledHash) {
+            SharedPreferences p = getSharedPreferences("atim_sync", MODE_PRIVATE);
+            p.edit().putString("channel", channel).putString("device", device)
+                    .putString("handledHash", handledHash == null ? "" : handledHash).apply();
+            SyncCheckJobService.schedule(MainActivity.this);
+            requestNotifyPermission();
+        }
+        @JavascriptInterface public void clearSyncChannel() {
+            getSharedPreferences("atim_sync", MODE_PRIVATE).edit().clear().apply();
+            SyncCheckJobService.cancel(MainActivity.this);
+        }
         // Hebrew text-to-speech for verse reading; utterance id echoes back to JS.
         @JavascriptInterface public String speak(String text, String utteranceId, float rate) {
             if (tts == null || !ttsReady) return "not-ready";
@@ -216,6 +235,31 @@ public class MainActivity extends Activity {
         Bridge bridge = new Bridge();
         web.addJavascriptInterface(bridge, "AndroidBridge");
         web.addJavascriptInterface(bridge, "Android");
+        // Without a WebChromeClient, JS confirm/prompt die silently in WebView
+        // (this broke backup restore on the other device). Provide real dialogs.
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onJsAlert(WebView v, String url, String msg, JsResult result) {
+                new AlertDialog.Builder(MainActivity.this).setMessage(msg)
+                        .setPositiveButton("אישור", (d, w) -> result.confirm())
+                        .setOnCancelListener(d -> result.cancel()).show();
+                return true;
+            }
+            @Override public boolean onJsConfirm(WebView v, String url, String msg, JsResult result) {
+                new AlertDialog.Builder(MainActivity.this).setMessage(msg)
+                        .setPositiveButton("אישור", (d, w) -> result.confirm())
+                        .setNegativeButton("ביטול", (d, w) -> result.cancel())
+                        .setOnCancelListener(d -> result.cancel()).show();
+                return true;
+            }
+            @Override public boolean onJsPrompt(WebView v, String url, String msg, String def, JsPromptResult result) {
+                EditText input = new EditText(MainActivity.this);
+                new AlertDialog.Builder(MainActivity.this).setMessage(msg).setView(input)
+                        .setPositiveButton("אישור", (d, w) -> result.confirm(input.getText().toString()))
+                        .setNegativeButton("ביטול", (d, w) -> result.cancel())
+                        .setOnCancelListener(d -> result.cancel()).show();
+                return true;
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest req) {
                 Uri uri = req.getUrl();

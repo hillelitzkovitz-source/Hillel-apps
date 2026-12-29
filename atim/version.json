@@ -1,22 +1,10 @@
 {
- "versionCode": 9,
- "versionName": "1.4.0",
- "changelog": "תחזית שלושה מחזורים קדימה ותיקון סטיית יום.",
+ "versionCode": 10,
+ "versionName": "1.5.0",
+ "changelog": "סנכרון שיתופי מוצפן בין מכשירים עם אישור, ותיקון שחזור גיבוי.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/atim/atim-app.apk.b64",
- "apkBase64Parts": [
-  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/atim/atim-app.apk.b64.part1",
-  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/atim/atim-app.apk.b64.part2",
-  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/atim/atim-app.apk.b64.part3",
-  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/atim/atim-app.apk.b64.part4",
-  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/atim/atim-app.apk.b64.part5",
-  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/atim/atim-app.apk.b64.part6",
-  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/atim/atim-app.apk.b64.part7",
-  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/atim/atim-app.apk.b64.part8",
-  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/atim/atim-app.apk.b64.part9",
-  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/atim/atim-app.apk.b64.part10"
- ],
- "sha256": "66214571f0f329905e36b1bbf9bc1d6af981f92df3b53f1fe4121eadc24ec49e",
+ "sha256": "c3f99a208e1b61892f19369c89b5fd1c25908b11ded678e24fce0938b6f5fafd",
  "mandatory": false,
- "apkSize": 239101,
- "apkBase64Size": 318804
+ "apkSize": 251449,
+ "apkBase64Size": 335268
 }

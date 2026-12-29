@@ -678,7 +678,7 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
         <h3 class="card-title">🔒 פרטיות</h3>
         <p style="line-height:1.75;font-size:0.94rem;">
           ⚠ <b>לא פסק הלכה.</b> האפליקציה מחשבת תאריכים בלבד; <b>בכל ספק — לשאול רב או מדריכה</b> לפני שסומכים על חישוב.
-          כל הנתונים נשמרים <b>על המכשיר הזה בלבד</b> ואינם נשלחים לשרת.
+          כל הנתונים נשמרים <b>על המכשיר הזה</b>. סנכרון שיתופי כבוי כברירת מחדל; אם מפעילים אותו, הנתונים עוברים <b>מוצפנים בלבד</b> ורק למכשיר עם קוד הצימוד.
           הביוץ הוא הערכה סטטיסטית, לא ייעוץ רפואי. זמני השקיעה מקורבים.
         </p>
       </div>
@@ -760,10 +760,10 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
           <button class="btn btn-outline btn-sm" id="manualUpdateBtn">🔄 בדוק עדכון</button>
           <button class="btn btn-outline btn-sm" id="backupBtn">🔐 ייצוא גיבוי מוצפן</button>
           <button class="btn btn-outline btn-sm" id="restoreTriggerBtn">📂 שחזור גיבוי</button>
-          <input type="file" id="restoreFile" accept=".json" style="display:none" />
+          <input type="file" id="restoreFile" accept=".json,.txt,application/json,text/plain" style="display:none" />
           <button class="btn btn-sm" style="background:var(--danger-soft); color:var(--danger);" id="resetBtn">🗑 איפוס נתונים</button>
         </div>
-        <small style="color:var(--text-muted);display:block;margin-top:8px">שיתוף ה־APK שולח רק את קובץ ההתקנה — בלי הנתונים שלך. גרסה <span id="verLabel">1.4.0</span></small>
+        <small style="color:var(--text-muted);display:block;margin-top:8px">שיתוף ה־APK שולח רק את קובץ ההתקנה — בלי הנתונים שלך. גרסה <span id="verLabel">1.5.0</span></small>
       </div>
 
       <div class="card">
@@ -1845,8 +1845,8 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
       const reader=new FileReader(); reader.onload=e=>handleRestoreText(e.target.result); reader.readAsText(file);
     }
 
-    function resetAllData() {
-      if (!confirm('האם למחוק את כל הנתונים השמורים במכשיר?')) return;
+    async function resetAllData() {
+      if (!await askConfirmModal('האם למחוק את כל הנתונים השמורים במכשיר?')) return;
       appState = JSON.parse(JSON.stringify(defaultState));
       persistState();
       renderAll();
@@ -2009,12 +2009,12 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
       try{
         let parsed=JSON.parse(text);
         if(parsed && parsed.atimEnc===1){
-          const pass=document.getElementById('backupPass').value || prompt('סיסמת הגיבוי:');
+          const pass=document.getElementById('backupPass').value || await askPasswordModal();
           if(!pass) return showToast('נדרשת סיסמה לשחזור');
           try{ parsed=await decryptBackup(parsed,pass); }catch(e){ return showToast('סיסמה שגויה או קובץ פגום'); }
         }
         if(parsed && parsed.settings && Array.isArray(parsed.cycles)){
-          if(!confirm('לשחזר את הגיבוי? הנתונים הנוכחיים במכשיר יוחלפו.')) return;
+          if(!await askConfirmModal('לשחזר את הגיבוי? הנתונים הנוכחיים במכשיר יוחלפו.')) return;
           appState={settings:{...defaultState.settings,...parsed.settings},cycles:parsed.cycles,prep:parsed.prep||{},prepCustom:parsed.prepCustom||[],reminders:!!parsed.reminders};
           persistState(); renderAll(); showToast('הגיבוי שוחזר ✓');
         } else showToast('קובץ גיבוי לא תקין');
@@ -2210,7 +2210,7 @@ textarea.q{width:100%;border:1px solid var(--border);border-radius:12px;padding:
         pad.appendChild(e)});
       g('pinSetBtn').onclick=()=>H?show('chg'):show('set1');
       g('pinOffBtn').onclick=()=>show('off');
-      g('lockForgot').onclick=()=>{if(confirm('איפוס הקוד ימחק את כל הנתונים באפליקציה. להמשיך?')){localStorage.clear();location.reload()}};
+      g('lockForgot').onclick=()=>{askConfirmModal('איפוס הקוד ימחק את כל הנתונים באפליקציה. להמשיך?').then(function(y){if(y){localStorage.clear();location.reload()}})};
       document.addEventListener('visibilitychange',()=>{if(!H)return;
         if(document.hidden){hiddenAt=Date.now();covered=L.hidden;show('unlock')}
         else if(covered&&Date.now()-hiddenAt<30000){hide();covered=false}});
@@ -2423,5 +2423,6 @@ async function updWriteApk(bridge,name,clean,onPct){
       window.__onAppResume=function(){}; // auto update check runs once per launch only
     })();
   </script>
+  <script src="sync.js"></script>
 </body>
 </html>
