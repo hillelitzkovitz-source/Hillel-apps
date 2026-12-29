@@ -1471,11 +1471,19 @@ function loadScriptOnce(src){return new Promise(res=>{
  const sc=document.createElement("script");sc.src=src;
  sc.onload=()=>res(true);sc.onerror=()=>res(false);
  document.head.appendChild(sc);});}
+let ilIdxTries=0;
 function loadILIndex(){
- if(ILIDX)return Promise.resolve(ILIDX);
+ if(ILIDX&&Object.keys(ILIDX).length>1000)return Promise.resolve(ILIDX);
  if(ilIdxPromise)return ilIdxPromise;
  ilIdxPromise=Promise.all([loadScriptOnce("il-index.js"),loadScriptOnce("off-index.js"),loadScriptOnce("tzameret.js")])
-  .then(()=>{ILIDX=window.IL_INDEX_ITEMS||{};OFFIDX=window.OFF_INDEX||{};TZIDX=window.TZAMERET||[];
+  .then(()=>{
+   const idx=window.IL_INDEX_ITEMS;
+   if(!idx||Object.keys(idx).length<=1000){ /* טעינה נכשלה/חלקית — לא נשמר כמאגר ריק */
+    ilIdxPromise=null;
+    if(++ilIdxTries<4)return new Promise(r=>setTimeout(()=>r(loadILIndex()),600*ilIdxTries));
+    ILIDX={};OFFIDX=window.OFF_INDEX||{};TZIDX=window.TZAMERET||[];return ILIDX;
+   }
+   ILIDX=idx;OFFIDX=window.OFF_INDEX||{};TZIDX=window.TZAMERET||[];
    try{buildSearchIndex();}catch(e){}
    return ILIDX;});
  return ilIdxPromise;
@@ -1634,7 +1642,9 @@ async function lookupBarcode(code){
   const f=ilFood(il);f.barcode=code;
   if(offLocal&&offLocal.img&&imgKindOf(f)!=="own"){f.image=offLocal.img;f.imageKind="user";}
   if(offLocal&&offLocal.kcal!=null){f.kcal=offLocal.kcal;f.protein=offLocal.p;f.carbs=offLocal.c;f.fat=offLocal.f;f.source="Open Food Facts + מאגר ישראלי";}
-  const est=await tzameretEstimate(il.name);
+  const nonFood=/מגבות|נייר טואלט|טישו|חיתול|מגבון|אקונומיקה|סבון כלים|אבקת כביסה|מרכך כביסה|שקיות אשפה|ניילון נצמד|רדיד אלומיניום|צלחות חד|כוסות חד/.test(il.name);
+  const est=nonFood?null:await tzameretEstimate(il.name);
+  if(nonFood)f.source="מאגר מוצרים ישראלי · מוצר לא־מזון, בלי ערכים תזונתיים";
   if(est){f.kcal=est.kcal;f.protein=est.protein;f.carbs=est.carbs;f.fat=est.fat;
    f.estimated=true;f.source="שם: מאגר ישראלי · ערכים: הערכת צמרת ("+est.name+")";}
   S.cache[f.id]=f;save();productSheet(f.id);return;
@@ -1977,8 +1987,8 @@ function wipeAll(){try{localStorage.removeItem(LS);}catch(e){}
  pendingUpdate=null;closeSheet();go("diary");toast("כל הנתונים נמחקו");}
 function ensureSync(){/* replaced by sync script below if present */}
 /* ================= אודות ועדכונים מ־GitHub ================= */
-const APP_VERSION="1.6.1";
-const APP_VERSION_CODE=17;
+const APP_VERSION="1.6.2";
+const APP_VERSION_CODE=18;
 const DEFAULT_VERSION_URL="https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/version.json";
 let pendingUpdate=null;
 /* אבחון בדיקת עדכון: נשמר במכשיר ומוצג בכרטיס האודות, כדי שאפשר יהיה
