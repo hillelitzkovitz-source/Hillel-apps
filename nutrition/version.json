@@ -1,7 +1,8 @@
 {
- "versionCode": 18,
- "versionName": "1.6.2",
- "changelog": "תיקון טעינת מאגר הברקודים וזיהוי מוצרי לא־מזון.",
+ "versionCode": 19,
+ "versionName": "1.6.3",
+ "changelog": "תיקון חיפוש וסריקה: מנוע קל בלי קיפאון, מאגרים בחלקים, מסך אבחון בפרופיל.",
+ "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64",
  "apkBase64Parts": [
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64.part1",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64.part2",
@@ -20,8 +21,8 @@
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64.part15",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64.part16"
  ],
- "sha256": "490625354c0732741e6f3d1234d806d1c22c71d9e764c76b776d00030b93a70d",
+ "sha256": "85ef0ccc49ee6d16256d5ad18e88434e284f0b3f3377b235a0f146476a491247",
  "mandatory": false,
- "apkSize": 2231141,
- "apkBase64Size": 2974856
+ "apkSize": 2239797,
+ "apkBase64Size": 2986396
 }
