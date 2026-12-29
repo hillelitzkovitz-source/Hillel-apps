@@ -1,3 +1,8 @@
+## 1.7.1 (versionCode 14) — 2026-12-29
+- רק מותגים מהעולם: הוסרו כל החנויות/המותגים המקומיים (פולקה דוט, אירית, מקימי, משכית, Alora, אורית וזהבה, רנה, Ronen Chen, Miss Lagotte, מקימי נערות, STORY, Razili, בגיר). נשארו מותגי עולם עם משלוח ישיר מאומת לישראל וחנויות ישראליות רשמיות של מותגי עולם (Factory 54, Jacadi, BOSS).
+- נוספו מותגי עולם מאומתים: Vestiaire Collective, LOEWE, Patrizia Pepe, Massimo Dutti ישראל (נשים וגברים), Paul Smith גברים. סה״כ 45 חנויות: ליעל 19, לילדות 10, לגברים 16.
+- אותו package וחתימה — עדכון על הקיים, פרופילים ומועדפים נשמרים.
+
 ## 1.7.0 (versionCode 13) — 2026-12-29
 - הרחבה עד הסוף בכל המדורים: 54 חנויות מאומתות חי (היו 24). נשים בישראל: פולקה דוט, אירית, מקימי, משכית, Alora, אורית וזהבה, רנה, Ronen Chen; Miss Lagotte נוספה כקולקציות וחנויות בישראל (אין חנות אונליין, אומת). נשים מחו״ל עם משלוח ישיר לישראל: Temperley London, Michael Kors, Browns, Italist, Antonioli, THE OUTNET. ילדות: EIRENE (אירן), Monnalisa, Kenzo Kids, Luisaviaroma Kids, Dinossi, מקימי נערות. גברים: בגיר, BOSS ישראל, T.M. Lewin, Hawes & Curtis, Spier & MacKay, THE OUTNET, Browns, Antonioli, Italist.
 - כל קישור קטגוריה נבדק חי באתר הרשמי ונעול קהל וקטגוריה; מחלקה כללית מסומנת ככזו. חנויות בלי משלוח ישיר מאומת לישראל או בלי חנות אונליין לא נוספו.
