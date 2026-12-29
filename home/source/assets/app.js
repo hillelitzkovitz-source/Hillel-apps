@@ -6,7 +6,19 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const Bridge=window.AndroidBridge||null;
-const APP_VERSION='2.5.1', APP_VERSION_CODE=20;
+function nativeVersion(){
+  try{if(Bridge&&Bridge.appVersion)return Bridge.appVersion();}catch(e){}
+  return APP_VERSION+' (vc'+APP_VERSION_CODE+')';
+}
+let _homeLastError=null;
+try{_homeLastError=JSON.parse(localStorage.getItem('bayit-lasterr')||'null');}catch(e){}
+function recordHomeError(where,e){
+  _homeLastError={where:where||'',msg:String((e&&e.message)||e||'שגיאה'),at:Date.now()};
+  try{localStorage.setItem('bayit-lasterr',JSON.stringify(_homeLastError));}catch(x){}
+}
+window.addEventListener('error',ev=>recordHomeError('window',ev.message||ev.error));
+window.addEventListener('unhandledrejection',ev=>recordHomeError('promise',ev.reason));
+const APP_VERSION='2.5.2', APP_VERSION_CODE=21;
 const GH='https://raw.githubusercontent.com/hillelitzkovitz-source/';
 const VERSION_URL=GH+'Hillel-Apps/main/home/version.json';
 const REGISTRY_URL=GH+'Hillel-Apps/main/home/apps.json';
@@ -865,9 +877,13 @@ function priceStatusHTML(){
   const st=BayitPrices.status();
   const ok=st.chains.filter(c=>c.state==='ok').length;
   const bad=st.chains.filter(c=>c.state==='error');
+  const idxTxt=st.indexState==='loading'
+    ?' · טוען מאגר ארצי: חלק '+st.chunksLoaded+'/'+st.chunksTotal
+    :st.indexState==='partial'?' · ⚠️ המאגר הארצי חלקי'
+    :st.indexState==='failed'?' · ⚠️ המאגר הארצי לא נטען':'';
   let h=(st.syncing?'מסנכרן מחירים ברקע… ':'')+
     ok+' רשתות מסונכרנות · '+st.stores+' סניפים קרובים'+
-    (st.universeProducts?' · מאגר ארצי: '+st.universeProducts.toLocaleString('he-IL')+' מוצרים':'')+
+    (st.universeProducts?' · מאגר ארצי: '+st.universeProducts.toLocaleString('he-IL')+' מוצרים':'')+idxTxt+
     (st.nationStores?' · 🇮🇱 '+st.nationStores+' סניפים בארץ':'')+
     (S.priceLoc?' · 📍 '+esc(S.priceLoc.label):' · פתח תקווה–גבעת שמואל');
   if(st.nationSyncing)h+='<br>מסנכרן את כל הסניפים בארץ ברקע: '+st.nationDone+'/'+st.nationTotal+
@@ -878,6 +894,51 @@ function priceStatusHTML(){
   if(bad.length)h+='<br><span class="note">לא הסתנכרנו כרגע: '+
     bad.map(c=>esc(c.name)).join(', ')+' (המחירים מהשאר תקפים)</span>';
   return h;
+}
+function scanDiagnosticsRows(){
+  const d=(window.BayitPrices&&BayitPrices.diagnostics)?BayitPrices.diagnostics():null;
+  if(!d)return [['גרסה מותקנת',nativeVersion()],['מנוע מחירים','לא נטען ⚠️']];
+  const idxState={idle:'טרם התחיל',
+    loading:'נטען… חלק '+d.chunksLoaded+'/'+d.chunksTotal,
+    ready:'מוכן ✓ ('+d.chunksTotal+'/'+d.chunksTotal+' חלקים, '+Math.round(d.indexMs/100)/10+' שנ׳)',
+    partial:'חלקי ⚠️ '+d.indexError,failed:'נכשל ⚠️ '+d.indexError}[d.indexState]||d.indexState;
+  const err=d.lastError||_homeLastError;
+  return [
+    ['גרסה מותקנת',nativeVersion()],
+    ['מאגר ארצי מובנה',d.indexCount.toLocaleString('he-IL')+' מוצרים'+(d.indexBuilt?' · נבנה '+d.indexBuilt:'')],
+    ['מצב טעינת מאגר',idxState],
+    ['מוצרים בחיפוש כרגע',d.universe.toLocaleString('he-IL')],
+    ['סניפים מסונכרנים לידך',d.stores+' סניפים · '+d.chains+' רשתות · '+d.syncedItems.toLocaleString('he-IL')+' מוצרים בסניפים'],
+    ['סנכרון ארצי מהמכשיר',d.nationProducts.toLocaleString('he-IL')+' מוצרים · '+d.nationStores+' סניפים בארץ'],
+    ['קטלוגים חסרים במטמון',d.missing?d.missing+' ⚠️ (יסונכרנו מחדש)':'אין ✓'],
+    ['סנכרון אחרון',d.lastSync?new Date(d.lastSync).toLocaleString('he-IL'):'טרם'],
+    ['שגיאה אחרונה',err?(new Date(err.at).toLocaleString('he-IL')+' · '+err.where+': '+err.msg):'אין ✓'],
+  ];
+}
+function scanDiagnosticsHTML(){
+  return '<div class="card" id="scanDiag"><div class="secTitle" style="margin:0 0 6px"><h2>🩺 אבחון מאגר</h2></div>'+
+    scanDiagnosticsRows().map(r=>'<div class="appRow" style="cursor:default"><span class="grow">'+
+      '<span class="ad" style="display:block">'+esc(r[0])+'</span>'+
+      '<span class="an" style="font-size:15px">'+esc(r[1])+'</span></span></div>').join('')+
+    '<div class="row" style="margin-top:10px">'+
+    '<button class="btn" onclick="shareScanDiagnostics()">שלח אבחון למפתח</button>'+
+    '<button class="btn ghost" onclick="reloadScanIndex()">טען מאגר מחדש</button>'+
+    '<button class="btn ghost" onclick="ensurePrices();BayitPrices.refresh();toast(\'מסנכרן סביבה…\')">⟳ סנכרן סביבה</button></div></div>';
+}
+function shareScanDiagnostics(){
+  const text='אבחון בית '+nativeVersion()+' · '+new Date().toLocaleString('he-IL')+'\n'+
+    scanDiagnosticsRows().map(r=>r[0]+': '+r[1]).join('\n');
+  try{
+    if(Bridge&&Bridge.shareText){Bridge.shareText(text);return;}
+    if(navigator.share){navigator.share({text});return;}
+  }catch(e){}
+  toast(text);
+}
+function reloadScanIndex(){
+  ensurePrices();
+  if(window.BayitPrices&&BayitPrices.reloadIndex)BayitPrices.reloadIndex();
+  toast('טוען מאגר מחדש…');
+  setTimeout(()=>{if(screen==='scan')render();},1500);
 }
 function viewScan(){
   ensurePrices();
@@ -894,6 +955,7 @@ function viewScan(){
     '<div class="row" style="margin-top:10px">'+
     '<button class="btn ghost" onclick="useGps()">📍 מחירים לפי המיקום שלי</button>'+
     '<button class="btn ghost" onclick="openStandards()">✡️ הסטנדרטים שלי</button></div></div>';
+  h+=scanDiagnosticsHTML();
   h+='<div id="scanOut">'+(scanBusy?'<div class="card" style="text-align:center">מחפש את המוצר…</div>':
     currentProduct?productCardHTML(currentProduct):
     scanResults?scanResultsHTML():'')+'</div>';
@@ -917,10 +979,15 @@ function histRowHTML(f){
     '<span dir="ltr">'+esc(f.code)+'</span></span></span>'+
     '<span class="chev">‹</span></button>';
 }
+let scanShown=40,scanTotal=0,scanQuery='';
 function scanResultsHTML(){
   if(!scanResults.length)return '<div class="card">לא נמצא מוצר בשם הזה. נסה מילה אחת מהשם, או סרוק את הברקוד.</div>';
-  return '<div class="secTitle"><h2>תוצאות</h2></div><div class="card">'+
-    scanResults.map(f=>histRowHTML(f)).join('')+'</div>';
+  const shown=scanResults.slice(0,scanShown);
+  return '<div class="secTitle"><h2>תוצאות'+(scanTotal>scanResults.length?' ('+scanTotal.toLocaleString('he-IL')+' במאגר הארצי)':'')+'</h2></div><div class="card">'+
+    shown.map(f=>histRowHTML(f)).join('')+
+    (scanResults.length>shown.length
+      ?'<div class="row" style="margin-top:10px"><button class="btn ghost" style="flex:1" onclick="scanShown+=60;render()">הצג עוד תוצאות ('+(scanResults.length-shown.length)+' נוספות)</button></div>'
+      :'')+'</div>';
 }
 function startScan(){
   buzz();
@@ -949,22 +1016,27 @@ async function searchProduct(){
   const q=($('#scanQ')||{}).value||'';
   const t=q.trim();if(!t)return;
   if(/^\d{8,14}$/.test(t.replace(/[\s-]/g,''))){lookupCode(t.replace(/[\s-]/g,''));return}
-  scanBusy=true;currentProduct=null;scanResults=null;render();
+  scanBusy=true;currentProduct=null;scanResults=null;scanQuery=t;scanShown=40;scanTotal=0;render();
   try{
     await BayitScan.loadIlIndex();
     const fromScan=await BayitScan.searchByName(t);
     /* חיפוש גם במאגר הארצי של מנוע המחירים (כל הרשתות + אינדקס מובנה,
        מבין שגיאות כתיב/רבים) — לא רק באינדקס התזונה */
     let fromPrices=[];
-    try{ensurePrices();if(BayitPrices.ready)await BayitPrices.ready(9000);fromPrices=(BayitPrices.search(t,40)||[]).map(h=>({
+    try{ensurePrices();if(BayitPrices.ready)await BayitPrices.ready(12000);
+      const hits=BayitPrices.search(t,160)||[];
+      scanTotal=hits.total!=null?hits.total:hits.length;
+      fromPrices=hits.map(h=>({
       code:h.code,name:h.name,image:'',
-      source:(h.cheapest?('הכי זול: ₪'+h.cheapest.effPrice+' · '+h.cheapest.chain):'במאגר הארצי')}));}catch(e){}
+      source:(h.cheapest?('הכי זול: ₪'+h.cheapest.effPrice+' · '+h.cheapest.chain):'במאגר הארצי')}));}
+    catch(e){recordHomeError('scanSearch',e);}
     const seen=new Set(),merged=[];
     for(const r of fromPrices.concat(fromScan||[])){
       if(!r||!r.code||seen.has(r.code))continue;seen.add(r.code);merged.push(r);
     }
-    scanResults=merged.slice(0,40);
-  }catch(e){scanResults=[]}
+    scanResults=merged;
+  }catch(e){recordHomeError('scanSearch',e);scanResults=[];
+    toast('שגיאה בחיפוש: '+e.message);}
   scanBusy=false;if(screen==='scan')render();
 }
 async function lookupCode(code){
@@ -977,6 +1049,13 @@ async function lookupCode(code){
     await BayitScan.loadIlIndex();
     p=await BayitScan.lookupBarcode(code);
   }catch(e){}
+  if(!p||!p.name){
+    try{ensurePrices();
+      if(BayitPrices.ready)await BayitPrices.ready(12000);
+      const lp=BayitPrices.lookup?BayitPrices.lookup(code):null;
+      if(lp&&lp.name)p=Object.assign({},p||{code:code},lp,{source:'מאגר ארצי'});
+    }catch(e){recordHomeError('lookupPrices',e);}
+  }
   const custom=(S.customProducts||{})[code];
   if(custom){
     p=Object.assign({},p||{code:code},custom);
