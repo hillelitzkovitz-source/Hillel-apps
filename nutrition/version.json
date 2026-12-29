@@ -1,10 +1,27 @@
 {
- "versionCode": 17,
- "versionName": "1.6.1",
- "changelog": "תיקון תמונות מוצר: תמונת יצרן רשמית כשקיימת, איור קטגוריה נקי ברשימות, צילום משתמש מסומן בפרטי מוצר. הנתונים נשמרים.",
- "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64",
- "sha256": "c817b180a6b8c3531bb49e8b43c75e3b08a311f12fdf3f940f2fb5ee9923b537",
+ "versionCode": 18,
+ "versionName": "1.6.2",
+ "changelog": "תיקון טעינת מאגר הברקודים וזיהוי מוצרי לא־מזון.",
+ "apkBase64Parts": [
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64.part1",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64.part2",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64.part3",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64.part4",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64.part5",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64.part6",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64.part7",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64.part8",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64.part9",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64.part10",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64.part11",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64.part12",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64.part13",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64.part14",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64.part15",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/nutrition-app.apk.b64.part16"
+ ],
+ "sha256": "490625354c0732741e6f3d1234d806d1c22c71d9e764c76b776d00030b93a70d",
  "mandatory": false,
- "apkSize": 2227045,
- "apkBase64Size": 2969396
+ "apkSize": 2231141,
+ "apkBase64Size": 2974856
 }
