@@ -179,6 +179,8 @@ nav button.on{color:var(--org);background:#f0e8fc}
       <button class="btn" style="margin-top:9px;width:100%" onclick="B&&B.openSettings('exact')">פתח אישור</button></div>
     <div class="card" id="vacationCard"><h2>מצב חופשה</h2>
       <div class="mut" id="vacationTxt">עוצר את כל התזמונים עד שחוזרים. הטיימר והכיבוי האוטומטי ממשיכים כרגיל.</div>
+      <label class="f">חוזרים בתאריך (ריק = עד ביטול ידני)</label>
+      <input id="vacationUntil" type="date" class="ltr">
       <button class="btn" id="vacationBtn" style="width:100%;margin-top:12px">הפעל מצב חופשה</button></div>
     <div class="card"><h2>תזמונים אוטומטיים</h2><div id="schedList"><div class="mut">אין תזמונים עדיין</div></div></div>
     <div class="card">
@@ -188,6 +190,12 @@ nav button.on{color:var(--org);background:#f0e8fc}
         <div><label class="f">שעה</label><input id="sTime" type="time" value="19:30" class="ltr"></div>
         <div><label class="f">פעולה</label><select id="sAction"><option value="on">🔥 הדלקה</option><option value="off">❄️ כיבוי</option><option value="ping">📶 בדיקה</option></select></div>
       </div>
+      <div class="row">
+        <div><label class="f">משך הדלקה (כיבוי אוטומטי)</label>
+        <select id="sDuration"><option value="0">לפי תקרת הבטיחות</option><option value="30">30 דק׳</option><option value="45">45 דק׳</option><option value="60">שעה</option><option value="90">שעה וחצי</option></select></div>
+        <div><label class="f">חד־פעמי בתאריך</label><input id="sOnceDate" type="date" class="ltr"></div>
+      </div>
+      <div class="mut">אם נבחר תאריך — התזמון חד־פעמי, בלי ימים קבועים.</div>
       <label class="check" style="border:0;padding:6px 0"><span class="box" id="motzashBox"></span>
         <span class="tx"><b>מוצאי שבת לפי צאת שבת</b> — נדלק לבד בצאת השבת (שקיעה + כ־42 דק׳, אזור פתח תקווה), בלי לקבוע שעה ידנית.</span></label>
       <div class="row" id="motzashOffsetRow" style="display:none"><div><label class="f">תוספת אחרי צאת שבת (דק׳)</label>
@@ -218,6 +226,10 @@ nav button.on{color:var(--org);background:#f0e8fc}
     <div class="card"><h2>ווידג׳ט וקיצורי דרך</h2>
       <div class="row"><button class="btn" id="widgetBtn2">🧩 ווידג׳ט למסך הבית</button>
       <button class="btn" id="quickBtn2">🔔 התראה עם כפתורים</button></div></div>
+    <div class="card safecard"><div class="ic2 purple">✡</div><div class="meta"><b>הגנת שבת</b>
+      <span id="shabbatGuardTxt">תזמוני הדלקה לא יישלחו בתוך שבת (מהדלקת נרות ועד צאת שבת). כיבוי בטיחות תמיד נשלח, ומוצ״ש לפי צאת שבת כרגיל.</span></div>
+      <button class="sw on" id="shabbatGuardSw" aria-label="הגנת שבת"></button></div>
+    <div class="card"><h2>📊 השבוע האחרון</h2><div id="statsTxt" class="mut">עוד אין נתונים</div></div>
     <div class="card"><h2>היסטוריה</h2><div class="hist" id="histSafety"></div></div>
   </section>
 
@@ -319,18 +331,18 @@ nav button.on{color:var(--org);background:#f0e8fc}
 "use strict";
 const B=window.AndroidBridge||null;
 const $=id=>document.getElementById(id);
-const VN="3.1.1"; let VC=1;
+const VN="3.2.0"; let VC=1;
 const DAY_HE=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","שבת"];
 const DAY_FULL=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 let S=load();
 function defaults(){return{mode:"remote",number:"",trigOn:"BOILER_ON",trigOff:"BOILER_OFF",trigPing:"BOILER_PING",trigAck:"BOILER_OK",
- autoReply:false,maxOnMin:120,schedules:[],checklist:{},lastAction:"",setupDone:false,vacation:false}}
+ autoReply:false,maxOnMin:120,schedules:[],checklist:{},lastAction:"",setupDone:false,vacation:false,vacationUntil:0,shabbatGuard:true}}
 function load(){try{return Object.assign(defaults(),JSON.parse(localStorage.getItem("boilernode_v3")||"{}"))}catch(e){return defaults()}}
 function save(){localStorage.setItem("boilernode_v3",JSON.stringify(S));syncNative()}
 function syncNative(){
   if(!B)return;
   B.setConfig(JSON.stringify({number:S.number,trigOn:S.trigOn,trigOff:S.trigOff,trigPing:S.trigPing,trigAck:S.trigAck,
-    mode:S.mode,autoReply:S.autoReply,maxOnMin:S.maxOnMin,vacation:!!S.vacation}));
+    mode:S.mode,autoReply:S.autoReply,maxOnMin:S.maxOnMin,vacation:!!S.vacation,vacationUntil:S.vacationUntil||0,shabbatGuard:S.shabbatGuard!==false}));
   B.setSchedules(JSON.stringify(S.schedules));
 }
 let nativeState={},history=[],awaitingAck=0,curTab="remote",modalCb=null;
@@ -460,7 +472,7 @@ function actTxt(a){return a==="on"?"🔥 הדלקה":a==="off"?"❄️ כיבו�
 function sunsetMs(day){
   const lat=32.09,lon=34.89,rad=Math.PI/180;
   const start=new Date(day.getFullYear(),0,0);
-  const n=Math.floor((day-start)/864e5);
+  const n=Math.round((day-start)/864e5);
   const lngHour=lon/15,t=n+((18-lngHour)/24),m=(0.9856*t)-3.289;
   let l=m+(1.916*Math.sin(m*rad))+(0.020*Math.sin(2*m*rad))+282.634; l=((l%360)+360)%360;
   let ra=Math.atan(0.91764*Math.tan(l*rad))/rad; ra=((ra%360)+360)%360;
@@ -468,7 +480,7 @@ function sunsetMs(day){
   const sinDec=0.39782*Math.sin(l*rad),cosDec=Math.cos(Math.asin(sinDec));
   const cosH=(Math.cos(90.833*rad)-(sinDec*Math.sin(lat*rad)))/(cosDec*Math.cos(lat*rad));
   if(cosH<-1||cosH>1)return 0;
-  const h=Math.acos(cosH)/rad/15,ut=h+ra-(0.06571*t)-6.622-lngHour;
+  const h=Math.acos(cosH)/rad/15;let ut=h+ra-(0.06571*t)-6.622-lngHour;ut=((ut%24)+24)%24;
   return Date.UTC(day.getFullYear(),day.getMonth(),day.getDate())+ut*3600000;
 }
 function motzashMs(s,from){
@@ -482,13 +494,31 @@ function motzashMs(s,from){
   return 0;
 }
 function fmtTime(t){return new Date(t).toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"})}
+function isShabbatAt(at){
+  const d=new Date(at),dow=d.getDay();
+  if(dow===5){const ss=sunsetMs(d);return ss&&at>=ss-18*60000}
+  if(dow===6){const ss=sunsetMs(d);return ss&&at<ss+42*60000}
+  return false;
+}
+function blockedByShabbat(s,at){
+  return S.shabbatGuard!==false&&s.action!=="off"&&isShabbatAt(at);
+}
 function nextOcc(s,from){
-  if(!s.enabled||S.vacation)return 0;
-  if(s.kind==="motzash")return motzashMs(s,from);
+  if(!s.enabled)return 0;
+  let eff=from;
+  if(S.vacation){if(S.vacationUntil&&S.vacationUntil>from)eff=S.vacationUntil;else return 0}
+  if(s.skipOnceUntil&&s.skipOnceUntil>eff)eff=s.skipOnceUntil;
+  if(s.kind==="motzash")return motzashMs(s,eff);
   const[h,m]=s.time.split(":").map(Number);
-  for(let add=0;add<9;add++){
-    const d=new Date(from);d.setDate(d.getDate()+add);d.setHours(h,m,0,0);
-    if(s.days.includes(d.getDay())&&d.getTime()>from+15000)return d.getTime();
+  if(s.kind==="once"&&s.date){
+    const d=new Date(s.date+"T00:00:00");d.setHours(h,m,0,0);
+    const at=d.getTime();
+    return at>eff+15000&&!blockedByShabbat(s,at)?at:0;
+  }
+  for(let add=0;add<16;add++){
+    const d=new Date(eff);d.setDate(d.getDate()+add);d.setHours(h,m,0,0);
+    if(s.days.includes(d.getDay())&&d.getTime()>eff+15000&&!blockedByShabbat(s,d.getTime()))
+      return d.getTime();
   }
   return 0;
 }
@@ -501,7 +531,10 @@ function renderSched(){
       const row=document.createElement("div");row.className="sched";
       const nx=nextOcc(s,Date.now());
       const timeTxt=s.kind==="motzash"?(nx?fmtTime(nx):"צאת שבת"):s.time;
-      const kindTxt=s.kind==="motzash"?"מוצאי שבת · לפי צאת שבת"+(s.offsetMin?" +"+s.offsetMin+" דק׳":""):daysTxt(s.days);
+      const kindTxt=(s.kind==="motzash"?"מוצאי שבת · לפי צאת שבת"+(s.offsetMin?" +"+s.offsetMin+" דק׳":"")
+        :s.kind==="once"?"חד־פעמי · "+(s.date||""):daysTxt(s.days))
+        +(s.durationMin?" · "+s.durationMin+" דק׳":"")
+        +(s.skipOnceUntil&&s.skipOnceUntil>Date.now()?" · מדלג פעם אחת":"");
       row.innerHTML='<div class="time">'+timeTxt+'</div><div class="meta"><b></b><span>'+actTxt(s.action)+" · "+kindTxt+
         (nx?" · הבא: "+new Date(nx).toLocaleDateString("he-IL",{weekday:"short",day:"numeric",month:"numeric"}):"")+'</span></div>';
       row.querySelector("b").textContent=s.label||"תזמון";
@@ -509,7 +542,10 @@ function renderSched(){
       sw.onclick=()=>{s.enabled=!s.enabled;save();renderSched();renderNext()};
       const del=document.createElement("button");del.className="del";del.textContent="🗑";
       del.onclick=()=>{S.schedules=S.schedules.filter(x=>x.id!==s.id);save();renderSched();renderNext();toast("התזמון נמחק")};
-      row.appendChild(sw);row.appendChild(del);el.appendChild(row);
+      const skip=document.createElement("button");skip.className="del";skip.textContent="⏭";skip.title="דלג על הפעם הבאה";
+      skip.onclick=()=>{const nx2=nextOcc(s,Date.now());if(!nx2){toast("אין מופע קרוב לדלג עליו");return}
+        s.skipOnceUntil=nx2+60000;save();renderSched();renderNext();toast("המופע הבא יידלג ⏭")};
+      row.appendChild(skip);row.appendChild(sw);row.appendChild(del);el.appendChild(row);
     });
   }
   $("exactWarn").style.display=(B&&!nativeState.exactAlarm&&S.schedules.some(s=>s.enabled)&&!S.vacation)?"block":"none";
@@ -536,12 +572,16 @@ document.querySelector("#motzashBox").parentElement.onclick=()=>{
   if(motzashSel){selDays=[6];renderDays()}
 };
 $("sAdd").onclick=()=>{
-  if(!selDays.length){toast("בחר לפחות יום אחד");return}
+  if(!selDays.length&&!$("sOnceDate").value){toast("בחר לפחות יום אחד");return}
   if(!S.number){showModal("חסר מספר","תזמון שולח SMS למספר שהגדרת. הגדר מספר קודם ב״עוד״.","פתח הגדרות",()=>switchTab("more"));return}
+  const onceDate=$("sOnceDate").value;
   S.schedules.push({id:"s"+Date.now(),label:$("sLabel").value.trim()||(motzashSel?"מוצ״ש — מים חמים":""),
     time:$("sTime").value||"19:30",action:$("sAction").value,
     days:motzashSel?[6]:selDays.slice(),enabled:true,
-    kind:motzashSel?"motzash":"fixed",offsetMin:motzashSel?parseInt($("sOffset").value,10)||0:0});
+    kind:motzashSel?"motzash":(onceDate?"once":"fixed"),
+    date:onceDate||"",durationMin:parseInt($("sDuration").value,10)||0,
+    offsetMin:motzashSel?parseInt($("sOffset").value,10)||0:0});
+  $("sOnceDate").value="";
   $("sLabel").value="";save();renderSched();renderNext();
   toast("התזמון נוסף ✓");
   if(B&&!nativeState.sendSms)askPerm("send");
@@ -553,25 +593,31 @@ function renderVacation(){
   [$("vacationBtn"),$("vacationBtn2")].forEach(b=>{if(b)b.textContent=on?"חזרנו — בטל מצב חופשה":"הפעל מצב חופשה"});
   const card=$("vacationCard"); if(card)card.classList.toggle("vacation-on",on);
   const t=$("vacationTxt");
-  if(t)t.textContent=on?"מצב חופשה פעיל — כל התזמונים מושהים עד שמבטלים. הכיבוי האוטומטי ממשיך כרגיל."
+  if(t)t.textContent=on?("מצב חופשה פעיל — התזמונים מושהים"+(S.vacationUntil?" עד "+new Date(S.vacationUntil).toLocaleDateString("he-IL")+", ואז חוזרים לבד":" עד שמבטלים")+". הכיבוי האוטומטי ממשיך כרגיל.")
                        :"עוצר את כל התזמונים עד שחוזרים. הטיימר והכיבוי האוטומטי ממשיכים כרגיל.";
 }
 function toggleVacation(){
-  S.vacation=!S.vacation;save();renderVacation();renderSched();renderNext();
-  toast(S.vacation?"מצב חופשה הופעל — התזמונים מושהים":"מצב חופשה בוטל — התזמונים חזרו");
+  S.vacation=!S.vacation;
+  if(S.vacation){
+    const v=$("vacationUntil")?$("vacationUntil").value:"";
+    S.vacationUntil=v?new Date(v+"T23:59:59").getTime():0;
+  } else S.vacationUntil=0;
+  save();renderVacation();renderSched();renderNext();
+  toast(S.vacation?(S.vacationUntil?"מצב חופשה עד "+new Date(S.vacationUntil).toLocaleDateString("he-IL")+" — יחזור לבד":"מצב חופשה הופעל — התזמונים מושהים")
+                  :"מצב חופשה בוטל — התזמונים חזרו");
 }
 $("vacationBtn").onclick=toggleVacation;
 $("vacationBtn2").onclick=toggleVacation;
-function addPreset(label,time,action,days,kind){
+function addPreset(label,time,action,days,kind,durationMin){
   if(S.schedules.some(x=>x.label===label)){toast("התזמון ״"+label+"״ כבר קיים");switchTab("sched");return}
   if(!S.number){showModal("חסר מספר","הגדר קודם את מספר ה־A06 בבית ב״עוד״.","פתח הגדרות",()=>switchTab("more"));return}
-  S.schedules.push({id:"s"+Date.now(),label,time,action,days,enabled:true,kind:kind||"fixed",offsetMin:0});
+  S.schedules.push({id:"s"+Date.now(),label,time,action,days,enabled:true,kind:kind||"fixed",offsetMin:0,durationMin:durationMin||0});
   save();renderSched();renderNext();toast("נוסף תזמון: "+label+" ✓");switchTab("sched");
   if(B&&!nativeState.sendSms)askPerm("send");
 }
-$("presetMorning").onclick=()=>addPreset("בוקר","06:30","on",[0,1,2,3,4,5]);
-$("presetEvening").onclick=()=>addPreset("ערב","19:00","on",[0,1,2,3,4,5]);
-$("presetMotzash").onclick=()=>addPreset("מוצ״ש — מים חמים","19:30","on",[6],"motzash");
+$("presetMorning").onclick=()=>addPreset("בוקר","06:30","on",[0,1,2,3,4,5],"fixed",45);
+$("presetEvening").onclick=()=>addPreset("ערב","19:00","on",[0,1,2,3,4,5],"fixed",60);
+$("presetMotzash").onclick=()=>addPreset("מוצ״ש — מים חמים","19:30","on",[6],"motzash",60);
 function extend15(){
   if(!B){toast("זמין באפליקציה בלבד");return}
   const r=B.extendTimer(15);
@@ -611,7 +657,30 @@ function renderState(){
     /נכשל|לא נשלח/.test(cmd.status)?"השליחה נכשלה ("+cmd.status+"). המצב בפועל לא ידוע.":
     "נשלח, אין אישור מסירה עדיין — המצב בפועל לא ידוע.";
 }
+function renderStats(){
+  const el=$("statsTxt");if(!el)return;
+  const week=Date.now()-7*864e5;
+  const h=history.filter(x=>x.t>=week);
+  if(!h.length){el.textContent="עוד אין נתונים מהשבוע האחרון";return}
+  const ons=h.filter(x=>x.action==="on"&&/נשלח|נמסר/.test(x.status));
+  const delivered=h.filter(x=>/נמסר/.test(x.status)).length;
+  const sent=h.filter(x=>/נשלח|נמסר/.test(x.status)).length;
+  // זמן חימום משוער: זוגות הדלקה→כיבוי בהיסטוריה (הערכה, אין חיישן)
+  let heatMin=0,openOn=0;
+  h.slice().sort((a,b)=>a.t-b.t).forEach(x=>{
+    if(x.action==="on"&&/נשלח|נמסר/.test(x.status))openOn=x.t;
+    else if(x.action==="off"&&openOn){heatMin+=Math.min(240,(x.t-openOn)/60000);openOn=0}
+  });
+  el.innerHTML="🔥 הדלקות: <b>"+ons.length+"</b> · ⏱️ זמן חימום משוער: <b>"+fmtDur(heatMin*60000)+
+    "</b> (הערכה מההיסטוריה, אין חיישן) · 📶 נמסר לנתב: <b>"+delivered+"/"+sent+"</b>"+
+    (sent?" ("+Math.round(delivered/sent*100)+"%)":"");
+}
 function renderSafety(){
+  const sw=$("shabbatGuardSw");
+  if(sw){sw.classList.toggle("on",S.shabbatGuard!==false);
+    sw.onclick=()=>{S.shabbatGuard=S.shabbatGuard===false?true:false;save();renderSafety();renderSched();renderNext();
+      toast(S.shabbatGuard?"הגנת שבת פעילה ✡":"הגנת שבת כובתה")};}
+  renderStats();
   $("safeAutoOff").textContent="כל הדלקה נכבית לבד אחרי "+S.maxOnMin+" דק׳ לכל היותר, גם אם שכחנו.";
   const cmd=lastCmd();
   $("safeState").textContent=!cmd?"עוד לא נשלחה פקודה. נשלח / נמסר לנתב / לא ידוע — אין חיישן, אז לא טוענים שהדוד דולק.":

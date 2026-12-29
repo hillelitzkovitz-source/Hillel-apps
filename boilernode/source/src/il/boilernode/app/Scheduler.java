@@ -48,6 +48,7 @@ public class Scheduler {
         if(cosH<-1||cosH>1) return 0;
         double h=Math.toDegrees(Math.acos(cosH))/15.0;
         double ut=h+ra-(0.06571*t)-6.622-lngHour;
+        ut=((ut%24.0)+24.0)%24.0; // NOAA UT can be negative; normalize to 0..24
         Calendar cal=(Calendar)day.clone();
         cal.set(Calendar.HOUR_OF_DAY,0); cal.set(Calendar.MINUTE,0);
         cal.set(Calendar.SECOND,0); cal.set(Calendar.MILLISECOND,0);
@@ -67,25 +68,68 @@ public class Scheduler {
         }
         return 0;
     }
+    // Shabbat window (Petah Tikva area): Friday candle-lighting
+    // (sunset-18min) until Saturday tzeit (sunset+42min).
+    static boolean isShabbatAt(long at){
+        Calendar cal=Calendar.getInstance(); cal.setTimeInMillis(at);
+        int dow=cal.get(Calendar.DAY_OF_WEEK);
+        if(dow==Calendar.FRIDAY){
+            long ss=sunsetMs(cal); return ss!=0 && at>=ss-18L*60000L;
+        }
+        if(dow==Calendar.SATURDAY){
+            long ss=sunsetMs(cal); return ss!=0 && at<ss+42L*60000L;
+        }
+        return false;
+    }
+    // ON/PING schedules never fire inside Shabbat when the guard is on
+    // (default). OFF (safety) always fires. Motzash is after tzeit anyway.
+    static boolean blockedByShabbat(Context c,JSONObject s,long at){
+        if(!Store.getB(c,"shabbatGuard",true)) return false;
+        String action=s.optString("action","on");
+        if("off".equals(action)) return false;
+        return isShabbatAt(at);
+    }
     // Next occurrence (epoch ms) for a schedule, or 0. days: 0=Sunday..6=Saturday.
-    static long nextOccurrence(JSONObject s,long from){
+    static long nextOccurrence(Context c,JSONObject s,long from){
         try{
             if(!s.optBoolean("enabled",true)) return 0;
-            if("motzash".equals(s.optString("kind",""))) return motzashMs(s,from);
+            long skipUntil=s.optLong("skipOnceUntil",0);
+            long effFrom=Math.max(from,skipUntil);
+            if("motzash".equals(s.optString("kind",""))){
+                long at=motzashMs(s,effFrom);
+                return at;
+            }
+            if("once".equals(s.optString("kind",""))){
+                String date=s.optString("date",""), time=s.optString("time","19:30");
+                if(date.length()<10) return 0;
+                Calendar cal=Calendar.getInstance();
+                cal.set(Integer.parseInt(date.substring(0,4)),
+                        Integer.parseInt(date.substring(5,7))-1,
+                        Integer.parseInt(date.substring(8,10)),
+                        Integer.parseInt(time.substring(0,2)),
+                        Integer.parseInt(time.substring(3,5)),0);
+                cal.set(Calendar.MILLISECOND,0);
+                long at=cal.getTimeInMillis();
+                if(at<=effFrom+15000) return 0;
+                if(blockedByShabbat(c,s,at)) return 0;
+                return at;
+            }
             String time=s.optString("time","19:30");
             int hh=Integer.parseInt(time.substring(0,2)), mm=Integer.parseInt(time.substring(3,5));
             JSONArray days=s.optJSONArray("days");
             if(days==null||days.length()==0) return 0;
             boolean[] want=new boolean[7];
             for(int i=0;i<days.length();i++){ int d=days.optInt(i,-1); if(d>=0&&d<7) want[d]=true; }
-            for(int add=0;add<9;add++){
+            for(int add=0;add<16;add++){
                 Calendar cal=Calendar.getInstance();
-                cal.setTimeInMillis(from);
+                cal.setTimeInMillis(effFrom);
                 cal.add(Calendar.DAY_OF_YEAR,add);
                 cal.set(Calendar.HOUR_OF_DAY,hh); cal.set(Calendar.MINUTE,mm);
                 cal.set(Calendar.SECOND,0); cal.set(Calendar.MILLISECOND,0);
                 int dow=cal.get(Calendar.DAY_OF_WEEK)-1;
-                if(want[dow]&&cal.getTimeInMillis()>from+15000) return cal.getTimeInMillis();
+                if(want[dow]&&cal.getTimeInMillis()>effFrom+15000
+                        &&!blockedByShabbat(c,s,cal.getTimeInMillis()))
+                    return cal.getTimeInMillis();
             }
         }catch(Exception ignored){}
         return 0;
@@ -100,12 +144,17 @@ public class Scheduler {
                 if(am!=null) am.cancel(pi(c,code,"sched",null));
             }
             boolean vacation=Store.getB(c,"vacation",false);
-            JSONArray arr=vacation?new JSONArray():new JSONArray(Store.get(c,"schedules","[]"));
-            JSONArray codes=new JSONArray();
+            long vacationUntil=Store.getL(c,"vacationUntil",0);
             long now=System.currentTimeMillis();
+            // Vacation with a return date: arm the first occurrence after it,
+            // so schedules resume by themselves. Open-ended vacation: none.
+            boolean paused=vacation&&vacationUntil<=now;
+            JSONArray arr=paused?new JSONArray():new JSONArray(Store.get(c,"schedules","[]"));
+            JSONArray codes=new JSONArray();
+            long from=(vacation&&vacationUntil>now)?vacationUntil:now;
             for(int i=0;i<arr.length();i++){
                 JSONObject s=arr.getJSONObject(i);
-                long at=nextOccurrence(s,now);
+                long at=nextOccurrence(c,s,from);
                 if(at<=0) continue;
                 int code=10000+(Math.abs(s.optString("id",""+i).hashCode())%80000);
                 setAlarm(c,at,pi(c,code,"sched",s.optString("id")));
@@ -113,6 +162,7 @@ public class Scheduler {
             }
             Store.put(c,"alarmCodes",codes.toString());
             armTimer(c);
+            WidgetProvider.updateAll(c);
         }catch(Exception ignored){}
     }
     static void armTimer(Context c){

@@ -88,6 +88,8 @@ public class MainActivity extends Activity {
                 if(o.has("quickNotify")) e.putBoolean("quickNotify",o.optBoolean("quickNotify"));
                 if(o.has("maxOnMin")) e.putInt("maxOnMin",o.optInt("maxOnMin",120));
                 if(o.has("vacation")) e.putBoolean("vacation",o.optBoolean("vacation"));
+                if(o.has("vacationUntil")) e.putLong("vacationUntil",o.optLong("vacationUntil",0));
+                if(o.has("shabbatGuard")) e.putBoolean("shabbatGuard",o.optBoolean("shabbatGuard",true));
                 e.apply();
                 Scheduler.rescheduleAll(MainActivity.this);
             }catch(Exception ignored){}

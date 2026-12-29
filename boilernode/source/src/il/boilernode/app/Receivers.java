@@ -16,7 +16,10 @@ class AlarmReceiver extends BroadcastReceiver {
             Store.notify(c,6100,"מקלחת חמה · "+label,
                 r.startsWith("ok")?"נשלחה פקודת כיבוי אוטומטית.":"כיבוי אוטומטי לא נשלח — בדוק הרשאת SMS ומספר.");
         } else {
-            if(Store.getB(c,"vacation",false)){ Scheduler.rescheduleAll(c); return; }
+            long vacUntil=Store.getL(c,"vacationUntil",0);
+            if(Store.getB(c,"vacation",false)&&vacUntil<=System.currentTimeMillis()){
+                Scheduler.rescheduleAll(c); return;
+            }
             String id=i.getStringExtra("schedId");
             try{
                 JSONArray arr=new JSONArray(Store.get(c,"schedules","[]"));
@@ -26,6 +29,17 @@ class AlarmReceiver extends BroadcastReceiver {
                         String action=s.optString("action","on");
                         String label=s.optString("label","תזמון");
                         String r=SmsEngine.send(c,action,"תזמון · "+label);
+                        // Per-schedule duration: auto-off sooner than the cap.
+                        int dur=s.optInt("durationMin",0);
+                        if(r.startsWith("ok")&&"on".equals(action)&&dur>0){
+                            int maxOn=Store.getI(c,"maxOnMin",120);
+                            int eff=maxOn>0?Math.min(dur,maxOn):dur;
+                            Store.p(c).edit()
+                                .putLong("timerEnd",System.currentTimeMillis()+eff*60000L)
+                                .putLong("timerStart",System.currentTimeMillis())
+                                .putString("timerLabel","תזמון · "+label+" · "+eff+" דק׳").apply();
+                            Scheduler.armTimer(c);
+                        }
                         Store.notify(c,6101,"מקלחת חמה · "+label,
                             r.startsWith("ok")?("נשלחה פקודת "+Store.actionHe(action)+" אוטומטית.")
                                               :"הפקודה לא נשלחה — בדוק הרשאת SMS ומספר.");
