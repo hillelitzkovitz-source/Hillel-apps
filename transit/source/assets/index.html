@@ -130,7 +130,7 @@ nav button{color:#7e97ad}nav button.on{color:#ffb02e;text-shadow:none}
  <div class="card sheet">
   <label>מאיפה</label><div class="row"><input id="from" placeholder="כתובת, תחנה או מקום" autocomplete="off"><button class="sec shrink" onclick="useGPS('from')" title="המיקום שלי">📍</button></div><div class="sug" id="fromSug"></div>
   <label>לאן</label><div class="row"><input id="to" placeholder="כתובת, תחנה או מקום" autocomplete="off"><button class="sec shrink" onclick="useGPS('to')" title="המיקום שלי">📍</button><button class="sec shrink" onclick="swap()">⇅</button></div><div class="sug" id="toSug"></div>
-  <div class="dayseg"><button id="day0" class="daychip on" onclick="setDay(0)">היום</button><button id="day1" class="daychip" onclick="setDay(1)">מחר</button></div><div class="timerow"><select id="timeMode"><option value="depart">לצאת ב־</option><option value="arrive">להגיע עד</option></select><input id="exactTime" type="time" style="direction:ltr" title="שעה (ריק = עכשיו)"></div>
+  <div class="dayseg" id="daySeg"></div><div class="muted" id="gtfsInfo" style="margin:4px 2px"></div><div class="timerow"><select id="timeMode"><option value="depart">לצאת ב־</option><option value="arrive">להגיע עד</option></select><input id="exactTime" type="time" style="direction:ltr" title="שעה (ריק = עכשיו)"></div>
   <div class="dayrow"><button id="carChip" class="daychip" onclick="toggleCar()">🚗 יש לי רכב — חנה וסע</button></div>
   <details><summary>⚙️ אפשרויות</summary><div class="row"><div><label>יציאה</label><select id="when"><option value="0">עכשיו</option><option value="15">בעוד 15 דק׳</option><option value="30">בעוד 30 דק׳</option><option value="60">בעוד שעה</option></select></div>
   <div><label>החלפות עד</label><select id="maxLegs"><option value="1">ישיר בלבד</option><option value="2">החלפה אחת</option><option value="4" selected>עד 3 החלפות</option></select></div>
@@ -158,7 +158,7 @@ nav button{color:#7e97ad}nav button.on{color:#ffb02e;text-shadow:none}
  <div><label>מחיר ליטר (₪)</label><input id="fuelPrice" type="number" inputmode="decimal" step="0.1" style="direction:ltr" onchange="saveFuel()"></div></div>
  <div id="plannedMore"></div>
  <p><button onclick="shareApp()">שתף את האפליקציה</button> <button class="ghost" onclick="checkUpdate(true)">בדוק עדכון</button></p>
- <div class="muted" id="upd">גרסה 1.4.0</div></div>
+ <div class="muted" id="upd">גרסה 2.0.0</div></div>
  <div class="card"><div class="big" style="font-size:18px">🚗 עדכוני תנועה רשמיים</div><p class="muted">חסימות ועומסים בכבישים הבין־עירוניים — נתיבי ישראל. אין מקור פתוח לקריאה בתוך האפליקציה, לכן זה נפתח באתר הרשמי.</p><div class="row"><button class="sec" onclick="openOfficial('http://iroads.co.il')">אתר נתיבי ישראל</button><button class="ghost" onclick="openOfficial('tel:*2120')">מוקד ‎*2120</button></div></div>
  <div class="card"><b>מקורות</b><p class="muted">כתובות מדויקות: GovMap, המרכז למיפוי ישראל. לוחות ומיקומי אוטובוסים: משרד התחבורה, מקור פתוח. ליד כל אוטובוס כתוב לפני כמה דקות דווח. שעות היציאה מתוכננות.</p><div id="diag" class="muted"></div><p><button class="ghost" onclick="copyDiag()">העתק אבחון</button></p></div>
 </section>
@@ -177,7 +177,7 @@ nav button{color:#7e97ad}nav button.on{color:#ffb02e;text-shadow:none}
 <div class="modal" id="modal"><div class="box"><div class="big">יש עדכון זמין</div><p id="updText"></p><div id="updProgWrap" style="display:none;height:8px;border-radius:99px;background:rgba(120,120,120,.25);overflow:hidden;margin:10px 0"><div id="updProgBar" style="height:100%;width:0%;background:#0b8a7a;transition:width .2s"></div></div><div class="row"><button id="updDoBtn" onclick="doUpdate()">עדכן עכשיו</button><button class="ghost" id="updLaterBtn" onclick="laterUpdate()">אחר כך</button></div></div></div>
 <script src="planner.js"></script><script src="raptor.js"></script><script src="addr.js"></script>
 <script>
-const $=id=>document.getElementById(id), STRIDE='https://open-bus-stride-api.hasadna.org.il', VC=12;
+const $=id=>document.getElementById(id), STRIDE='https://open-bus-stride-api.hasadna.org.il', VC=13;
 let STOPS=[], places={from:null,to:null}, gps=null, gpsTarget=null, pending=null, lastItins=[];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
 function hasHeb(s){return /[\u0590-\u05FF]/.test(String(s||''))}
@@ -460,22 +460,87 @@ function ilEpochMs(offsetDays,secOfDay){
  }
  return guess;
 }
+const BUNDLED_GTFS={weekday:20261230,friday:20270101,saturday:20270102};
+const GTFS_BASE='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/';
+function gtfsType(dow){return dow===5?'friday':dow===6?'saturday':'weekday'}
+function fmtGtfsDate(d){d=String(d);return d.slice(6,8)+'.'+d.slice(4,6)+'.'+d.slice(0,4)}
+function idbOpen(){return new Promise((res,rej)=>{let r=indexedDB.open('maslul',1);
+ r.onupgradeneeded=()=>r.result.createObjectStore('gtfs');
+ r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbGet(k){try{let db=await idbOpen();return await new Promise((res,rej)=>{
+ let q=db.transaction('gtfs').objectStore('gtfs').get(k);
+ q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}catch(e){return null}}
+async function idbSet(k,v){try{let db=await idbOpen();await new Promise((res,rej)=>{
+ let q=db.transaction('gtfs','readwrite').objectStore('gtfs').put(v,k);
+ q.onsuccess=()=>res();q.onerror=()=>rej(q.error)})}catch(e){}}
+let gtfsDates={...BUNDLED_GTFS},relWindow='';
 async function loadGtfs(offsetDays){
- let t=ilYMD(offsetDays||0);
- let file=t.dow===5?'gtfs/20270101.bin':t.dow===6?'gtfs/20270102.bin':'gtfs/20261229.bin';
- gtfsLabel=t.dow===5?'לוח יום שישי':t.dow===6?'לוח שבת':'לוח יום חול';
- if(gtfsCache[file]){GTFS=gtfsCache[file];return GTFS}
- let buf=await (await fetch(file)).arrayBuffer();
- GTFS=Raptor.parseIndex(buf);gtfsCache[file]=GTFS;
- if(!REL){try{REL=(await jget('reliability.json')).lines}catch(e){REL={}}}
+ let t=ilYMD(offsetDays||0),type=gtfsType(t.dow);
+ gtfsLabel=(type==='friday'?'לוח יום שישי':type==='saturday'?'לוח שבת':'לוח יום חול')
+  +' · GTFS '+fmtGtfsDate(gtfsDates[type]);
+ let gi=$('gtfsInfo');if(gi)gi.textContent='📅 '+dayLabelIL(offsetDays||0)+' · '+gtfsLabel+(offsetDays>1?' · לפי סוג יום':'');
+ if(gtfsCache[type]){GTFS=gtfsCache[type];return GTFS}
+ let buf=null;
+ let stored=await idbGet('idx_'+type);
+ if(stored&&stored.date> BUNDLED_GTFS[type]&&stored.buf){buf=stored.buf;gtfsDates[type]=stored.date;
+  gtfsLabel=(type==='friday'?'לוח יום שישי':type==='saturday'?'לוח שבת':'לוח יום חול')+' · GTFS '+fmtGtfsDate(stored.date);
+  if(gi)gi.textContent='📅 '+dayLabelIL(offsetDays||0)+' · '+gtfsLabel+(offsetDays>1?' · לפי סוג יום':'');}
+ if(!buf)buf=await (await fetch('gtfs/'+BUNDLED_GTFS[type]+'.bin')).arrayBuffer();
+ GTFS=Raptor.parseIndex(buf);gtfsCache[type]=GTFS;
+ if(!REL){let rc=store.get('relCache',null);if(rc&&rc.lines){REL=rc.lines;relWindow=rc.from+' עד '+rc.to}else{try{let r=await jget('reliability.json');REL=r.lines;relWindow=r.from+' עד '+r.to}catch(e){REL={}}}}
+ checkGtfsFresh();
  return GTFS;
+}
+// Fresh GTFS index + reliability from GitHub, at most once a day, in the
+// background. Parts are small base64 chunks, SHA-256 verified before use;
+// the bundled index stays as fallback and is never deleted.
+let gtfsFreshBusy=false;
+async function checkGtfsFresh(){
+ if(gtfsFreshBusy)return;
+ let last=store.get('gtfsFreshAt',0);
+ if(Date.now()-last<20*3600e3)return;
+ gtfsFreshBusy=true;
+ try{
+  let man=await jget(GTFS_BASE+'gtfs.json?t='+Date.now());
+  store.set('gtfsFreshAt',Date.now());
+  for(let type of ['weekday','friday','saturday']){
+   let info=man.types&&man.types[type];if(!info)continue;
+   let stored=await idbGet('idx_'+type);
+   let have=Math.max(BUNDLED_GTFS[type],stored?stored.date:0);
+   if(info.date<=have)continue;
+   let parts=new Array(info.parts.length);let next=0;
+   async function worker(){while(next<info.parts.length){let i=next++;
+    let txt=await (await fetch(info.parts[i])).text();
+    parts[i]=txt.replace(/\s+/g,'');}}
+   await Promise.all([worker(),worker(),worker(),worker(),worker(),worker()]);
+   let b64=parts.join('');
+   let bin=atob(b64),bytes=new Uint8Array(bin.length);
+   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+   if(info.sha256&&(await sha256(bytes.buffer))!==info.sha256)continue;
+   await idbSet('idx_'+type,{date:info.date,buf:bytes.buffer});
+   delete gtfsCache[type];gtfsDates[type]=info.date;
+   let gi=$('gtfsInfo');if(gi)gi.textContent='✅ לוח GTFS עודכן ל־'+fmtGtfsDate(info.date);
+  }
+  if(man.reliability&&man.reliability.url){
+   let r=await jget(man.reliability.url+'?t='+Date.now());
+   if(r&&r.lines&&(!relWindow||r.to>relWindow.slice(-10))){REL=r.lines;relWindow=r.from+' עד '+r.to;
+    store.set('relCache',{from:r.from,to:r.to,lines:r.lines});}
+  }
+ }catch(e){/* bundled index keeps working */}
+ gtfsFreshBusy=false;
 }
 function secFmt(sec){sec=((sec%86400)+86400)%86400;return String(Math.floor(sec/3600)).padStart(2,'0')+':'+String(Math.floor(sec%3600/60)).padStart(2,'0')}
 function nowSecIL(offsetMin){let d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jerusalem'}));
  return d.getHours()*3600+d.getMinutes()*60+d.getSeconds()+(offsetMin||0)*60}
 let planDay=0;
-function setDay(d){planDay=d;$('day0').classList.toggle('on',d===0);$('day1').classList.toggle('on',d===1);
- if(d===1&&!$('exactTime').value)$('exactTime').value='08:00';
+function renderDayChips(){
+ let seg=$('daySeg');if(!seg)return;
+ seg.innerHTML=[0,1,2,3,4,5,6].map(d=>{let t=ilYMD(d);
+  let lbl=d===0?'היום':d===1?'מחר':['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','שבת'][t.dow]+' '+t.d+'.'+t.m;
+  return '<button id="day'+d+'" class="daychip'+(planDay===d?' on':'')+'" onclick="setDay('+d+')">'+lbl+'</button>'}).join('');
+}
+function setDay(d){planDay=d;renderDayChips();
+ if(d>=1&&!$('exactTime').value)$('exactTime').value='08:00';
  if(d===0&&$('exactTime').value==='08:00')$('exactTime').value='';}
 async function planRaptor(A,B){
  let idx=await loadGtfs(planDay);
@@ -553,8 +618,8 @@ function countHtml(o,A,B,ln){
  let first=o.legs[0],rel=first&&first.reliability;
  let walkTot=o.realWalkM||0;
  let head;
- if(planDay===1){
-  head='<small>מחר · לצאת מהבית עד</small><div class="big2"><span class="time">'+secFmt(o.leaveBySec)+'</span></div>';
+ if(planDay>=1){
+  head='<small>'+dayLabelIL(planDay)+' · לצאת מהבית עד</small><div class="big2"><span class="time">'+secFmt(o.leaveBySec)+'</span></div>';
  }else{
   let diff=Math.round((o.leaveBySec-nowSecIL(0))/60);
   if(diff>90)head='<small>לצאת מהבית עד</small><div class="big2"><span class="time">'+secFmt(o.leaveBySec)+'</span></div>';
@@ -623,7 +688,7 @@ function drawHeroMap(){
    let img=new Image();img.crossOrigin='anonymous';
    img.onload=()=>{ctx.globalAlpha=.75;ctx.drawImage(img,tx*256-(cx-W/2),ty*256-(cy-H/2));ctx.globalAlpha=1;marks()};
    img.onerror=()=>marks();
-   img.src='https://tile.openstreetmap.org/'+z+'/'+tx+'/'+ty+'.png';
+   img.src='https://tile.openstreetmap.de/'+z+'/'+tx+'/'+ty+'.png';
   }
  marks();
 }
@@ -633,8 +698,10 @@ function raptorHtml(o,i,dep,A,B){
  let rel=first&&first.reliability;
  let ln=first?Raptor.leaveNow({nowSec:nowSecIL(0),depSec:first.depTime,walkMin:segs[0]?paceMin(segs[0].dist):1,reliabilityScore:rel?rel.score:null}):null;
  let totalMin=Math.round(((o.arriveRealSec||o.arriveSec)-dep)/60);
+ let waitMin=first?Math.round((first.depTime-dep)/60):0;
+ let longWait=waitMin>90?'<div class="card" style="margin:8px 0">⚠️ אין שירות קרוב בשעה שבחרת'+(ilYMD(planDay).dow===6?' (שבת)':'')+'. המסלול הראשון יוצא ב־<span class="time">'+secFmt(first.depTime)+'</span> — בעוד '+Math.floor(waitMin/60)+' שעות ו־'+(waitMin%60)+' דק׳.</div>':'';
  let body=`
- ${i===0?countHtml(o,A,B,ln):''}
+ ${i===0?longWait+countHtml(o,A,B,ln):''}
  ${timelineHtml(o)}
  ${journeyHtml(o,A,B)}
  ${i===0?'<canvas class="map" id="map" style="height:240px"></canvas>':''}
@@ -932,7 +999,7 @@ function drawVehMaps(){
    let img=new Image();img.crossOrigin='anonymous';
    img.onload=()=>{ctx.drawImage(img,tx*256-(cx-W/2),ty*256-(cy-H/2));marks()};
    img.onerror=()=>marks();
-   img.src='https://tile.openstreetmap.org/'+z+'/'+tx+'/'+ty+'.png';
+   img.src='https://tile.openstreetmap.de/'+z+'/'+tx+'/'+ty+'.png';
   }
   marks();
  });
@@ -1023,7 +1090,7 @@ function drawMap(it){
  for(let tx=Math.floor((cx-W/2)/256);tx<=Math.floor((cx+W/2)/256);tx++)for(let ty=Math.floor((cy-H/2)/256);ty<=Math.floor((cy+H/2)/256);ty++){
   let img=new Image();img.crossOrigin='anonymous';
   img.onload=()=>{ctx.drawImage(img,tx*256-(cx-W/2),ty*256-(cy-H/2));drawPts()};img.onerror=()=>drawPts();
-  img.src=`https://tile.openstreetmap.org/${z}/${tx}/${ty}.png`;
+  img.src=`https://tile.openstreetmap.de/${z}/${tx}/${ty}.png`;
  }
  function drawPts(){
   ctx.strokeStyle='#0b5e63';ctx.lineWidth=7;ctx.beginPath();
@@ -1031,12 +1098,12 @@ function drawMap(it){
   pts.forEach((p,i)=>{let x=px(p[1])-(cx-W/2),y=py(p[0])-(cy-H/2);ctx.fillStyle=i===0?'#16a34a':(i===pts.length-1?'#dc2626':'#f59e0b');ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke()});
  }
 }
-function copyDiag(){let t='המסלול המהיר 1.4.0 · '+($('diag').textContent||'')+' · '+($('gpsStatus').textContent||'');if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText(t);else navigator.clipboard&&navigator.clipboard.writeText(t)}
+function copyDiag(){let t='המסלול המהיר 2.0.0 · '+($('diag').textContent||'')+' · '+($('gpsStatus').textContent||'');if(window.AndroidBridge&&AndroidBridge.shareText)AndroidBridge.shareText(t);else navigator.clipboard&&navigator.clipboard.writeText(t)}
 function openOfficial(u){if(window.AndroidBridge&&AndroidBridge.openUrl)AndroidBridge.openUrl(u);else location.href=u}
 function shareApp(){if(window.AndroidBridge&&AndroidBridge.shareApk)AndroidBridge.shareApk();else if(window.AndroidBridge)AndroidBridge.shareText('המסלול המהיר\nhttps://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/version.json')}
 async function sha256(buf){let h=await crypto.subtle.digest('SHA-256',buf);return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function checkUpdate(manual){try{let v=await jget('https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/version.json?t='+Date.now());
- $('upd').textContent='גרסה 1.4.0 · בדיקת עדכון אחרונה: '+new Date().toLocaleTimeString('he-IL');
+ $('upd').textContent='גרסה 2.0.0 · בדיקת עדכון אחרונה: '+new Date().toLocaleTimeString('he-IL');
  if(v.versionCode>VC){let sil=store.get('updSilence',{});if(manual||!(sil.vc===v.versionCode&&Date.now()-sil.at<86400000)){pending=v;updResetUi();$('updText').textContent=v.changelog||('גרסה '+v.versionName);$('modal').style.display='block'}}
  else if(manual)alert('האפליקציה מעודכנת')}catch(e){if(manual)alert('לא ניתן לבדוק עדכון כרגע')}}
 function laterUpdate(){if(updBusy)return;if(pending)store.set('updSilence',{vc:pending.versionCode,at:Date.now()});$('modal').style.display='none'}
@@ -1256,7 +1323,7 @@ function drawWalkMap(){
  for(let tx=Math.floor((cx-W/2)/256);tx<=Math.floor((cx+W/2)/256);tx++)for(let ty=Math.floor((cy-H/2)/256);ty<=Math.floor((cy+H/2)/256);ty++){
   let img=new Image();img.crossOrigin='anonymous';
   img.onload=()=>{ctx.drawImage(img,tx*256-(cx-W/2),ty*256-(cy-H/2));drawRoute()};img.onerror=()=>drawRoute();
-  img.src=`https://tile.openstreetmap.org/${z}/${tx}/${ty}.png`;
+  img.src=`https://tile.openstreetmap.de/${z}/${tx}/${ty}.png`;
  }
 }
 function closeWalk(){$('walkModal').style.display='none';walkRoute=null;walkFixedFrom=null;
@@ -1308,7 +1375,7 @@ async function stationPhotos(lat,lon,name){
  }catch(e){el.innerHTML='לא ניתן לטעון תמונות כרגע.'}
 }
 
-loadStops().then(()=>{renderDash();if(!new URLSearchParams(location.search).get('demo'))useGPS(null)});renderQuick();checkUpdate(false);
+renderDayChips();loadStops().then(()=>{renderDash();loadGtfs(0).catch(()=>{});if(!new URLSearchParams(location.search).get('demo'))useGPS(null)});renderQuick();checkUpdate(false);
 renderCarChip();renderPlanned();renderDash();drawHeroMap();
 (function(){let f=fuelCfg();$('fuelCons').value=f.cons;$('fuelPrice').value=f.price})();
 if(new URLSearchParams(location.search).get('demo')){
