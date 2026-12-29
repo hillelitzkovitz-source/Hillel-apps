@@ -453,37 +453,210 @@ function totals(ds){const d=day(ds);const t={kcal:0,protein:0,carbs:0,fat:0};
 function scaleFood(f,amount){const k=amount/100;return{kcal:f.kcal*k,protein:f.protein*k,carbs:f.carbs*k,fat:f.fat*k};}
 function bmi(){const p=S.profile;if(!p||!p.height)return 0;const m=p.height/100;return p.weight/(m*m);}
 function allFoods(){return S.customFoods.concat(SEED);}
-function findFood(id){return allFoods().find(f=>f.id===id)||Object.values(S.cache).find(f=>f.id===id);}
-/* Hebrew fuzzy search */
+function findFood(id){return allFoods().find(f=>f.id===id)||S.cache[id]||lastResults[id]||reconstructFood(id);}
+function reconstructFood(id){try{
+ if(id.startsWith("tz_")&&TZIDX){const i=+id.slice(3);if(TZIDX[i])return entryToFood({src:"tz",tz:i,name:TZIDX[i][0]});}
+ const m=id.match(/^(?:ilx|off)_(\d+)$/);if(m){const hit=ilLookup(m[1]);
+  if(hit)return entryToFood({src:"il",code:hit.code,name:hit.name,brand:hit.brand,qty:hit.qty,off:offLookup(m[1])});
+  const o=offLookup(m[1]);if(o)return entryToFood({src:"off",code:m[1],name:o.name,brand:o.brand,off:o});}
+ }catch(e){}return null;}
+/* ===== מנוע חיפוש עברית — נרמול, גזע, כתיב מלא/חסר, דירוג רלוונטיות =====
+   מחפש יחד: מאכלים שלי + מאגר כללי + אינדקס ישראלי (ברקוד→שם+יצרן)
+   + Open Food Facts ישראל (ערכים+תמונה, אופליין) + צמרת (גנרי, אופליין).
+   לא כל המילים חייבות להופיע — התאמה חלקית מדורגת, לא נזרקת. */
 function normHe(s){return String(s||"").toLowerCase()
- .replace(/[\u0591-\u05C7]/g,"") /* niqqud */
+ .replace(/[\u0591-\u05C7]/g,"") /* ניקוד */
  .replace(/[ךםןףץ]/g,c=>({"ך":"כ","ם":"מ","ן":"נ","ף":"פ","ץ":"צ"}[c]))
- .replace(/["'׳״`.,()\-\/]/g," ").replace(/\s+/g," ").trim();}
+ .replace(/["'׳״`.,()\-\\/\%+*_=:;!?[\]{}<>|~^]/g," ").replace(/\s+/g," ").trim();}
+const STOP_HE=new Set(["עם","של","בטעם","טעם","ללא","תוספת","ב","ה","ו","את","על","או","גם","מארז","יח","יחידות","גרם","מל","ליטר","קג","אורגני","טבעי","טרי","קפוא"]);
+const SYN_HE={"גבינצ":"גבינה צהובה","תפוא":"תפוחי אדמה","קוטג":"קוטג","יוגרט":"יוגורט","ציפס":"ציפס","שוקו":"שוקו","חלבון":"חלבון","אשל":"אשל","גיל":"גיל","לבן":"לבן","בסמתי":"בסמטי","מלאוח":"מלוואח","אוסם":"אסם","קורנפלקס":"קורנפלקס","מיונז":"מיונז","קטשופ":"קטשופ","ספגטי":"ספגטי","פטה":"פטה"};
+const NONFOOD=["גילוח","שמפו","סבון","משחת שיניים","מברשת","נייר טואלט","מגבונים","חיתולים","אקונומיקה","כביסה","מרכך","ניקוי","מטהר","דאודורנט","קרם גוף","שפתון","לק","בושם","מזון לכלב","מזון לחתול","חול לחתול","שקיות אשפה","ניילון נצמד","נייר אפייה","חד פעמי","סוללות","נורה","צעצוע","גרביים","תחתונים","חולצה","מכנס","נעליים","מגבת","סדין","כרית","שמיכה","סיר","מחבת","סכין","מזלג","כף","צלחת","כוס","בקבוק ריק","קופסאות אחסון","מטאטא","יעה","דלי","ספוג","כפפות","מסכה","אלכוהול גל","חומר חיטוי","אבקת כביסה","נוזל כלים","טבליות מדיח","מלח למדיח","נר","גפרורים","מצית","סיגריות","טבק","וודקה","ויסקי","יין","בירה","ערק","ליקר","שמפניה","חלב אם","מזון לתינוקות","תחליף חלב"];
+const NONFOOD_NORM=NONFOOD.map(x=>x.replace(/["'׳״]/g," ").replace(/\s+/g," ").trim());
+function stemHe(t){
+ if(t.length>4&&t.endsWith("יות"))t=t.slice(0,-3)+"י";
+ else if(t.length>3&&t.endsWith("ים"))t=t.slice(0,-2);
+ else if(t.length>3&&t.endsWith("ות"))t=t.slice(0,-2);
+ if(t.length>3&&t.endsWith("ה"))t=t.slice(0,-1);
+ else if(t.length>3&&t.endsWith("ת"))t=t.slice(0,-1);
+ if(t.length>3&&t.endsWith("י"))t=t.slice(0,-1);
+ return t;}
+function foldHe(t){ /* כתיב מלא/חסר: יי→י, וו→ו, ה/א סופית, י/ו פנימיות */
+ let s=t.replace(/יי/g,"י").replace(/וו/g,"ו");
+ if(s.length>3)s=s[0]+s.slice(1,-1).replace(/[יו]/g,"")+s[s.length-1];
+ if(s.length>2&&/[הא]$/.test(s))s=s.slice(0,-1);
+ return s;}
+const _tokFormsCache=new Map();
+function tokForms(t){const c=_tokFormsCache.get(t);if(c)return c;
+ const r=tokFormsRaw(t);if(_tokFormsCache.size<60000)_tokFormsCache.set(t,r);return r;}
+function tokFormsRaw(t){
+ const out=new Set([t]);
+ const st=stemHe(t);out.add(st);out.add(foldHe(t));out.add(foldHe(st));
+ if(t.length>=4&&"הובלמשכ".includes(t[0])){const p=t.slice(1);out.add(p);out.add(stemHe(p));out.add(foldHe(p));}
+ if(t.length>=3&&t.startsWith("ה"))out.add(t.slice(1));
+ return [...out].filter(x=>x.length>=2||x===t);}
+function queryToks(q){
+ let nq=normHe(q);
+ const toks=[];
+ for(let t of nq.split(" ").filter(Boolean)){
+  if(SYN_HE[t]&&SYN_HE[t]!==t){for(const s of SYN_HE[t].split(" "))toks.push(s);}
+  else toks.push(t);}
+ return toks;}
+let SEARCH_IDX=null;
+function buildSearchIndex(){
+ const entries=[],vocab=new Map();
+ const add=(e)=>{e.i=entries.length;entries.push(e);
+  e.nameNorm=normHe(e.name+" "+(e.brand||""));
+  e.nameToks=e.nameNorm.split(" ").filter(Boolean);
+  e.nonfood=NONFOOD_NORM.some(nf=>e.nameNorm.includes(nf));
+  const forms=new Set();
+  for(const t of e.nameToks)
+   for(const f of tokForms(t))forms.add(f);
+  e.forms=forms;
+  for(const f of forms){let a=vocab.get(f);if(!a){a=[];vocab.set(f,a);}a.push(e.i);}};
+ const off=typeof OFFIDX!=="undefined"&&OFFIDX?OFFIDX:{};
+ const seenCode=new Set();
+ if(typeof ILIDX!=="undefined"&&ILIDX)for(const code in ILIDX){
+  const hit=ILIDX[code],o=off[code];
+  seenCode.add(code);
+  add({src:"il",code:code,name:hit[0],brand:hit[2]||(o?o.brand:"")||"",qty:hit[1]||0,
+   kcal:o?o.kcal:null,img:o?o.img:"",off:o||null});}
+ for(const code in off){if(seenCode.has(code))continue;const o=off[code];
+  add({src:"off",code:code,name:o.name,brand:o.brand||"",qty:0,kcal:o.kcal,img:o.img||"",off:o});}
+ if(typeof TZIDX!=="undefined"&&TZIDX)for(let i=0;i<TZIDX.length;i++){
+  const r=TZIDX[i];add({src:"tz",code:"",tz:i,name:r[0],brand:"",qty:100,kcal:r[1],img:""});}
+ SEARCH_IDX={entries:entries,vocab:vocab,vocabKeys:[...vocab.keys()].sort()};
+ return SEARCH_IDX;}
+function scoreEntry(e,qtoks,phrase,qforms){qforms=qforms||qtoks.map(tokForms);
+ let score=0,matched=0,needed=0;
+ const nameNorm=e.nameNorm||normHe(e.name+" "+(e.brand||""));
+ const nameToks=e.nameToks||nameNorm.split(" ").filter(Boolean);
+ for(let qi=0;qi<qtoks.length;qi++){const qt=qtoks[qi];
+  const isNum=/^\d+(\.\d+)?$/.test(qt);
+  const optional=STOP_HE.has(qt)&&qtoks.length>1;
+  if(!optional)needed++;
+  let best=0;
+  if(isNum){if(nameToks.includes(qt))best=26;else if(nameToks.some(t=>/^\d/.test(t)))best=-4;}
+  else if(nameToks.includes(qt))best=32;
+  else{
+   const qf=qforms[qi];
+   for(const f of qf)if(e.forms.has(f)){best=Math.max(best,f===qt?30:25);break;}
+   if(!best&&qt.length>=2)for(const t of nameToks)if(t.startsWith(qt)){best=19;break;}
+   if(!best&&qt.length>=3&&nameNorm.includes(qt))best=11;
+   if(!best&&qt.length>=5)for(const t of nameToks)if(Math.abs(t.length-qt.length)<=1&&lev(t,qt)<=1){best=13;break;}
+  }
+  if(best>0&&!optional)matched++;
+  score+=optional?best*0.3:best;
+ }
+ if(needed&&matched===needed)score+=42;
+ else if(needed>1)score-= (needed-matched)*16;
+ if(phrase.length>=3){if(nameNorm.startsWith(phrase))score+=34;else if(nameNorm.includes(phrase))score+=22;}
+ if(nameToks[0]&&qtoks.includes(nameToks[0]))score+=10;
+ score-=Math.min(16,Math.max(0,nameToks.length-3)*2.5);
+ if(nameToks.length<=3)score+=5;
+ if(e.nonfood===undefined)e.nonfood=NONFOOD_NORM.some(nf=>nameNorm.includes(nf));
+ if(e.nonfood)score-=38;
+ if(e.kcal!=null)score+=6;
+ if(e.img)score+=3;
+ if(e.src==="tz")score+=2;
+ return {score:score,matched:matched,needed:needed};}
+function entryToFood(e){
+ if(e.src==="tz"){const r=TZIDX[e.tz];
+  return{id:"tz_"+e.tz,barcode:"",name:r[0],brand:"",image:"",emoji:"🥗",unit:"גרם",serving:100,
+   quantity:"",kcal:r[1],protein:r[2],carbs:r[3],fat:r[4],fiber:r[5],sugar:r[6],sodium:r[7],
+   nutriscore:"",ingredients:"",allergens:"",source:"מאגר צמרת — משרד הבריאות"};}
+ const o=e.off;
+ const f={id:(e.src==="off"?"off_":"ilx_")+e.code,barcode:e.code,name:e.name,brand:e.brand||"",
+  image:e.img||(typeof S!=="undefined"&&S.imgCache[e.code])||"",emoji:"📦",unit:"גרם",
+  serving:e.qty>=10&&e.qty<=600?e.qty:100,quantity:e.qty?e.qty+" גרם":(o?o.qty||"":""),
+  kcal:o?o.kcal:null,protein:o?o.p:null,carbs:o?o.c:null,fat:o?o.f:null,
+  sugar:o?o.sugar:null,fiber:o?o.fiber:null,sodium:o?o.sodium:null,
+  nutriscore:o?o.nutri||"":"",ingredients:"",allergens:"",
+  source:o?"Open Food Facts + מאגר ישראלי":"מאגר מוצרים ישראלי",ilIndex:e.src==="il"};
+ return f;}
+let lastResults={};
+function searchUnified(q,limit){
+ limit=limit||30;
+ const qtoks=queryToks(q);if(!qtoks.length)return[];
+ const phrase=normHe(q);
+ const qforms=qtoks.map(tokForms);
+ const scored=[];
+ /* שלי + מאגר כללי — ניקוד ישיר */
+ for(const f of allFoods()){
+  if(S.excluded.includes(f.id))continue;
+  const e={src:"seed",name:f.name,brand:f.brand||"",kcal:f.kcal,img:f.image||"",
+   forms:new Set(normHe(f.name+" "+(f.brand||"")).split(" ").flatMap(tokForms))};
+  const r=scoreEntry(e,qtoks,phrase,qforms);
+  if(r.matched>0){let s=r.score+8;
+   if(S.customFoods.some(x=>x.id===f.id))s+=26;
+   if(S.favorites.includes(f.id))s+=14;
+   if(S.recent.includes(f.id))s+=8;
+   scored.push([s,f]);}
+ }
+ /* אינדקסים גדולים — מועמדים מהמילון */
+ if(!SEARCH_IDX&&(typeof ILIDX!=="undefined"&&ILIDX))buildSearchIndex();
+ if(SEARCH_IDX){
+  const cand=new Set();
+  for(let qi=0;qi<qtoks.length;qi++){const qt=qtoks[qi];
+   if(/^\d/.test(qt))continue;
+   for(const f of tokForms(qt)){const a=SEARCH_IDX.vocab.get(f);if(a)for(const i of a)cand.add(i);}
+   if(qt.length>=2){const keys=SEARCH_IDX.vocabKeys;
+    let lo=0,hi=keys.length;
+    while(lo<hi){const mid=(lo+hi)>>1;if(keys[mid]<qt)lo=mid+1;else hi=mid;}
+    for(let ki=lo;ki<keys.length&&keys[ki].startsWith(qt);ki++){
+     if(keys[ki].length>qt.length){const a=SEARCH_IDX.vocab.get(keys[ki]);for(const i of a)cand.add(i);}}}
+   if(qt.length>=3&&cand.size<400)for(const k of SEARCH_IDX.vocabKeys)
+    if(k.length>qt.length&&k.includes(qt)){const a=SEARCH_IDX.vocab.get(k);for(const i of a)cand.add(i);}
+  }
+  let candArr=[...cand];
+  if(candArr.length>1500){
+   const quick=candArr.map(i=>{const e=SEARCH_IDX.entries[i];let m=0;
+    for(const qf of qforms)for(const f of qf)if(e.forms.has(f)){m++;break;}
+    return [m*10+(e.kcal!=null?2:0)-Math.min(6,e.nameToks.length),i];});
+   quick.sort((a,b)=>b[0]-a[0]);
+   candArr=quick.slice(0,1500).map(x=>x[1]);
+  }
+  for(const i of candArr){
+   const e=SEARCH_IDX.entries[i];
+   const r=scoreEntry(e,qtoks,phrase,qforms);
+   if(r.matched>0)scored.push([r.score,e]);
+  }
+ }
+ scored.sort((a,b)=>b[0]-a[0]);
+ const out=[],seen=new Set();
+ for(const [s,x] of scored){
+  const f=x.src&&x.src!=="seed"&&x.forms&&!x.id?entryToFood(x):x;
+  const key=f.barcode?("b"+f.barcode):("n"+normHe(f.name));
+  if(seen.has(key))continue;seen.add(key);
+  f._score=Math.round(s);lastResults[f.id]=f;out.push(f);
+  if(out.length>=limit)break;
+ }
+ return out;}
+function ilSearch(q,limit){
+ return searchUnified(q,(limit||20)*2).filter(f=>f.barcode).slice(0,limit||20);}
+function tzSearch(q,limit){
+ return searchUnified(q,(limit||20)*2).filter(f=>f.id.startsWith("tz_")).slice(0,limit||20);}
+function offSearchLocal(q,limit){
+ return searchUnified(q,(limit||20)*2).filter(f=>f.barcode&&f.kcal!=null).slice(0,limit||20);}
+function searchLocal(q){
+ const qtoks=queryToks(q);if(!qtoks.length)return[];
+ const phrase=normHe(q),qforms=qtoks.map(tokForms),scored=[];
+ for(const f of allFoods()){
+  if(S.excluded.includes(f.id))continue;
+  const e={src:"seed",name:f.name,brand:f.brand||"",kcal:f.kcal,img:f.image||"",
+   forms:new Set(normHe(f.name+" "+(f.brand||"")).split(" ").flatMap(tokForms))};
+  const r=scoreEntry(e,qtoks,phrase,qforms);
+  if(r.matched>0){let s=r.score;
+   if(S.favorites.includes(f.id))s+=14;
+   if(S.recent.includes(f.id))s+=8;
+   scored.push([s,f]);}
+ }
+ return scored.sort((a,b)=>b[0]-a[0]).slice(0,40).map(x=>x[1]);}
+
 function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const dp=Array.from({length:a.length+1},(_,i)=>[i]);
  for(let j=1;j<=b.length;j++)dp[0][j]=j;
  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)
   dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
  return dp[a.length][b.length];}
-function searchLocal(q){
- const nq=normHe(q);if(!nq)return[];
- const scored=[];
- for(const f of allFoods()){
-  if(S.excluded.includes(f.id))continue;
-  const nn=normHe(f.name+" "+(f.brand||""));let score=-1;
-  if(nn===nq)score=100;else if(nn.startsWith(nq))score=85;else if(nn.includes(nq))score=70;
-  else{const words=nn.split(" "),qtoks=nq.split(" ");
-   /* every query token must match a word (prefix or 1-edit typo), so
-      "עוף חזה" and "חזה עופ" both find "חזה עוף צלוי" */
-   let sum=0,ok=true;
-   for(const qt of qtoks){let best=-1;
-    for(const w of words){if(w.startsWith(qt))best=Math.max(best,60);
-     else if(qt.length>=3&&lev(w,qt)<=1)best=Math.max(best,45);}
-    if(best<0){ok=false;break;}sum+=best;}
-   if(ok)score=sum/qtoks.length;}
-  if(score>=0){if(S.favorites.includes(f.id))score+=8;if(S.recent.includes(f.id))score+=5;scored.push([score,f]);}
- }
- return scored.sort((a,b)=>b[0]-a[0]).slice(0,40).map(x=>x[1]);
-}
 /* ================= Navigation / sheets ================= */
 const TABS=[["diary","יומן","🏠"],["scan","סריקה","📷"],["recipes","מתכונים","👨‍🍳"],["report","דו״ח","📊"],["profile","פרופיל","👤"]];
 function renderNav(){document.getElementById("nav").innerHTML=TABS.map(t=>
@@ -749,6 +922,7 @@ function quickAddFood(id){
   image:f.image||"",meal:searchMeal,amount:amt,unit:f.unit,
   kcal:v.kcal,protein:v.protein,carbs:v.carbs,fat:v.fat,source:f.source||""});
  S.recent=[f.id].concat(S.recent.filter(x=>x!==f.id)).slice(0,20);
+ S.cache[f.id]=f;
  save();closeSheet();render();toast("נוסף ✓ "+esc(f.name)+" · "+r0(v.kcal)+" קק״ל");
 }
 function copyYesterday(meal){
@@ -863,56 +1037,105 @@ function openAdd(meal){
   <button class="btn ghost" onclick="photoSheet()">🍽️<br>תמונת מנה</button>
   <button class="btn ghost" onclick="customFoodSheet()">✏️<br>מאכל חדש</button>
  </div>
- <label>חיפוש בעברית</label>
- <input id="q" type="search" placeholder="למשל: חזה עוף, קוטג, פיתה…" oninput="doSearch()">
+ <label>חיפוש — שם, מותג או ברקוד</label>
+ <input id="q" type="search" placeholder="למשל: קוטג תנובה, גרנולה, חטיף חלבון…" oninput="doSearch()">
  <div class="chips" style="margin-top:8px">
   ${[["all","הכול"],["fav","⭐ מועדפים"],["recent","🕘 אחרונים"],["mine","👤 שלי"]].map(f=>
    `<button class="chip ${addFilter===f[0]?"on":""}" data-f="${f[0]}" onclick="setFilter('${f[0]}')">${f[1]}</button>`).join("")}
  </div>
  <div id="results"></div>
- <button class="btn ghost block" onclick="searchOFF()">🌍 חיפוש מוצרים ארוזים במאגר העולמי (Open Food Facts)</button>
- <p class="muted small">נתוני מוצרים ארוזים: Open Food Facts, רישיון פתוח ODbL. מאכלים כלליים: ערכים סטנדרטיים ל־100 גרם.</p>`);
+ <div id="results-off"></div>`);
  doSearch();
  setTimeout(()=>{const q=document.getElementById("q");if(q)q.focus();},350);
 }
 function setFilter(f){addFilter=f;
  document.querySelectorAll("[data-f]").forEach(b=>b.classList.toggle("on",b.dataset.f===f));doSearch();}
+/* תמונת מוצר רשמית (packshot) מקטלוג רמי לוי לפי ברקוד — קישור חי, לא מועתק.
+   אין בישראל מאגר packshot פתוח ברישיון חופשי (GS1/GDSN דורש מנוי מאגר נתונים);
+   תמונת משתמשים מ־Open Food Facts היא מוצא אחרון ומסומנת ככזו. */
+function packshotUrl(code,size){
+ code=String(code||"").replace(/\D/g,"");
+ if(code.length===12)code="0"+code;
+ if(code.length!==13)return "";
+ return "https://img.rami-levy.co.il/product/"+code+"/"+(size||"large")+".jpg";}
+function imgFallback(el){
+ const fb=el.getAttribute("data-fallback");
+ if(fb){el.removeAttribute("data-fallback");el.src=fb;return;}
+ const lbl=el.nextElementSibling;if(lbl&&lbl.classList.contains("muted"))lbl.remove();
+ el.outerHTML=phImgHTML({name:el.getAttribute("data-name")||"מוצר",emoji:"📦",
+  barcode:el.getAttribute("data-barcode")||"",id:el.getAttribute("data-id")||""});}
+function bestImage(f,size){
+ const pack=f.barcode?packshotUrl(f.barcode,size):"";
+ const user=(f.barcode&&S.imgCache[f.barcode]&&String(S.imgCache[f.barcode]).startsWith("data:"))?S.imgCache[f.barcode]:"";
+ const off=f.image&&!String(f.image).startsWith("data:")?f.image:"";
+ const own=f.image&&String(f.image).startsWith("data:")?f.image:"";
+ if(pack)return{src:pack,fallback:off||user||own,label:"תמונת מוצר רשמית · רמי לוי"};
+ if(own||user)return{src:own||user,fallback:off,label:"התמונה שלכם"};
+ if(off)return{src:off,fallback:"",label:"תמונת משתמשים · Open Food Facts"};
+ return{src:"",fallback:"",label:""};}
 function phImgHTML(f,big){
  const words=String(f.name||"מוצר").trim().split(/\s+/).slice(0,3).join(" ");
  return `<div class="phimg${big?" phbig":""}" data-imgfor="${esc(f.barcode||f.id)}" role="img" aria-label="${esc(f.name||"")}"><span class="ph-ic">${esc(f.emoji||"📦")}</span><span class="ph-tx">${esc(words)}</span></div>`;}
 function thumbHTML(f){
- const img=f.image||(f.barcode&&S.imgCache[f.barcode])||"";
- return `<div class="thumb">${img?`<img src="${esc(img)}" alt="${esc(f.name||"")}" loading="lazy" onerror="this.outerHTML=phImgHTML({name:'${esc(String(f.name||"").replace(/'/g,""))}',emoji:'${esc(f.emoji||"📦")}',barcode:'${esc(f.barcode||"")}',id:'${esc(f.id)}'})">`:phImgHTML(f)}</div>`;}
+ const bi=bestImage(f,"small");
+ return `<div class="thumb">${bi.src?`<img src="${esc(bi.src)}" alt="${esc(f.name||"")}" loading="lazy" data-fallback="${esc(bi.fallback)}" data-name="${esc(String(f.name||"").replace(/"/g,""))}" data-barcode="${esc(f.barcode||"")}" data-id="${esc(f.id)}" onerror="imgFallback(this)">`:phImgHTML(f)}</div>`;}
 function foodCard(f){
  const fav=S.favorites.includes(f.id);
- const open=f.ilIndex?`lookupBarcode('${esc(f.barcode)}')`:`productSheet('${f.id}')`;
+ const open=(f.ilIndex&&f.kcal==null)?`lookupBarcode('${esc(f.barcode)}')`:`productSheet('${f.id}')`;
  return `<div class="foodcard">${thumbHTML(f)}
   <div class="grow" role="button" tabindex="0" aria-label="${esc(f.name)}"
    onclick="${open}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${open}}" style="cursor:pointer">
    <b>${esc(f.name)}</b> ${f.brand?`<span class="muted small">${esc(f.brand)}</span>`:""}
    <div class="muted small">${f.kcal==null?`לחצו לערכים תזונתיים ותמונה`:`<span class="num">${r0(f.kcal)}</span> קק״ל · חלבון <span class="num">${r1(f.protein)}</span> · פחמ׳ <span class="num">${r1(f.carbs)}</span> · שומן <span class="num">${r1(f.fat)}</span> <span class="small">(ל־100 ${esc(f.unit)})</span>`}</div>
    <span class="badge">${esc(f.source||"מאגר")}</span></div>
+  ${f.kcal!=null?`<button class="btn" style="padding:10px 15px" onclick="quickAddFood('${f.id}')" aria-label="הוספה ליומן">+</button>`:""}
   <button class="iconbtn" onclick="toggleFav('${f.id}')" aria-label="מועדף">${fav?"⭐":"☆"}</button></div>`;
 }
+let offSearchTimer=null,offSearchSeq=0;
 function doSearch(){
  const q=(document.getElementById("q")||{}).value||"";
+ const box=document.getElementById("results");if(!box)return;
+ const offBox=document.getElementById("results-off");if(offBox)offBox.innerHTML="";
+ if(offSearchTimer){clearTimeout(offSearchTimer);offSearchTimer=null;}
  let list;
  if(addFilter==="fav")list=S.favorites.map(findFood).filter(Boolean);
  else if(addFilter==="recent")list=S.recent.map(findFood).filter(Boolean);
  else if(addFilter==="mine")list=S.customFoods.slice();
- else list=q.trim()?searchLocal(q):allFoods().filter(f=>!S.excluded.includes(f.id)).slice(0,25);
- if(q.trim()&&addFilter!=="all"){const ids=new Set(searchLocal(q).map(f=>f.id));list=list.filter(f=>ids.has(f.id));}
- const box=document.getElementById("results");if(!box)return;
- let ilList=[];
- if(q.trim()&&addFilter==="all"){
-  if(ILIDX)ilList=ilSearch(q,20).filter(f=>!list.some(x=>x.barcode&&x.barcode===f.barcode));
-  else loadILIndex().then(()=>{const q2=(document.getElementById("q")||{}).value||"";if(q2===q)doSearch();});
+ else if(!q.trim())list=allFoods().filter(f=>!S.excluded.includes(f.id)).slice(0,25);
+ else if(/^\d{8,}$/.test(q.trim())){
+  box.innerHTML=`<div class="card" style="text-align:center"><p class="muted">ברקוד <span class="num">${esc(q.trim())}</span></p>
+   <button class="btn block" onclick="lookupBarcode('${esc(q.trim())}')">חיפוש המוצר</button></div>`;return;}
+ else{
+  if(!ILIDX){box.innerHTML='<p class="muted" style="text-align:center">טוען מאגרים…</p>';
+   loadILIndex().then(()=>{const q2=(document.getElementById("q")||{}).value||"";if(q2===q)doSearch();});
+   list=searchLocal(q);}
+  else list=searchUnified(q,30);
  }
- const all=list.concat(ilList);
- box.innerHTML=all.length?all.map(foodCard).join(""):
+ if(q.trim()&&addFilter!=="all"){const ids=new Set(searchUnified(q,60).map(f=>f.id));list=list.filter(f=>ids.has(f.id));}
+ box.innerHTML=list.length?list.map(foodCard).join(""):
   `<div class="card" style="text-align:center"><div style="font-size:36px">🔍</div>
-   <p class="muted">לא נמצא במאגר המקומי. אפשר לחפש במאגר העולמי למטה, או להוסיף מאכל חדש עם תמונה.</p>
-   <button class="btn" onclick="customFoodSheet()">+ הוספת מאכל חדש</button></div>`;
+   <p class="muted">לא נמצא ״${esc(q.trim())}״. הוסיפו פעם אחת עם תמונה וערכים — ובפעם הבאה יימצא מיד.</p>
+   <button class="btn" onclick="customFoodSheet('',document.getElementById('q').value)">+ הוספה מהירה</button></div>`;
+ /* עוד מהמאגר העולמי — אוטומטי, בלי כפתור, בלי כפילויות */
+ if(q.trim().length>=3&&addFilter==="all"&&!/^\d+$/.test(q.trim())){
+  const seq=++offSearchSeq;
+  offSearchTimer=setTimeout(()=>searchOFFLive(q,seq),650);
+ }
+}
+async function searchOFFLive(q,seq){
+ const offBox=document.getElementById("results-off");if(!offBox)return;
+ try{
+  const url="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(q)+
+   "&search_simple=1&action=process&json=1&page_size=12&fields="+OFF_FIELDS;
+  const res=await fetchT(url,10000);if(!res.ok)return;
+  const data=await res.json();
+  if(seq!==offSearchSeq)return;
+  const shown=new Set(Object.keys(lastResults).map(id=>lastResults[id].barcode).filter(Boolean));
+  const items=(data.products||[]).map(offToFood).filter(f=>f&&f.name&&!shown.has(f.barcode));
+  if(!items.length)return;
+  items.forEach(f=>{lastResults[f.id]=f;});
+  offBox.innerHTML='<p class="muted small" style="margin:12px 4px 4px">🌍 עוד מהמאגר העולמי</p>'+items.map(foodCard).join("");
+ }catch(e){/* שקט: החיפוש המקומי כבר נתן תוצאות */}
 }
 function toggleFav(id){const i=S.favorites.indexOf(id);
  if(i>=0){S.favorites.splice(i,1);toast("הוסר מהמועדפים");}
@@ -970,7 +1193,7 @@ function productSheet(id){
  const f=findFood(id);if(!f)return;curProduct=f;
  const missing=f.kcal==null;
  sheet(`<div style="text-align:center">
-   <div id="pd-img">${(f.image||(f.barcode&&S.imgCache[f.barcode]))?`<img src="${esc(f.image||S.imgCache[f.barcode])}" alt="${esc(f.name)}" style="max-height:210px;max-width:80%;border-radius:20px;box-shadow:var(--shadow)">`:phImgHTML(f,true)}</div>
+   <div id="pd-img">${(()=>{const bi=bestImage(f,"large");return bi.src?`<img src="${esc(bi.src)}" alt="${esc(f.name)}" data-fallback="${esc(bi.fallback)}" data-name="${esc(String(f.name||"").replace(/"/g,""))}" data-barcode="${esc(f.barcode||"")}" data-id="${esc(f.id)}" onerror="imgFallback(this)" style="max-height:230px;max-width:85%;border-radius:20px;box-shadow:var(--shadow);background:#fff"><div class="muted small" style="margin-top:4px">${esc(bi.label)}</div>`:phImgHTML(f,true);})()}</div>
    ${f.image?"":`<label class="btn ghost" style="display:inline-block;margin-top:10px;cursor:pointer">📷 צילום המוצר
     <input type="file" accept="image/*" capture="environment" style="display:none" onchange="pdPhoto(this)"></label>`}
    <h2 style="margin-top:10px">${esc(f.name)}</h2>
@@ -1030,6 +1253,7 @@ function addToDiary(){
   meal:document.getElementById("pd-meal").value,amount:amt,unit:f.unit,
   kcal:v.kcal,protein:v.protein,carbs:v.carbs,fat:v.fat,source:f.source||""});
  S.recent=[f.id].concat(S.recent.filter(x=>x!==f.id)).slice(0,20);
+ S.cache[f.id]=f;
  save();closeSheet();go("diary");toast("נוסף ליומן ✓ "+r0(v.kcal)+" קק״ל");
 }
 function excludeFood(id){if(!S.excluded.includes(id))S.excluded.push(id);save();closeSheet();toast("המאכל לא יופיע יותר בהצעות 🚫");}
@@ -1053,7 +1277,23 @@ function customFoodSheet(barcode,name,extra){
   <div><label>פחמימות (גרם)</label><input id="cf-c" type="number" inputmode="decimal"></div>
   <div><label>שומן (גרם)</label><input id="cf-f" type="number" inputmode="decimal"></div>
  </div>
- <button class="btn block" style="margin-top:18px" onclick="saveCustomFood()">שמירה במאגר שלי ✓</button>`);
+ <button class="btn ghost block" style="margin-top:14px" onclick="fillEstimate()">🥗 מילוי ערכים משוערים לפי שם (צמרת)</button>
+ <p class="muted small" id="cf-est-note"></p>
+ <button class="btn block" style="margin-top:10px" onclick="saveCustomFood()">שמירה במאגר שלי ✓</button>`);
+ loadILIndex();
+}
+async function fillEstimate(){
+ const name=document.getElementById("cf-name").value.trim();
+ if(!name){toast("כתבו קודם שם מוצר");return;}
+ await loadILIndex();
+ const est=tzEstimateLocal(name)||await tzameretEstimate(name);
+ const note=document.getElementById("cf-est-note");
+ if(!est){if(note)note.textContent="לא נמצא מוצר דומה בצמרת — מלאו מהתווית.";return;}
+ document.getElementById("cf-kcal").value=Math.round(est.kcal);
+ document.getElementById("cf-p").value=est.protein??"";
+ document.getElementById("cf-c").value=est.carbs??"";
+ document.getElementById("cf-f").value=est.fat??"";
+ if(note)note.innerHTML="הערכה לפי ״"+esc(est.name)+"״ (צמרת) — לא מהתווית. תקנו אם צריך.";
 }
 function cfPhoto(input){
  const file=input.files&&input.files[0];if(!file)return;
@@ -1074,7 +1314,7 @@ function saveCustomFood(){
   unit:g("cf-unit"),serving:clampNum(g("cf-serving"),1,5000,100),kcal:kcal,
   protein:+g("cf-p")||0,carbs:+g("cf-c")||0,fat:+g("cf-f")||0,
   emoji:"📦",image:customPhoto,source:"המאגר שלי",cat:"שלי"};
- S.customFoods.unshift(f);if(f.barcode&&f.image)S.imgCache[f.barcode]=f.image;save();toast("נשמר במאגר האישי ✓");
+ S.customFoods.unshift(f);if(f.barcode&&f.image)S.imgCache[f.barcode]=f.image;S.cache[f.id]=f;save();toast("נשמר במאגר האישי ✓");
  productSheet(f.id);
 }
 /* ================= Meal photo estimator (phase 2 placeholder, honest) ================= */
@@ -1098,7 +1338,8 @@ function mealPhoto(input){const file=input.files&&input.files[0];if(!file)return
  document.getElementById("meal-img").innerHTML=`<img src="${url}" style="max-width:100%;border-radius:18px" alt="המנה">`;}
 function compSearch(){
  const q=document.getElementById("comp-q").value;
- const list=q.trim()?searchLocal(q).slice(0,8):[];
+ const list=q.trim()?(ILIDX?searchUnified(q,24).filter(f=>f.kcal!=null).slice(0,8):searchLocal(q).slice(0,8)):[];
+ if(q.trim()&&!ILIDX)loadILIndex().then(()=>compSearch());
  document.getElementById("comp-results").innerHTML=list.map(f=>
   `<button class="foodcard" onclick="addComp('${f.id}')"><div class="thumb">${esc(f.emoji||"🍽️")}</div>
    <div class="grow"><b>${esc(f.name)}</b><div class="muted small num">${r0(f.kcal)} קק״ל ל־100 ${esc(f.unit)}</div></div><b>+</b></button>`).join("");
@@ -1199,17 +1440,24 @@ function stopScan(){
    from the official price-transparency files, offline) merged with
    Open Food Facts (nutrition + image). Tzameret (Ministry of Health) has
    NO commercial barcodes; it only supplies a labelled estimate by name. */
-let ILIDX=null,ilIdxPromise=null;
+let ILIDX=null,OFFIDX=null,TZIDX=null,ilIdxPromise=null;
+function loadScriptOnce(src){return new Promise(res=>{
+ const sc=document.createElement("script");sc.src=src;
+ sc.onload=()=>res(true);sc.onerror=()=>res(false);
+ document.head.appendChild(sc);});}
 function loadILIndex(){
  if(ILIDX)return Promise.resolve(ILIDX);
  if(ilIdxPromise)return ilIdxPromise;
- ilIdxPromise=new Promise(res=>{
-  const sc=document.createElement("script");sc.src="il-index.js";
-  sc.onload=()=>{ILIDX=window.IL_INDEX_ITEMS||{};res(ILIDX);};
-  sc.onerror=()=>{ILIDX={};res(ILIDX);};
-  document.head.appendChild(sc);});
+ ilIdxPromise=Promise.all([loadScriptOnce("il-index.js"),loadScriptOnce("off-index.js"),loadScriptOnce("tzameret.js")])
+  .then(()=>{ILIDX=window.IL_INDEX_ITEMS||{};OFFIDX=window.OFF_INDEX||{};TZIDX=window.TZAMERET||[];
+   try{buildSearchIndex();}catch(e){}
+   return ILIDX;});
  return ilIdxPromise;
 }
+function offLookup(code){
+ if(!OFFIDX)return null;
+ for(const v of barcodeVariants(code))if(OFFIDX[v])return OFFIDX[v];
+ return null;}
 function barcodeVariants(code){
  code=String(code||"").replace(/\D/g,"");
  const out=[code];
@@ -1223,26 +1471,15 @@ function barcodeVariants(code){
 function ilLookup(code){
  if(!ILIDX)return null;
  for(const v of barcodeVariants(code)){
-  const hit=ILIDX[v];if(hit)return{code:v,name:hit[0],qty:hit[1]||0};
+  const hit=ILIDX[v];if(hit)return{code:v,name:hit[0],qty:hit[1]||0,brand:hit[2]||""};
  }
  return null;
 }
 function ilFood(hit){
- return{id:"ilx_"+hit.code,barcode:hit.code,name:hit.name,brand:"",image:S.imgCache[hit.code]||"",
-  emoji:"📦",unit:"גרם",serving:hit.qty>=10&&hit.qty<=5000?hit.qty:100,quantity:hit.qty?hit.qty+" גרם":"",
+ return{id:"ilx_"+hit.code,barcode:hit.code,name:hit.name,brand:hit.brand||"",image:S.imgCache[hit.code]||"",
+  emoji:"📦",unit:"גרם",serving:hit.qty>=10&&hit.qty<=600?hit.qty:100,quantity:hit.qty?hit.qty+" גרם":"",
   kcal:null,protein:null,carbs:null,fat:null,nutriscore:"",ingredients:"",allergens:"",
   source:"מאגר מוצרים ישראלי",ilIndex:true};
-}
-function ilSearch(q,limit){
- if(!ILIDX)return[];
- const toks=normHe(q).split(" ").filter(Boolean);if(!toks.length)return[];
- const out=[];
- for(const code in ILIDX){
-  const name=ILIDX[code][0],nn=normHe(name);
-  if(toks.every(t=>nn.includes(t))){out.push(ilFood({code,name,qty:ILIDX[code][1]||0}));
-   if(out.length>=(limit||20))break;}
- }
- return out;
 }
 const OFF_FIELDS="code,product_name,product_name_he,brands,image_front_url,image_url,image_front_small_url,nutriscore_grade,quantity,ingredients_text,allergens,allergens_tags,labels_tags,additives_tags,nutriments";
 async function fetchOFFProduct(code){
@@ -1268,7 +1505,9 @@ async function ensureImage(f){
  const key=code||f.id;if(imgTried.has(key))return;imgTried.add(key);
  let url="";
  try{
-  if(code){
+  const offLocal=code?offLookup(code):null;
+  if(offLocal&&offLocal.img)url=offLocal.img;
+  if(!url&&code){
    const r=await fetchOFFProduct(code);
    if(r.food&&r.food.image)url=r.food.image;
   }
@@ -1291,7 +1530,7 @@ async function ensureImage(f){
 }
 function refreshProductImage(f){
  const box=document.getElementById("pd-img");
- if(box&&curProduct&&curProduct.id===f.id&&f.image)
+ if(box&&curProduct&&curProduct.id===f.id&&f.image&&!packshotUrl(f.barcode))
   box.innerHTML=`<img src="${esc(f.image)}" alt="${esc(f.name)}" style="max-height:210px;max-width:80%;border-radius:20px;box-shadow:var(--shadow)">`;
  document.querySelectorAll(`[data-imgfor="${CSS.escape(f.barcode||f.id)}"]`).forEach(el=>{
   if(f.image)el.outerHTML=`<img src="${esc(f.image)}" alt="${esc(f.name||"")}" loading="lazy">`;});
@@ -1310,7 +1549,15 @@ function pdPhoto(input){
  img.src=url;
 }
 /* Tzameret estimate by name (labelled, never presented as label values) */
+function tzEstimateLocal(name){
+ if(!TZIDX||!TZIDX.length)return null;
+ const stop=new Set(["גרם","מל","ליטר","קג","יח","יחידות","מארז","בטעם","עם","של","אורגני","טבעי"]);
+ const words=queryToks(name).filter(w=>w.length>1&&!/^\d+$/.test(w)&&!stop.has(w)).slice(0,3);
+ if(!words.length)return null;
+ const hits=tzSearch(words.join(" "),5);
+ return hits.length?hits[0]:null;}
 async function tzameretEstimate(name){
+ const local=tzEstimateLocal(name);if(local)return local;
  const stop=new Set(["גרם","מ\"ל","מל","ליטר","ק\"ג","יח","יחידות","מארז","בטעם","עם","של","אורגני","טבעי"]);
  const words=normHe(name).split(" ").filter(w=>w.length>1&&!/^\d+$/.test(w)&&!stop.has(w)).slice(0,3);
  if(!words.length)return null;
@@ -1340,6 +1587,14 @@ async function lookupBarcode(code){
  if(cached){productSheet(cached.id);return;}
  await loadILIndex();
  const il=ilLookup(code);
+ const offLocal=offLookup(code);
+ if(offLocal&&offLocal.kcal!=null){
+  const f=entryToFood({src:il?"il":"off",code:code,name:il?il.name:offLocal.name,
+   brand:(il&&il.brand)||offLocal.brand||"",qty:il?il.qty:0,off:offLocal});
+  if(S.imgCache[code])f.image=S.imgCache[code];
+  S.cache[f.id]=f;if(f.image)S.imgCache[code]=f.image;save();
+  productSheet(f.id);return;
+ }
  sheet(`<div style="text-align:center;padding:26px"><div style="font-size:44px">🔎</div>
   <p class="muted">${il?`זוהה: <b>${esc(il.name)}</b><br>טוען ערכים ותמונה…`:`מחפש את המוצר <span class="num">${esc(code)}</span> במאגרים…`}</p></div>`,{transient:true});
  const off=await fetchOFFProduct(code);
@@ -1352,8 +1607,9 @@ async function lookupBarcode(code){
   S.cache[f.id]=f;if(f.image)S.imgCache[code]=f.image;save();
   productSheet(f.id);return;
  }
- if(il){
+  if(il){
   const f=ilFood(il);f.barcode=code;
+  if(offLocal){f.image=offLocal.img||f.image;if(offLocal.kcal!=null){f.kcal=offLocal.kcal;f.protein=offLocal.p;f.carbs=offLocal.c;f.fat=offLocal.f;f.source="Open Food Facts + מאגר ישראלי";}}
   const est=await tzameretEstimate(il.name);
   if(est){f.kcal=est.kcal;f.protein=est.protein;f.carbs=est.carbs;f.fat=est.fat;
    f.estimated=true;f.source="שם: מאגר ישראלי · ערכים: הערכת צמרת ("+est.name+")";}
@@ -1368,6 +1624,16 @@ async function lookupBarcode(code){
    <button class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">ביטול</button></div>`);
   return;
  }
+ const prefixHits=barcodePrefixCandidates(code);
+ if(prefixHits.length){
+  sheet(`<div style="text-align:center"><div style="font-size:44px">⚖️</div>
+   <h2>מוצר שקיל?</h2>
+   <p class="muted">הברקוד <span class="num">${esc(code)}</span> לא נמצא בדיוק, אבל אלה מוצרים דומים מהמאגר:</p></div>
+   ${prefixHits.map(foodCard).join("")}
+   <button class="btn block" style="margin-top:12px" onclick="customFoodSheet('${esc(code)}')">+ הוספת המוצר עם תמונה</button>
+   <button class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">ביטול</button>`);
+  return;
+ }
  sheet(`<div style="text-align:center"><div style="font-size:52px">📦</div>
   <h2>המוצר לא נמצא במאגרים</h2>
   <p class="muted">ברקוד <span class="num">${esc(code)}</span> לא נמצא במאגר הישראלי המובנה ולא ב־Open Food Facts.<br>
@@ -1379,12 +1645,23 @@ async function lookupBarcode(code){
   <button class="btn block" style="margin-top:12px" onclick="customFoodSheet('${esc(code)}')">+ הוספת המוצר עם תמונה</button>
   <button class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">ביטול</button>`);
 }
+function barcodePrefixCandidates(code){
+ if(!ILIDX||code.length<10)return[];
+ const out=[];
+ for(const len of [8,7,9]){
+  const pre=code.slice(0,len);
+  for(const c in ILIDX)if(c.startsWith(pre)&&c!==code){
+   out.push(entryToFood({src:"il",code:c,name:ILIDX[c][0],brand:ILIDX[c][2]||"",qty:ILIDX[c][1]||0,off:offLookup(c)}));
+   if(out.length>=6)return out;}
+  if(out.length)return out;
+ }
+ return out;}
 async function notFoundSearch(){
  const q=(document.getElementById("nf-q")||{}).value||"";if(!q.trim())return;
  const box=document.getElementById("nf-results");
  box.innerHTML='<p class="muted" style="text-align:center">מחפש…</p>';
  await loadILIndex();
- const il=ilSearch(q,15);
+ const il=searchUnified(q,15);
  let html=il.length?il.map(foodCard).join(""):"";
  try{
   const res=await fetchT("https://world.openfoodfacts.org/cgi/search.pl?search_terms="+
@@ -1394,8 +1671,7 @@ async function notFoundSearch(){
    items.forEach(f=>S.cache[f.id]=f);save();
    html+=items.map(foodCard).join("");}
  }catch(e){}
- const est=await tzameretEstimate(q);
- if(est){S.cache[est.id]=est;save();html+=foodCard(est);}
+ /* צמרת כבר בתוך החיפוש המאוחד */
  box.innerHTML=html||'<p class="muted" style="text-align:center">לא נמצא. הוסיפו ידנית עם תמונה מהתווית.</p>';
 }
 /* ================= Recipes ================= */
@@ -1599,7 +1875,7 @@ function profileHTML(){
  </div>
  ${updateCardHTML()}
  <div class="card"><h3>ℹ️ מקורות נתונים</h3>
-  <p class="muted small">זיהוי ברקוד: מאגר מוצרים ישראלי מובנה באפליקציה, שנבנה מקבצי שקיפות המחירים הרשמיים של הרשתות (שם מוצר לפי ברקוד).
+  <p class="muted small">זיהוי ברקוד ושם: מאגר מוצרים ישראלי מובנה, מקבצי שקיפות המחירים הרשמיים של הרשתות (שם + יצרן לפי ברקוד), מעודכן 29 בדצמבר 2026. מוצרי Open Food Facts המסומנים ישראל מוטמעים עם ערכים. תמונות מוצר רשמיות (packshot) נטענות חי מקטלוג רמי לוי לפי ברקוד כשקיימות; אחרת תמונת משתמשים מ־Open Food Facts, מסומנת ככזו, או איור נקי.
   ערכים תזונתיים ותמונות של מוצרים ארוזים: <a href="https://openfoodfacts.org">Open Food Facts</a> (רישיון ODbL) כשקיימים שם.
   מאגר צמרת של משרד הבריאות הוא מאגר ערכים למזונות כלליים (בלי ברקודים של מוצרים מסחריים) — הוא משמש לחיפוש שם ולהערכה מסומנת לפי מוצר דומה כשאין ערכי תווית.
   האפליקציה אינה ייעוץ רפואי. זיהוי מנה מתמונה יגיע בשלב 2; בינתיים קיימת הערכה ידנית מסודרת.</p></div>`;
@@ -1677,8 +1953,8 @@ function wipeAll(){try{localStorage.removeItem(LS);}catch(e){}
  pendingUpdate=null;closeSheet();go("diary");toast("כל הנתונים נמחקו");}
 function ensureSync(){/* replaced by sync script below if present */}
 /* ================= אודות ועדכונים מ־GitHub ================= */
-const APP_VERSION="1.5.1";
-const APP_VERSION_CODE=15;
+const APP_VERSION="1.6.0";
+const APP_VERSION_CODE=16;
 const DEFAULT_VERSION_URL="https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/version.json";
 let pendingUpdate=null;
 /* אבחון בדיקת עדכון: נשמר במכשיר ומוצג בכרטיס האודות, כדי שאפשר יהיה
@@ -1937,9 +2213,11 @@ async function downloadUpdate(){
    setProg(0,"צריך לאשר פעם אחת התקנה מתזונה חכמה. נפתח מסך ההגדרות — אשרו שם וחזרו לכאן.");
    AndroidBridge.openInstallSettings();return;
   }
-  if(v.apkBase64Url!==EXPECTED_APK_URL||!v.sha256)
+  const partUrls=Array.isArray(v.apkBase64Parts)&&v.apkBase64Parts.length?v.apkBase64Parts:[v.apkBase64Url];
+  const baseDir=EXPECTED_APK_URL.slice(0,EXPECTED_APK_URL.lastIndexOf("/")+1);
+  if(!v.sha256||partUrls.some(u=>typeof u!=="string"||!u.startsWith(baseDir)))
    throw new Error("קובץ הגרסה אינו תקין (מקור או חתימה חסרים) — העדכון בוטל");
-  const b64=await downloadUpdateParts([v.apkBase64Url],setProg);
+  const b64=await downloadUpdateParts(partUrls,setProg);
   const bytes=await b64ToBytesProgress(b64,setProg);
   setProg(79,"מאמת את הקובץ… 100%");
   const hex=await sha256Hex(bytes);
@@ -2083,7 +2361,11 @@ function parseTzameret(r){const g=x=>r[x]==null||r[x]===""?null:+r[x];
  kcal:g("food_energy"),protein:g("protein"),carbs:g("carbohydrates"),fat:g("total_fat"),satFat:g("saturated_fat"),fiber:g("total_dietary_fiber"),sugar:null,sodium:g("sodium"),
  nutriscore:"",ingredients:"",allergens:"",source:"מאגר צמרת — משרד הבריאות"};}
 async function searchNational(){const q=(document.getElementById("q")||{}).value||"";if(!q.trim()){toast("כתבו שם מאכל");return;}
- const box=document.getElementById("results");box.innerHTML='<p class="muted" style="text-align:center">מחפש במאגר צמרת…</p>';
+ const box=document.getElementById("results");
+ await loadILIndex();
+ const local=tzSearch(q,20);
+ if(local.length){box.innerHTML=local.map(foodCard).join("");return;}
+ box.innerHTML='<p class="muted" style="text-align:center">מחפש במאגר צמרת…</p>';
  try{const url="https://data.gov.il/api/3/action/datastore_search?resource_id=c3cb0630-0650-46c1-a068-82d575c094b2&limit=20&q="+encodeURIComponent(q);
   const res=await fetchT(url);if(!res.ok)throw new Error("HTTP "+res.status);
   const data=await res.json();const items=(((data.result||{}).records)||[]).map(parseTzameret).filter(f=>f.name&&f.kcal!=null);
