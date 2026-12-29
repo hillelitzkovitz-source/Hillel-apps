@@ -1,9 +1,9 @@
 {
- "versionCode": 13,
- "versionName": "2.0.0",
- "changelog": "לוח GTFS טרי שמתעדכן לבד, תכנון עד שבוע קדימה ואמינות קווים מעודכנת.",
+ "versionCode": 14,
+ "versionName": "2.0.1",
+ "changelog": "בחירת יום נקייה בלי גלישה, שורת מיקום אחת בלי כפילויות.",
  "mandatory": false,
- "sha256": "d5c45c23980061ed538751d7f20ee8530651d0b58c92661e2df8daac7bd581e2",
+ "sha256": "0351de6f045fe101f66f3ab4d56354afad6b7606bc374923b3955d7115502378",
  "apkSize": 4888455,
  "apkBase64Size": 6517940,
  "apkBase64Parts": [
