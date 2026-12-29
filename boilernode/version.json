@@ -1,10 +1,10 @@
 {
- "versionCode": 6,
- "versionName": "3.1.1",
- "changelog": "הורדת עדכון עם אחוזי התקדמות ותיקוני יציבות.",
+ "versionCode": 7,
+ "versionName": "3.2.0",
+ "changelog": "תיקון מוצ״ש, הגנת שבת, משך הדלקה, חד־פעמי, דילוג וחופשה עם תאריך חזרה.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/boilernode/boilernode-app.apk.b64",
- "sha256": "f6c1b5e623419cc98292ffca2151e524c8aeecd8dd44ef7e6fb775f906096892",
+ "sha256": "0f736a814654febb9139df6dab5c802286a1e3bf05bfb9eaaa9b24682874573e",
  "mandatory": false,
- "apkSize": 165593,
- "apkBase64Size": 220792
+ "apkSize": 169689,
+ "apkBase64Size": 226252
 }
