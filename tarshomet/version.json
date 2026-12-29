@@ -1,9 +1,12 @@
 {
- "versionCode": 25,
- "versionName": "3.2.1",
- "changelog": "הורדת עדכון עם אחוזי התקדמות ותיקוני יציבות.",
- "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64",
- "sha256": "c68cef43c97c5acbb907338f6c09231040a9def64fc68385b968f30582548634",
+ "versionCode": 26,
+ "versionName": "3.3.0",
+ "changelog": "תרשומת מלאה בלי לאבד תוכן, דוח ביקורת עם פרק בעמוד, מעקב עם חיפוש וגיבוי מלא.",
+ "apkBase64Parts": [
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64.part1",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64.part2"
+ ],
+ "sha256": "079b969250d8eaa8a0301029d5911dec42dc4e4b3b3346eebd66c5606a5fd4d5",
  "mandatory": false,
  "apkSize": 152952,
  "apkBase64Size": 203936
