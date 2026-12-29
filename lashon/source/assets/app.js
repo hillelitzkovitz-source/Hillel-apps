@@ -1,10 +1,10 @@
 /* שפה יפה 1.3.0 — חיבורים וטקסטים לכיתות א׳–ו׳ ממקורות רשמיים */
 'use strict';
-const APP_VERSION='1.4.1', APP_VERSION_CODE=12;
+const APP_VERSION='1.5.0', APP_VERSION_CODE=13;
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/lashon/version.json';
 const LS_KEY='lashonbayit_v1';
 const LEVELS=['בסיסי','בינוני','מתקדם','חינוך מיוחד מותאם'];
-const TYPES=['סיפורי','מידעי','שימושי','טיעוני','שיר'];
+const TYPES=['סיפורי','מידעי','שימושי','טיעוני','מכתב','שיר'];
 const SKILLS=['הבנת הנקרא','הבעה בכתב','ידע לשוני','הבנת הנשמע'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -300,7 +300,7 @@ function viewCatalog(){
   if(!calm){
     h+=chipRow('רמה',LEVELS,ui.level,'setLevel')+
        chipRow('סוג טקסט',TYPES,ui.type,'setType')+
-       chipRow('מיומנות',SKILLS,ui.skill,'setSkill');
+       chipRow('מיומנות',[...new Set(TEXTS.concat(CATALOG).map(d=>d.skill).filter(Boolean))],ui.skill,'setSkill');
   }
   h+='<div class="row"><button class="iconbtn'+(ui.onlyFav?' on':'')+'" onclick="ui.onlyFav=!ui.onlyFav;render()">⭐ מועדפים</button>'+
    (sec==='official'?'<button class="iconbtn" onclick="openExternal(\'https://rama.gov.il/tools\')">🌐 מאגר ראמ״ה המלא</button>':'')+
@@ -630,7 +630,7 @@ function lessonPrice(s,l){return l.price!=null&&l.price!==''?+l.price||0:+s.pric
 function monthPayments(){
   const ym=localISO().slice(0,7);let paid=0,unpaid=0;
   state.students.forEach(s=>(s.lessons||[]).forEach(l=>{
-    if(String(l.date).startsWith(ym)){if(l.paid)paid+=lessonPrice(s,l);else unpaid+=lessonPrice(s,l);}}));
+    if(String(l.date).startsWith(ym)&&l.status!=='cancelled'){if(l.paid)paid+=lessonPrice(s,l);else unpaid+=lessonPrice(s,l);}}));
   return {paid:paid,unpaid:unpaid};
 }
 function viewStudents(){
@@ -676,6 +676,8 @@ function viewStudents(){
      '<button class="iconbtn" onclick="studentHistory(\''+s.id+'\')">🕘 היסטוריה ותשלומים</button>'+
      '<button class="iconbtn" onclick="studentExams(\''+s.id+'\')">📝 מבחנים וציונים</button>'+
      '<button class="iconbtn" onclick="tahiModal(\''+s.id+'\')">🎯 תח״י</button>'+
+     '<button class="iconbtn" onclick="personalPlan(\''+s.id+'\')">🎯 תוכנית אישית</button>'+
+     '<button class="iconbtn" onclick="monthStatement(\''+s.id+'\')">🧾 דוח חודשי</button>'+
      '<button class="iconbtn" onclick="editStudent(\''+s.id+'\')">✏️ עריכה</button></div></div>';
   }).join('');
   return h;
@@ -806,7 +808,8 @@ function studentHistory(id){
    (unpaidSum?'<div class="alert">סך הכול טרם שולם: <b>₪'+unpaidSum+'</b></div>':'')+
    '<h3>שיעורים</h3>'+((s.lessons&&s.lessons.length)?s.lessons.map((l,i)=>
      '<div class="row between" style="border-bottom:1px solid var(--line);padding:8px 0"><span><b>'+esc(l.date)+'</b> — '+esc(l.note)+'</span>'+
-     '<button class="iconbtn'+(l.paid?' on':'')+'" onclick="togglePaid(\''+id+'\','+i+')">'+(l.paid?'✓ שולם':'סמן שולם')+'</button></div>').join('')
+     '<span><button class="iconbtn'+(l.paid?' on':'')+'" onclick="togglePaid(\''+id+'\','+i+')">'+(l.paid?'✓ שולם':'סמן שולם')+'</button> '+
+     '<button class="iconbtn" onclick="toggleLessonCancelled(\''+id+'\','+i+')">'+(l.status==='cancelled'?'↩ התקיים':'בוטל/נדחה')+'</button></span></div>').join('')
     :'<p class="mut">אין שיעורים רשומים.</p>')+
    '<h3>מחוונים</h3>'+(fills.length?fills.map(f=>{const r=rubricById(f.rubricId);
      return '<p><b>'+esc(f.date)+'</b> · '+esc(r?r.title:'מחוון')+' · '+f.total+'/'+f.max+(f.feedback?' · '+esc(f.feedback):'')+'</p>';}).join(''):'<p class="mut">אין מחוונים.</p>')+
@@ -1005,6 +1008,8 @@ function viewMore(){
    '<button class="chip'+(s.theme==='dark'?' on':'')+'" onclick="state.settings.theme=state.settings.theme===\'dark\'?\'light\':\'dark\';save();render()">מצב כהה</button></div>'+
    '<p class="mut small">בקריאת טקסט אישי יש סרגל קריאה שמדגיש שורה אחר שורה והקראה בעברית.</p></div>';
 
+  h+=(typeof coverageCard==='function'?coverageCard():'');
+  h+=(typeof pinCard==='function'?pinCard():'');
   h+='<div class="card"><h2>גיבוי ופרטיות</h2>'+
    '<p class="mut">כל הנתונים במכשיר בלבד. גיבוי JSON כולל תלמידים, מקבצים, מחוונים ומטא־דאטה של מסמכים אישיים — לא את הקבצים עצמם ולא את מפתח Gemini. <b>הקובץ מכיל נתוני קטינים — שמרי אותו במקום בטוח.</b></p>'+
    '<div class="row"><button class="btn small" onclick="exportBackup()">ייצוא גיבוי</button>'+
@@ -1182,7 +1187,7 @@ try{if(state.settings&&state.settings.versionUrl&&!validUpdateUrl(state.settings
 const UPDATE_DIAG_KEY='lashonbayit_update_diag_v1';
 const UPDATE_RESUME_MS=60*60*1000; /* בדיקה חוזרת בחזרה לאפליקציה אם עברה שעה */
 let updateColdDone=false,updatePending=false,updateInFlight=false,updateRetryTimer=null;
-function updateLocked(){return false;}
+function updateLocked(){return !!window.__pinLocked;}
 function readUpdateDiag(){try{const d=JSON.parse(localStorage.getItem(UPDATE_DIAG_KEY)||'null');return d&&typeof d==='object'?d:null;}catch(e){return null;}}
 function writeUpdateDiag(patch){try{const d=Object.assign({},readUpdateDiag()||{},patch);localStorage.setItem(UPDATE_DIAG_KEY,JSON.stringify(d));refreshUpdateDiagLine();return d;}catch(e){return null;}}
 function updateDiagText(){const d=readUpdateDiag();if(!d||!d.t)return 'בדיקת עדכון אחרונה: טרם בוצעה';

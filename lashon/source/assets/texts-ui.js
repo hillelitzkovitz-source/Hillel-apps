@@ -16,6 +16,7 @@ const TEXTS=(typeof TEXTS_G1!=='undefined'?TEXTS_G1:[])
  .concat(typeof TEXTS_G6!=='undefined'?TEXTS_G6:[])
  .concat(typeof TEXTS_EXTRA_A!=='undefined'?TEXTS_EXTRA_A:[])
  .concat(typeof TEXTS_EXTRA_B!=='undefined'?TEXTS_EXTRA_B:[])
+ .concat(typeof TEXTS_EXTRA_C!=='undefined'?TEXTS_EXTRA_C:[])
  .map(t=>Object.assign({},t,{type:t.genre,embedded:true,official:false,source:TEXT_SOURCE,
    words:wordCount(t.body),rubric:textRubric(t)}));
 function textById(id){return TEXTS.find(t=>t.id===id)||null;}

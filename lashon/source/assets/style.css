@@ -131,3 +131,18 @@ body.dark .today-box{background:#17303a;color:#dcebe8;border-color:#24505c}
 .tiles3 .burg{background:#7a2436}.tiles3 .navy{background:#0e2238}.tiles3 .teal{background:#14555a}
 .desk-text{background:#fdf8ec;border:1px solid var(--line);border-radius:16px;padding:15px}
 body.dark .desk-text{background:#1b2f45}
+
+/* 1.5.0: PIN + coverage */
+#pinLock{position:fixed;inset:0;z-index:999;background:linear-gradient(160deg,#0e2238,#14555a);display:none;align-items:center;justify-content:center;padding:20px}
+.pin-box{background:var(--card,#fff);border-radius:24px;padding:28px 24px;max-width:340px;width:100%;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.pin-logo{font-size:44px}
+.pin-dots{display:flex;gap:14px;justify-content:center;margin:16px 0}
+.pin-dots span{width:16px;height:16px;border-radius:50%;border:2px solid #c39a4a;background:transparent}
+.pin-dots span.on{background:#c39a4a}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:240px;margin:0 auto}
+.pin-pad button{font-size:24px;font-weight:800;padding:14px 0;border-radius:16px;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:var(--ink,#14202e);cursor:pointer;font-family:inherit}
+.pin-pad button:active{background:#f3ead6}
+table.cov{border-collapse:collapse;width:100%;font-size:.92em}
+table.cov th,table.cov td{border:1px solid var(--line,#e3d9c4);padding:6px 8px;text-align:center}
+table.cov th{background:#f3ead6;color:#0e2238}
+body.dark table.cov th{background:#22364c;color:#e8d9b8}
