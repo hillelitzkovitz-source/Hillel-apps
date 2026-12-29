@@ -65,6 +65,20 @@ public class MainActivity extends Activity {
     }
 
     public class Bridge {
+        /** Real installed version from PackageManager, for diagnostics. */
+        @JavascriptInterface
+        public String getAppVersion() {
+            try {
+                android.content.pm.PackageInfo pi =
+                        getPackageManager().getPackageInfo(getPackageName(), 0);
+                long code = android.os.Build.VERSION.SDK_INT >= 28
+                        ? pi.getLongVersionCode() : pi.versionCode;
+                return pi.versionName + " (" + code + ")";
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
         /** Share this app's current installation file (no personal data). */
         @JavascriptInterface
         public boolean shareApk() {

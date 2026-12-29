@@ -206,6 +206,19 @@ body.light .badge{color:#0D7377;border-color:rgba(13,115,119,.45)}
 <div id="toastbox"></div>
 <script src="product-images.js"></script>
 <script>
+/* אבחון: שגיאה אחרונה נשמרת במכשיר ומוצגת במסך האבחון (פרופיל) */
+window.__diag={indexState:"טרם נטען",indexCounts:"",indexMs:null,searchState:"",lastError:"",lastErrorAt:0};
+try{var _le=JSON.parse(localStorage.getItem("nutripulse.lastError")||"null");
+ if(_le&&_le.msg){window.__diag.lastError=_le.msg;window.__diag.lastErrorAt=_le.at||0;}}catch(e){}
+window.__recordError=function(msg){try{msg=String(msg||"").slice(0,300);
+ window.__diag.lastError=msg;window.__diag.lastErrorAt=Date.now();
+ localStorage.setItem("nutripulse.lastError",JSON.stringify({msg:msg,at:Date.now()}));
+ var el=document.getElementById("diag-last-error");if(el)el.textContent=msg;}catch(e){}};
+window.addEventListener("error",function(ev){window.__recordError((ev.message||"שגיאה")+(ev.lineno?" · שורה "+ev.lineno:""));});
+window.addEventListener("unhandledrejection",function(ev){
+ window.__recordError("Promise: "+((ev.reason&&ev.reason.message)||ev.reason||"שגיאה"));});
+</script>
+<script>
 "use strict";
 /* ============ Seed foods: standard per-100g/ml values, generic foods ============ */
 /* [name, kcal, protein, carbs, fat, unit(g/ml), servingAmount, emoji, category] */
@@ -488,7 +501,7 @@ function normHe(s){return String(s||"").toLowerCase()
 const STOP_HE=new Set(["עם","של","בטעם","טעם","ללא","תוספת","ב","ה","ו","את","על","או","גם","מארז","יח","יחידות","גרם","מל","ליטר","קג","אורגני","טבעי","טרי","קפוא"]);
 const SYN_HE={"גבינצ":"גבינה צהובה","תפוא":"תפוחי אדמה","קוטג":"קוטג","יוגרט":"יוגורט","ציפס":"ציפס","שוקו":"שוקו","חלבון":"חלבון","אשל":"אשל","גיל":"גיל","לבן":"לבן","בסמתי":"בסמטי","מלאוח":"מלוואח","אוסם":"אסם","קורנפלקס":"קורנפלקס","מיונז":"מיונז","קטשופ":"קטשופ","ספגטי":"ספגטי","פטה":"פטה"};
 const NONFOOD=["גילוח","שמפו","סבון","משחת שיניים","מברשת","נייר טואלט","מגבונים","חיתולים","אקונומיקה","כביסה","מרכך","ניקוי","מטהר","דאודורנט","קרם גוף","שפתון","לק","בושם","מזון לכלב","מזון לחתול","חול לחתול","שקיות אשפה","ניילון נצמד","נייר אפייה","חד פעמי","סוללות","נורה","צעצוע","גרביים","תחתונים","חולצה","מכנס","נעליים","מגבת","סדין","כרית","שמיכה","סיר","מחבת","סכין","מזלג","כף","צלחת","כוס","בקבוק ריק","קופסאות אחסון","מטאטא","יעה","דלי","ספוג","כפפות","מסכה","אלכוהול גל","חומר חיטוי","אבקת כביסה","נוזל כלים","טבליות מדיח","מלח למדיח","נר","גפרורים","מצית","סיגריות","טבק","וודקה","ויסקי","יין","בירה","ערק","ליקר","שמפניה","חלב אם","מזון לתינוקות","תחליף חלב"];
-const NONFOOD_NORM=NONFOOD.map(x=>x.replace(/["'׳״]/g," ").replace(/\s+/g," ").trim());
+const NONFOOD_NORM=NONFOOD.map(x=>normHe(x));
 function stemHe(t){
  if(t.length>4&&t.endsWith("יות"))t=t.slice(0,-3)+"י";
  else if(t.length>3&&t.endsWith("ים"))t=t.slice(0,-2);
@@ -519,30 +532,65 @@ function queryToks(q){
   else toks.push(t);}
  return toks;}
 let SEARCH_IDX=null;
+/* מנוע חיפוש קל (1.6.3): בלי מילון/צורות לכל מוצר — זה מה שפוצץ זיכרון
+   ב־1.6.0–1.6.2 (+152MB heap במדידת Node, קיפאון/קריסת WebView במכשיר).
+   שומרים רק שם מנורמל לכל מוצר, בונים בחלקים בלי לחסום את המסך,
+   ומחשבים צורות רק למועמדים שעברו סינון תת־מחרוזת. */
+let searchBuildPromise=null;
 function buildSearchIndex(){
- const entries=[],vocab=new Map();
- const add=(e)=>{e.i=entries.length;entries.push(e);
-  e.nameNorm=normHe(e.name+" "+(e.brand||""));
-  e.nameToks=e.nameNorm.split(" ").filter(Boolean);
-  e.nonfood=NONFOOD_NORM.some(nf=>e.nameNorm.includes(nf));
-  const forms=new Set();
-  for(const t of e.nameToks)
-   for(const f of tokForms(t))forms.add(f);
-  e.forms=forms;
-  for(const f of forms){let a=vocab.get(f);if(!a){a=[];vocab.set(f,a);}a.push(e.i);}};
- const off=typeof OFFIDX!=="undefined"&&OFFIDX?OFFIDX:{};
+ if(SEARCH_IDX&&SEARCH_IDX.ready)return Promise.resolve(SEARCH_IDX);
+ if(searchBuildPromise)return searchBuildPromise;
+ const t0=Date.now();
+ const entries=[];SEARCH_IDX={entries:entries,ready:false};
+ const off=(typeof OFFIDX!=="undefined"&&OFFIDX)?OFFIDX:{};
+ const il=(typeof ILIDX!=="undefined"&&ILIDX)?ILIDX:{};
+ const tz=(typeof TZIDX!=="undefined"&&TZIDX)?TZIDX:[];
+ const ilCodes=Object.keys(il),offCodes=Object.keys(off);
  const seenCode=new Set();
- if(typeof ILIDX!=="undefined"&&ILIDX)for(const code in ILIDX){
-  const hit=ILIDX[code],o=off[code];
-  seenCode.add(code);
-  add({src:"il",code:code,name:hit[0],brand:hit[2]||(o?o.brand:"")||"",qty:hit[1]||0,
-   kcal:o?o.kcal:null,img:o?o.img:"",off:o||null});}
- for(const code in off){if(seenCode.has(code))continue;const o=off[code];
-  add({src:"off",code:code,name:o.name,brand:o.brand||"",qty:0,kcal:o.kcal,img:o.img||"",off:o});}
- if(typeof TZIDX!=="undefined"&&TZIDX)for(let i=0;i<TZIDX.length;i++){
-  const r=TZIDX[i];add({src:"tz",code:"",tz:i,name:r[0],brand:"",qty:100,kcal:r[1],img:""});}
- SEARCH_IDX={entries:entries,vocab:vocab,vocabKeys:[...vocab.keys()].sort()};
- return SEARCH_IDX;}
+ let phase=0,i=0;
+ const total=ilCodes.length+offCodes.length+tz.length;
+ window.__diag.searchState="בונה אינדקס חיפוש… 0%";
+ searchBuildPromise=new Promise(res=>{
+  const step=()=>{
+   try{
+    let budget=6000;
+    while(budget-->0){
+     if(phase===0){
+      if(i>=ilCodes.length){phase=1;i=0;continue;}
+      const code=ilCodes[i++],hit=il[code],o=off[code];seenCode.add(code);
+      const e={src:"il",code:code,name:hit[0],brand:hit[2]||(o?o.brand:"")||"",qty:hit[1]||0,
+       kcal:o?o.kcal:null,img:o?o.img:"",off:o||null};
+      e.nameNorm=normHe(e.name+" "+e.brand);entries.push(e);
+     }else if(phase===1){
+      if(i>=offCodes.length){phase=2;i=0;continue;}
+      const code=offCodes[i++];if(seenCode.has(code))continue;
+      const o=off[code];
+      const e={src:"off",code:code,name:o.name,brand:o.brand||"",qty:0,kcal:o.kcal,img:o.img||"",off:o};
+      e.nameNorm=normHe(e.name+" "+e.brand);entries.push(e);
+     }else{
+      if(i>=tz.length){phase=3;break;}
+      const r=tz[i];
+      const e={src:"tz",code:"",tz:i,name:r[0],brand:"",qty:100,kcal:r[1],img:""};
+      e.nameNorm=normHe(e.name);entries.push(e);i++;
+     }
+    }
+    if(phase<3){
+     window.__diag.searchState="בונה אינדקס חיפוש… "+Math.min(99,Math.round(100*entries.length/Math.max(1,total)))+"%";
+     refreshDiag();setTimeout(step,0);return;
+    }
+    SEARCH_IDX.ready=true;searchBuildPromise=null;
+    window.__diag.searchState="מוכן · "+entries.length.toLocaleString("he-IL")+" מוצרים · "+(Date.now()-t0)+"ms";
+    refreshDiag();res(SEARCH_IDX);
+   }catch(err){
+    searchBuildPromise=null;SEARCH_IDX.ready=entries.length>0;
+    window.__diag.searchState="שגיאת בנייה: "+(err&&err.message||err);
+    window.__recordError("buildSearchIndex: "+(err&&err.message||err));
+    refreshDiag();res(SEARCH_IDX);
+   }
+  };
+  setTimeout(step,0);
+ });
+ return searchBuildPromise;}
 function scoreEntry(e,qtoks,phrase,qforms){qforms=qforms||qtoks.map(tokForms);
  let score=0,matched=0,needed=0;
  const nameNorm=e.nameNorm||normHe(e.name+" "+(e.brand||""));
@@ -613,31 +661,28 @@ function searchUnified(q,limit){
    if(S.recent.includes(f.id))s+=8;
    scored.push([s,f]);}
  }
- /* אינדקסים גדולים — מועמדים מהמילון */
- if(!SEARCH_IDX&&(typeof ILIDX!=="undefined"&&ILIDX))buildSearchIndex();
- if(SEARCH_IDX){
-  const cand=new Set();
-  for(let qi=0;qi<qtoks.length;qi++){const qt=qtoks[qi];
-   if(/^\d/.test(qt))continue;
-   for(const f of tokForms(qt)){const a=SEARCH_IDX.vocab.get(f);if(a)for(const i of a)cand.add(i);}
-   if(qt.length>=2){const keys=SEARCH_IDX.vocabKeys;
-    let lo=0,hi=keys.length;
-    while(lo<hi){const mid=(lo+hi)>>1;if(keys[mid]<qt)lo=mid+1;else hi=mid;}
-    for(let ki=lo;ki<keys.length&&keys[ki].startsWith(qt);ki++){
-     if(keys[ki].length>qt.length){const a=SEARCH_IDX.vocab.get(keys[ki]);for(const i of a)cand.add(i);}}}
-   if(qt.length>=3&&cand.size<400)for(const k of SEARCH_IDX.vocabKeys)
-    if(k.length>qt.length&&k.includes(qt)){const a=SEARCH_IDX.vocab.get(k);for(const i of a)cand.add(i);}
+ /* אינדקסים גדולים — סינון תת־מחרוזת על שם מנורמל, ניקוד למועמדים בלבד */
+ if(!SEARCH_IDX&&(typeof ILIDX!=="undefined"&&ILIDX&&Object.keys(ILIDX).length>1000))buildSearchIndex();
+ if(SEARCH_IDX&&SEARCH_IDX.entries.length){
+  const probes=[];
+  for(const qf of qforms)for(const f of qf)if(f.length>=2&&!probes.includes(f))probes.push(f);
+  const cand=[];
+  for(const e of SEARCH_IDX.entries){
+   const nn=e.nameNorm;let hit=false;
+   for(const pr of probes)if(nn.includes(pr)){hit=true;break;}
+   if(hit)cand.push(e);
   }
-  let candArr=[...cand];
-  if(candArr.length>1500){
-   const quick=candArr.map(i=>{const e=SEARCH_IDX.entries[i];let m=0;
-    for(const qf of qforms)for(const f of qf)if(e.forms.has(f)){m++;break;}
-    return [m*10+(e.kcal!=null?2:0)-Math.min(6,e.nameToks.length),i];});
-   quick.sort((a,b)=>b[0]-a[0]);
-   candArr=quick.slice(0,1500).map(x=>x[1]);
+  let pool=cand;
+  if(pool.length>2500){
+   pool=cand.map(e=>{let m=0;for(const qt of qtoks)if(e.nameNorm.includes(qt))m++;
+    return [m*10+(e.kcal!=null?2:0),e];}).sort((a,b)=>b[0]-a[0]).slice(0,2500).map(x=>x[1]);
   }
-  for(const i of candArr){
-   const e=SEARCH_IDX.entries[i];
+  const retain=pool.length<=800; /* לא לצבור צורות בזיכרון בחיפושים רחבים */
+  for(let e of pool){
+   const nameToks=e.nameToks||e.nameNorm.split(" ").filter(Boolean);
+   const forms=e.forms||new Set(nameToks.flatMap(tokForms));
+   if(retain){e.nameToks=nameToks;e.forms=forms;}
+   else e=Object.assign({},e,{nameToks:nameToks,forms:forms});
    const r=scoreEntry(e,qtoks,phrase,qforms);
    if(r.matched>0)scored.push([r.score,e]);
   }
@@ -1059,7 +1104,7 @@ function openAdd(meal){
   <button class="btn ghost" onclick="customFoodSheet()">✏️<br>מאכל חדש</button>
  </div>
  <label>חיפוש — שם, מותג או ברקוד</label>
- <input id="q" type="search" placeholder="למשל: קוטג תנובה, גרנולה, חטיף חלבון…" oninput="doSearch()">
+ <input id="q" type="search" placeholder="למשל: קוטג תנובה, גרנולה, חטיף חלבון…" oninput="clearTimeout(window.__qT);window.__qT=setTimeout(doSearch,140)">
  <div class="chips" style="margin-top:8px">
   ${[["all","הכול"],["fav","⭐ מועדפים"],["recent","🕘 אחרונים"],["mine","👤 שלי"]].map(f=>
    `<button class="chip ${addFilter===f[0]?"on":""}" data-f="${f[0]}" onclick="setFilter('${f[0]}')">${f[1]}</button>`).join("")}
@@ -1132,16 +1177,24 @@ function doSearch(){
   box.innerHTML=`<div class="card" style="text-align:center"><p class="muted">ברקוד <span class="num">${esc(q.trim())}</span></p>
    <button class="btn block" onclick="lookupBarcode('${esc(q.trim())}')">חיפוש המוצר</button></div>`;return;}
  else{
-  if(!ILIDX){box.innerHTML='<p class="muted" style="text-align:center">טוען מאגרים…</p>';
-   loadILIndex().then(()=>{const q2=(document.getElementById("q")||{}).value||"";if(q2===q)doSearch();});
-   list=searchLocal(q);}
+  if(!ILIDX){
+   list=searchLocal(q);
+   loadILIndex().then(idx=>{const q2=(document.getElementById("q")||{}).value||"";
+    if(q2!==q)return;
+    if(idx)doSearch();
+    else{const b=document.getElementById("results");
+     if(b)b.innerHTML='<div class="card" style="text-align:center"><p class="muted">טעינת המאגרים נכשלה — החיפוש כרגע חלקי.</p><button class="btn" onclick="doSearch()">נסו שוב</button></div>'+b.innerHTML;}});
+  }
   else list=searchUnified(q,30);
  }
  if(q.trim()&&addFilter!=="all"){const ids=new Set(searchUnified(q,60).map(f=>f.id));list=list.filter(f=>ids.has(f.id));}
- box.innerHTML=list.length?list.map(foodCard).join(""):
+ const idxLoading=q.trim()&&addFilter==="all"&&!ILIDX;
+ box.innerHTML=(idxLoading?'<p class="muted" style="text-align:center">⏳ טוען מאגרים… התוצאות יתעדכנו מיד כשייטענו</p>':"")+
+  (list.length?list.map(foodCard).join(""):
+  (idxLoading?"":
   `<div class="card" style="text-align:center"><div style="font-size:36px">🔍</div>
    <p class="muted">לא נמצא ״${esc(q.trim())}״. הוסיפו פעם אחת עם תמונה וערכים — ובפעם הבאה יימצא מיד.</p>
-   <button class="btn" onclick="customFoodSheet('',document.getElementById('q').value)">+ הוספה מהירה</button></div>`;
+   <button class="btn" onclick="customFoodSheet('',document.getElementById('q').value)">+ הוספה מהירה</button></div>`));
  /* עוד מהמאגר העולמי — אוטומטי, בלי כפתור, בלי כפילויות */
  if(q.trim().length>=3&&addFilter==="all"&&!/^\d+$/.test(q.trim())){
   const seq=++offSearchSeq;
@@ -1469,25 +1522,49 @@ function stopScan(){
 let ILIDX=null,OFFIDX=null,TZIDX=null,ilIdxPromise=null;
 function loadScriptOnce(src){return new Promise(res=>{
  const sc=document.createElement("script");sc.src=src;
- sc.onload=()=>res(true);sc.onerror=()=>res(false);
+ const to=setTimeout(()=>res(false),20000);
+ sc.onload=()=>{clearTimeout(to);res(true);};
+ sc.onerror=()=>{clearTimeout(to);res(false);};
  document.head.appendChild(sc);});}
-let ilIdxTries=0;
+const IL_PARTS=8;
 function loadILIndex(){
  if(ILIDX&&Object.keys(ILIDX).length>1000)return Promise.resolve(ILIDX);
  if(ilIdxPromise)return ilIdxPromise;
- ilIdxPromise=Promise.all([loadScriptOnce("il-index.js"),loadScriptOnce("off-index.js"),loadScriptOnce("tzameret.js")])
-  .then(()=>{
-   const idx=window.IL_INDEX_ITEMS;
-   if(!idx||Object.keys(idx).length<=1000){ /* טעינה נכשלה/חלקית — לא נשמר כמאגר ריק */
-    ilIdxPromise=null;
-    if(++ilIdxTries<4)return new Promise(r=>setTimeout(()=>r(loadILIndex()),600*ilIdxTries));
-    ILIDX={};OFFIDX=window.OFF_INDEX||{};TZIDX=window.TZAMERET||[];return ILIDX;
+ const t0=Date.now();
+ window.__diag.indexState="טוען מאגרים…";refreshDiag();
+ ilIdxPromise=(async()=>{
+  try{
+   /* חלק־חלק עם נשימה בין חלקים — בלי קיפאון מסך אחד ארוך */
+   for(let part=1;part<=IL_PARTS;part++){
+    const ok=await loadScriptOnce("il-index-"+part+".js");
+    if(!ok)throw new Error("il-index-"+part+".js לא נטען");
+    window.__diag.indexState="טוען מאגרים… "+Math.round(100*part/(IL_PARTS+2))+"%";
+    refreshDiag();
+    await new Promise(r=>setTimeout(r,0));
    }
+   if(!await loadScriptOnce("off-index.js"))throw new Error("off-index.js לא נטען");
+   if(!await loadScriptOnce("tzameret.js"))throw new Error("tzameret.js לא נטען");
+   const idx=window.IL_INDEX_ITEMS;
+   if(!idx||Object.keys(idx).length<=1000)throw new Error("אינדקס ישראלי ריק/חלקי");
    ILIDX=idx;OFFIDX=window.OFF_INDEX||{};TZIDX=window.TZAMERET||[];
-   try{buildSearchIndex();}catch(e){}
-   return ILIDX;});
- return ilIdxPromise;
-}
+   window.__diag.indexMs=Date.now()-t0;
+   window.__diag.indexCounts="ישראלי "+Object.keys(ILIDX).length.toLocaleString("he-IL")+
+    " · OFF "+Object.keys(OFFIDX).length.toLocaleString("he-IL")+
+    " · צמרת "+TZIDX.length.toLocaleString("he-IL");
+   window.__diag.indexState="נטען ✓ "+window.__diag.indexCounts+" · "+window.__diag.indexMs+"ms";
+   refreshDiag();
+   buildSearchIndex(); /* בחלקים, לא חוסם סריקה/חיפוש */
+   return ILIDX;
+  }catch(err){
+   /* נפילה חיננית: לא שומרים מאגר ריק, הניסיון הבא יטען מחדש */
+   ilIdxPromise=null;ILIDX=null;
+   window.__diag.indexState="טעינת מאגרים נכשלה: "+(err&&err.message||err);
+   window.__recordError("loadILIndex: "+(err&&err.message||err));
+   refreshDiag();
+   return null;
+  }
+ })();
+ return ilIdxPromise;}
 function offLookup(code){
  if(!OFFIDX)return null;
  for(const v of barcodeVariants(code))if(OFFIDX[v])return OFFIDX[v];
@@ -1642,7 +1719,9 @@ async function lookupBarcode(code){
   const f=ilFood(il);f.barcode=code;
   if(offLocal&&offLocal.img&&imgKindOf(f)!=="own"){f.image=offLocal.img;f.imageKind="user";}
   if(offLocal&&offLocal.kcal!=null){f.kcal=offLocal.kcal;f.protein=offLocal.p;f.carbs=offLocal.c;f.fat=offLocal.f;f.source="Open Food Facts + מאגר ישראלי";}
-  const nonFood=/מגבות|נייר טואלט|טישו|חיתול|מגבון|אקונומיקה|סבון כלים|אבקת כביסה|מרכך כביסה|שקיות אשפה|ניילון נצמד|רדיד אלומיניום|צלחות חד|כוסות חד/.test(il.name);
+  const ilNorm=normHe(il.name);
+  const nonFood=NONFOOD_NORM.some(nf=>ilNorm.includes(nf))||
+   /מגבות|מגבת|טישו|חיתול|מגבון|דפי ספוג|מטליות|רדיד|תבניות אלומיניום|צלחות חד|כוסות חד/.test(il.name);
   const est=nonFood?null:await tzameretEstimate(il.name);
   if(nonFood)f.source="מאגר מוצרים ישראלי · מוצר לא־מזון, בלי ערכים תזונתיים";
   if(est){f.kcal=est.kcal;f.protein=est.protein;f.carbs=est.carbs;f.fat=est.fat;
@@ -1987,8 +2066,8 @@ function wipeAll(){try{localStorage.removeItem(LS);}catch(e){}
  pendingUpdate=null;closeSheet();go("diary");toast("כל הנתונים נמחקו");}
 function ensureSync(){/* replaced by sync script below if present */}
 /* ================= אודות ועדכונים מ־GitHub ================= */
-const APP_VERSION="1.6.2";
-const APP_VERSION_CODE=18;
+const APP_VERSION="1.6.3";
+const APP_VERSION_CODE=19;
 const DEFAULT_VERSION_URL="https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nutrition/version.json";
 let pendingUpdate=null;
 /* אבחון בדיקת עדכון: נשמר במכשיר ומוצג בכרטיס האודות, כדי שאפשר יהיה
@@ -2023,14 +2102,47 @@ async function fetchVersionJson(){
  if(!r.ok)throw new Error("HTTP "+r.status);
  return await r.json();}
 function shareApp(){try{if(window.AndroidBridge&&AndroidBridge.shareApk){AndroidBridge.shareApk();return}}catch(e){}toast("השיתוף לא זמין בגרסה זו");}
+function realVersion(){
+ try{if(window.AndroidBridge&&AndroidBridge.getAppVersion){
+  const v=AndroidBridge.getAppVersion();if(v)return v;}}catch(e){}
+ return APP_VERSION+" ("+APP_VERSION_CODE+")";}
+function diagLines(){
+ const d=window.__diag||{};
+ const ls=(S&&S.sync&&S.sync.lastSync)||{};
+ const fmt=ts=>ts?new Date(ts).toLocaleString("he-IL",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"טרם";
+ const days=S?Object.keys(S.days||{}).length:0;
+ const entries=S?Object.values(S.days||{}).reduce((a,x)=>a+((x&&x.entries)||[]).length,0):0;
+ return [
+  ["גרסה מותקנת",realVersion()],
+  ["מאגרים",d.indexState||"טרם נטען"],
+  ["אינדקס חיפוש",d.searchState||"טרם נבנה"],
+  ["סנכרון Watch/בריאות אחרון",fmt(Math.max(ls.health||0,ls.phoneSteps||0,ls.importFile||0))],
+  ["יומן במכשיר",days+" ימים · "+entries+" רישומים"],
+  ["שגיאה אחרונה",(d.lastError||"אין")+(d.lastErrorAt?" · "+fmt(d.lastErrorAt):"")]
+ ];}
+function diagHTML(){
+ return diagLines().map(([k,v])=>
+  `<div class="spread" style="padding:5px 0"><span class="muted small">${esc(k)}</span><b class="small" style="text-align:left;max-width:62%">${esc(v)}</b></div>`).join("");}
+function refreshDiag(){const el=document.getElementById("diagBox");if(el)el.innerHTML=diagHTML();}
+function copyDiag(){
+ const txt="תזונה חכמה — אבחון\n"+diagLines().map(([k,v])=>k+": "+v).join("\n")+"\n"+updateDiagText();
+ const done=()=>toast("האבחון הועתק 📋");
+ if(navigator.clipboard&&navigator.clipboard.writeText)
+  navigator.clipboard.writeText(txt).then(done).catch(()=>sheet(`<h2>אבחון</h2><textarea rows="9" readonly>${esc(txt)}</textarea>`));
+ else sheet(`<h2>אבחון</h2><textarea rows="9" readonly>${esc(txt)}</textarea>`);}
 function updateCardHTML(){
  return `<div class="card"><h3>ℹ️ אודות ועדכונים</h3>
-  <p class="muted small">תזונה חכמה <span class="num">${APP_VERSION}</span></p>
-  <p class="muted small"></p>
+  <p class="muted small">תזונה חכמה <span class="num">${esc(realVersion())}</span></p>
   <button class="btn block" onclick="checkUpdate()">בדיקת עדכון</button>
   <button class="btn ghost block" style="margin-top:10px" onclick="shareApp()">שתף את האפליקציה</button>
   <p class="muted small" id="updateDiag" style="margin-top:8px">${esc(updateDiagText())}</p>
   <div id="updateStatus" style="margin-top:10px"></div>
+  <h3 style="margin-top:16px">🩺 אבחון</h3>
+  <div id="diagBox">${diagHTML()}</div>
+  <div class="grid2" style="margin-top:10px">
+   <button class="btn ghost" onclick="loadILIndex().then(()=>refreshDiag());refreshDiag()">טעינת מאגרים</button>
+   <button class="btn ghost" onclick="copyDiag()">העתקת אבחון</button>
+  </div>
 </div>`;
 }
 /* The update source is fixed to this app's own version.json — it is not
