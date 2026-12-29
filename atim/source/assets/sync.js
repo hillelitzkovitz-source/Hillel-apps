@@ -26,21 +26,30 @@
   }
 
   // ---------- pairing code (base32) ----------
-  var B32 = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  // 32 תווים בדיוק. בגרסה הקודמת היו 31 בלבד, ולכן כל מקטע שערכו 31
+  // הודפס כ״undefined״ והקוד נדחה במכשיר השני. ה־L נוסף בסוף (ערך 31)
+  // כדי שקודים תקינים מהגרסה הקודמת ימשיכו להתפענח לאותו מפתח.
+  var B32 = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789L';
+  var CODE_LEN = 32; // 20 בתים = 160 ביט = 32 תווי base32
   function toCode(bytes) {
     var bits = 0, val = 0, out = '';
     bytes.forEach(function (b) { val = (val << 8) | b; bits += 8; while (bits >= 5) { out += B32[(val >>> (bits - 5)) & 31]; bits -= 5; } });
     if (bits > 0) out += B32[(val << (5 - bits)) & 31];
     return out.replace(/(.{4})/g, '$1-').replace(/-$/, '');
   }
+  function cleanCode(code) {
+    // סובלני להקלדה: רווחים/מקפים לא חשובים, ו־I/1 נקראים כ־L (אין I/1 בקוד).
+    return String(code || '').toUpperCase().replace(/[I1]/g, 'L').replace(/[^A-Z2-9]/g, '');
+  }
   function fromCode(code) {
-    var clean = code.toUpperCase().replace(/[^A-Z2-9]/g, ''), bits = 0, val = 0, out = [];
+    var clean = cleanCode(code), bits = 0, val = 0, out = [];
+    if (clean.length !== CODE_LEN) return null;
     for (var i = 0; i < clean.length; i++) {
       var idx = B32.indexOf(clean[i]); if (idx < 0) return null;
       val = (val << 5) | idx; bits += 5;
       if (bits >= 8) { out.push((val >>> (bits - 8)) & 255); bits -= 8; }
     }
-    return out.length >= 16 ? new Uint8Array(out) : null;
+    return out.length === 20 ? new Uint8Array(out) : null;
   }
 
   // ---------- crypto ----------
@@ -136,7 +145,7 @@
     }
     return { state: out, notes: notes };
   }
-  if (typeof module !== 'undefined' && module.exports) module.exports = { mergeSnapshot: mergeSnapshot, stable: stable };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { mergeSnapshot: mergeSnapshot, stable: stable, toCode: toCode, fromCode: fromCode, cleanCode: cleanCode };
 
   // ---------- minimal MQTT 3.1.1 over WebSocket ----------
   function encLen(n) { var o = []; do { var d = n % 128; n = Math.floor(n / 128); if (n) d |= 128; o.push(d); } while (n); return o; }
@@ -317,10 +326,18 @@
     var joinRow = el('div'); joinRow.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px';
     ui.codeInput = el('input'); ui.codeInput.placeholder = 'קוד צימוד מהמכשיר השני';
     ui.codeInput.style.cssText = 'flex:1;min-width:180px;direction:ltr;text-align:center';
+    ui.codeInput.setAttribute('autocomplete', 'off');
+    ui.codeInput.setAttribute('autocapitalize', 'characters');
+    ui.codeInput.setAttribute('spellcheck', 'false');
     var b2 = el('button', 'btn btn-outline btn-sm', 'הצטרפות עם קוד');
     b2.onclick = function () {
       var secret = fromCode(ui.codeInput.value);
-      if (!secret) return toast('קוד לא תקין');
+      if (!secret) {
+        var n = cleanCode(ui.codeInput.value).length;
+        return toast(n !== CODE_LEN
+          ? 'קוד לא תקין — צריך 32 תווים, הוזנו ' + n + '. ודאו ששני המכשירים מעודכנים וקראו את הקוד מחדש.'
+          : 'קוד לא תקין — בדקו כל תו מול המכשיר השני.');
+      }
       askConfirm('להצטרף לסנכרון? עדכונים מהמכשיר השני יגיעו לאישורך לפני שייכנסו לתוקף.').then(function (yes) {
         if (yes) startSync(secret, false);
       });
@@ -333,6 +350,13 @@
     var warn = el('p', '', 'הקוד הוא המפתח — לשתף רק עם בן/בת הזוג, פנים אל פנים. מי שיש לו את הקוד יכול לקרוא ולעדכן.');
     warn.style.cssText = 'font-size:.88rem;color:var(--text-muted);line-height:1.6';
     var row = el('div'); row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px';
+    var bCopy = el('button', 'btn btn-outline btn-sm', 'העתקת הקוד');
+    bCopy.onclick = function () {
+      var code = ui.codeShow.textContent;
+      function done() { toast('הקוד הועתק — להדביק רק במכשיר של בן/בת הזוג'); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, function () { toast(code); });
+      else toast(code);
+    };
     var bSync = el('button', 'btn btn-outline btn-sm', 'סנכרון עכשיו');
     bSync.onclick = function () { publish(true); toast('מסנכרן…'); };
     var bAuto = el('button', 'btn btn-outline btn-sm', '');
@@ -347,7 +371,7 @@
     bOff.onclick = function () {
       askConfirm('לכבות סנכרון במכשיר הזה? הנתונים המקומיים נשארים.').then(function (yes) { if (yes) stopSync(); });
     };
-    row.appendChild(bSync); row.appendChild(bAuto); row.appendChild(bOff);
+    row.appendChild(bCopy); row.appendChild(bSync); row.appendChild(bAuto); row.appendChild(bOff);
     ui.onBox.appendChild(ui.codeShow); ui.onBox.appendChild(warn); ui.onBox.appendChild(row);
     card.appendChild(ui.onBox);
 
