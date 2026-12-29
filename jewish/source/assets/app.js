@@ -268,7 +268,7 @@ function readerHTML(t,opts){
   const bk=bookKindOf(t,opts);
   const isSiddur=bk.kind==='siddur';
   let rawSegs=t.segments,addBar='';
-  if(isSiddur){
+  if(isSiddur&&!(opts.daily&&!opts.keepAdditions)){
     const ctx=additionsContext(null,opts.serviceKey||inferServiceKey(t.ref));
     ctx.assembled=!!opts.serviceKey;
     const filtered=filterConditionalSegments(rawSegs,ctx);
@@ -380,10 +380,14 @@ function readerHTML(t,opts){
       <div class="text-body" id="readerBody">${body}</div><div class="page-foot">✦</div></article>
     ${nav}`}${navDrawerHTML()}`;
   }
-  const mirrorBtn=opts.serviceKey==='shacharit'?`<button class="mirror-cta" onclick="openMirror(true)" aria-label="פתיחת מראה לתפילין עם מצלמה קדמית">
+  const mirrorBtn=opts.serviceKey==='shacharit'?`<div class="tefillin-ctas">
+    ${opts.tefillinPage?'':`<button class="mirror-cta" onclick="openTefillinSeder()" aria-label="פתיחת סדר עטיפת טלית והנחת תפילין">
+    <span class="mirror-cta-tx"><b>סדר הנחת תפילין</b><small>עטיפת טלית והנחת תפילין לפי הנוסח שלך — ברכות, כוונות ופרשיות קדש והיה כי יביאך.</small></span>
+    <span class="mirror-cta-go">פתח ›</span></button>`}
+    <button class="mirror-cta" onclick="openMirror(true)" aria-label="פתיחת מראה לתפילין עם מצלמה קדמית">
     <span class="mirror-cta-ic" aria-hidden="true"></span>
-    <span class="mirror-cta-tx"><b>מראה לתפילין</b><small>לחץ — המצלמה הקדמית נפתחת מיד בתוך מסגרת כסף. בלי הקלטה ובלי שמירה.</small></span>
-    <span class="mirror-cta-go">פתח ›</span></button>`:'';
+    <span class="mirror-cta-tx"><b>מראה לתפילין</b><small>המצלמה הקדמית נפתחת מיד במסגרת כסף, והסדר המלא מתחתיה. בלי הקלטה ובלי שמירה.</small></span>
+    <span class="mirror-cta-go">פתח ›</span></button></div>`:'';
   const jumps=(opts.jumps||[]).length?`<div class="chips" style="margin:10px 0">${opts.jumps.map(j=>`<button class="chip" onclick="jumpToHead(${j.i})">${esc(j.he)}</button>`).join('')}</div>`:'';
   const banner=opts.banner?`<div class="notice" style="margin:10px 0">${esc(opts.banner)}</div>`:'';
   const extraChips=(opts.chips||[]).length?`<div class="chips" style="margin:10px 0">${opts.chips.map(c=>`<button class="chip" data-ref="${esc(c.ref)}" onclick="openRef(this.dataset.ref)">${esc(c.he)}</button>`).join('')}</div>`:'';
@@ -494,6 +498,7 @@ async function loadMishnahCommentary(ref){
 /* ---------- Views ---------- */
 const app=$('#app');
 function card(href,icon,title,desc){return `<a class="card" href="${href}"><div class="ic"><svg><use href="#${icon}"/></svg></div><h3>${title}</h3><p>${desc}</p></a>`}
+function dailyCard(onclick,icon,title,desc){return `<button class="card daily-card" onclick="${onclick}"><div class="ic"><svg><use href="#${icon}"/></svg></div><h3>${title}</h3><p>${desc}</p></button>`}
 async function viewHome(){
   const now=new Date(), z=computeZmanim(now,S.lat,S.lon,S.tz,S);
   const next=z&&z.find(x=>x.time>now);
@@ -512,12 +517,25 @@ async function viewHome(){
     <a class="btn" href="#/reader/${encodeURIComponent(dy?dy.ref:'Berakhot 2a')}?daf=1">לדף היומי</a>
 </div>
   </section>
+  <h2 class="section-title">היום שלך</h2>
+  <div class="grid daily-grid">
+    ${dailyCard("openDailyPrayer('שחרית')",'i-book','שחרית','ברכות השחר · פסוקי דזמרה · עמידה')}
+    ${dailyCard("openDailyPrayer('מנחה')",'i-book','מנחה','אשרי · עמידה · תחנון')}
+    ${dailyCard("openDailyPrayer('ערבית')",'i-book','ערבית','קריאת שמע וברכותיה · עמידה')}
+    ${dailyCard("openTefillinSeder()",'i-star','סדר הנחת תפילין','טלית ותפילין לפי הנוסח שלך')}
+    ${dailyCard("openMirror(true)",'i-star','מראה לתפילין','עם הסדר המלא מתחתיה')}
+    ${dailyCard("openDaily('hashachar')",'i-book','ברכות השחר','מודה אני · אשר יצר · ברכות התורה')}
+    ${dailyCard("openDaily('hamazon')",'i-book','ברכת המזון','עם זימון והרחמן')}
+    ${dailyCard("openDaily('hanehenin')",'i-book','ברכות הנהנין','לפני האוכל ואחריו')}
+    ${dailyCard("openDaily('derech')",'i-pin','תפילת הדרך','לפני יציאה לדרך')}
+    ${dailyCard("openDaily('shemaBed')",'i-book','קריאת שמע על המיטה','סדר הלילה המלא')}
+    ${card('#/zmanim','i-clock','זמני היום','לפי מיקום')}
+    ${card('#/synagogues','i-pin','מניינים קרובים','בתי כנסת עם זמנים')}
+  </div>
   <h2 class="section-title">הבית שלך</h2>
   <div class="grid">
     ${card('#/siddur','i-book','סידור','כל הנוסחים')}
     ${card('#/library','i-book','ספרייה','תנ״ך · ש״ס · הלכה')}
-    ${card('#/zmanim','i-clock','זמני היום','לפי מיקום')}
-    ${card('#/synagogues','i-pin','בתי כנסת קרובים','לפי מיקום')}
     ${card('#/calendar','i-cal','לוח עברי','חגים, מועדים וראשי חודשים')}
     ${card('#/extras','i-star','כלים נוספים','מצפן, תהילים, יארצייט')}
     ${card('#/about','i-dl','אודות ועדכונים','גרסה ועדכון')}
@@ -542,10 +560,12 @@ function tickCountdown(){const el=document.querySelector('[data-count]');if(!el)
 
 /* Siddur */
 const SID_SECTIONS=[['שחרית','Shacharit'],['מנחה','Mincha'],['ערבית','Maariv'],
- ['קריאת שמע על המיטה','Bedtime Shema'],['תיקון חצות','Tikkun Chatzot'],['ברכת המזון','Birkat Hamazon'],
- ['מעין שלוש','Al Hamichya'],['שבע ברכות','Sheva Brachot'],['ברית מילה','Brit Milah'],
+ ['סדר הנחת תפילין','Tefillin'],['מראה לתפילין','Tefillin Mirror'],['ברכות השחר','Morning Blessings'],
+ ['ברכת המזון','Birkat Hamazon'],['ברכות הנהנין','Blessings on Foods'],['מעין שלוש','Al Hamichya'],
  ['בורא נפשות','Borei Nefashot'],['אשר יצר','Asher Yatzar'],['תפילת הדרך','Traveler'],
- ['קידוש לבנה','Kiddush Levanah'],['קבלת שבת','Kabbalat Shabbat'],['מוסף','Musaf'],['מראה לתפילין','Tefillin Mirror']];
+ ['קריאת שמע על המיטה','Bedtime Shema'],['קידוש לבנה','Kiddush Levanah'],
+ ['שבע ברכות','Sheva Brachot'],['ברית מילה','Brit Milah'],['תיקון חצות','Tikkun Chatzot'],
+ ['קבלת שבת','Kabbalat Shabbat'],['מוסף','Musaf']];
 /* ---------- התפילה של עכשיו: יום + זמנים + לוח עברי ---------- */
 const DOW_HE=['יום ראשון','יום שני','יום שלישי','יום רביעי','יום חמישי','יום שישי','שבת'];
 function hebrewDayKind(date){
@@ -1930,6 +1950,12 @@ window.openYomTovSection=async he=>{
 };
 window.openSiddurSection=he=>{
   if(he==='מראה לתפילין'){openMirror(true);return}
+  if(he==='סדר הנחת תפילין'){openTefillinSeder();return}
+  if(he==='ברכות השחר'){openDaily('hashachar');return}
+  if(he==='ברכת המזון'){openDaily('hamazon');return}
+  if(he==='ברכות הנהנין'){openDaily('hanehenin');return}
+  if(he==='תפילת הדרך'){openDaily('derech');return}
+  if(he==='קריאת שמע על המיטה'){openDaily('shemaBed');return}
   if(YOMTOV_SECTIONS[he]){openYomTovSection(he);return}
   const key=SECTION_KEY[he];
   if(key&&sidLeaves.length){
@@ -2078,6 +2104,111 @@ window.openMachzor=async(kind,partKey)=>{
 
 const NUSACHIM=[['Siddur Edot HaMizrach','עדות המזרח'],['Siddur Ashkenaz','אשכנז'],['Siddur Sefard','ספרד'],['Weekday Siddur Chabad','חב״ד / האר״י (חול)']];
 
+
+/* ===== יומיום: סדר טלית ותפילין וברכות היום, לפי נוסח המשתמש =====
+   הלל, 29.12.2026: ״מה יעזור מראת תפילין ללא סדר הנחת תפילין?
+   תתמקד במה שחשוב!״ — הסדר המלא מספריא, לפי הנוסח הנבחר,
+   ליד המראה ובתחילת שחרית. המחזורים נשארים, לא בחזית. */
+const TEFILLIN_REFS={
+ 'Siddur Ashkenaz':[['עטיפת טלית','Siddur Ashkenaz, Weekday, Shacharit, Preparatory Prayers, Tallit'],
+   ['הנחת תפילין','Siddur Ashkenaz, Weekday, Shacharit, Preparatory Prayers, Tefillin']],
+ 'Siddur Sefard':[['עטיפת טלית','Siddur Sefard, Upon Arising, Tallit'],
+   ['הנחת תפילין','Siddur Sefard, Upon Arising, Tefilin']],
+ 'Siddur Edot HaMizrach':[['סדר עטיפת ציצית','Siddur Edot HaMizrach, Weekday Shacharit, Order of Talit'],
+   ['סדר הנחת תפילין','Siddur Edot HaMizrach, Weekday Shacharit, Order of Tefillin']],
+ 'Weekday Siddur Chabad':[['ציצית וטלית גדול','Weekday Siddur Chabad, Shacharit, Tzitzit and Tallit'],
+   ['תפילין','Weekday Siddur Chabad, Shacharit, Tefillin']]};
+const DAILY_REFS={
+ hashachar:{title:'ברכות השחר',refs:{
+  'Siddur Ashkenaz':[['מודה אני','Siddur Ashkenaz, Weekday, Shacharit, Preparatory Prayers, Modeh Ani'],
+    ['אשר יצר','Siddur Ashkenaz, Weekday, Shacharit, Preparatory Prayers, Asher Yatzar'],
+    ['ברכות השחר','Siddur Ashkenaz, Weekday, Shacharit, Preparatory Prayers, Morning Blessings'],
+    ['ברכות התורה','Siddur Ashkenaz, Weekday, Shacharit, Preparatory Prayers, Torah Blessings']],
+  'Siddur Sefard':[['מודה אני','Siddur Sefard, Upon Arising, Modeh Ani'],
+    ['ברכות השחר','Siddur Sefard, Weekday Shacharit, Morning Blessings'],
+    ['ברכות התורה','Siddur Sefard, Weekday Shacharit, Blessings on Torah']],
+  'Siddur Edot HaMizrach':[['מודה אני','Siddur Edot HaMizrach, Preparatory Prayers, Modeh Ani'],
+    ['ברכות השחר','Siddur Edot HaMizrach, Preparatory Prayers, Morning Blessings'],
+    ['ברכות התורה','Siddur Edot HaMizrach, Preparatory Prayers, Torah Blessings']],
+  'Weekday Siddur Chabad':[['ברכות השחר','Weekday Siddur Chabad, Shacharit, Morning Blessings']]}},
+ hamazon:{title:'ברכת המזון',refs:{
+  'Siddur Ashkenaz':[['ברכת המזון','Siddur Ashkenaz, Berachot, Birkat HaMazon']],
+  'Siddur Sefard':[['סדר סעודה וברכותיה','Siddur Sefard, Mealtime Blessings'],
+    ['ברכת המזון','Siddur Sefard, Birchat HaMazon, Birchat HaMazon']],
+  'Siddur Edot HaMizrach':[['ברכת המזון','Siddur Edot HaMizrach, Post Meal Blessing']],
+  'Weekday Siddur Chabad':[['סדר ברכת המזון','Weekday Siddur Chabad, Blessings, Birkat HaMazon']]}},
+ hanehenin:{title:'ברכות הנהנין',refs:{
+  'Siddur Ashkenaz':[['ברכות ראשונות','Siddur Ashkenaz, Berachot, Birkat Hanehenin, Eating, Barachot Rishonot'],
+    ['על המחיה','Siddur Ashkenaz, Berachot, Birkat Hanehenin, Eating, Brachot Achronot, Al Hamichyah'],
+    ['בורא נפשות','Siddur Ashkenaz, Berachot, Birkat Hanehenin, Eating, Brachot Achronot, Borei Nefashot'],
+    ['ברכות הראייה, השמיעה והריח','Siddur Ashkenaz, Berachot, Birkat Hanehenin, Blessings on Sights Sounds and Smells']],
+  'Siddur Sefard':[['ברכות הנהנין','Siddur Sefard, Birchat HaMazon, Blessing on Foods'],
+    ['בורא פרי העץ','Siddur Sefard, Blessings, Ha\'etz'],
+    ['בורא פרי האדמה','Siddur Sefard, Blessings, Ha\'adamah'],
+    ['ברכת שהכל','Siddur Sefard, Blessings, Shehakol'],
+    ['ברכה אחרונה מעין שלוש','Siddur Sefard, Blessings, Me\'ein Shalosh'],
+    ['בורא נפשות','Siddur Sefard, Blessings, Borei Nefashot']],
+  'Siddur Edot HaMizrach':[['ברכות הנהנין','Siddur Edot HaMizrach, Blessings on Enjoyments'],
+    ['ברכת מעין שלוש','Siddur Edot HaMizrach, Al Hamihya']],
+  'Weekday Siddur Chabad':[['סדר ברכות','Weekday Siddur Chabad, Blessings, Various Blessings'],
+    ['ברכה אחרונה','Weekday Siddur Chabad, Blessings, Berakha Acharona']]}},
+ derech:{title:'תפילת הדרך',refs:{
+  'Siddur Ashkenaz':[['תפילת הדרך','Siddur Ashkenaz, Berachot, Tefillat HaDerech']],
+  'Siddur Sefard':[['תפלת הדרך','Siddur Sefard, Blessings, Traveler\'s Prayer'],
+    ['תפילת הדרך לטסים באוירון','Siddur Sefard, Blessings, Air Traveler\'s Prayer']],
+  'Siddur Edot HaMizrach':[['תפלת הדרך','Siddur Edot HaMizrach, Assorted Blessings and Prayers, Traveler\'s Prayer']],
+  'Weekday Siddur Chabad':[['תפלת הדרך','Weekday Siddur Chabad, Blessings, The Travelers\' Prayer']]}},
+ shemaBed:{title:'קריאת שמע על המיטה',refs:{
+  'Siddur Ashkenaz':[['קריאת שמע על המיטה','Siddur Ashkenaz, Weekday, Maariv, Keri\'at Shema al Hamita']],
+  'Siddur Sefard':[['קריאת שמע שעל המיטה','Siddur Sefard, Bedtime Shema']],
+  'Siddur Edot HaMizrach':[['קריאת שמע שעל המיטה','Siddur Edot HaMizrach, Bedtime Shema']],
+  'Weekday Siddur Chabad':[['סדר קריאת שמע על המיטה','Weekday Siddur Chabad, Bedtime Shema']]}}};
+async function fetchDailyParts(parts){
+  const texts=new Array(parts.length).fill(null);let idx=0;
+  async function worker(){while(idx<parts.length){const i=idx++;
+    try{texts[i]=await sefariaText(parts[i][1])}catch(e){texts[i]=null}}}
+  await Promise.all(Array.from({length:Math.min(4,parts.length)},worker));
+  return texts;
+}
+async function openDailyText(title,parts,opts){
+  opts=opts||{};
+  beginInPlaceScreen('reader');
+  const token=navToken;
+  app.innerHTML='<div class="spin"></div><p class="center muted">טוען…</p>';
+  const texts=await fetchDailyParts(parts);
+  if(token!==navToken)return;
+  if(texts.every(t=>!t)){
+    app.innerHTML='<div class="notice"><b>לא הצלחתי לטעון.</b><br>ייתכן שאין חיבור והטקסט עוד לא נשמר במכשיר. נסה שוב כשיש חיבור — אחרי טעינה ראשונה זה יישמר לקריאה לא מקוונת.</div>';
+    return;
+  }
+  const segments=[],jumps=[];let version='',license='';
+  parts.forEach((part,i)=>{
+    jumps.push({i:segments.length,he:part[0]});
+    segments.push('§'+part[0]);
+    if(texts[i]){version=version||texts[i].version;license=license||texts[i].license;
+      segments.push(...texts[i].segments)}
+    else segments.push('החלק הזה ייטען כשיש חיבור לאינטרנט, ואז יישמר במכשיר.');
+  });
+  const nusachHe=(NUSACHIM.find(n=>n[0]===S.nusach)||[])[1]||'';
+  const t={ref:'daily:'+title+':'+S.nusach,heRef:title+' · '+nusachHe,version,license,segments,source:'Sefaria'};
+  const o=Object.assign({siddur:true,jumps},opts);
+  lastReader={t,opts:o};app.innerHTML=readerHTML(t,o);window.scrollTo(0,0);
+}
+window.openDaily=key=>{
+  const def=DAILY_REFS[key];if(!def)return;
+  const parts=def.refs[S.nusach]||def.refs['Siddur Ashkenaz'];
+  openDailyText(def.title,parts,{daily:true,keepAdditions:key==='hamazon'});
+};
+window.openTefillinSeder=()=>{
+  const parts=TEFILLIN_REFS[S.nusach]||TEFILLIN_REFS['Siddur Ashkenaz'];
+  openDailyText('סדר עטיפת טלית והנחת תפילין',parts,{serviceKey:'shacharit',daily:true,tefillinPage:true,
+    banner:'לפי הנוסח שלך. קודם טלית, אחר כך תפילין של יד, שבע כריכות, תפילין של ראש, וכריכות האצבע — לפי הסדר בהמשך. המראה לכיוון של ראש למעלה.'});
+};
+window.openDailyPrayer=async he=>{
+  if(!sidLeaves.length){toast('טוען את חלקי הסידור…');await loadSiddurTree()}
+  openSiddurSection(he);
+};
+
 /* ===== מראה לתפילין =====
    מצלמה קדמית בתוך האפליקציה, כמו מראה אמיתית: רקע אפור־כסף, מסגרת
    מעוצבת, תמונה הפוכה כמו במראה. בלי הקלטה ובלי שמירה — אין כפתור
@@ -2114,12 +2245,30 @@ window.openMirror=autoStart=>{
     <button class="btn primary" id="mirrorToggle" onclick="toggleMirrorCamera()">פתח מצלמה</button>
     <button class="btn" onclick="toggleMirrorGuide()">קווי הכוונה</button>
   </div>
-  <p class="muted center small">הקו האנכי הוא מרכז המצח, והמסגרת המקווקוות מסמנת את מקום הבית של ראש. אפשר לכבות את הקווים בכל רגע.</p>`;
+  <p class="muted center small">הקו האנכי הוא מרכז המצח, והמסגרת המקווקוות מסמנת את מקום הבית של ראש. אפשר לכבות את הקווים בכל רגע.</p>
+  <h2 class="section-title">סדר עטיפת טלית והנחת תפילין</h2>
+  <div id="mirrorSeder"><div class="spin"></div><p class="center muted">טוען את הסדר לפי הנוסח שלך…</p></div>`;
   window.scrollTo(0,0);
   /* פתיחה מיידית: אותה לחיצה שפתחה את המראה גם מבקשת הרשאת מצלמה
      ומפעילה את המצלמה הקדמית — בלי לחיצה שנייה. */
   if(autoStart)toggleMirrorCamera();
+  loadMirrorSeder();
 };
+async function loadMirrorSeder(){
+  const box=$('#mirrorSeder');if(!box)return;
+  const parts=TEFILLIN_REFS[S.nusach]||TEFILLIN_REFS['Siddur Ashkenaz'];
+  const texts=await fetchDailyParts(parts);
+  const el=$('#mirrorSeder');if(!el)return;
+  if(texts.every(t=>!t)){
+    el.innerHTML='<div class="notice">הסדר ייטען כשיש חיבור, ואז יישמר במכשיר.</div>';return;
+  }
+  const nusachHe=(NUSACHIM.find(n=>n[0]===S.nusach)||[])[1]||'';
+  el.innerHTML='<p class="muted small">נוסח '+esc(nusachHe)+' · מקור: Sefaria</p>'+parts.map((part,i)=>
+    '<h3 class="seder-head">'+esc(part[0])+'</h3>'+
+    (texts[i]?texts[i].segments.map(seg=>'<p class="seder-p">'+esc(seg)+'</p>').join('')
+      :'<p class="muted">החלק הזה ייטען כשיש חיבור.</p>')).join('')+
+    '<div class="toolbar" style="justify-content:center;margin-top:14px"><button class="btn" onclick="openTefillinSeder()">פתח כסידור מלא</button></div>';
+}
 window.toggleMirrorGuide=()=>{
   const g=$('#mirrorGuide');if(g)g.style.display=g.style.display==='none'?'':'none';
 };
@@ -2159,14 +2308,14 @@ function viewSiddur(){
   <span class="pill">${esc(currentPrayerInfo().label)}</span></div>
   <h2 class="section-title">קפיצה מהירה</h2>
   <div class="chips">${SID_SECTIONS.map(s=>`<button class="chip" onclick="openSiddurSection('${s[0]}')">${s[0]}</button>`).join('')}</div>
-  <h2 class="section-title">מחזור וחגים</h2>
+  <h2 class="section-title">ברכות היום</h2>
   <div class="list">
-    <button class="row" onclick="viewMachzor('rh')"><span class="grow"><b>מחזור ראש השנה</b><small>ערבית · שחרית · תקיעת שופר · מוסף · מנחה · תשליך</small></span><span class="chev">‹</span></button>
-    <button class="row" onclick="viewMachzor('yk')"><span class="grow"><b>מחזור יום כיפור</b><small>כל נדרי · שחרית · מוסף · מנחה · נעילה</small></span><span class="chev">‹</span></button>
-    <button class="row" onclick="openSiddurSection('עמידת יום טוב')"><span class="grow"><b>עמידת יום טוב</b><small>ערבית · שחרית · מנחה של רגלים</small></span><span class="chev">‹</span></button>
-    <button class="row" onclick="openSiddurSection('מוסף יום טוב')"><span class="grow"><b>מוסף יום טוב</b><small>מוסף של רגלים</small></span><span class="chev">‹</span></button>
-    <button class="row" onclick="openSiddurSection('הושענות')"><span class="grow"><b>הושענות</b><small>סוכות · הושענא רבה</small></span><span class="chev">‹</span></button>
-    <button class="row" onclick="openSiddurSection('הגדה של פסח')"><span class="grow"><b>הגדה של פסח</b><small>לפי סדר ההגדה</small></span><span class="chev">‹</span></button>
+    <button class="row" onclick="openTefillinSeder()"><span class="grow"><b>סדר עטיפת טלית והנחת תפילין</b><small>ברכות וכוונות לפי הנוסח שלך</small></span><span class="chev">‹</span></button>
+    <button class="row" onclick="openDaily('hashachar')"><span class="grow"><b>ברכות השחר</b><small>מודה אני · אשר יצר · ברכות התורה</small></span><span class="chev">‹</span></button>
+    <button class="row" onclick="openDaily('hamazon')"><span class="grow"><b>ברכת המזון</b><small>זימון · ארבע ברכות · הרחמן</small></span><span class="chev">‹</span></button>
+    <button class="row" onclick="openDaily('hanehenin')"><span class="grow"><b>ברכות הנהנין</b><small>לפני האוכל ואחריו · מעין שלוש · בורא נפשות</small></span><span class="chev">‹</span></button>
+    <button class="row" onclick="openDaily('derech')"><span class="grow"><b>תפילת הדרך</b><small>לפני יציאה לדרך</small></span><span class="chev">‹</span></button>
+    <button class="row" onclick="openDaily('shemaBed')"><span class="grow"><b>קריאת שמע על המיטה</b><small>סדר הלילה המלא</small></span><span class="chev">‹</span></button>
   </div>
   <h2 class="section-title">זמין מיד, גם לא מקוון</h2>
   <div class="list">
@@ -2175,7 +2324,16 @@ function viewSiddur(){
   </div>
   <h2 class="section-title">חלקי הסידור — ${esc((NUSACHIM.find(n=>n[0]===S.nusach)||[])[1]||'')}</h2>
   <input class="input" id="sidFilter" placeholder="סינון חלקים, למשל: מנחה, ברכת המזון, שבת…" oninput="filterSiddur(this.value)">
-  <div id="sidList" style="margin-top:12px"><div class="spin"></div></div>`;
+  <div id="sidList" style="margin-top:12px"><div class="spin"></div></div>
+  <h2 class="section-title">מחזור וחגים</h2>
+  <div class="list">
+    <button class="row" onclick="viewMachzor('rh')"><span class="grow"><b>מחזור ראש השנה</b><small>ערבית · שחרית · תקיעת שופר · מוסף · מנחה · תשליך</small></span><span class="chev">‹</span></button>
+    <button class="row" onclick="viewMachzor('yk')"><span class="grow"><b>מחזור יום כיפור</b><small>כל נדרי · שחרית · מוסף · מנחה · נעילה</small></span><span class="chev">‹</span></button>
+    <button class="row" onclick="openSiddurSection('עמידת יום טוב')"><span class="grow"><b>עמידת יום טוב</b><small>ערבית · שחרית · מנחה של רגלים</small></span><span class="chev">‹</span></button>
+    <button class="row" onclick="openSiddurSection('מוסף יום טוב')"><span class="grow"><b>מוסף יום טוב</b><small>מוסף של רגלים</small></span><span class="chev">‹</span></button>
+    <button class="row" onclick="openSiddurSection('הושענות')"><span class="grow"><b>הושענות</b><small>סוכות · הושענא רבה</small></span><span class="chev">‹</span></button>
+    <button class="row" onclick="openSiddurSection('הגדה של פסח')"><span class="grow"><b>הגדה של פסח</b><small>לפי סדר ההגדה</small></span><span class="chev">‹</span></button>
+  </div>`;
   loadSiddurTree();
 }
 window.setNusach=t=>{S.nusach=t;saveS();viewSiddur()};
@@ -3206,7 +3364,7 @@ window.clearCache=async()=>{if(window.caches){await caches.delete('otzrot-texts-
   toast('מטמון הטקסטים נוקה')};
 
 /* About / update / share */
-const APP_VERSION={name:'1.13.0',code:31};
+const APP_VERSION={name:'1.14.0',code:32};
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/version.json';
 let pendingUpdate=null;
 /* אבחון בדיקת עדכון: נשמר במכשיר ומוצג במסך האודות. */

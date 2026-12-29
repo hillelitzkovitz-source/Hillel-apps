@@ -1,10 +1,10 @@
 {
- "versionCode": 31,
- "versionName": "1.13.0",
+ "versionCode": 32,
+ "versionName": "1.14.0",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
- "sha256": "bdb1c53682b2f78266b6678ae55f0c1943d1a25a45c37232156810c5004ac375",
+ "sha256": "7cb7f8ce05b6b444d0f36bdeec43f210c53b1f2825a40ec4e60f0371af4705bf",
  "mandatory": false,
- "changelog": "מחזור ראש השנה ויום כיפור מלא, תפילות יום טוב והושענות, קריאת תורה במנחת שבת.",
+ "changelog": "סדר עטיפת טלית והנחת תפילין מלא ליד המראה ובתחילת שחרית, וברכות היום בחזית.",
  "apkBase64": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/jewish/jewish-app.apk.b64",
  "apkSize": 476974,
  "apkBase64Size": 635968
