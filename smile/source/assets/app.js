@@ -1,6 +1,6 @@
 'use strict';
 /* חיוך רחב 1.2.1 — צחצוח נכון לפי הנחיות משרד הבריאות, ADA ו-NHS */
-const APP_VERSION='1.2.1', APP_VERSION_CODE=8;
+const APP_VERSION='1.3.0', APP_VERSION_CODE=9;
 const INSTALLED_VC=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||APP_VERSION_CODE;
 const VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/smile/version.json';
 const $=s=>document.querySelector(s);
@@ -197,7 +197,7 @@ function markFloss(){
 }
 
 /* ---------- timer ---------- */
-let timer={running:false,left:120,zone:0,int:null,slot:null};
+let timer={running:false,left:120,zone:0,int:null,slot:null,skipped:0};
 function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function renderTimer(){
   const el=$('#scr-timer');const z=ZONES[Math.min(timer.zone,3)];
@@ -262,17 +262,20 @@ function pauseTimer(){
 }
 function skipZone(){
   if(timer.zone>=3){timer.left=0;finishTimer();return;}
-  timer.zone++;timer.left=120-timer.zone*30;announceZone();
+  timer.skipped=(timer.skipped||0)+1;timer.zone++;timer.left=120-timer.zone*30;announceZone();
   if(currentScreen==='timer')renderTimer();
 }
 function resetTimer(){
-  pauseTimer();timer.left=120;timer.zone=0;timer.slot=null;
+  pauseTimer();timer.left=120;timer.zone=0;timer.slot=null;timer.skipped=0;
   if(currentScreen==='timer')renderTimer();
 }
 function finishTimer(){
   pauseTimer();timer.left=0;timer.zone=3;
   buzz(500);beep(1174,.4);setTimeout(()=>beep(1568,.5),250);
   const slot=timer.slot||slotNow();const k=todayKey();
+  if(timer.skipped>0){timer.skipped=0;
+    openModal('<div style="text-align:center"><div style="font-size:52px">🪥</div><h2>צחצוח חלקי</h2><p style="line-height:1.7">דילגת על אזור, אז זה לא נספר כצחצוח מלא ולא נכנס לרצף. בפעם הבאה — 30 שניות לכל אזור, בלי דילוגים 💪</p><div class="row"><button class="btn gold grow" onclick="closeModal();resetTimer();startTimer()">צחצוח מלא עכשיו</button><button class="btn ghost grow" onclick="closeModal();resetTimer()">אחר כך</button></div></div>');
+    if(currentScreen==='timer')renderTimer();return;}
   if(!prof().log[k])prof().log[k]={};
   const already=prof().log[k][slot];
   prof().log[k][slot]=1;

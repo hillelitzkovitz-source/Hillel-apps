@@ -1,5 +1,5 @@
 
-const APP_VERSION='1.3.1',APP_VERSION_CODE=10;
+const APP_VERSION='1.4.0',APP_VERSION_CODE=11;
 const INSTALLED_VC=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||APP_VERSION_CODE;
 const VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/violin/version.json';
 const Bridge=window.AndroidBridge||null;
