@@ -1,0 +1,17 @@
+{
+ "versionCode": 1,
+ "versionName": "1.0.0",
+ "changelog": "בדיקת עדכוני מערכת מול שרת סמסונג הרשמי ומדריך עדכון מדויק.",
+ "apkBase64Parts": [
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/sysupdate/sysupdate-app.apk.b64.part1",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/sysupdate/sysupdate-app.apk.b64.part2",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/sysupdate/sysupdate-app.apk.b64.part3",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/sysupdate/sysupdate-app.apk.b64.part4",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/sysupdate/sysupdate-app.apk.b64.part5",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/sysupdate/sysupdate-app.apk.b64.part6",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/sysupdate/sysupdate-app.apk.b64.part7",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/sysupdate/sysupdate-app.apk.b64.part8"
+ ],
+ "apkBase64Size": 171168,
+ "sha256": "012c1336343364311823418b8f43f9e4aaa7eeca03b7d8274c570a6c921fa1f4"
+}
