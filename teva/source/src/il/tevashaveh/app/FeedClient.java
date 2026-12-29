@@ -216,6 +216,76 @@ public final class FeedClient {
         return parsePromos(openFeedStream(session, username, promoUrl));
     }
 
+
+    /**
+     * Live search on nizat.com (Nitzat Haduvdevan) — the store's own public
+     * search page, one request per user search, no login, no bypass.
+     * Parses the schema.org JSON-LD ItemList the page itself publishes
+     * (name, brand, image, price ILS, product URL). Terms checked
+     * 2026-12-29: no anti-automation clause found; no robots.txt.
+     * Returns {ok, items:[{name,brand,price,url,image}], error}.
+     */
+    public static JSONObject nizatSearch(String query) {
+        try {
+            String q = query == null ? "" : query.trim();
+            if (q.length() < 2) return error("חיפוש קצר מדי");
+            if (q.length() > 80) q = q.substring(0, 80);
+            String url = "https://www.nizat.com/productslist.aspx?wsearch="
+                    + URLEncoder.encode(q, "UTF-8") + "&prodfilters=";
+            HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+            c.setConnectTimeout(CONNECT_TIMEOUT_MS);
+            c.setReadTimeout(READ_TIMEOUT_MS);
+            c.setRequestProperty("User-Agent", UA);
+            c.setRequestProperty("Accept-Language", "he-IL,he;q=0.9");
+            int code = c.getResponseCode();
+            if (code != 200) return error("האתר של ניצת החזיר " + code);
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            try (InputStream in = c.getInputStream()) {
+                byte[] buf = new byte[16384]; int n, total = 0;
+                while ((n = in.read(buf)) > 0) {
+                    total += n; if (total > 4_000_000) break;
+                    bos.write(buf, 0, n);
+                }
+            }
+            String html = bos.toString("UTF-8");
+            JSONArray items = new JSONArray();
+            Matcher m = Pattern.compile(
+                "<script type=\"application/ld\\+json\">(.*?)</script>",
+                Pattern.DOTALL).matcher(html);
+            while (m.find()) {
+                JSONObject d;
+                try { d = new JSONObject(m.group(1).trim()); }
+                catch (Exception e) { continue; }
+                if (!"ItemList".equals(d.optString("@type"))) continue;
+                JSONArray list = d.optJSONArray("itemListElement");
+                if (list == null) continue;
+                for (int i = 0; i < list.length() && items.length() < 40; i++) {
+                    JSONObject it = list.optJSONObject(i);
+                    JSONObject prod = it == null ? null : it.optJSONObject("item");
+                    if (prod == null) continue;
+                    String name = prod.optString("name", "").trim();
+                    JSONObject offers = prod.optJSONObject("offers");
+                    double price = offers == null ? 0 : offers.optDouble("price", 0);
+                    if (name.isEmpty() || price <= 0) continue;
+                    JSONObject o = new JSONObject();
+                    o.put("name", name);
+                    JSONObject brand = prod.optJSONObject("brand");
+                    o.put("brand", brand == null ? "" : brand.optString("name", ""));
+                    o.put("price", price);
+                    o.put("url", prod.optString("url", ""));
+                    o.put("image", prod.optString("image", ""));
+                    items.put(o);
+                }
+            }
+            JSONObject out = new JSONObject();
+            out.put("ok", true);
+            out.put("items", items);
+            return out;
+        } catch (Exception e) {
+            return error(hebrewError(e));
+        }
+    }
+
     public static JSONObject error(String message) {
         JSONObject out = new JSONObject();
         try {

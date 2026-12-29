@@ -2,7 +2,7 @@
 /* קנייה אורגנית 1.2.0 — השוואה לחנויות טבע ומוצרים אורגניים, על מנוע שווה.
    מחירים אוטומטיים רק מרשתות שמפרסמות קבצי שקיפות; חנויות טבע בלי קובץ
    ציבורי הן קישור לאתר הרשמי + מחיר ידני, בלי להמציא מחירים. */
-const APP_VERSION='1.5.0', APP_VERSION_CODE=9;
+const APP_VERSION='1.5.1', APP_VERSION_CODE=10;
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/version.json';
 /* הלל 21.12: ״מה הקשר של כל החנויות ששמת בקנייה אורגנית?״ — צודק.
    כאן רק חנויות טבע/אורגני. המקור האוטומטי היחיד הוא שופרסל גרין,
@@ -11,9 +11,9 @@ const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-sou
    ואין טיב טעם/עדן טבע/קשת טעמים. */
 const CHAINS=[
 {id:'shufersal',name:'שופרסל גרין (מחלקת טבע בשופרסל)',adapter:'shufersal',username:'',color:'#1e9e6a',note:'מחלקת הטבע והבריאות של שופרסל. המחירים האוטומטיים היחידים באפליקציה, מקבצי שקיפות המחירים של שופרסל.'},
-{id:'nizat',name:'ניצת הדובדבן',adapter:'none',username:'',color:'#b03a5b',statusLabel:'⌕ חיפוש באתר — מחירים שם',note:'חנות טבע עם מחירים באתר; חיפוש מוכן מהאפליקציה, הזנת מחיר מהירה להשוואה.'},
-{id:'tevcastel',name:'טבע קסטל',adapter:'none',username:'',color:'#2e7d5b',statusLabel:'⌕ חיפוש ב־Wolt — מחירים שם',note:'מוכרת ב־Wolt עם מחירים; חיפוש מוכן מהאפליקציה, הזנת מחיר מהירה להשוואה.'},
-{id:'anise',name:'אניס',adapter:'none',username:'',color:'#7a9e2e',statusLabel:'⌕ חיפוש באתר — מבצעים וסניפים',note:'מבצעי חודש עם מחירים באתר; חיפוש מוכן מהאפליקציה, הזנת מחיר מהירה להשוואה.'},
+{id:'nizat',name:'ניצת הדובדבן',adapter:'none',username:'',color:'#b03a5b',statusLabel:'● מחירים חיים מהאתר',note:'מחירים חיים מחיפוש האתר הרשמי של ניצת הדובדבן, בתוך האפליקציה.'},
+{id:'tevcastel',name:'טבע קסטל',adapter:'none',username:'',color:'#2e7d5b',statusLabel:'⌕ Wolt — בלי מחיר אוטומטי',note:'תנאי Wolt והאתר אוסרים משיכה אוטומטית בלי הסכמה בכתב (נבדק 29.12.2026). חיפוש מוכן ב־Wolt והזנת מחיר מהירה להשוואה.'},
+{id:'anise',name:'אניס',adapter:'none',username:'',color:'#7a9e2e',statusLabel:'סניפים בלבד — אין מחירים אונליין',note:'לאניס אין חנות אונליין: 0 מוצרים ומחירים באתר, מבצעים בסניפים בלבד (נבדק 29.12.2026). הזן מחיר שראית בסניף והוא ייכנס להשוואה.'},
 {id:'binyamina',name:'טבע מרקט בנימינה',adapter:'none',username:'',color:'#4a7d2e',statusLabel:'⌕ חיפוש ישיר באתר — מחירים שם',note:'חנות טבע אונליין חיה עם מחירים; חיפוש ישיר מוכן, הזנת מחיר מהירה להשוואה.'},
 {id:'eranorgani',name:'ערן אורגני',adapter:'none',username:'',color:'#558b2f',statusLabel:'⌕ חיפוש באתר — מחירים שם',note:'חנות אורגנית אונליין עם מחירים; חיפוש מוכן, הזנת מחיר מהירה.'},
 {id:'zest',name:'זסט מעדניית טבע',adapter:'none',username:'',color:'#8e6e00',statusLabel:'⌕ חיפוש באתר — מחירים שם',note:'חנות טבע אונליין עם מחירים; חיפוש מוכן, הזנת מחיר מהירה.'},
@@ -1304,6 +1304,34 @@ function renderSearch(){
  renderSearchResults();
  const q=$('#q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length);}
 }
+
+/* ---------- ניצת הדובדבן: מחירים חיים מהאתר הרשמי ---------- */
+const _nizatCache={};let _nizatSeq=0;
+function openExternal(url){if(Bridge&&Bridge.openExternal)Bridge.openExternal(url);else window.open(url,'_blank');}
+function nizatSectionHtml(q){
+ const c=_nizatCache[q];
+ if(!c)return '<div id="nizatBox"><p class="note">🍒 בודק מחירים חיים בניצת הדובדבן…</p></div>';
+ if(c.error)return '<div id="nizatBox"><p class="note">🍒 ניצת הדובדבן: '+esc(c.error)+'</p></div>';
+ if(!c.items.length)return '<div id="nizatBox"><p class="note">🍒 לא נמצא בניצת הדובדבן ל״'+esc(q)+'״.</p></div>';
+ return '<div id="nizatBox"><h3>🍒 ניצת הדובדבן — מחיר אונליין חי ('+c.items.length+')</h3>'+
+  c.items.slice(0,12).map(it=>'<div class="item" onclick="openExternal(\''+esc(it.url)+'\')">'+
+   (it.image?'<img class="thumb" src="'+esc(it.image)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'')+
+   '<div class="grow"><div class="item-name">'+esc(it.name)+'</div>'+
+   '<div class="item-sub">ניצת הדובדבן · מחיר אונליין · '+esc(c.date)+'</div></div>'+
+   '<div class="price">'+money(it.price)+'</div></div>').join('')+'</div>';
+}
+function loadNizat(q){
+ if(_nizatCache[q]||q.trim().length<2)return;
+ const seq=++_nizatSeq;
+ const done=r=>{
+  _nizatCache[q]=r&&r.ok?{items:r.items||[],date:new Date().toLocaleDateString('he-IL')}
+   :{error:(r&&r.error)||'לא הצלחנו לטעון',items:[]};
+  const box=$('#nizatBox');
+  if(box&&searchQ.trim()===q)box.outerHTML=nizatSectionHtml(q);
+ };
+ if(Bridge&&Bridge.feedNizat)feedCall('feedNizat',[q],30000).then(done).catch(e=>done({ok:false,error:e.message}));
+ else done({ok:false,error:'זמין באפליקציה'});
+}
 function renderSearchResults(){
  const box=$('#searchResults'+(currentScreen==='search'?'':'Home'))||$('#searchResults')||$('#searchResultsHome');if(!box)return;
  const synced=Object.keys(catalogs).length;
@@ -1325,9 +1353,9 @@ function renderSearchResults(){
   box.innerHTML='<p class="note">'+res.length+' תוצאות'+(priced?' · '+priced+' עם מחיר חי':'')+
    (_filterRelaxed?' · הסינון לא מצא כלום, מציג בלי סינון':'')+
    (discovering?' · מחירים חיים עוד נטענים ברקע':'')+'</p>'+
-   res.map(productRow).join('')+storeLinks;
+   res.map(productRow).join('')+nizatSectionHtml(searchQ.trim())+storeLinks;loadNizat(searchQ.trim());
  }else{
-  box.innerHTML='<div class="empty">לא נמצא ״'+esc(searchQ)+'״ בקטלוג הטבע.<br>נסה מילה אחת, או חפש בחנויות:</div>'+storeLinks;
+  box.innerHTML='<div class="empty">לא נמצא ״'+esc(searchQ)+'״ בקטלוג הטבע.<br>נסה מילה אחת, או חפש בחנויות:</div>'+nizatSectionHtml(searchQ.trim())+storeLinks;loadNizat(searchQ.trim());
  }
  ensureImages(res.map(p=>p.code));
 }
