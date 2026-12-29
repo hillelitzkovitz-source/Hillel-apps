@@ -1,10 +1,10 @@
 {
- "versionCode": 9,
- "versionName": "1.4.1",
- "changelog": "הורדת עדכון עם אחוזי התקדמות ותיקוני יציבות.",
- "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/lotto/lotto-app.apk.b64",
- "sha256": "5b024cd643476cd97e1355c4066d9ec74cf23a5ae23b4ea1cbb8e0f8fea804ba",
+ "versionCode": 10,
+ "versionName": "2.0.0",
+ "changelog": "פרס ההגרלה הבאה מהפיס, מעבדת הוגנות, שיטה חכמה עם כיסוי מובטח ומעקב טורים אוטומטי.",
  "mandatory": false,
- "apkSize": 189816,
- "apkBase64Size": 253088
+ "sha256": "f7d7bbe31535343deb560e02b8fb4f1160cdc720de5ee0033d0c9b5220c56f0a",
+ "apkSize": 193912,
+ "apkBase64Size": 258552,
+ "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/lotto/lotto-app.apk.b64"
 }

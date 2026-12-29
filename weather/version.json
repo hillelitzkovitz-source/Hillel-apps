@@ -1,10 +1,10 @@
 {
- "versionCode": 7,
- "versionName": "1.2.1",
- "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/weather/shamayim-app.apk.b64",
- "sha256": "c54b7101fabd457c7111eb58e3f9d43ee20da4a7b5f629d84a6c93651f644756",
+ "versionCode": 8,
+ "versionName": "2.0.0",
+ "changelog": "מכ״ם גשם חי, 51 תרחישי תחזית, אבק ואבקנים, ים וגלים, שבת והתראות חכמות.",
  "mandatory": false,
- "changelog": "הורדת עדכון עם אחוזי התקדמות ותיקוני יציבות.",
- "apkSize": 153176,
- "apkBase64Size": 204236
+ "sha256": "26fea3cd06b61e274d0e8e7e7dd245655d9f5c4c234c0aef5a8614f4802b7c13",
+ "apkSize": 161368,
+ "apkBase64Size": 215160,
+ "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/weather/shamayim-app.apk.b64"
 }

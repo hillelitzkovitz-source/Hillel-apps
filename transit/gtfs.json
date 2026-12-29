@@ -1,0 +1,99 @@
+{
+ "updated": "2026-12-29",
+ "source": "משרד התחבורה GTFS רשמי",
+ "types": {
+  "weekday": {
+   "date": 20261230,
+   "sha256": "0adacdf42c21c6c01c7998b9c17a200dd92e0a578c08f810b17ce9ebf7d19227",
+   "size": 4096518,
+   "parts": [
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part1",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part2",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part3",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part4",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part5",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part6",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part7",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part8",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part9",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part10",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part11",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part12",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part13",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part14",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part15",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part16",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part17",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part18",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part19",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part20",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part21",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part22",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part23",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part24",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part25",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part26",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/weekday.bin.b64.part27"
+   ]
+  },
+  "friday": {
+   "date": 20270101,
+   "sha256": "619609bd6666e46ef9f528ab2b9189f47d0c121c95d64bcfdc0eacc8617b62a8",
+   "size": 3457863,
+   "parts": [
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/friday.bin.b64.part1",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/friday.bin.b64.part2",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/friday.bin.b64.part3",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/friday.bin.b64.part4",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/friday.bin.b64.part5",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/friday.bin.b64.part6",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/friday.bin.b64.part7",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/friday.bin.b64.part8",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/friday.bin.b64.part9",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/friday.bin.b64.part10",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/friday.bin.b64.part11",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/friday.bin.b64.part12",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/friday.bin.b64.part13",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/friday.bin.b64.part14",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/friday.bin.b64.part15",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/friday.bin.b64.part16",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/friday.bin.b64.part17",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/friday.bin.b64.part18",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/friday.bin.b64.part19",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/friday.bin.b64.part20",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/friday.bin.b64.part21",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/friday.bin.b64.part22",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/friday.bin.b64.part23"
+   ]
+  },
+  "saturday": {
+   "date": 20270102,
+   "sha256": "c553f15ce640bd932a9f015d2de0396f862a3bffd330e7a0513ca08f95c6753f",
+   "size": 2626404,
+   "parts": [
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/saturday.bin.b64.part1",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/saturday.bin.b64.part2",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/saturday.bin.b64.part3",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/saturday.bin.b64.part4",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/saturday.bin.b64.part5",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/saturday.bin.b64.part6",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/saturday.bin.b64.part7",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/saturday.bin.b64.part8",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/saturday.bin.b64.part9",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/saturday.bin.b64.part10",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/saturday.bin.b64.part11",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/saturday.bin.b64.part12",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/saturday.bin.b64.part13",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/saturday.bin.b64.part14",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/saturday.bin.b64.part15",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/saturday.bin.b64.part16",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/saturday.bin.b64.part17",
+    "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/gtfs/saturday.bin.b64.part18"
+   ]
+  }
+ },
+ "reliability": {
+  "to": "2026-12-28",
+  "url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/transit/reliability.json"
+ }
+}
