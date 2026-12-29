@@ -2,7 +2,7 @@
 /* קנייה אורגנית 1.2.0 — השוואה לחנויות טבע ומוצרים אורגניים, על מנוע שווה.
    מחירים אוטומטיים רק מרשתות שמפרסמות קבצי שקיפות; חנויות טבע בלי קובץ
    ציבורי הן קישור לאתר הרשמי + מחיר ידני, בלי להמציא מחירים. */
-const APP_VERSION='1.4.0', APP_VERSION_CODE=8;
+const APP_VERSION='1.5.0', APP_VERSION_CODE=9;
 const DEFAULT_VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/version.json';
 /* הלל 21.12: ״מה הקשר של כל החנויות ששמת בקנייה אורגנית?״ — צודק.
    כאן רק חנויות טבע/אורגני. המקור האוטומטי היחיד הוא שופרסל גרין,
@@ -1090,44 +1090,103 @@ async function retryChain(id){
  refreshDistances();invalidateIndex();render();
 }
 
-/* ---------- product images (Open Food Facts, cached) ---------- */
+/* ---------- product images: official > OFF user photo > illustration ----------
+   Chain + quality gate live in product-images.js. No licensed official
+   source is accessible today (see docs/product-images-research.md), so
+   OFFICIAL_IMAGES is empty and every real photo is a labelled OFF user
+   photo; a missing/bad photo becomes a clean category illustration.
+   The old name-search fallback is gone: it showed other products' photos.
+   OFF reads are queued under the published 15/min/IP limit. */
 let imgCache={};
-try{imgCache=JSON.parse(localStorage.getItem('tevashaveh-img')||'{}');}catch(e){}
-function saveImgCache(){try{localStorage.setItem('tevashaveh-img',JSON.stringify(imgCache));}catch(e){}}
-function thumbHtml(code,icon){
- const img=imgCache[code];
- const cp=catalogMap().get(code);
- const ic=icon||(cp?categoryById(cp.cat).icon:'🌿');
- return '<div class="thumb" data-imgwrap="'+esc(code)+'">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':'<span>'+ic+'</span>')+'</div>';
+try{imgCache=JSON.parse(localStorage.getItem('tevashaveh-img2')||'{}');}catch(e){}
+try{localStorage.removeItem('tevashaveh-img');}catch(e){} /* old cache held name-search photos */
+function saveImgCache(){try{localStorage.setItem('tevashaveh-img2',JSON.stringify(imgCache));}catch(e){}}
+function imgEntry(code){
+ const official=pickOfficial(code);
+ if(official)return official;
+ const e=imgCache[code];
+ return e&&cacheFresh(e)?e:null;
 }
-let imgFetching=false;
-async function ensureImages(codes){
- const missing=[...new Set((codes||[]).filter(c=>c&&imgCache[c]===undefined))].slice(0,40);
- if(!missing.length||imgFetching)return;
- imgFetching=true;
- for(const code of missing){
-  const cp=catalogMap().get(code);
-  try{
-   if(!String(code).startsWith('gen:')&&!String(code).startsWith('manual-')){
-    const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json?fields=image_front_small_url,image_url,labels_tags,product_name,brands');
-    const j=await r.json();
-    imgCache[code]=(j&&j.product&&(j.product.image_front_small_url||j.product.image_url))||'';
-    if(j&&j.product)offCache[code]=j.product.labels_tags||[];
-   }
-   if(!imgCache[code]&&cp&&cp.name){
-    const q=encodeURIComponent(cp.name.replace(/\d+.*$/,'').trim());
-    const r2=await fetch('https://world.openfoodfacts.org/cgi/search.pl?search_terms='+q+'&search_simple=1&action=process&json=1&page_size=3&fields=image_front_small_url,image_url,product_name');
-    const j2=await r2.json();
-    const prod=(j2.products||[]).find(x=>x.image_front_small_url||x.image_url);
-    imgCache[code]=prod?(prod.image_front_small_url||prod.image_url):'';
-   }
-  }catch(e){imgCache[code]='';}
-  if(imgCache[code]){
-   document.querySelectorAll('[data-imgwrap="'+code+'"]').forEach(el=>{
-     el.innerHTML='<img src="'+imgCache[code]+'" alt="" loading="lazy">';});
-  }
+function imgInnerHtml(code,big){
+ const e=imgEntry(code);
+ const cp=catalogMap().get(code);
+ if(e&&(e.s==='official'||e.s==='off')&&e.u){
+  const badge=e.s==='official'?'<span class="img-badge official">רשמי</span>'
+   :'<span class="img-badge">'+(big?'תמונת משתמשים':'משתמשים')+'</span>';
+  return '<img src="'+esc(big?(e.uf||e.u):e.u)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="imgFailed(\''+esc(code)+'\',this)">'+badge;
  }
- saveImgCache();saveOffCache();imgFetching=false;
+ return categoryArt(cp?cp.cat:'other');
+}
+function thumbHtml(code){
+ return '<div class="thumb" data-imgwrap="'+esc(code)+'">'+imgInnerHtml(code,false)+'</div>';
+}
+function prodImgHtml(code){
+ return '<div class="prod-img" data-imgwrap="'+esc(code)+'" data-big="1">'+imgInnerHtml(code,true)+'</div>';
+}
+function imgSourceHtml(code){
+ const e=imgEntry(code);
+ return '<p class="note img-source" data-imgsrc="'+esc(code)+'">'+esc(e?sourceLabel(e):'טוען תמונה…')+'</p>';
+}
+function refreshImgWraps(code){
+ document.querySelectorAll('[data-imgwrap="'+CSS.escape(code)+'"]').forEach(el=>{
+  el.innerHTML=imgInnerHtml(code,el.dataset.big==='1');});
+ document.querySelectorAll('[data-imgsrc="'+CSS.escape(code)+'"]').forEach(el=>{
+  const e=imgEntry(code);el.textContent=e?sourceLabel(e):'';});
+}
+function imgFailed(code,el){
+ /* broken image URL: fall back to illustration, retry after TTL */
+ imgCache[code]={s:'icon',reason:'load-failed',t:Date.now()};saveImgCache();
+ refreshImgWraps(code);
+}
+const imgQueue=[];const imgQueued=new Set();let imgPumping=false;const offReadTimes=[];
+function ensureImages(codes,priority){
+ for(const code of (codes||[])){
+  if(!code||imgQueued.has(code))continue;
+  if(pickOfficial(code))continue;
+  if(String(code).startsWith('gen:')||String(code).startsWith('manual-')){
+   if(!imgCache[code]){imgCache[code]={s:'icon',reason:'no-barcode',t:Date.now()};}
+   continue;
+  }
+  if(imgEntry(code))continue;
+  imgQueued.add(code);
+  if(priority)imgQueue.unshift(code);else imgQueue.push(code);
+ }
+ saveImgCache();
+ pumpImages();
+}
+async function pumpImages(){
+ if(imgPumping)return;imgPumping=true;
+ while(imgQueue.length){
+  const wait=offWaitMs(offReadTimes);
+  if(wait>0){await new Promise(r=>setTimeout(r,wait));continue;}
+  const code=imgQueue.shift();imgQueued.delete(code);
+  if(imgEntry(code))continue;
+  offReadTimes.push(Date.now());
+  try{
+   const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+
+    '.json?fields=code,selected_images,images,image_front_url,labels_tags',
+    {headers:{'X-User-Agent':'KniyaOrganit - Android - Version '+APP_VERSION}});
+   if(r.status===429||r.status===503){imgQueue.unshift(code);imgQueued.add(code);
+    await new Promise(res=>setTimeout(res,30000));continue;}
+   const j=await r.json().catch(()=>null);
+   const prod=j&&j.product;
+   if(prod)offCache[code]=prod.labels_tags||[];
+   const picked=imageChain(code,prod||null);
+   imgCache[code]=Object.assign({},picked,{t:Date.now()});
+  }catch(e){
+   /* network failure is not a miss: short negative cache only */
+   imgCache[code]={s:'icon',reason:'network',t:Date.now()-IMG_TTL_NONE+3600000};
+  }
+  saveImgCache();saveOffCache();refreshImgWraps(code);
+ }
+ imgPumping=false;
+}
+function imgStats(){
+ const c={official:0,off:0,icon:0};
+ for(const code of Object.keys(imgCache)){const e=imgCache[code];
+  if(e&&c[e.s]!==undefined)c[e.s]++;}
+ c.official+=Object.keys(OFFICIAL_IMAGES).length;
+ return c;
 }
 
 /* ---------- screens ---------- */
@@ -1292,8 +1351,7 @@ function openCatalogProduct(code){
  const name=cp?cp.name:((S.manualNames||{})[code]||code);
  const cat=categoryById(cp?cp.cat:classifyNature(name,''));
  const fav=!!S.favs[code];
- openModal('<div class="prod-head"><div class="prod-img" data-imgwrap="'+esc(code)+'">'+
-  (imgCache[code]?'<img src="'+esc(imgCache[code])+'" alt="">':'<span>'+cat.icon+'</span>')+'</div>'+
+ openModal('<div class="prod-head"><div>'+prodImgHtml(code)+imgSourceHtml(code)+'</div>'+
   '<div class="grow"><h2 style="margin:0">'+esc(name)+'</h2>'+natureBadgesHtml(code,name,cp?cp.manuf:'')+
   '<p class="note">'+cat.icon+' '+esc(cat.label)+(cp&&cp.manuf?' · '+esc(cp.manuf):'')+
   (cp&&fmtQty(cp)?' · '+esc(fmtQty(cp)):'')+
@@ -1307,7 +1365,7 @@ function openCatalogProduct(code){
   natureProductSection(code,name)+
   '<div class="row" style="margin-top:16px"><button class="btn gold grow" onclick="addToCart(\''+code+'\',1);toast(\'נוסף לסל 🛒\')">הוסף לסל</button>'+
   '<button class="btn ghost" onclick="toggleFav(\''+code+'\');openProduct(\''+code+'\')">'+(fav?'הסר ממועדפים':'★ מעקב מבצעים')+'</button></div>');
- ensureImages([code]);
+ ensureImages([code],true);
  const subs=substitutesFor(code,6);ensureImages(subs.map(x=>x.code));
 }
 function openProduct(code){
@@ -1326,9 +1384,8 @@ function openProduct(code){
  const prices=offers.map(o=>o.eff1.unit);
  const avg=prices.reduce((a,b)=>a+b,0)/prices.length;
  const hist=S.history[code]||[];
- const img=imgCache[code];
  openModal('<div class="prod-head">'+
-  '<div class="prod-img" data-imgwrap="'+esc(code)+'">'+(img?'<img src="'+esc(img)+'" alt="">':'<span>🌿</span>')+'</div>'+
+  '<div>'+prodImgHtml(code)+imgSourceHtml(code)+'</div>'+
   '<div class="grow"><h2 style="margin:0">'+esc(it.name)+'</h2>'+natureBadgesHtml(code,it.name,it.manuf)+
   '<p class="note">'+esc(it.manuf||'')+(it.qty?' · '+esc(it.qty)+' '+esc(it.unit||''):'')+' · ברקוד <span dir="ltr">'+esc(code)+'</span></p>'+
   '<div class="range-big">'+money(Math.min.apply(null,prices))+(Math.max.apply(null,prices)>Math.min.apply(null,prices)?' – '+money(Math.max.apply(null,prices)):'')+
@@ -1351,7 +1408,7 @@ function openProduct(code){
   '<button class="btn small" onclick="setTarget(\''+code+'\')">שמור</button></div>'+
   '<div class="row" style="margin-top:16px"><button class="btn gold grow" onclick="addToCart(\''+code+'\',1);toast(\'נוסף לסל 🛒\')">הוסף לסל</button>'+
   '<button class="btn ghost" onclick="toggleFav(\''+code+'\');openProduct(\''+code+'\')">'+(fav?'הסר ממועדפים':'★ מעקב מבצעים')+'</button></div>');
- ensureImages([code]);
+ ensureImages([code],true);
  if(hist.length>1)drawChart(hist);
 }
 function setTarget(code){
@@ -1485,7 +1542,10 @@ function renderSettings(){
   '<button class="btn small ghost" onclick="document.getElementById(\'importInput\').click()">ייבוא גיבוי</button>'+
    '<button class="btn small ghost" onclick="checkUpdate()">בדוק עדכון</button>'+
   '<button class="btn small ghost" onclick="shareApp()">שתף את האפליקציה</button>'+'<button class="btn small" onclick="showDiagnostics()">שלח אבחון למפתח</button></div>'+
-  '<p class="note" id="updateStatus">קנייה אורגנית '+APP_VERSION+'</p></div>';
+  '<p class="note" id="updateStatus">קנייה אורגנית '+APP_VERSION+'</p></div>'+
+  '<div class="card"><h2>תמונות מוצרים</h2>'+
+  '<p class="note">אין כיום מאגר תמונות יצרן רשמי שאפשר להשתמש בו בלי רישיון מסחרי — הרשתות אוסרות שימוש בתמונות שלהן בתקנון, ו־GS1/Brandbank הם שירותי רישיון. לכן: תמונה רשמית אם תהיה ברישיון, אחרת תמונת משתמשים מ־Open Food Facts בברקוד מדויק בלבד (מסומנת ״תמונת משתמשים״, CC BY-SA), ואם אין תמונה איכותית — איור קטגוריה נקי במקום תמונה גרועה או של מוצר אחר.</p>'+
+  '<p class="note">'+(()=>{const is=imgStats();return 'במכשיר הזה עד כה: רשמי '+is.official+' · משתמשים '+is.off+' · איור '+is.icon;})()+'</p></div>';
 }
 function diagnosticsText(){
  const lines=['אבחון קנייה אורגנית '+APP_VERSION+' (vc'+APP_VERSION_CODE+') · '+new Date().toLocaleString('he-IL'),
@@ -1502,6 +1562,8 @@ function diagnosticsText(){
   else lines.push(c.name+': '+st.state);
  }
  for(const s of NATURE_STORES)lines.push('חנות טבע '+s.name+': '+s.statusLabel);
+ const is=imgStats();
+ lines.push('תמונות מוצרים: רשמי '+is.official+' · משתמשים OFF '+is.off+' · איור קטגוריה '+is.icon+' (אין מקור רשמי ברישיון נגיש; OFF בברקוד מדויק בלבד, CC BY-SA)');
  lines.push('מחירים ידניים שהוזנו: '+Object.values(S.manualPrices||{}).reduce((a,x)=>a+x.length,0));
  return lines.join('\n');
 }

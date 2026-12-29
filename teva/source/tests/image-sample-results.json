@@ -1,0 +1,600 @@
+{
+ "summary": {
+  "date": "2026-12-29",
+  "sample": 48,
+  "official": 0,
+  "officialPct": "0%",
+  "off": 11,
+  "offPct": "23%",
+  "icon": 37,
+  "iconPct": "77%",
+  "offFound": 16,
+  "note": "official=0: no legally accessible official source (see research doc); OFF=exact-barcode front passing quality gate; icon=clean category illustration"
+ },
+ "rows": [
+  {
+   "code": "7290000042442",
+   "name": "חלב תנובה 3% קרטון 1 ליטר",
+   "src": "milk",
+   "offFound": true,
+   "front": {
+    "lang": "en",
+    "url": "https://images.openfoodfacts.org/images/products/729/000/004/2442/front_en.15.400.jpg",
+    "fullW": 300,
+    "fullH": 400,
+    "dispW": 300,
+    "dispH": 400,
+    "uploader": "kiliweb"
+   },
+   "quality": "off",
+   "reason": "",
+   "http": 200,
+   "offName": "Milk"
+  },
+  {
+   "code": "7290000042008",
+   "name": "חלב תנובה 3% שקית 1 ליטר",
+   "src": "milk",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7290004125578",
+   "name": "משקה סויה אלטרנטיב 1 ליטר",
+   "src": "milk-alt",
+   "offFound": true,
+   "front": {
+    "lang": "he",
+    "url": "https://images.openfoodfacts.org/images/products/729/000/412/5578/front_he.9.400.jpg",
+    "fullW": 3468,
+    "fullH": 4624,
+    "dispW": 300,
+    "dispH": 400,
+    "uploader": "smoothie-app"
+   },
+   "quality": "off",
+   "reason": "",
+   "http": 200,
+   "offName": "משקה סויה מועשר אלטרנטיב"
+  },
+  {
+   "code": "7290013994318",
+   "name": "קינואה טריקולור אורגנית",
+   "src": "query:קינואה אורגנית",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7290010328253",
+   "name": "טחינה גולמית 500 גרם",
+   "src": "query:טחינה גולמית",
+   "offFound": true,
+   "front": {
+    "lang": "fr",
+    "url": "https://images.openfoodfacts.org/images/products/729/001/032/8253/front_fr.20.400.jpg",
+    "fullW": 1197,
+    "fullH": 2167,
+    "dispW": 221,
+    "dispH": 400,
+    "uploader": "libreto"
+   },
+   "quality": "off",
+   "reason": "",
+   "http": 200,
+   "offName": "Tahini Tehina 100% Pure Sesame No Salt No Preservatives Vegan Kosher Alwaysfresh"
+  },
+  {
+   "code": "7290012372247",
+   "name": "קמח כוסמין לבן",
+   "src": "query:קמח כוסמין",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7290002961376",
+   "name": "שמן קוקוס אורגני",
+   "src": "query:שמן קוקוס",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7290014471443",
+   "name": "גרנולה אגוזים850גר",
+   "src": "query:גרנולה",
+   "offFound": true,
+   "front": null,
+   "quality": "icon",
+   "reason": "no front image",
+   "http": 200,
+   "offName": "גרנולה אגוזין"
+  },
+  {
+   "code": "7290110322021",
+   "name": "טופו עם בזיליקום",
+   "src": "query:טופו",
+   "offFound": true,
+   "front": {
+    "lang": "en",
+    "url": "https://images.openfoodfacts.org/images/products/729/011/032/2021/front_en.3.400.jpg",
+    "fullW": 1170,
+    "fullH": 1700,
+    "dispW": 275,
+    "dispH": 400,
+    "uploader": "macrofactor"
+   },
+   "quality": "off",
+   "reason": "",
+   "http": 200,
+   "offName": "Alternative Tofu With Basil"
+  },
+  {
+   "code": "7290117269329",
+   "name": "דבש 1 ק״ג",
+   "src": "query:דבש",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7290019894308",
+   "name": "סילאן לחיץ",
+   "src": "query:סילאן",
+   "offFound": true,
+   "front": {
+    "lang": "fr",
+    "url": "https://images.openfoodfacts.org/images/products/729/001/989/4308/front_fr.3.400.jpg",
+    "fullW": 667,
+    "fullH": 1200,
+    "dispW": 222,
+    "dispH": 400,
+    "uploader": "kiliweb"
+   },
+   "quality": "off",
+   "reason": "",
+   "http": 200,
+   "offName": "Miel de datte"
+  },
+  {
+   "code": "4100470106700",
+   "name": "חומץ תפוח אורגני",
+   "src": "query:חומץ תפוחים",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7290017477305",
+   "name": "זרעי צ'יה 250 גרם",
+   "src": "query:זרעי צ׳יה",
+   "offFound": true,
+   "front": null,
+   "quality": "icon",
+   "reason": "no front image",
+   "http": 200,
+   "offName": "זרעי צ׳יה"
+  },
+  {
+   "code": "7296073224471",
+   "name": "עדשים אדומות אורגניות500",
+   "src": "query:עדשים",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7290100700372",
+   "name": "אורז בסמטי מלא 1 ק\"ג",
+   "src": "query:אורז מלא",
+   "offFound": true,
+   "front": null,
+   "quality": "icon",
+   "reason": "no front image",
+   "http": 200,
+   "offName": "Basmati Brown Rice"
+  },
+  {
+   "code": "4823077649509",
+   "name": "שוקולד מריר 80%",
+   "src": "query:שוקולד מריר",
+   "offFound": true,
+   "front": {
+    "lang": "bg",
+    "url": "https://images.openfoodfacts.org/images/products/482/307/764/9509/front_bg.5.400.jpg",
+    "fullW": 2094,
+    "fullH": 4096,
+    "dispW": 204,
+    "dispH": 400,
+    "uploader": "foodless"
+   },
+   "quality": "off",
+   "reason": "",
+   "http": 200,
+   "offName": "Шоколад 80% чорний Bitter"
+  },
+  {
+   "code": "833949000264",
+   "name": "סירופ מייפל אורגני250מ\"ל",
+   "src": "query:מייפל",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7290000416854",
+   "name": "קקאו 150 גרם",
+   "src": "query:קקאו",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7290010175826",
+   "name": "חמאת בוטנים",
+   "src": "query:חמאת בוטנים",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7290016233575",
+   "name": "שיבולת שועל 600 גרם",
+   "src": "query:שיבולת שועל",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7296073733386",
+   "name": "כוסמת 1 ק\"ג",
+   "src": "query:כוסמת",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7290016138047",
+   "name": "שקדים",
+   "src": "query:שקדים",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7290012173837",
+   "name": "קשיו 170 ג'",
+   "src": "query:קשיו",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "754213744137",
+   "name": "שמן זית 750 מ\"ל",
+   "src": "query:שמן זית",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7290014386426",
+   "name": "אבקת חלבון בייגלה700גר",
+   "src": "query:אבקת חלבון",
+   "offFound": true,
+   "front": null,
+   "quality": "icon",
+   "reason": "no front image",
+   "http": 200,
+   "offName": "Whey Chocolate Caramel And Pretzel"
+  },
+  {
+   "code": "7290000994703",
+   "name": "תמר בהרי",
+   "src": "query:תמרים",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "8076809529433",
+   "name": "פנטה רגטה מחיטה מלאה500ג",
+   "src": "query:פסטה מלאה",
+   "offFound": true,
+   "front": {
+    "lang": "en",
+    "url": "https://images.openfoodfacts.org/images/products/807/680/952/9433/front_en.476.400.jpg",
+    "fullW": 135,
+    "fullH": 200,
+    "dispW": 135,
+    "dispH": 200,
+    "uploader": "prepperapp"
+   },
+   "quality": "off",
+   "reason": "",
+   "http": 200,
+   "offName": "Whole Wheat Penne Rigate"
+  },
+  {
+   "code": "7296073206101",
+   "name": "סירופ אגבה אורגני 660גרם",
+   "src": "query:אגבה",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7290000976501",
+   "name": "צימוק חום מיובש",
+   "src": "query:צימוקים",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7290122780314",
+   "name": "חומוס מרוואן26%טחינה225ג",
+   "src": "query:חומוס",
+   "offFound": true,
+   "front": {
+    "lang": "ru",
+    "url": "https://images.openfoodfacts.org/images/products/729/012/278/0314/front_ru.4.400.jpg",
+    "fullW": 3000,
+    "fullH": 4000,
+    "dispW": 300,
+    "dispH": 400,
+    "uploader": "xpiry"
+   },
+   "quality": "off",
+   "reason": "",
+   "http": 200,
+   "offName": "Hummus"
+  },
+  {
+   "code": "7290000989686",
+   "name": "אגוז טחון",
+   "src": "query:אגוזים",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7290110327033",
+   "name": "משקה סויה מועשר חלבון 1ל",
+   "src": "spread",
+   "offFound": true,
+   "front": null,
+   "quality": "icon",
+   "reason": "no front image",
+   "http": 200,
+   "offName": "חלב סויה מועשר בחלבון"
+  },
+  {
+   "code": "7290009136913",
+   "name": "מארז חציל אורגני",
+   "src": "spread",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7290000965765",
+   "name": "תפוח זהוב אורגני במשקל",
+   "src": "spread",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7290017816005",
+   "name": "בייגלה שמיניות כוסמין 300 גרם",
+   "src": "spread",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7290017715186",
+   "name": "טורטיה 5חיטה מלאה 20 ס\"מ",
+   "src": "spread",
+   "offFound": true,
+   "front": {
+    "lang": "fr",
+    "url": "https://images.openfoodfacts.org/images/products/729/001/771/5186/front_fr.3.400.jpg",
+    "fullW": 1075,
+    "fullH": 1055,
+    "dispW": 400,
+    "dispH": 393,
+    "uploader": "kiliweb"
+   },
+   "quality": "off",
+   "reason": "",
+   "http": 200,
+   "offName": "Tortillas"
+  },
+  {
+   "code": "7290001892060",
+   "name": "לחם שיפון קל",
+   "src": "spread",
+   "offFound": true,
+   "front": {
+    "lang": "he",
+    "url": "https://images.openfoodfacts.org/images/products/729/000/189/2060/front_he.3.400.jpg",
+    "fullW": 763,
+    "fullH": 1695,
+    "dispW": 180,
+    "dispH": 400,
+    "uploader": "macrofactor"
+   },
+   "quality": "off",
+   "reason": "",
+   "http": 200,
+   "offName": "לחם שיפון"
+  },
+  {
+   "code": "693493142854",
+   "name": "עשיריה פיתות כוסמין קלות",
+   "src": "spread",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7296058120026",
+   "name": "פריכיות חומוס ועדשים פרח 120 גרם",
+   "src": "spread",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7290018790229",
+   "name": "קרקר טופז מלח 990 גרם מאגדת",
+   "src": "spread",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7296073379560",
+   "name": "אטריות שעועית ל.גלוטן250",
+   "src": "spread",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7290000435312",
+   "name": "עדשים משמחים 100 גרם",
+   "src": "spread",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7296073173205",
+   "name": "שעועית ירוקה עדינה 600ג",
+   "src": "spread",
+   "offFound": true,
+   "front": {
+    "lang": "he",
+    "url": "https://images.openfoodfacts.org/images/products/729/607/317/3205/front_he.3.400.jpg",
+    "fullW": 1092,
+    "fullH": 1092,
+    "dispW": 400,
+    "dispH": 400,
+    "uploader": "macrofactor"
+   },
+   "quality": "off",
+   "reason": "",
+   "http": 200,
+   "offName": "שעועית ירוקה עדינה מוקפאת"
+  },
+  {
+   "code": "7290014453524",
+   "name": "300ג' צימוקים בהיר זהב קטן פנסי",
+   "src": "spread",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7290011876753",
+   "name": "אצבעות שניצל שומשום מאמא עוף 600 גרם קהילות",
+   "src": "spread",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7290018720608",
+   "name": "גליל וופל ה\"שחר\" במילוי קרם אגוזים 22 גר'",
+   "src": "spread",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7290014453241",
+   "name": "גרעיני חמניות קלויים דל מלח 300 ג'",
+   "src": "spread",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  },
+  {
+   "code": "7290107779241",
+   "name": "זרעי אספרגוס",
+   "src": "spread",
+   "offFound": false,
+   "front": null,
+   "quality": "icon",
+   "reason": "not in OFF",
+   "http": 404
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 {
- "versionCode": 8,
- "versionName": "1.4.0",
- "changelog": "חיפוש טבע חדש: קטלוג של 4,636 מוצרים, מבין עברית ושגיאות כתיב, מחירים חיים מ־6 סניפי גרין בסביבה.",
+ "versionCode": 9,
+ "versionName": "1.5.0",
+ "changelog": "תמונות מוצרים בכנות: תמונת משתמשים מסומנת בברקוד מדויק, איור נקי כשאין תמונה איכותית.",
  "apkBase64Parts": [
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part01",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part02",
@@ -24,8 +24,8 @@
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part19",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/teva/teva-app.apk.b64.part20"
  ],
- "sha256": "6d8afb971ad57b9a588042a28a125da22b3b21b22411bd8082744c421117b729",
+ "sha256": "8e04fdfffa12dc2bd95e40962306ba2917ae1ed230bbdf20216d7667e3459718",
  "mandatory": false,
- "apkSize": 476928,
- "apkBase64Size": 635904
+ "apkSize": 481094,
+ "apkBase64Size": 641460
 }
