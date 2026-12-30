@@ -96,7 +96,7 @@ nav button.on{color:#ffe9b0;background:#ffffff1e}
 <body>
 <header>
   <div class="logo" aria-label="לוגו ביקורת בונה"><svg width="46" height="46" viewBox="0 0 64 64"><rect x="10" y="6" width="34" height="46" rx="4" fill="#fff8e6" stroke="#e8c87a" stroke-width="3"/><path d="M36 6l8 8h-8z" fill="#e8c87a"/><path d="M17 22h20M17 31h15" stroke="#c69a3e" stroke-width="3.5" stroke-linecap="round"/><circle cx="42" cy="42" r="12" fill="#fffdf6" stroke="#e8c87a" stroke-width="4"/><path d="m51 51 8 8" stroke="#e8c87a" stroke-width="5" stroke-linecap="round"/><circle cx="42" cy="42" r="4.5" fill="#c0392b"/><path d="M42 39.5v5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
-  <div><h1>ביקורת בונה</h1><div class="sub">ממצא ברור · רואים כל ממצא</div></div></div><div class="verchip">v3.3.2</div>
+  <div><h1>ביקורת בונה</h1><div class="sub">ממצא ברור · רואים כל ממצא</div></div></div><div class="verchip" id="verChip">v3.4.1</div>
 </header>
 <main>
 <!-- HOME -->
@@ -390,20 +390,25 @@ nav button.on{color:#ffe9b0;background:#ffffff1e}
     <p class="small">אופציונלי. המפתח נשמר רק במכשיר הזה, לא מוטמע באפליקציה ולא עובר עם שיתוף. בלי מפתח: תמלול חי ותרשומת מבנית עובדים, תמלול קובץ לא. <b>מפתח Gemini חינמי מספיק</b> לתמלול קבצים ולשיפור התרשומת — אין צורך בשום מפתח נוסף.</p>
     <label>מפתח Gemini אישי (חינמי — מספיק)</label>
     <input id="geminiKey" type="password" dir="ltr" placeholder="AIza...">
+    <button class="btn ghost" style="width:100%;margin-top:8px" onclick="testKey('gemini')">בדוק מפתח Gemini</button>
+    <p class="small" id="keyTest-gemini"></p>
     <label>מפתח Deepgram אישי — מומלץ: 200$ קרדיט חינם בלי כרטיס, עברית וזיהוי דוברים, קובץ עד 2GB</label>
     <input id="deepgramKey" type="password" dir="ltr" placeholder="Deepgram API key">
+    <button class="btn ghost" style="width:100%;margin-top:8px" onclick="testKey('deepgram')">בדוק מפתח Deepgram</button>
+    <p class="small" id="keyTest-deepgram"></p>
     <button class="btn ghost" style="width:100%" onclick="window.open('https://console.deepgram.com','_blank')">פתח Deepgram ליצירת מפתח חינמי</button>
     <label>מפתח Groq אישי — חינם מתחדש: עד שעתיים תמלול ביום, בלי זיהוי דוברים, עד כ־25MB</label>
     <input id="groqKey" type="password" dir="ltr" placeholder="gsk_...">
+    <button class="btn ghost" style="width:100%;margin-top:8px" onclick="testKey('groq')">בדוק מפתח Groq</button>
+    <p class="small" id="keyTest-groq"></p>
     <button class="btn ghost" style="width:100%" onclick="window.open('https://console.groq.com/keys','_blank')">פתח Groq ליצירת מפתח חינמי</button>
     <p class="small">סדר המנועים: Deepgram, אחריו Groq, אחריו Gemini. התמלול רץ ברקע — אפשר לצאת מהאפליקציה, תגיע התראה כשמוכן.</p>
     <label>מפתח OpenAI אישי — אופציונלי בלבד, בתשלום לפי שימוש, לא חובה</label>
     <p class="small">OpenAI אינו נדרש: אם יש מפתח Gemini חינמי, השאר את השדה הזה ריק. מפתח OpenAI מתומחר לפי שימוש בחשבון OpenAI שלך ומשמש רק אם אין מפתח Gemini.</p>
     <input id="openaiKey" type="password" dir="ltr" placeholder="sk-...">
-    <div class="big" style="margin-top:12px">
-      <button class="btn" onclick="saveKeys()">שמור מפתחות במכשיר</button>
-      <button class="btn ghost" onclick="testKey()">בדוק מפתח Gemini</button>
-    </div>
+    <button class="btn ghost" style="width:100%;margin-top:8px" onclick="testKey('openai')">בדוק מפתח OpenAI</button>
+    <p class="small" id="keyTest-openai"></p>
+    <button class="btn" style="width:100%;margin-top:12px" onclick="saveKeys()">שמור מפתחות במכשיר</button>
     <p class="small" id="keyTestState"></p>
     <p class="small">אל תשלח מפתח בצ׳אט. צור מפתח Gemini חינמי ב־Google AI Studio והדבק רק כאן.</p><button class="btn ghost" style="width:100%" onclick="window.open('https://aistudio.google.com/apikey','_blank')">פתח Google AI Studio ליצירת מפתח חינמי</button>
   </div>
@@ -440,7 +445,7 @@ nav button.on{color:#ffe9b0;background:#ffffff1e}
 <div class="toast" id="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VC=31, APP_VN='3.3.5';
+const APP_VC=33, APP_VN='3.4.1';
 const INSTALLED_VC=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||APP_VC;
 const INSTALLED_VN=(window.AndroidBridge&&AndroidBridge.versionName&&AndroidBridge.versionName())||APP_VN;
 const VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/version.json';
@@ -573,14 +578,26 @@ function toggleRecord(){
     toast('ההקלטה נשמרה. לתמלול הקובץ צריך מפתח אישי בהגדרות');
   }
 }
-function testKey(){
-  const k=cleanKey($('geminiKey').value)||cleanKey(localStorage.getItem('tar_gemini'));
-  if(!k){$('keyTestState').textContent='הדבק מפתח Gemini קודם, ואז לחץ בדוק.';return}
-  $('geminiKey').value=k;localStorage.setItem('tar_gemini',k);refreshKeyStatus();
-  $('keyTestState').textContent='בודק מפתח…';
-  window.__keyTest=function(ok,msg){$('keyTestState').textContent=msg;toast(msg)};
-  const r=AndroidBridge.testGeminiKey(k);
-  if(String(r).startsWith('err:'))$('keyTestState').textContent=String(r).slice(4);
+const KEY_ENGINES={gemini:{input:'geminiKey',store:'tar_gemini',label:'Gemini'},
+  deepgram:{input:'deepgramKey',store:'tar_deepgram',label:'Deepgram'},
+  groq:{input:'groqKey',store:'tar_groq',label:'Groq'},
+  openai:{input:'openaiKey',store:'tar_openai',label:'OpenAI'}};
+window.__keyTest=function(engine,ok,msg){
+  const el=$('keyTest-'+engine);if(el){el.textContent=msg;el.style.color=ok?'#7ee2a0':'#ff9d9d'}
+  $('keyTestState').textContent=msg;toast(msg);
+};
+function testKey(engine){
+  const cfg=KEY_ENGINES[engine]||KEY_ENGINES.gemini;
+  const el=$('keyTest-'+engine);
+  const k=cleanKey($(cfg.input).value)||cleanKey(localStorage.getItem(cfg.store));
+  if(!k){if(el)el.textContent='הדבק מפתח '+cfg.label+' קודם, ואז לחץ בדוק.';return}
+  $(cfg.input).value=k;localStorage.setItem(cfg.store,k);refreshKeyStatus();
+  if(el){el.textContent='בודק מפתח '+cfg.label+'…';el.style.color=''}
+  $('keyTestState').textContent='בודק מפתח '+cfg.label+'…';
+  if(!window.AndroidBridge||!AndroidBridge.testEngineKey){
+    if(el)el.textContent='בדיקת מפתח זמינה רק באפליקציית האנדרואיד.';return}
+  const r=AndroidBridge.testEngineKey(engine,k);
+  if(String(r).startsWith('err:')){const m=String(r).slice(4);if(el)el.textContent=m;$('keyTestState').textContent=m}
 }
 function refreshKeyStatus(){const el=$('keyStatus');if(!el)return;
   const e=pickEngine();
@@ -596,9 +613,24 @@ function pickEngine(){
 };
 function showUpBar(pct){$('upBarWrap').style.display='block';$('upBar').style.width=pct+'%'}
 function hideUpBar(){$('upBarWrap').style.display='none';$('upBar').style.width='0%'}
+function pickAudio(){
+  $('impState').textContent='פותח בחירת קובץ…';
+  if(!window.AndroidBridge||!AndroidBridge.pickAudio){
+    $('impState').textContent='';toast('בחירת קובץ זמינה רק באפליקציית האנדרואיד');return}
+  try{AndroidBridge.pickAudio()}
+  catch(e){$('impState').textContent='';toast('לא ניתן לפתוח בחירת קובץ: '+e.message)}
+}
+window.__copyProgress=function(done,total){
+  if(total>0){const pct=Math.min(100,Math.round(100*done/total));
+    showUpBar(pct);$('impState').textContent='מעתיק את ההקלטה לאפליקציה… '+pct+'%';}
+  else{$('impState').textContent='מעתיק את ההקלטה לאפליקציה…';}
+};
 window.__picked=function(name,display,size,mime){
   hideUpBar();
-  if(!name){$('impState').textContent='';if(mime&&mime.startsWith('err:'))toast('ייבוא הקובץ נכשל: '+mime.slice(4));return}
+  if(!name){
+    if(mime&&mime.startsWith('err:')){$('impState').textContent='ייבוא הקובץ נכשל: '+mime.slice(4);toast('ייבוא הקובץ נכשל')}
+    else $('impState').textContent='הבחירה בוטלה. לחץ ״בחר הקלטה״ כדי לבחור קובץ.';
+    return}
   imported={name,display,size,mime};
   $('pickedInfo').innerHTML=`<div class="note"><b>${esc(display)}</b><br>${(size/1048576).toFixed(1)} MB</div>`;
   if(!$('impTitle').value){$('impTitle').value=display.replace(/\.[^.]+$/,'');titlePreview('imp')}
@@ -1886,7 +1918,8 @@ async function checkUpdate(manual){
     const res=await fetch(VERSION_URL+'?t='+Date.now(),{cache:'no-store'});
     const v=await res.json();
     localStorage.setItem('tar_lastcheck',new Date().toLocaleString('he-IL')+' · גרסה בחנות '+v.versionName);
-    $('verLine').textContent='גרסה '+INSTALLED_VN+' · בדיקת עדכון אחרונה: '+localStorage.getItem('tar_lastcheck');
+    $('verChip').textContent='v'+INSTALLED_VN;
+$('verLine').textContent='גרסה '+INSTALLED_VN+' · בדיקת עדכון אחרונה: '+localStorage.getItem('tar_lastcheck');
     if(v.versionCode>INSTALLED_VC){if(!manual&&updateSnoozed(v.versionCode))return;pendingUpdate=v;$('updateText').textContent='גרסה '+v.versionName+': '+(v.changelog||'');$('updateModal').classList.add('on')}
     else if(manual)toast('זו הגרסה העדכנית');
   }catch(e){if(manual)toast('בדיקת העדכון נכשלה, נסה שוב עם אינטרנט')}
@@ -2037,6 +2070,7 @@ $('openaiKey').value=localStorage.getItem('tar_openai')||'';
 $('deepgramKey').value=localStorage.getItem('tar_deepgram')||'';
 $('groqKey').value=localStorage.getItem('tar_groq')||'';
 resumeTranscribeJob();
+$('verChip').textContent='v'+INSTALLED_VN;
 $('verLine').textContent='גרסה '+INSTALLED_VN+(localStorage.getItem('tar_lastcheck')?' · בדיקת עדכון אחרונה: '+localStorage.getItem('tar_lastcheck'):'');
 if(window.AndroidBridge&&AndroidBridge.requestNotifyPermission)setTimeout(()=>AndroidBridge.requestNotifyPermission(),1500);
 checkUpdate(false);

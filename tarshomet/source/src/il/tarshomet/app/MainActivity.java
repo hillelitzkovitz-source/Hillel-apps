@@ -22,6 +22,9 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebChromeClient;
+import android.webkit.JsResult;
+import android.webkit.ValueCallback;
 import org.json.JSONObject;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -40,6 +43,7 @@ public class MainActivity extends Activity {
     private MediaPlayer player;
 
     private String pendingShared = null;
+    private ValueCallback<Uri[]> fileChooserCallback = null;
     private volatile boolean transcribeCancelled = false;
     private volatile HttpURLConnection activeConn = null;
     private void js(String code) { runOnUiThread(() -> { if (web != null) web.evaluateJavascript(code, null); }); }
@@ -237,11 +241,18 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void pickAudio() {
             runOnUiThread(() -> {
-                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                i.addCategory(Intent.CATEGORY_OPENABLE);
-                i.setType("*/*");
-                i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"audio/*","video/mp4","video/3gpp","video/3gpp2","video/quicktime","video/x-matroska","application/ogg"});
-                startActivityForResult(i, 21);
+                try {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("*/*");
+                    // application/octet-stream included: some recorders/WhatsApp
+                    // exports carry no audio MIME and would stay greyed out.
+                    // The picked file is validated by extension/MIME on return.
+                    i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"audio/*","video/mp4","video/3gpp","video/3gpp2","video/quicktime","video/x-matroska","video/webm","application/ogg","application/octet-stream"});
+                    startActivityForResult(i, 21);
+                } catch (Exception e) {
+                    js("window.__picked&&__picked('','',0," + q("err:לא ניתן לפתוח בחירת קובץ במכשיר זה") + ")");
+                }
             });
         }
         @JavascriptInterface public void pickStyleFile() {
@@ -317,6 +328,40 @@ public class MainActivity extends Activity {
                 public void setActiveConn(HttpURLConnection c) { activeConn = c; }
             };
         }
+        @JavascriptInterface public String testEngineKey(String engine, String apiKey) {
+            final String key = apiKey == null ? "" : apiKey.replaceAll("\\s+", "");
+            final String eng = engine == null ? "" : engine.trim().toLowerCase(Locale.ROOT);
+            if (key.isEmpty()) return "err:הדבק מפתח קודם.";
+            if ("gemini".equals(eng)) return testGeminiKey(key);
+            final String url, auth, label;
+            if ("deepgram".equals(eng)) { url = "https://api.deepgram.com/v1/projects"; auth = "Token " + key; label = "Deepgram"; }
+            else if ("groq".equals(eng)) { url = "https://api.groq.com/openai/v1/models"; auth = "Bearer " + key; label = "Groq"; }
+            else if ("openai".equals(eng)) { url = "https://api.openai.com/v1/models"; auth = "Bearer " + key; label = "OpenAI"; }
+            else return "err:מנוע לא מוכר.";
+            new Thread(() -> {
+                try {
+                    HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                    c.setConnectTimeout(20000); c.setReadTimeout(30000);
+                    c.setRequestProperty("Authorization", auth);
+                    int code = c.getResponseCode();
+                    try { GeminiTranscriber.readAll(code < 300 ? c.getInputStream() : c.getErrorStream()); } catch (Exception ignored) {}
+                    c.disconnect();
+                    if (code >= 200 && code < 300)
+                        js("window.__keyTest&&__keyTest(" + q(eng) + ",true," + q("מפתח " + label + " תקין ועובד ✅") + ")");
+                    else if (code == 401 || code == 403)
+                        js("window.__keyTest&&__keyTest(" + q(eng) + ",false," + q("מפתח " + label + " לא תקין. בדוק שהעתקת את המפתח המלא ונסה שוב.") + ")");
+                    else if (code == 402)
+                        js("window.__keyTest&&__keyTest(" + q(eng) + ",false," + q("מפתח " + label + " תקין, אבל נגמר הקרדיט בחשבון.") + ")");
+                    else if (code == 429)
+                        js("window.__keyTest&&__keyTest(" + q(eng) + ",true," + q("מפתח " + label + " תקין, אבל המכסה כרגע מלאה או שיש עומס. נסה שוב מאוחר יותר.") + ")");
+                    else
+                        js("window.__keyTest&&__keyTest(" + q(eng) + ",false," + q(label + " החזיר שגיאה (" + code + "). נסה שוב בעוד כמה דקות.") + ")");
+                } catch (Exception e) {
+                    js("window.__keyTest&&__keyTest(" + q(eng) + ",false," + q("אין חיבור ל־" + label + ". בדוק אינטרנט ונסה שוב.") + ")");
+                }
+            }).start();
+            return "ok";
+        }
         @JavascriptInterface public String testGeminiKey(String apiKey) {
             final String key = apiKey == null ? "" : apiKey.replaceAll("\\s+", "");
             if (key.isEmpty()) return "err:הדבק מפתח קודם.";
@@ -334,13 +379,13 @@ public class MainActivity extends Activity {
                             new JSONObject().put("parts", new org.json.JSONArray()
                                 .put(new JSONObject().put("text", "ענה במילה אחת: תקין")))));
                         geminiGenerate(key, tb);
-                        js("window.__keyTest&&__keyTest(true," + q("המפתח תקין ועובד ✅") + ")");
+                        js("window.__keyTest&&__keyTest('gemini',true," + q("המפתח תקין ועובד ✅") + ")");
                     }
                     else
-                        js("window.__keyTest&&__keyTest(false," + q(GeminiTranscriber.httpErrorHe(code, b)) + ")");
+                        js("window.__keyTest&&__keyTest('gemini',false," + q(GeminiTranscriber.httpErrorHe(code, b)) + ")");
                 } catch (Exception e) {
                     String m = e.getMessage();
-                    js("window.__keyTest&&__keyTest(false," + q(m == null || m.isEmpty()
+                    js("window.__keyTest&&__keyTest('gemini',false," + q(m == null || m.isEmpty()
                         ? "לא ניתן לבדוק כרגע. בדוק אינטרנט ונסה שוב." : m) + ")");
                 }
             }).start();
@@ -502,6 +547,17 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == 31) {
+            Uri[] result = null;
+            if (res == RESULT_OK && data != null) {
+                if (data.getClipData() != null) {
+                    result = new Uri[data.getClipData().getItemCount()];
+                    for (int k = 0; k < result.length; k++) result[k] = data.getClipData().getItemAt(k).getUri();
+                } else if (data.getData() != null) result = new Uri[]{data.getData()};
+            }
+            if (fileChooserCallback != null) { fileChooserCallback.onReceiveValue(result); fileChooserCallback = null; }
+            return;
+        }
         if (req == 24) {
             if (res != RESULT_OK || data == null) return;
             java.util.List<Uri> uris = new java.util.ArrayList<>();
@@ -580,6 +636,10 @@ public class MainActivity extends Activity {
                 else if (low.endsWith(".amr")) ext = ".amr";
                 else if (low.endsWith(".3gp") || low.endsWith(".3gpp")) ext = ".3gp";
                 else if (low.endsWith(".mp4")) ext = ".mp4";
+                boolean knownExt = low.matches(".*\\.(mp3|m4a|wav|flac|aiff|aif|ogg|oga|opus|aac|webm|amr|3gp|3gpp|mp4|mkv|mov)$");
+                boolean audioMime = mime != null && (mime.startsWith("audio/") || mime.startsWith("video/") || "application/ogg".equals(mime));
+                if (!knownExt && !audioMime)
+                    throw new Exception("זה לא קובץ הקלטה. בחר קובץ שמע (M4A, MP3, OPUS, WAV) ונסה שוב.");
                 String name = "imp-" + System.currentTimeMillis() + ext;
                 js("window.__copyProgress&&__copyProgress(0," + size + ")");
                 long copied = 0; long lastReport = 0;
@@ -676,6 +736,44 @@ public class MainActivity extends Activity {
                 String url = req.getUrl().toString();
                 if (url.startsWith(ORIGIN)) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
+                return true;
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (fileChooserCallback != null) fileChooserCallback.onReceiveValue(null);
+                fileChooserCallback = cb;
+                try {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("*/*");
+                    String[] accept = params == null ? null : params.getAcceptTypes();
+                    if (accept != null && accept.length > 0) i.putExtra(Intent.EXTRA_MIME_TYPES, accept);
+                    if (params != null && params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE)
+                        i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    startActivityForResult(i, 31);
+                    return true;
+                } catch (Exception e) {
+                    fileChooserCallback = null;
+                    cb.onReceiveValue(null);
+                    return false;
+                }
+            }
+            @Override public boolean onJsConfirm(WebView v, String url, String message, JsResult result) {
+                new android.app.AlertDialog.Builder(MainActivity.this)
+                    .setMessage(message)
+                    .setPositiveButton("אישור", (d, w) -> result.confirm())
+                    .setNegativeButton("ביטול", (d, w) -> result.cancel())
+                    .setOnCancelListener(d -> result.cancel())
+                    .show();
+                return true;
+            }
+            @Override public boolean onJsAlert(WebView v, String url, String message, JsResult result) {
+                new android.app.AlertDialog.Builder(MainActivity.this)
+                    .setMessage(message)
+                    .setPositiveButton("אישור", (d, w) -> result.confirm())
+                    .setOnCancelListener(d -> result.confirm())
+                    .show();
                 return true;
             }
         });
