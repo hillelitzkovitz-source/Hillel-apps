@@ -1,13 +1,13 @@
 {
- "versionCode": 29,
- "versionName": "3.3.3",
- "changelog": "תיקון תמלול הקלטות 3GP: המרה ל־M4A תקני ושגיאות נקיות בעברית.",
+ "versionCode": 30,
+ "versionName": "3.3.4",
+ "changelog": "תיקון תמלול: המרה ל־WAV תקני, ניסיונות חוזרים בעומס שרת ומעבר מודלים.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64",
  "apkBase64Parts": [
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64.part1",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64.part2"
  ],
- "sha256": "76bfbfa43ec3399fa3a8c68318a9b70493785a3eeea1c8bf142430eda32c523b",
+ "sha256": "f145d7bf95b808534216a6b90618354668c85ab5b0ed9e9833bdecb97932a8f2",
  "mandatory": false,
  "apkSize": 173432,
  "apkBase64Size": 231244
