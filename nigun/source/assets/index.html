@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>שיר חדש</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#070714;--card:#14142b;--card2:#1c1c38;--gold:#d4af37;--gold2:#ffd75a;--txt:#f5f1e6;--mut:#a7a3c0;--line:#2a2a4d}
+body{margin:0;background:radial-gradient(900px 500px at 85% -10%,#3a2a6b 0,transparent 60%),radial-gradient(700px 420px at 0 20%,#123a4d 0,transparent 55%),var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Arial,sans-serif;padding-bottom:150px}
+header{position:sticky;top:0;z-index:20;background:rgba(7,7,20,.88);backdrop-filter:blur(14px);padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:13px;background:linear-gradient(145deg,#191933,#0a0a1c);border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;gap:3px}
+.logo i{display:block;width:4px;border-radius:3px;background:var(--gold2)}
+.logo i:nth-child(1){height:12px}.logo i:nth-child(2){height:24px}.logo i:nth-child(3){height:34px}.logo i:nth-child(4){height:24px}.logo i:nth-child(5){height:12px}
+h1{margin:0;font-size:27px;background:linear-gradient(90deg,#fff,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);font-size:13px;margin-top:1px}
+.search{margin-top:12px;display:flex;gap:8px}
+.search input{flex:1;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:16px;padding:13px 15px;font-size:16px;outline:none}
+.search input:focus{border-color:var(--gold)}
+.iconbtn{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:16px;padding:0 15px;font-size:18px}
+main{padding:16px;max-width:900px;margin:auto}
+.hero{border-radius:26px;padding:22px;background:linear-gradient(135deg,#2b1b5e,#7a5410 130%);border:1px solid #4a3a7a}
+.hero h2{margin:0 0 6px;font-size:26px}.hero p{margin:0;color:#e8e2ff}
+.hero .row{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+button{font-family:inherit;cursor:pointer}
+.primary{background:linear-gradient(90deg,var(--gold),var(--gold2));color:#171106;border:0;border-radius:999px;padding:12px 20px;font-weight:800;font-size:15px}
+.sec{background:rgba(255,255,255,.08);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:12px 18px;font-weight:700}
+h3{margin:26px 2px 12px;font-size:20px}
+.hscroll{display:flex;gap:14px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.artist{min-width:104px;text-align:center;background:none;border:0;color:var(--txt)}
+.avatar{width:92px;height:92px;margin:auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#fff;border:2px solid var(--gold);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.artist span{display:block;margin-top:8px;font-size:14px;font-weight:700;line-height:1.25}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;text-align:right;color:var(--txt);padding:0}
+.vcard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#222}
+.vcard .t{padding:11px 12px 4px;font-weight:800;font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vcard .a{padding:0 12px 12px;color:var(--mut);font-size:13px}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;align-items:center;gap:13px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:11px 13px;color:var(--txt);text-align:right;width:100%}
+.item img,.thumb{width:56px;height:56px;border-radius:14px;object-fit:cover;background:linear-gradient(145deg,#2b1b5e,#7a5410);flex:none;display:flex;align-items:center;justify-content:center;font-size:24px}
+.item .grow{flex:1;min-width:0}.item .t{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .a{color:var(--mut);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.playdot{width:42px;height:42px;border-radius:50%;background:linear-gradient(145deg,var(--gold),var(--gold2));color:#171106;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:9px 15px;font-weight:700}
+.chip.on{background:var(--gold);color:#171106;border-color:var(--gold)}
+.empty{color:var(--mut);background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:20px;text-align:center;line-height:1.6}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(10,10,24,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;color:var(--mut);font-size:12px;font-weight:700;padding:5px 0}
+nav button b{display:block;font-size:21px;margin-bottom:2px}
+nav button.on{color:var(--gold2)}
+#playerBar{position:fixed;bottom:74px;left:10px;right:10px;z-index:29;background:linear-gradient(90deg,#1d1d3d,#2b2150);border:1px solid #4a3a7a;border-radius:20px;padding:9px 12px;display:none;align-items:center;gap:11px;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+#playerBar img{width:48px;height:48px;border-radius:12px;object-fit:cover}
+#playerBar .grow{flex:1;min-width:0}#pbTitle{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pbArtist{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbtn{background:none;border:0;color:var(--txt);font-size:23px;padding:6px}
+#fullPlayer{position:fixed;inset:0;z-index:40;background:radial-gradient(800px 500px at 50% -10%,#3a2a6b,transparent),#070714;display:none;overflow-y:auto;padding:18px 18px 40px}
+#fullPlayer .top{display:flex;justify-content:space-between;align-items:center}
+#ytWrap{margin-top:16px;border-radius:22px;overflow:hidden;background:#000;aspect-ratio:16/9}
+#ytWrap iframe{width:100%;height:100%;border:0}
+#bigArt{margin:22px auto 6px;width:min(78vw,340px);aspect-ratio:1;border-radius:28px;object-fit:cover;display:block;box-shadow:0 24px 60px rgba(0,0,0,.6);border:1px solid var(--line)}
+#fpTitle{text-align:center;font-size:23px;font-weight:900;margin-top:16px;line-height:1.35}
+#fpArtist{text-align:center;color:var(--mut);margin-top:5px}
+.controls{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:22px}
+.controls .big{width:76px;height:76px;border-radius:50%;border:0;background:linear-gradient(145deg,var(--gold),var(--gold2));color:#171106;font-size:32px}
+.controls button{background:none;border:0;color:var(--txt);font-size:26px}
+.controls button.on{color:var(--gold2)}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:20px}
+.modalCard{background:var(--card2);border:1px solid var(--line);border-radius:24px;padding:22px;max-width:420px;width:100%}
+.modalCard h2{margin:0 0 8px}.muted{color:var(--mut);line-height:1.6}
+#updProgWrap{display:none;height:10px;background:#0d0d20;border-radius:99px;overflow:hidden;margin:14px 0}
+#updProgBar{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.btns{display:flex;gap:10px;margin-top:16px}.btns button{flex:1}
+.toast{position:fixed;bottom:150px;left:50%;transform:translateX(-50%);background:#222244;border:1px solid var(--gold);color:var(--txt);padding:11px 18px;border-radius:999px;z-index:70;display:none;font-weight:700;max-width:92vw;text-align:center}
+.foot{color:var(--mut);font-size:12px;text-align:center;margin:34px 10px 0;line-height:1.7}
+.badge{display:inline-block;background:rgba(212,175,55,.16);color:var(--gold2);border:1px solid rgba(212,175,55,.5);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><i></i><i></i><i></i><i></i><i></i></div>
+    <div><h1>שיר חדש</h1><div class="sub">מוזיקה חרדית · חדשים כל יום</div></div>
+  </div>
+  <div class="search">
+    <input id="q" placeholder="חיפוש שיר, אמן, אלבום…" autocomplete="off">
+    <button class="iconbtn" onclick="shareApp()" title="שתף את האפליקציה">↗</button>
+  </div>
+</header>
+<main id="view"></main>
+<div id="playerBar" onclick="openFull()">
+  <img id="pbArt" alt="">
+  <div class="grow"><div id="pbTitle"></div><div id="pbArtist"></div></div>
+  <button class="pbtn" onclick="event.stopPropagation();prevTrack()">⏮</button>
+  <button class="pbtn" id="pbPlay" onclick="event.stopPropagation();togglePlay()">⏸</button>
+  <button class="pbtn" onclick="event.stopPropagation();nextTrack()">⏭</button>
+</div>
+<nav id="tabs"></nav>
+<div id="fullPlayer">
+  <div class="top"><button class="sec" onclick="closeFull()">⌄ סגור</button><span class="badge" id="fpKind"></span></div>
+  <div id="ytWrap" style="display:none"></div>
+  <img id="bigArt" alt="">
+  <div id="fpTitle"></div><div id="fpArtist"></div>
+  <div class="controls">
+    <button id="shuffleBtn" onclick="toggleShuffle()" title="ערבוב">🔀</button>
+    <button onclick="prevTrack()">⏮</button>
+    <button class="big" id="fpPlay" onclick="togglePlay()">⏸</button>
+    <button onclick="nextTrack()">⏭</button>
+    <button id="repeatBtn" onclick="toggleRepeat()" title="חזרה">🔁</button>
+  </div>
+  <div class="actions">
+    <button class="sec" id="favBtn" onclick="toggleFav()">♡ מועדף</button>
+    <button class="sec" onclick="addToPlaylist()">＋ פלייליסט</button>
+    <button class="sec" id="dlBtn" onclick="downloadCurrent()">⬇ הורדה</button>
+    <button class="sec" onclick="shareCurrent()">↗ שיתוף</button>
+  </div>
+  <h3>הבא בתור</h3><div id="queueList" class="list"></div>
+</div>
+<div class="modal" id="modal"><div class="modalCard">
+  <h2>יש עדכון זמין</h2><p class="muted" id="updText"></p>
+  <div id="updProgWrap"><div id="updProgBar"></div></div>
+  <div class="btns"><button class="primary" id="updDoBtn">עדכן עכשיו</button>
+  <button class="sec" id="updLaterBtn">אחר כך</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<audio id="audio" preload="none"></audio>
+<script src="catalog.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const B=window.AndroidBridge||null;
+const VC=1, VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/version.json';
+const CAT=window.CATALOG||{artists:[],videos:[],radio:[]};
+const store={get(k,d){try{let v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(t){let e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',3400)}
+function shareApp(){if(B&&B.shareApk)B.shareApk();else if(B&&B.shareText)B.shareText('שיר חדש\n'+VERSION_URL)}
+let tab='home',query='',artistFilter=null,localSongs=[],localLoaded=false;
+let fresh=store.get('freshCache',{at:0,items:[]});
+let favs=store.get('favs',[]),playlists=store.get('playlists',[]),offlineList=store.get('offlineList',[]);
+let queue=[],qIndex=-1,playing=false,shuffle=false,repeat=0,current=null;
+const audio=$('audio');
+const TABS=[['home','⌂','בית'],['new','✦','חדשים'],['clips','▶','קליפים'],['radio','◉','רדיו'],['library','♫','ספרייה']];
+function renderTabs(){$('tabs').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="go('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join('')}
+function go(t){tab=t;artistFilter=null;renderTabs();render();window.scrollTo(0,0)}
+function hue(name){let h=0;for(let c of name)h=(h*31+c.charCodeAt(0))%360;return h}
+function initials(name){return name.split(' ').slice(0,2).map(w=>w[0]).join('')}
+function ytThumb(id){return 'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'}
+function allVideos(){
+  let map={};
+  (CAT.videos||[]).forEach(v=>map[v.id]=v);
+  (fresh.items||[]).forEach(v=>{if(!map[v.id])map[v.id]=v});
+  return Object.values(map).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+}
+function vcard(v){return `<button class="vcard" onclick="playVideoById('${v.id}')">
+  <img loading="lazy" src="${ytThumb(v.id)}" alt="">
+  <div class="t">${esc(v.title)}</div><div class="a">${esc(v.artist||'')}${v.date?' · '+esc(v.date.slice(0,10)):''}</div></button>`}
+function itemRow(icon,title,sub,onclick,img){return `<button class="item" onclick="${onclick}">
+  ${img?`<img loading="lazy" src="${img}" alt="" onerror="this.style.display='none'">`:`<div class="thumb">${icon}</div>`}
+  <div class="grow"><div class="t">${esc(title)}</div><div class="a">${esc(sub||'')}</div></div>
+  <div class="playdot">▶</div></button>`}
+function render(){
+  let v=$('view');
+  if(query)return renderSearch(v);
+  if(artistFilter)return renderArtist(v,artistFilter);
+  if(tab==='home')return renderHome(v);
+  if(tab==='new')return renderNew(v);
+  if(tab==='clips')return renderClips(v);
+  if(tab==='radio')return renderRadio(v);
+  if(tab==='library')return renderLibrary(v);
+}
+function isRecent(date,days){if(!date)return false;let t=Date.parse(date);return !isNaN(t)&&(Date.now()-t)<days*86400000}
+function renderHome(v){
+  let vids=allVideos(),today=vids.filter(x=>isRecent(x.date,2)),week=vids.filter(x=>isRecent(x.date,8));
+  v.innerHTML=`
+  <section class="hero"><h2>שירו לה׳ שיר חדש</h2>
+    <p>סינגלים, אלבומים וקליפים מהאמנים החרדיים — מתעדכן לבד כל יום.</p>
+    <div class="row"><button class="primary" onclick="playList(allVideos().slice(0,30),0)">▶ נגן חדשים</button>
+    <button class="sec" onclick="go('radio')">◉ רדיו חי</button></div></section>
+  <h3>✦ חדשים היום ${today.length?'<span class="badge">'+today.length+'</span>':''}</h3>
+  ${today.length?`<div class="grid">${today.slice(0,8).map(vcard).join('')}</div>`
+    :`<div class="empty">בודק סינגלים חדשים מהערוצים הרשמיים…</div>`}
+  <h3>אמנים</h3>
+  <div class="hscroll">${CAT.artists.map(a=>`<button class="artist" onclick="openArtist('${esc(a.name)}')">
+    <div class="avatar" style="background:linear-gradient(145deg,hsl(${hue(a.name)},65%,38%),hsl(${(hue(a.name)+50)%360},70%,22%))">${esc(initials(a.name))}</div>
+    <span>${esc(a.name)}</span></button>`).join('')}</div>
+  ${albumCards()?'<h3>💿 אלבומים</h3><div class="grid">'+albumCards()+'</div>':''}
+  <h3>השבוע</h3>
+  <div class="grid">${(week.length?week:vids).slice(0,12).map(vcard).join('')}</div>
+  <h3>◉ רדיו חי</h3>
+  <div class="list">${CAT.radio.slice(0,4).map((r,i)=>itemRow('◉',r.name,r.desc||'שידור חי',`playRadio(${i})`)).join('')}</div>
+  <p class="foot">קליפים וסינגלים מהערוצים הרשמיים ביוטיוב, מתעדכנים אוטומטית.<br>הורדה לאופליין לקבצים שלך מהמכשיר.<br><span id="verLine"></span>
+  <br><button class="sec" style="margin-top:8px" onclick="checkUpdate(true)">בדוק עדכון</button>
+  <button class="sec" style="margin-top:8px" onclick="shareApp()">שתף את האפליקציה</button></p>`;
+  let d={};try{d=B&&B.deviceInfo?JSON.parse(B.deviceInfo()):{}}catch(e){}
+  let vl=$('verLine');if(vl)vl.textContent='גרסה '+(d.appVersionName||'1.0.0');
+}
+function albumGroups(){let g={};allVideos().forEach(v=>{if(v.album){(g[v.album]=g[v.album]||[]).push(v)}});return g}
+function albumCards(){let g=albumGroups();return Object.keys(g).map(al=>{let vs=g[al];
+  return `<button class="vcard" data-al="${esc(al)}" onclick="playAlbumVideos(this.dataset.al)">
+  <img loading="lazy" src="${ytThumb(vs[0].id)}" alt="">
+  <div class="t">💿 ${esc(al)}</div><div class="a">${esc(vs[0].artist||'')} · ${vs.length} שירים</div></button>`}).join('')}
+function playAlbumVideos(al){let vs=allVideos().filter(v=>v.album===al);playList(vs,0)}
+function renderNew(v){
+  let vids=allVideos();
+  v.innerHTML=`<h3 style="margin-top:4px">✦ חדשים</h3>
+  <div class="chips"><span class="chip on">מתעדכן אוטומטית כל יום</span>
+  <span class="chip">${fresh.at?'עודכן '+new Date(fresh.at).toLocaleString('he-IL'):'בודק…'}</span></div>
+  <h3>היום</h3>${vids.filter(x=>isRecent(x.date,2)).length?`<div class="grid">${vids.filter(x=>isRecent(x.date,2)).map(vcard).join('')}</div>`:'<div class="empty">אין סינגל חדש מהיום האחרון.</div>'}
+  <h3>השבוע</h3><div class="grid">${vids.filter(x=>isRecent(x.date,8)).slice(0,24).map(vcard).join('')}</div>
+  <h3>💿 אלבומים</h3><div class="grid">${albumCards()}</div><h3>סינגלים וקליפים</h3><div class="grid">${vids.slice(0,36).map(vcard).join('')}</div>`;
+}
+function renderClips(v){
+  v.innerHTML=`<h3 style="margin-top:4px">▶ קליפים</h3>
+  <div class="grid">${allVideos().slice(0,48).map(vcard).join('')}</div>`;
+}
+function renderRadio(v){
+  v.innerHTML=`<h3 style="margin-top:4px">◉ רדיו חי</h3>
+  <div class="list">${CAT.radio.map((r,i)=>itemRow('◉',r.name,r.desc||'שידור חי',`playRadio(${i})`)).join('')}</div>
+  <p class="foot">שידור חי מהתחנות. ניגון ברקע ובווידג׳ט מסך הבית.</p>`;
+}
+function renderArtist(v,name){
+  let vids=allVideos().filter(x=>(x.artist||'').includes(name)||name.includes(x.artist||'__'));
+  v.innerHTML=`<button class="sec" onclick="artistFilter=null;render()">→ חזרה</button>
+  <div style="text-align:center;margin:18px 0"><div class="avatar" style="width:118px;height:118px;font-size:44px;background:linear-gradient(145deg,hsl(${hue(name)},65%,38%),hsl(${(hue(name)+50)%360},70%,22%))">${esc(initials(name))}</div>
+  <h3>${esc(name)}</h3>
+  <button class="primary" onclick="playArtistAll('${esc(name)}')">▶ נגן הכול</button></div>
+  ${vids.length?`<div class="grid">${vids.map(vcard).join('')}</div>`:'<div class="empty">אין עדיין קליפים במאגר.</div>'}`;
+}
+function openArtist(name){artistFilter=name;render();window.scrollTo(0,0)}
+function playArtistAll(name){playList(allVideos().filter(x=>(x.artist||'').includes(name)),0)}
+function renderSearch(v){
+  let q=query.trim();
+  let vids=allVideos().filter(x=>(x.title+' '+(x.artist||'')+' '+(x.album||'')).includes(q));
+  let arts=CAT.artists.filter(a=>a.name.includes(q));
+  let loc=localSongs.filter(s=>((s.title||'')+' '+(s.artist||'')+' '+(s.album||'')).includes(q));
+  v.innerHTML=`<h3 style="margin-top:4px">תוצאות ל״${esc(q)}״</h3>
+  ${arts.length?`<div class="hscroll">${arts.map(a=>`<button class="artist" onclick="openArtist('${esc(a.name)}')"><div class="avatar" style="background:linear-gradient(145deg,hsl(${hue(a.name)},65%,38%),hsl(${(hue(a.name)+50)%360},70%,22%))">${esc(initials(a.name))}</div><span>${esc(a.name)}</span></button>`).join('')}</div>`:''}
+  ${loc.length?`<h3>במכשיר</h3><div class="list">${loc.slice(0,20).map(s=>localRow(s)).join('')}</div>`:''}
+  ${vids.length?`<div class="grid">${vids.slice(0,36).map(vcard).join('')}</div>`:''}
+  ${!vids.length&&!arts.length&&!loc.length?'<div class="empty">לא נמצא. נסה שם אמן או שיר אחר.</div>':''}`;
+}
+function localRow(s){
+  return itemRow('♫',s.title||'ללא שם',((s.artist||'')+(s.album?' · '+s.album:'')),`playLocalById(${s.id})`,
+    s.albumId?('https://app.nigun.local/art/'+s.albumId):'');
+}
+function renderLibrary(v){
+  let byArtist={},byAlbum={};
+  localSongs.forEach(s=>{byArtist[s.artist||'לא ידוע']=(byArtist[s.artist||'לא ידוע']||0)+1;
+    if(s.album)byAlbum[s.album]=(byAlbum[s.album]||0)+1});
+  v.innerHTML=`<h3 style="margin-top:4px">♫ הספרייה שלי</h3>
+  ${!localLoaded?`<div class="empty">שירים מהמכשיר מנוגנים בלי אינטרנט, מסודרים לפי אמן ואלבום עם תמונת האלבום מהקובץ.<br>
+    <button class="primary" style="margin-top:12px" onclick="loadLocal(true)">טען שירים מהמכשיר</button></div>`
+  :localSongs.length?`<div class="chips"><span class="chip on">${localSongs.length} שירים</span>
+    <span class="chip">${Object.keys(byArtist).length} אמנים</span><span class="chip">${Object.keys(byAlbum).length} אלבומים</span>
+    <button class="chip" onclick="playLocalList(0)">▶ נגן הכול</button>
+    <button class="chip" onclick="loadLocal(true)">↻ רענן</button></div>
+    <h3>אלבומים</h3><div class="list">${Object.keys(byAlbum).slice(0,30).map(al=>{
+      let s=localSongs.find(x=>x.album===al);
+      return itemRow('💿',al,byAlbum[al]+' שירים'+(s&&s.artist?' · '+s.artist:''),
+        `playAlbumByName(this.dataset.al)`,s&&s.albumId?'https://app.nigun.local/art/'+s.albumId:'')
+        .replace('<button class="item"','<button class="item" data-al="'+esc(al)+'"')}).join('')}</div>
+    <h3>שירים</h3><div class="list">${localSongs.slice(0,120).map(s=>localRow(s)).join('')}</div>`
+  :`<div class="empty">לא נמצאו שירי מוזיקה במכשיר, או שההרשאה לא אושרה.<br>
+    <button class="primary" style="margin-top:12px" onclick="loadLocal(true)">נסה שוב</button></div>`}
+  <h3>♡ מועדפים</h3>
+  ${favs.length?`<div class="list">${favs.map((f,i)=>itemRow('♡',f.title,f.artist||'',`playFav(${i})`,f.art||'')).join('')}</div>`:'<div class="empty">עדיין אין מועדפים.</div>'}
+  <h3>פלייליסטים</h3>
+  ${playlists.length?`<div class="list">${playlists.map((p,i)=>itemRow('☰',p.name,p.items.length+' שירים',`playPlaylist(${i})`)).join('')}</div>`:'<div class="empty">צור פלייליסט מהנגן: ＋ פלייליסט.</div>'}
+  <h3>⬇ לאופליין</h3>
+  ${offlineList.length?`<div class="list">${offlineList.map((f,i)=>itemRow('⬇',f.title,f.artist||'',`playOffline(${i})`,f.art||'')).join('')}</div>
+    <p class="foot">שירים מהמכשיר מנוגנים בלי אינטרנט. קליפים מהערוצים הרשמיים דורשים אינטרנט — הרישיון לא מתיר הורדה.</p>`
+  :'<div class="empty">שירים שתסמן להורדה יופיעו כאן.</div>'}`;
+}
+function loadLocal(ask){
+  if(B&&B.audioPermission&&!B.audioPermission()){
+    if(ask&&B.requestAudioPermission){B.requestAudioPermission();toast('אשר גישה למוזיקה, ואז לחץ שוב');}
+    localLoaded=true;localSongs=[];render();return;
+  }
+  try{localSongs=B&&B.localSongs?JSON.parse(B.localSongs()):[]}catch(e){localSongs=[]}
+  localLoaded=true;render();
+}
+/* ---------- player ---------- */
+function toTrack(v){return {kind:'yt',id:v.id,title:v.title,artist:v.artist||'',album:v.album||'',art:ytThumb(v.id),date:v.date||''}}
+function playList(vids,start){
+  if(!vids||!vids.length){toast('אין שירים לנגן');return}
+  queue=vids.map(toTrack);qIndex=start||0;playCurrent();openFull();
+}
+function playVideoById(id){
+  let vids=allVideos();let i=vids.findIndex(v=>v.id===id);
+  if(i<0){let v=(CAT.videos||[]).find(x=>x.id===id);if(v){queue=[toTrack(v)];qIndex=0;playCurrent();openFull()}return}
+  queue=vids.map(toTrack);qIndex=i;playCurrent();openFull();
+}
+function playRadio(i){
+  let r=CAT.radio[i];if(!r)return;
+  queue=CAT.radio.map(x=>({kind:'radio',title:x.name,artist:'רדיו חי',url:x.url,art:''}));
+  qIndex=i;playCurrent();openFull();
+}
+function localTrack(s){return {kind:'local',id:s.id,title:s.title||'ללא שם',artist:s.artist||'',
+  album:s.album||'',art:s.albumId?'https://app.nigun.local/art/'+s.albumId:''}}
+function playLocalList(start){queue=localSongs.map(localTrack);qIndex=start||0;playCurrent();openFull()}
+function playLocalById(id){let i=localSongs.findIndex(s=>s.id===id);if(i>=0)playLocalList(i)}
+function playAlbumByName(al){
+  let songs=localSongs.filter(s=>s.album===al);
+  queue=songs.map(localTrack);qIndex=0;playCurrent();openFull();
+}
+function playFav(i){queue=favs.slice();qIndex=i;playCurrent();openFull()}
+function playOffline(i){queue=offlineList.slice();qIndex=i;playCurrent();openFull()}
+function playPlaylist(i){queue=playlists[i].items.slice();qIndex=0;playCurrent();openFull()}
+function playCurrent(){
+  current=queue[qIndex];if(!current)return;
+  playing=true;updatePlayerUi();
+  let yt=$('ytWrap'),big=$('bigArt');
+  if(current.kind==='yt'){
+    stopNative();audio.pause();
+    yt.style.display='block';big.style.display='none';
+    yt.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${current.id}?autoplay=1&rel=0&playsinline=1&enablejsapi=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  }else{
+    yt.style.display='none';yt.innerHTML='';big.style.display='block';
+    big.src=current.art||'';
+    big.onerror=()=>{big.removeAttribute('src')};
+    let url=current.kind==='radio'?current.url:'https://app.nigun.local/song/'+current.id;
+    if(B&&B.playNative){
+      audio.pause();
+      B.playNative(url,current.title,current.artist||'',current.art||'',current.kind);
+    }else{
+      audio.src=url;audio.play().catch(()=>toast('הניגון נכשל — בדוק חיבור'));
+    }
+  }
+  syncWidget();
+}
+function stopNative(){if(B&&B.stopNative)B.stopNative()}
+function togglePlay(){
+  if(!current)return;
+  playing=!playing;
+  if(current.kind==='yt'){
+    let f=document.querySelector('#ytWrap iframe');
+    if(f&&f.contentWindow)f.contentWindow.postMessage(JSON.stringify(
+      {event:'command',func:playing?'playVideo':'pauseVideo',args:[]}),'*');
+  }else if(B&&B.nativeToggle){B.nativeToggle()}
+  else if(playing)audio.play().catch(()=>{});else audio.pause();
+  updatePlayerUi();syncWidget();
+}
+function nextTrack(){
+  if(!queue.length)return;
+  if(repeat===2){playCurrent();return}
+  if(shuffle&&queue.length>1){let n;do{n=Math.floor(Math.random()*queue.length)}while(n===qIndex);qIndex=n}
+  else if(qIndex<queue.length-1)qIndex++;
+  else if(repeat===1)qIndex=0;
+  else{playing=false;updatePlayerUi();return}
+  playCurrent();
+}
+function prevTrack(){if(qIndex>0)qIndex--;playCurrent()}
+function toggleShuffle(){shuffle=!shuffle;$('shuffleBtn').className=shuffle?'on':'';toast(shuffle?'ערבוב פעיל':'ערבוב כבוי')}
+function toggleRepeat(){repeat=(repeat+1)%3;$('repeatBtn').className=repeat?'on':'';
+  toast(['חזרה כבויה','חזרה על התור','חזרה על השיר'][repeat])}
+audio.addEventListener('ended',()=>nextTrack());
+window.addEventListener('message',e=>{
+  try{let d=typeof e.data==='string'?JSON.parse(e.data):e.data;
+    if(d&&d.event==='onStateChange'&&d.info===0)nextTrack();
+    if(d&&d.info&&d.info.playerState===0)nextTrack();
+  }catch(err){}
+});
+function updatePlayerUi(){
+  if(!current)return;
+  $('playerBar').style.display='flex';
+  $('pbTitle').textContent=current.title;$('pbArtist').textContent=current.artist||'';
+  $('pbArt').src=current.art||'';
+  $('pbPlay').textContent=playing?'⏸':'▶';
+  $('fpTitle').textContent=current.title;
+  $('fpArtist').textContent=(current.artist||'')+(current.album?' · '+current.album:'');
+  $('fpPlay').textContent=playing?'⏸':'▶';
+  $('fpKind').textContent=current.kind==='yt'?'קליפ רשמי':current.kind==='radio'?'רדיו חי':'מהמכשיר · אופליין';
+  $('dlBtn').textContent=current.kind==='local'?'✓ במכשיר':'⬇ הורדה';
+  let isFav=favs.some(f=>f.kind===current.kind&&f.id===current.id&&f.title===current.title);
+  $('favBtn').textContent=isFav?'♥ מועדף':'♡ מועדף';
+  $('queueList').innerHTML=queue.slice(qIndex+1,qIndex+16).map((t,i)=>
+    itemRow('♫',t.title,t.artist||'',`jumpTo(${qIndex+1+i})`,t.art||'')).join('')
+    ||'<div class="empty">סוף התור</div>';
+}
+function jumpTo(i){qIndex=i;playCurrent()}
+function openFull(){$('fullPlayer').style.display='block';updatePlayerUi()}
+function closeFull(){
+  // YouTube terms: no background/hidden playback. Closing stops the clip.
+  if(current&&current.kind==='yt'){playing=false;$('ytWrap').innerHTML='';updatePlayerUi();syncWidget()}
+  $('fullPlayer').style.display='none';
+}
+function toggleFav(){
+  if(!current)return;
+  let i=favs.findIndex(f=>f.kind===current.kind&&f.id===current.id&&f.title===current.title);
+  if(i>=0){favs.splice(i,1);toast('הוסר מהמועדפים')}
+  else{favs.unshift({...current});toast('נוסף למועדפים ♡')}
+  store.set('favs',favs);updatePlayerUi();
+}
+function addToPlaylist(){
+  if(!current)return;
+  let name=playlists.length?playlists[0].name:'הפלייליסט שלי';
+  if(!playlists.length)playlists.push({name,items:[]});
+  playlists[0].items.push({...current});
+  store.set('playlists',playlists);toast('נוסף ל״'+name+'״');
+}
+function downloadCurrent(){
+  if(!current)return;
+  if(current.kind==='local'){toast('השיר כבר במכשיר — מנוגן בלי אינטרנט ✓');return}
+  if(!offlineList.some(f=>f.kind===current.kind&&f.id===current.id&&f.title===current.title)){
+    offlineList.unshift({...current});store.set('offlineList',offlineList);
+  }
+  toast(current.kind==='radio'
+    ?'רדיו חי אי אפשר להוריד — הוא שידור חי'
+    :'נשמר ברשימת האופליין. הורדת קובץ מהערוץ הרשמי לא מותרת ברישיון');
+}
+function shareCurrent(){
+  if(!current)return;
+  let t=current.title+(current.artist?' · '+current.artist:'')+
+    (current.kind==='yt'?'\nhttps://youtu.be/'+current.id:'');
+  if(B&&B.shareText)B.shareText(t);
+}
+function syncWidget(){
+  if(B&&B.setWidgetState&&current)
+    B.setWidgetState(current.title,current.artist||'',current.art||'',playing,current.kind,
+      current.kind==='radio'?current.url:(current.kind==='local'?String(current.id):''));
+}
+/* ---------- daily auto-update from official channels (RSS) ---------- */
+let fetchCbs={},fetchSeq=0;
+window.__fetchResult=function(id,ok,code,body){
+  let cb=fetchCbs[id];if(cb){delete fetchCbs[id];cb(ok,body)}
+};
+function fetchText(url){
+  return new Promise(resolve=>{
+    if(B&&B.fetchText){
+      let id='f'+(++fetchSeq);
+      fetchCbs[id]=(ok,body)=>resolve(ok?body:null);
+      B.fetchText(url,id);
+      setTimeout(()=>{if(fetchCbs[id]){delete fetchCbs[id];resolve(null)}},25000);
+    }else{
+      fetch(url).then(r=>r.ok?r.text():null).then(resolve).catch(()=>resolve(null));
+    }
+  });
+}
+function parseFeed(xml,artist){
+  let out=[];if(!xml)return out;
+  let entries=xml.split('<entry>').slice(1);
+  for(let e of entries){
+    let id=(e.match(/<yt:videoId>([^<]+)<\/yt:videoId>/)||[])[1];
+    let title=(e.match(/<title>([^<]+)<\/title>/)||[])[1];
+    let date=(e.match(/<published>([^<]+)<\/published>/)||[])[1]||'';
+    if(id&&title)out.push({id,title:decodeXml(title),artist,date});
+  }
+  return out;
+}
+function decodeXml(s){let t=document.createElement('textarea');t.innerHTML=s;return t.value}
+let refreshing=false;
+async function refreshFresh(manual){
+  if(refreshing)return;refreshing=true;
+  try{
+    let channels=CAT.artists.filter(a=>a.channel);
+    let resolved=store.get('resolvedChannels',{});
+    let items=[],idx=0;
+    async function resolveChannel(a){
+      if(a.channel.startsWith('UC'))return a.channel;
+      if(resolved[a.channel])return resolved[a.channel];
+      let html=await fetchText('https://www.youtube.com/'+a.channel);
+      let m=html&&html.match(/"channelId":"(UC[0-9A-Za-z_-]{22})"/);
+      if(m){resolved[a.channel]=m[1];store.set('resolvedChannels',resolved);return m[1]}
+      return null;
+    }
+    async function worker(){
+      while(idx<channels.length){
+        let a=channels[idx++];
+        let uc=await resolveChannel(a);
+        if(!uc)continue;
+        let xml=await fetchText('https://www.youtube.com/feeds/videos.xml?channel_id='+uc);
+        items.push(...parseFeed(xml,a.name));
+      }
+    }
+    await Promise.all([worker(),worker(),worker(),worker(),worker(),worker()]);
+    if(items.length){
+      let map={};
+      (fresh.items||[]).forEach(v=>map[v.id]=v);
+      items.forEach(v=>map[v.id]=v);
+      fresh={at:Date.now(),items:Object.values(map)
+        .sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,600)};
+      store.set('freshCache',fresh);
+      if(B&&B.setNewToday){
+        let today=fresh.items.filter(v=>isRecent(v.date,2));
+        let top=(today[0]||fresh.items[0]);
+        if(top)B.setNewToday(top.title,top.artist||'',ytThumb(top.id),today.length);
+      }
+      render();
+      if(manual)toast('עודכן: '+items.length+' שירים וקליפים מהערוצים');
+    }else if(manual)toast('העדכון נכשל — בדוק חיבור');
+  }finally{refreshing=false}
+}
+/* ---------- app self-update ---------- */
+let pending=null,updBusy=false,checkedOnce=false;
+async function checkUpdate(manual){
+  try{
+    let r=await fetch(VERSION_URL+'?t='+Date.now(),{cache:'no-store'});
+    let v=await r.json();
+    if(v.versionCode>VC){
+      let sil=store.get('updSilence',{});
+      if(manual||!(sil.vc===v.versionCode&&Date.now()-sil.at<86400000)){
+        pending=v;updResetUi();$('updText').textContent=v.changelog||('גרסה '+v.versionName);
+        $('modal').style.display='flex';
+      }
+    }else if(manual)toast('האפליקציה מעודכנת');
+  }catch(e){if(manual)toast('לא ניתן לבדוק עדכון כרגע')}
+}
+function laterUpdate(){if(updBusy)return;
+  if(pending)store.set('updSilence',{vc:pending.versionCode,at:Date.now()});
+  $('modal').style.display='none'}
+function updSetProg(pct,msg){$('updText').textContent=msg;$('updProgWrap').style.display='block';$('updProgBar').style.width=pct+'%'}
+function updResetUi(){$('updProgWrap').style.display='none';$('updProgBar').style.width='0%';
+  let d=$('updDoBtn'),l=$('updLaterBtn');d.disabled=false;l.disabled=false;
+  d.textContent='עדכן עכשיו';l.textContent='אחר כך';d.onclick=doUpdate;l.onclick=laterUpdate}
+function updErrorUi(msg){$('updProgWrap').style.display='none';$('updText').textContent='העדכון נכשל: '+msg;
+  let d=$('updDoBtn'),l=$('updLaterBtn');d.disabled=false;l.disabled=false;
+  d.textContent='נסה שוב';l.textContent='סגור';d.onclick=doUpdate;
+  l.onclick=()=>{$('modal').style.display='none'}}
+async function doUpdate(){
+  if(!pending||updBusy)return;updBusy=true;updResetUi();
+  $('updDoBtn').disabled=true;$('updLaterBtn').disabled=true;
+  try{
+    let urls=pending.apkBase64Parts||[pending.apkBase64Url];
+    if(!B||!B.startUpdateDownload)throw new Error('התקנה זמינה רק באפליקציה');
+    updSetProg(0,'מוריד עדכון… 0%');
+    if(B.startUpdateDownload(JSON.stringify(urls),pending.sha256||'',pending.apkBase64Size||0)!=='ok')
+      throw new Error('ההורדה לא התחילה');
+    let lastGot=-1,lastAt=Date.now();
+    for(;;){
+      await new Promise(r=>setTimeout(r,250));
+      let st=JSON.parse(B.updateStatus());
+      if(st.state==='downloading'){
+        if(st.got!==lastGot){lastGot=st.got;lastAt=Date.now()}
+        else if(Date.now()-lastAt>90000)throw new Error('ההורדה נתקעה — נסה שוב');
+        let pct=st.total?Math.min(99,Math.round(st.got/st.total*100)):0;
+        updSetProg(pct,'מוריד עדכון… '+pct+'%');
+      }else if(st.state==='verifying')updSetProg(99,'מאמת עדכון…');
+      else if(st.state==='done')break;
+      else if(st.state==='error')throw new Error(st.error||'הורדת העדכון נכשלה');
+    }
+    updSetProg(100,'פותח התקנה…');
+    if(B.canInstall&&!B.canInstall())B.openInstallSettings();
+    if(B.installSavedApk('nigun-app.apk')!=='ok')throw new Error('לא ניתן לפתוח את ההתקנה');
+    updResetUi();$('updText').textContent='ההתקנה נפתחה — אשר כדי לעדכן.';
+  }catch(e){updErrorUi(e&&e.message?e.message:String(e))}
+  finally{updBusy=false}
+}
+window.__handleBack=function(){
+  if($('modal').style.display==='flex'&&!updBusy){laterUpdate();return true}
+  if($('fullPlayer').style.display==='block'){closeFull();return true}
+  if(artistFilter){artistFilter=null;render();return true}
+  if(query){query='';$('q').value='';render();return true}
+  if(tab!=='home'){go('home');return true}
+  return false;
+};
+window.__onAppResume=function(){
+  if(Date.now()-(fresh.at||0)>6*3600000)refreshFresh(false);
+};
+window.__widgetAction=function(action){
+  if(action==='radio'){go('radio');if(CAT.radio.length)playRadio(0)}
+  else if(action==='new'){go('new')}
+  else if(action==='toggle'){togglePlay()}
+  else if(action==='next'){nextTrack()}
+  else if(action==='prev'){prevTrack()}
+};
+$('q').addEventListener('input',e=>{query=e.target.value;render()});
+renderTabs();render();
+if(B&&B.setCatalogForWidgets){
+  B.setCatalogForWidgets(JSON.stringify(CAT.artists.filter(a=>a.channel).map(a=>({name:a.name,channel:a.channel}))),
+    JSON.stringify(CAT.radio));
+}
+refreshFresh(false);
+if(!checkedOnce){checkedOnce=true;setTimeout(()=>checkUpdate(false),1500)}
+if(B&&B.requestNotifyPermission)setTimeout(()=>B.requestNotifyPermission(),3000);
+</script>
+</body>
+</html>
