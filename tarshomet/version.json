@@ -1,13 +1,13 @@
 {
- "versionCode": 30,
- "versionName": "3.3.4",
- "changelog": "תיקון תמלול: המרה ל־WAV תקני, ניסיונות חוזרים בעומס שרת ומעבר מודלים.",
+ "versionCode": 31,
+ "versionName": "3.3.5",
+ "changelog": "תיקון תצוגת גרסה ועדכון: הגרסה נקראת מהמכשיר עצמו.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64",
  "apkBase64Parts": [
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64.part1",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64.part2"
  ],
- "sha256": "f145d7bf95b808534216a6b90618354668c85ab5b0ed9e9833bdecb97932a8f2",
+ "sha256": "29a1f3ef9d2923152e6d10e22df3edc99f213da5b9f62d2088752702493e3a87",
  "mandatory": false,
  "apkSize": 173432,
  "apkBase64Size": 231244
