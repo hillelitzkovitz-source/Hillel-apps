@@ -219,13 +219,30 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void openUrl(String url) {
             try {
                 Uri u = Uri.parse(url);
-                String h = u.getHost() == null ? "" : u.getHost();
-                if (!h.endsWith("youtube.com") && !h.endsWith("youtu.be")) return;
+                if (!"https".equals(u.getScheme())) return;
                 startActivity(new Intent(Intent.ACTION_VIEW, u));
             } catch (Exception ignored) {}
         }
 
         // Fetch public text (YouTube channel RSS / oEmbed) without CORS limits.
+
+        @JavascriptInterface public void notifyEvent(String title, String text) {
+            try {
+                android.app.NotificationManager nm =
+                    (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                if (nm == null || !nm.areNotificationsEnabled()) return;
+                if (Build.VERSION.SDK_INT >= 26)
+                    nm.createNotificationChannel(new android.app.NotificationChannel(
+                        "events", "הופעות", android.app.NotificationManager.IMPORTANCE_DEFAULT));
+                android.app.Notification.Builder b = Build.VERSION.SDK_INT >= 26
+                    ? new android.app.Notification.Builder(MainActivity.this, "events")
+                    : new android.app.Notification.Builder(MainActivity.this);
+                b.setSmallIcon(android.R.drawable.ic_dialog_info)
+                 .setContentTitle(title).setContentText(text).setAutoCancel(true);
+                nm.notify(9200 + Math.abs(title.hashCode() % 500), b.build());
+            } catch (Exception ignored) {}
+        }
+
         @JavascriptInterface public void fetchText(String url, String cbId) {
             new Thread(() -> {
                 boolean ok=false; String out=""; int code=0;
