@@ -370,8 +370,40 @@ public class MainActivity extends Activity {
             }).start();
             return "ok";
         }
+        @JavascriptInterface public String startTranscribeJob(String engine, String name, String apiKey, String mime, String display, String prompt) {
+            final File file = new File(audioDir(), safe(name));
+            if (!file.exists() || file.length() == 0) return "err:הקובץ לא נמצא במכשיר. בחר את ההקלטה שוב.";
+            if (apiKey == null || apiKey.trim().isEmpty()) return "err:אין מפתח בהגדרות למנוע שנבחר.";
+            Intent i = new Intent(MainActivity.this, TranscribeService.class);
+            i.setAction(TranscribeService.ACTION_START);
+            i.putExtra("engine", engine); i.putExtra("name", name); i.putExtra("key", apiKey);
+            i.putExtra("mime", mime); i.putExtra("display", display); i.putExtra("prompt", prompt);
+            try {
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
+                return "ok";
+            } catch (Exception e) { return "err:לא ניתן להפעיל תמלול ברקע: " + e.getMessage(); }
+        }
+        @JavascriptInterface public String getTranscribeJob() {
+            try {
+                File f = TranscribeService.stateFile(getFilesDir());
+                if (!f.exists()) return "";
+                try (FileInputStream in = new FileInputStream(f); ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+                    byte[] buf = new byte[65536]; int n;
+                    while ((n = in.read(buf)) > 0) bos.write(buf, 0, n);
+                    return bos.toString("UTF-8");
+                }
+            } catch (Exception e) { return ""; }
+        }
+        @JavascriptInterface public void clearTranscribeJob() {
+            try { TranscribeService.stateFile(getFilesDir()).delete(); } catch (Exception ignored) {}
+        }
         @JavascriptInterface public void cancelTranscribe() {
             transcribeCancelled = true;
+            try {
+                Intent i = new Intent(MainActivity.this, TranscribeService.class);
+                i.setAction(TranscribeService.ACTION_CANCEL);
+                startService(i);
+            } catch (Exception ignored) {}
             HttpURLConnection c = activeConn;
             if (c != null) { try { c.disconnect(); } catch (Exception ignored) {} }
         }

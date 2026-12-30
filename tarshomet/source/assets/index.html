@@ -390,6 +390,13 @@ nav button.on{color:#ffe9b0;background:#ffffff1e}
     <p class="small">אופציונלי. המפתח נשמר רק במכשיר הזה, לא מוטמע באפליקציה ולא עובר עם שיתוף. בלי מפתח: תמלול חי ותרשומת מבנית עובדים, תמלול קובץ לא. <b>מפתח Gemini חינמי מספיק</b> לתמלול קבצים ולשיפור התרשומת — אין צורך בשום מפתח נוסף.</p>
     <label>מפתח Gemini אישי (חינמי — מספיק)</label>
     <input id="geminiKey" type="password" dir="ltr" placeholder="AIza...">
+    <label>מפתח Deepgram אישי — מומלץ: 200$ קרדיט חינם בלי כרטיס, עברית וזיהוי דוברים, קובץ עד 2GB</label>
+    <input id="deepgramKey" type="password" dir="ltr" placeholder="Deepgram API key">
+    <button class="btn ghost" style="width:100%" onclick="window.open('https://console.deepgram.com','_blank')">פתח Deepgram ליצירת מפתח חינמי</button>
+    <label>מפתח Groq אישי — חינם מתחדש: עד שעתיים תמלול ביום, בלי זיהוי דוברים, עד כ־25MB</label>
+    <input id="groqKey" type="password" dir="ltr" placeholder="gsk_...">
+    <button class="btn ghost" style="width:100%" onclick="window.open('https://console.groq.com/keys','_blank')">פתח Groq ליצירת מפתח חינמי</button>
+    <p class="small">סדר המנועים: Deepgram, אחריו Groq, אחריו Gemini. התמלול רץ ברקע — אפשר לצאת מהאפליקציה, תגיע התראה כשמוכן.</p>
     <label>מפתח OpenAI אישי — אופציונלי בלבד, בתשלום לפי שימוש, לא חובה</label>
     <p class="small">OpenAI אינו נדרש: אם יש מפתח Gemini חינמי, השאר את השדה הזה ריק. מפתח OpenAI מתומחר לפי שימוש בחשבון OpenAI שלך ומשמש רק אם אין מפתח Gemini.</p>
     <input id="openaiKey" type="password" dir="ltr" placeholder="sk-...">
@@ -575,12 +582,17 @@ function testKey(){
   const r=AndroidBridge.testGeminiKey(k);
   if(String(r).startsWith('err:'))$('keyTestState').textContent=String(r).slice(4);
 }
-function refreshKeyStatus(){const el=$('keyStatus');if(!el)return;const gk=localStorage.getItem('tar_gemini')||'',ok=localStorage.getItem('tar_openai')||'';el.textContent=gk?'מפתח Gemini שמור במכשיר. בחר הקלטה והכול ייעשה לבד.':(ok?'מפתח OpenAI שמור במכשיר.':'עדיין אין מפתח. צור מפתח חינמי פעם אחת לפי ההסבר למעלה.')}
-function pickAudio(){refreshKeyStatus();AndroidBridge.pickAudio()}
-window.__copyProgress=function(done,total){
-  const pct=total>0?Math.min(100,Math.round(done/total*100)):0;
-  $('impState').textContent='קורא את הקובץ מהטלפון… '+(done/1048576).toFixed(1)+' MB'+(total>0?' ('+pct+'%)':'');
-  showUpBar(pct);
+function refreshKeyStatus(){const el=$('keyStatus');if(!el)return;
+  const e=pickEngine();
+  el.textContent=e?('מנוע תמלול: '+e.label+'. בחר הקלטה והכול ייעשה לבד, גם אם תצא מהאפליקציה.'):'עדיין אין מפתח. צור מפתח חינמי פעם אחת לפי ההסבר למעלה.'}
+function pickEngine(){
+  const dg=localStorage.getItem('tar_deepgram')||'',gr=localStorage.getItem('tar_groq')||'',
+        gk=localStorage.getItem('tar_gemini')||'',ok=localStorage.getItem('tar_openai')||'';
+  if(dg)return{engine:'deepgram',key:dg,label:'Deepgram'};
+  if(gr)return{engine:'groq',key:gr,label:'Groq'};
+  if(gk)return{engine:'gemini',key:gk,label:'Gemini'};
+  if(ok)return{engine:'openai',key:ok,label:'OpenAI'};
+  return null;
 };
 function showUpBar(pct){$('upBarWrap').style.display='block';$('upBar').style.width=pct+'%'}
 function hideUpBar(){$('upBarWrap').style.display='none';$('upBar').style.width='0%'}
@@ -591,7 +603,7 @@ window.__picked=function(name,display,size,mime){
   $('pickedInfo').innerHTML=`<div class="note"><b>${esc(display)}</b><br>${(size/1048576).toFixed(1)} MB</div>`;
   if(!$('impTitle').value){$('impTitle').value=display.replace(/\.[^.]+$/,'');titlePreview('imp')}
   $('transcribeBtn').disabled=false;$('playBtn').disabled=false;
-  if(localStorage.getItem('tar_gemini')||localStorage.getItem('tar_openai'))transcribeImported();
+  if(pickEngine())transcribeImported();
 };
 function cancelUpload(){if(window.__cancelUpload)window.__cancelUpload();$('impState').textContent='מבטל…'}
 function togglePlay(){
@@ -666,36 +678,65 @@ function parseTranscript(text){
   });
   return segs.filter(x=>x.text);
 }
+let jobPollTimer=null;
+function pollTranscribeJob(pending){
+  return new Promise((resolve,reject)=>{
+    const t0=Date.now();
+    const tick=()=>{
+      let job=null;
+      try{const raw=AndroidBridge.getTranscribeJob();if(raw)job=JSON.parse(raw)}catch(e){}
+      if(job){
+        if(job.state==='running'){
+          $('impState').textContent=(job.stage||'מתמלל…')+' — אפשר לצאת מהאפליקציה, תגיע התראה כשמוכן';
+          showUpBar(job.pct||0);
+        }else if(job.state==='done'){clearInterval(jobPollTimer);jobPollTimer=null;resolve(job.text||'');return}
+        else if(job.state==='error'){clearInterval(jobPollTimer);jobPollTimer=null;reject(new Error(job.stage||'התמלול נכשל'));return}
+      }
+      if(Date.now()-t0>3600000){clearInterval(jobPollTimer);jobPollTimer=null;reject(new Error('התמלול מתארך מעל שעה. בדוק אינטרנט ונסה שוב.'))}
+    };
+    window.__cancelUpload=function(){try{AndroidBridge.cancelTranscribe()}catch(e){}};
+    tick();jobPollTimer=setInterval(tick,2000);
+  });
+}
+async function finishTranscribe(text,pending){
+  const m=pending.meta||{};
+  const sess=newSession(m.subject||pending.title||'הקלטה',m.partsCompany,parseTranscript(text),pending.name,m);
+  localStorage.removeItem('tar_pending_job');
+  try{AndroidBridge.clearTranscribeJob()}catch(e){}
+  $('impState').textContent='התמלול הושלם, בונה תרשומת…';
+  currentId=sess.id;go('memo');await buildMemo(false);
+  toast('התמלול והתרשומת מוכנים');
+}
+async function resumeTranscribeJob(){
+  let pending=null;
+  try{pending=JSON.parse(localStorage.getItem('tar_pending_job')||'null')}catch(e){}
+  if(!pending||!window.AndroidBridge||!AndroidBridge.getTranscribeJob)return;
+  let job=null;
+  try{const raw=AndroidBridge.getTranscribeJob();if(raw)job=JSON.parse(raw)}catch(e){}
+  if(!job){localStorage.removeItem('tar_pending_job');return}
+  go('import');
+  $('transcribeBtn').disabled=true;
+  try{
+    const text=job.state==='done'?job.text:await pollTranscribeJob(pending);
+    if(!text||!text.trim())throw new Error('המנוע לא החזיר תמלול');
+    await finishTranscribe(text,pending);
+  }catch(e){
+    $('impState').textContent='התמלול נכשל: '+e.message;
+    localStorage.removeItem('tar_pending_job');
+  }
+  hideUpBar();$('transcribeBtn').disabled=false;
+}
 async function transcribeImported(){
   if(!imported)return;
-  const gk=localStorage.getItem('tar_gemini')||'', ok=localStorage.getItem('tar_openai')||'';
-  if(!gk&&!ok){toast('לתמלול קובץ צריך מפתח אישי בהגדרות');go('settings');return}
-  $('impState').textContent='מתמלל… זה יכול לקחת זמן לפי אורך ההקלטה';
+  const eng=pickEngine();
+  if(!eng){toast('לתמלול קובץ צריך מפתח אישי בהגדרות');go('settings');return}
+  $('impState').textContent='מתמלל ב־'+eng.label+'… אפשר לצאת מהאפליקציה, תגיע התראה כשמוכן';
   $('transcribeBtn').disabled=true;
   try{
     let text='';
     const prompt='תמלל את ההקלטה בעברית מילה במילה, בלי לסכם ובלי להמציא. חלק לדוברים וסמן זמן בתחילת כל קטע בפורמט [mm:ss] דובר 1: טקסט. אם שם דובר נאמר בהקלטה, השתמש בו. מילים לא ברורות סמן [לא ברור]. החזר תמלול בלבד.';
-    if(gk){
-      // Native upload+transcribe: real progress, timeouts, cancel. No WebView fetch.
-      text=await new Promise((resolve,reject)=>{
-        let lastBeat=Date.now();const t0=Date.now();
-        const timer=setInterval(()=>{
-          const sec=Math.round((Date.now()-t0)/1000);
-          if(Date.now()-lastBeat>240000){clearInterval(timer);
-            try{AndroidBridge.cancelTranscribe()}catch(e){}
-            reject(new Error('ההעלאה נתקעה בלי התקדמות 4 דקות. בדוק אינטרנט ונסה שוב.'))}
-          else if($('impState').dataset.stage)$('impState').textContent=$('impState').dataset.stage+' ('+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+')';
-        },1000);
-        window.__upProgress=function(stage,pct){lastBeat=Date.now();
-          $('impState').dataset.stage=stage+(pct>0&&pct<100?' '+pct+'%':'');showUpBar(pct)};
-        window.__transcribeDone=function(t){clearInterval(timer);resolve(t)};
-        window.__transcribeError=function(m){clearInterval(timer);reject(new Error(m))};
-        window.__cancelUpload=function(){try{AndroidBridge.cancelTranscribe()}catch(e){}};
-        const r=AndroidBridge.startGeminiTranscribe(imported.name,gk,mimeOf(imported.name,imported.mime),imported.display||'recording',prompt);
-        if(String(r).startsWith('err:')){clearInterval(timer);reject(new Error(String(r).slice(4)))}
-      });
-    }else{
-      if(imported.size>24*1048576)throw new Error('עם מפתח OpenAI בלבד המגבלה כ־25MB. להקלטה גדולה הוסף מפתח Gemini בהגדרות, או חתוך את ההקלטה לחלקים.');
+    if(eng.engine==='openai'){
+      if(imported.size>24*1048576)throw new Error('עם מפתח OpenAI בלבד המגבלה כ־25MB. להקלטה גדולה הוסף מפתח Deepgram או Gemini בהגדרות.');
       const b64=readFileB64(imported.name);
       const bin=atob(b64);const bytes=new Uint8Array(bin.length);
       for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
@@ -704,21 +745,28 @@ async function transcribeImported(){
       fd.append('model','whisper-1');fd.append('language','he');fd.append('response_format','verbose_json');
       const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),600000);
       let res;try{res=await fetch('https://api.openai.com/v1/audio/transcriptions',{method:'POST',
-        headers:{'Authorization':'Bearer '+ok},body:fd,signal:ctl.signal})}catch(e){clearTimeout(to);
+        headers:{'Authorization':'Bearer '+eng.key},body:fd,signal:ctl.signal})}catch(e){clearTimeout(to);
         throw new Error(e.name==='AbortError'?'התמלול התארך מדי (10 דקות). בדוק אינטרנט ונסה שוב.':'בעיית רשת. בדוק אינטרנט ונסה שוב.')}
       clearTimeout(to);
       const j=await res.json();
       if(!res.ok)throw new Error((j.error&&j.error.message)||('שגיאה '+res.status));
-      text=(j.segments||[]).map(s=>'['+fmtT(s.start)+'] דובר: '+s.text.trim()).join('\n')||j.text||'';
+      text=(j.segments||[]).map(x=>'['+fmtT(x.start)+'] דובר: '+x.text.trim()).join('\n')||j.text||'';
+      if(!text.trim())throw new Error('המנוע לא החזיר תמלול');
+      await finishTranscribe(text,{name:imported.name,title:$('impTitle').value.trim(),meta:metaOf('imp')});
+    }else{
+      const pending={name:imported.name,title:$('impTitle').value.trim(),meta:metaOf('imp'),engine:eng.engine,at:Date.now()};
+      localStorage.setItem('tar_pending_job',JSON.stringify(pending));
+      try{AndroidBridge.clearTranscribeJob()}catch(e){}
+      const r=AndroidBridge.startTranscribeJob(eng.engine,imported.name,eng.key,mimeOf(imported.name,imported.mime),imported.display||'recording',prompt);
+      if(String(r).startsWith('err:'))throw new Error(String(r).slice(4));
+      text=await pollTranscribeJob(pending);
+      if(!text.trim())throw new Error('המנוע לא החזיר תמלול');
+      await finishTranscribe(text,pending);
     }
-    if(!text.trim())throw new Error('המנוע לא החזיר תמלול');
-    const m=metaOf('imp');const s=newSession(m.subject||$('impTitle').value.trim(),m.partsCompany,parseTranscript(text),imported.name,m);
-    $('impState').textContent='התמלול הושלם, בונה תרשומת…';
-    currentId=s.id;go('memo');await buildMemo(false);
-    toast('התמלול והתרשומת מוכנים');
-  }catch(e){$('impState').textContent='התמלול נכשל: '+e.message;toast('התמלול נכשל')}
+  }catch(e){$('impState').textContent='התמלול נכשל: '+e.message;toast('התמלול נכשל');localStorage.removeItem('tar_pending_job')}
   hideUpBar();delete $('impState').dataset.stage;$('transcribeBtn').disabled=false;
 }
+
 function pasteCount(){const v=$('pasteText').value.trim();$('pasteInfo').textContent=v?('התמלול: '+v.length.toLocaleString('he-IL')+' תווים, כ־'+v.split(/\s+/).length.toLocaleString('he-IL')+' מילים.'):'עדיין לא הודבק תמלול.'}
 async function pasteFromClipboard(){
   try{const t=await navigator.clipboard.readText();if(!t){toast('הלוח ריק');return}$('pasteText').value=t;pasteCount();toast('הודבק מהלוח')}
@@ -1240,8 +1288,13 @@ function cleanKey(v){return String(v||'').replace(/[\s"']/g,'')}
 function saveKeys(){
   $('geminiKey').value=cleanKey($('geminiKey').value);
   $('openaiKey').value=cleanKey($('openaiKey').value);
+  $('deepgramKey').value=cleanKey($('deepgramKey').value);
+  $('groqKey').value=cleanKey($('groqKey').value);
   localStorage.setItem('tar_gemini',$('geminiKey').value);
   localStorage.setItem('tar_openai',$('openaiKey').value);
+  localStorage.setItem('tar_deepgram',$('deepgramKey').value);
+  localStorage.setItem('tar_groq',$('groqKey').value);
+  refreshKeyStatus();
   toast('המפתחות נשמרו במכשיר בלבד');
 }
 /* ---- DOCX: minimal OOXML, David 12pt RTL justified, like the sample ---- */
@@ -1981,6 +2034,9 @@ $('styleSamples').value=localStorage.getItem('tar_style')||'';styleStatus();
 $('auditFormat').value=localStorage.getItem('tar_audit_format')||'';auditFormatStatus();renderAuditSources();renderAuditPreview();
 $('geminiKey').value=localStorage.getItem('tar_gemini')||'';
 $('openaiKey').value=localStorage.getItem('tar_openai')||'';
+$('deepgramKey').value=localStorage.getItem('tar_deepgram')||'';
+$('groqKey').value=localStorage.getItem('tar_groq')||'';
+resumeTranscribeJob();
 $('verLine').textContent='גרסה '+INSTALLED_VN+(localStorage.getItem('tar_lastcheck')?' · בדיקת עדכון אחרונה: '+localStorage.getItem('tar_lastcheck'):'');
 if(window.AndroidBridge&&AndroidBridge.requestNotifyPermission)setTimeout(()=>AndroidBridge.requestNotifyPermission(),1500);
 checkUpdate(false);
