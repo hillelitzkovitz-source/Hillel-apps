@@ -433,8 +433,9 @@ nav button.on{color:#ffe9b0;background:#ffffff1e}
 <div class="toast" id="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VC=28, APP_VN='3.3.2';
+const APP_VC=31, APP_VN='3.3.5';
 const INSTALLED_VC=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||APP_VC;
+const INSTALLED_VN=(window.AndroidBridge&&AndroidBridge.versionName&&AndroidBridge.versionName())||APP_VN;
 const VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/version.json';
 let sessions=[]; try{sessions=JSON.parse(localStorage.getItem('tar_sessions')||'[]')}catch(e){sessions=[]}
 let currentId=null, stack=['home'];
@@ -1681,7 +1682,7 @@ function clearStyle(){
 
 /* ---- גיבוי מלא מקומי (בלי מפתחות) ---- */
 function exportAllBackup(){
-  const data={app:'bikoret-bona',version:APP_VN,exportedAt:new Date().toISOString(),
+  const data={app:'bikoret-bona',version:INSTALLED_VN,exportedAt:new Date().toISOString(),
     sessions:sessions,follow:followItems,auditImported:auditImported,
     style:localStorage.getItem('tar_style')||'',auditFormat:localStorage.getItem('tar_audit_format')||''};
   const name='bikoret-bona-backup-'+new Date().toISOString().slice(0,10)+'.json';
@@ -1832,7 +1833,7 @@ async function checkUpdate(manual){
     const res=await fetch(VERSION_URL+'?t='+Date.now(),{cache:'no-store'});
     const v=await res.json();
     localStorage.setItem('tar_lastcheck',new Date().toLocaleString('he-IL')+' · גרסה בחנות '+v.versionName);
-    $('verLine').textContent='גרסה '+APP_VN+' · בדיקת עדכון אחרונה: '+localStorage.getItem('tar_lastcheck');
+    $('verLine').textContent='גרסה '+INSTALLED_VN+' · בדיקת עדכון אחרונה: '+localStorage.getItem('tar_lastcheck');
     if(v.versionCode>INSTALLED_VC){if(!manual&&updateSnoozed(v.versionCode))return;pendingUpdate=v;$('updateText').textContent='גרסה '+v.versionName+': '+(v.changelog||'');$('updateModal').classList.add('on')}
     else if(manual)toast('זו הגרסה העדכנית');
   }catch(e){if(manual)toast('בדיקת העדכון נכשלה, נסה שוב עם אינטרנט')}
@@ -1980,7 +1981,7 @@ $('styleSamples').value=localStorage.getItem('tar_style')||'';styleStatus();
 $('auditFormat').value=localStorage.getItem('tar_audit_format')||'';auditFormatStatus();renderAuditSources();renderAuditPreview();
 $('geminiKey').value=localStorage.getItem('tar_gemini')||'';
 $('openaiKey').value=localStorage.getItem('tar_openai')||'';
-$('verLine').textContent='גרסה '+APP_VN+(localStorage.getItem('tar_lastcheck')?' · בדיקת עדכון אחרונה: '+localStorage.getItem('tar_lastcheck'):'');
+$('verLine').textContent='גרסה '+INSTALLED_VN+(localStorage.getItem('tar_lastcheck')?' · בדיקת עדכון אחרונה: '+localStorage.getItem('tar_lastcheck'):'');
 if(window.AndroidBridge&&AndroidBridge.requestNotifyPermission)setTimeout(()=>AndroidBridge.requestNotifyPermission(),1500);
 checkUpdate(false);
 function shareApk(){if(window.AndroidBridge&&AndroidBridge.shareApk)AndroidBridge.shareApk();else toast('השיתוף אינו זמין בגרסה זו');}

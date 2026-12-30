@@ -109,6 +109,10 @@ public class MainActivity extends Activity {
                 return (int) (Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode);
             } catch (Exception e) { return 0; }
         }
+        @JavascriptInterface public String versionName() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
+            catch (Exception e) { return ""; }
+        }
         /** One-tap share of the currently installed APK (no personal data). */
         @JavascriptInterface public void shareApk() {
             runOnUiThread(() -> {

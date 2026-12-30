@@ -288,6 +288,26 @@ public class GeminiTranscriber {
 
     private String postJson(String url, String apiKey, JSONObject body, int readTimeoutMs,
                             String model, String formatLabel) throws Exception {
+        long[] waits = {5000, 15000, 30000};
+        for (int attempt = 0; ; attempt++) {
+            try {
+                return postJsonOnce(url, apiKey, body, readTimeoutMs, model, formatLabel);
+            } catch (GeminiException e) {
+                boolean transientErr = e.code == 429 || e.code >= 500;
+                if (!transientErr || attempt >= waits.length) throw e;
+                progress("שרת Gemini עמוס כרגע. מנסה שוב בעוד "
+                        + (waits[attempt] / 1000) + " שניות…", 100);
+                long until = System.currentTimeMillis() + waits[attempt];
+                while (System.currentTimeMillis() < until) {
+                    checkCancelled();
+                    Thread.sleep(Math.min(500, until - System.currentTimeMillis()));
+                }
+            }
+        }
+    }
+
+    private String postJsonOnce(String url, String apiKey, JSONObject body, int readTimeoutMs,
+                            String model, String formatLabel) throws Exception {
         checkCancelled();
         HttpURLConnection c = open(url, apiKey, readTimeoutMs);
         try {
@@ -852,7 +872,7 @@ public class GeminiTranscriber {
         String base = display == null || display.isEmpty() ? "recording" : display;
         int dot = base.lastIndexOf('.');
         if (dot > 0) base = base.substring(0, dot);
-        return base + ".m4a";
+        return base + ".wav";
     }
 
     /**
@@ -1371,7 +1391,7 @@ public class GeminiTranscriber {
             while (true) {
                 try {
                     if (!workInfo.supported && !didConvert) {
-                        converted = convertToM4a(original, info, workDir);
+                        converted = convertToWav(original, info, workDir);
                         didConvert = true;
                         workFile = converted;
                         workInfo = wavInfo(info);
@@ -1392,17 +1412,16 @@ public class GeminiTranscriber {
                             if (fallback.cancelledError || fallback.authError
                                     || fallback.permissionError || fallback.mimeError)
                                 throw fallback;
-                            throw new GeminiException("התמלול הישיר (gemini-transcribe-1) נכשל: "
-                                    + primary.getMessage()
-                                    + " מנוע הגיבוי נכשל גם הוא: " + fallback.getMessage());
+                            throw new GeminiException("התמלול לא הצליח כרגע. "
+                                    + fallback.getMessage());
                         }
                     }
                 } catch (GeminiException e) {
                     checkCancelled();
                     if (e.mimeError && !didConvert) {
                         progress("Gemini דחה את פורמט " + info.format
-                                + ". ממיר מקומית ל־M4A ומנסה שוב…", 0);
-                        converted = convertToM4a(original, info, workDir);
+                                + ". ממיר מקומית ל־WAV ומנסה שוב…", 0);
+                        converted = convertToWav(original, info, workDir);
                         didConvert = true;
                         workFile = converted;
                         workInfo = wavInfo(info);
@@ -1422,9 +1441,9 @@ public class GeminiTranscriber {
 
     private static AudioInfo wavInfo(AudioInfo original) {
         AudioInfo w = new AudioInfo();
-        w.mime = "audio/m4a";
-        w.format = "M4A (הומר מ־" + original.format + ")";
-        w.codec = "audio/mp4a-latm";
+        w.mime = "audio/wav";
+        w.format = "WAV (הומר מ־" + original.format + ")";
+        w.codec = "audio/raw";
         w.durationMs = original.durationMs;
         w.supported = true;
         return w;
