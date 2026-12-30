@@ -1,14 +1,14 @@
 {
- "versionCode": 28,
- "versionName": "3.3.2",
- "changelog": "תיקון העלאת הקלטות גדולות ל־Gemini: חלקים בגודל 8MB כנדרש.",
+ "versionCode": 29,
+ "versionName": "3.3.3",
+ "changelog": "תיקון תמלול הקלטות 3GP: המרה ל־M4A תקני ושגיאות נקיות בעברית.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64",
  "apkBase64Parts": [
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64.part1",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64.part2"
  ],
- "sha256": "6dc4df39f81e3f0b0ec6aa367af5f6966cf278d07a8e86a15df816e4b0ee31cf",
+ "sha256": "76bfbfa43ec3399fa3a8c68318a9b70493785a3eeea1c8bf142430eda32c523b",
  "mandatory": false,
- "apkSize": 169336,
- "apkBase64Size": 225784
+ "apkSize": 173432,
+ "apkBase64Size": 231244
 }
