@@ -96,7 +96,7 @@ nav button.on{color:#ffe9b0;background:#ffffff1e}
 <body>
 <header>
   <div class="logo" aria-label="לוגו ביקורת בונה"><svg width="46" height="46" viewBox="0 0 64 64"><rect x="10" y="6" width="34" height="46" rx="4" fill="#fff8e6" stroke="#e8c87a" stroke-width="3"/><path d="M36 6l8 8h-8z" fill="#e8c87a"/><path d="M17 22h20M17 31h15" stroke="#c69a3e" stroke-width="3.5" stroke-linecap="round"/><circle cx="42" cy="42" r="12" fill="#fffdf6" stroke="#e8c87a" stroke-width="4"/><path d="m51 51 8 8" stroke="#e8c87a" stroke-width="5" stroke-linecap="round"/><circle cx="42" cy="42" r="4.5" fill="#c0392b"/><path d="M42 39.5v5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
-  <div><h1>ביקורת בונה</h1><div class="sub">ממצא ברור · רואים כל ממצא</div></div></div><div class="verchip">v3.3.0</div>
+  <div><h1>ביקורת בונה</h1><div class="sub">ממצא ברור · רואים כל ממצא</div></div></div><div class="verchip">v3.3.1</div>
 </header>
 <main>
 <!-- HOME -->
@@ -387,10 +387,11 @@ nav button.on{color:#ffe9b0;background:#ffffff1e}
   </div>
   <div class="card">
     <h2>מפתח אישי לתמלול קבצים ולשיפור</h2>
-    <p class="small">אופציונלי. המפתח נשמר רק במכשיר הזה, לא מוטמע באפליקציה ולא עובר עם שיתוף. בלי מפתח: תמלול חי ותרשומת מבנית עובדים, תמלול קובץ לא.</p>
-    <label>מפתח Gemini אישי</label>
+    <p class="small">אופציונלי. המפתח נשמר רק במכשיר הזה, לא מוטמע באפליקציה ולא עובר עם שיתוף. בלי מפתח: תמלול חי ותרשומת מבנית עובדים, תמלול קובץ לא. <b>מפתח Gemini חינמי מספיק</b> לתמלול קבצים ולשיפור התרשומת — אין צורך בשום מפתח נוסף.</p>
+    <label>מפתח Gemini אישי (חינמי — מספיק)</label>
     <input id="geminiKey" type="password" dir="ltr" placeholder="AIza...">
-    <label>או מפתח OpenAI אישי, לתמלול קבצים בלבד</label>
+    <label>מפתח OpenAI אישי — אופציונלי בלבד, בתשלום לפי שימוש, לא חובה</label>
+    <p class="small">OpenAI אינו נדרש: אם יש מפתח Gemini חינמי, השאר את השדה הזה ריק. מפתח OpenAI מתומחר לפי שימוש בחשבון OpenAI שלך ומשמש רק אם אין מפתח Gemini.</p>
     <input id="openaiKey" type="password" dir="ltr" placeholder="sk-...">
     <div class="big" style="margin-top:12px">
       <button class="btn" onclick="saveKeys()">שמור מפתחות במכשיר</button>
@@ -432,7 +433,7 @@ nav button.on{color:#ffe9b0;background:#ffffff1e}
 <div class="toast" id="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VC=26, APP_VN='3.3.0';
+const APP_VC=27, APP_VN='3.3.1';
 const INSTALLED_VC=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||APP_VC;
 const VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/version.json';
 let sessions=[]; try{sessions=JSON.parse(localStorage.getItem('tar_sessions')||'[]')}catch(e){sessions=[]}
@@ -604,11 +605,25 @@ function readFileB64(name){
   return out;
 }
 function mimeOf(name,mime){
-  if(mime&&mime.startsWith('audio/'))return mime;
-  if(name.endsWith('.mp3'))return 'audio/mpeg';
-  if(name.endsWith('.wav'))return 'audio/wav';
-  if(name.endsWith('.ogg')||name.endsWith('.opus'))return 'audio/ogg';
-  if(name.endsWith('.aac'))return 'audio/aac';
+  const n=String(name||'').toLowerCase();
+  if(mime){const m=String(mime).toLowerCase().split(';')[0].trim();
+    if(m==='audio/mp3')return 'audio/mpeg';
+    if(m==='audio/x-m4a'||m==='audio/m4a')return 'audio/mp4';
+    if(m==='audio/x-wav'||m==='audio/wave')return 'audio/wav';
+    if(m==='audio/x-flac')return 'audio/flac';
+    if(m==='audio/x-aiff')return 'audio/aiff';
+    if(m.startsWith('audio/')||m==='video/mp4'||m==='video/3gpp')return m;}
+  if(n.endsWith('.mp3'))return 'audio/mpeg';
+  if(n.endsWith('.wav'))return 'audio/wav';
+  if(n.endsWith('.flac'))return 'audio/flac';
+  if(n.endsWith('.aiff')||n.endsWith('.aif'))return 'audio/aiff';
+  if(n.endsWith('.opus'))return 'audio/opus';
+  if(n.endsWith('.ogg')||n.endsWith('.oga'))return 'audio/ogg';
+  if(n.endsWith('.aac'))return 'audio/aac';
+  if(n.endsWith('.webm'))return 'audio/webm';
+  if(n.endsWith('.amr'))return 'audio/amr';
+  if(n.endsWith('.3gp')||n.endsWith('.3gpp'))return 'video/3gpp';
+  if(n.endsWith('.mp4'))return 'audio/mp4';
   return 'audio/mp4';
 }
 function cleanTranscriptText(text){
@@ -700,7 +715,7 @@ async function transcribeImported(){
     $('impState').textContent='התמלול הושלם, בונה תרשומת…';
     currentId=s.id;go('memo');await buildMemo(false);
     toast('התמלול והתרשומת מוכנים');
-  }catch(e){$('impState').textContent='';toast('התמלול נכשל: '+e.message)}
+  }catch(e){$('impState').textContent='התמלול נכשל: '+e.message;toast('התמלול נכשל')}
   hideUpBar();delete $('impState').dataset.stage;$('transcribeBtn').disabled=false;
 }
 function pasteCount(){const v=$('pasteText').value.trim();$('pasteInfo').textContent=v?('התמלול: '+v.length.toLocaleString('he-IL')+' תווים, כ־'+v.split(/\s+/).length.toLocaleString('he-IL')+' מילים.'):'עדיין לא הודבק תמלול.'}
