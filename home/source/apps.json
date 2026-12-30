@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-28",
+ "updated": "2026-12-30",
  "note": "מרשם האפליקציות של הבית. אפליקציה חדשה: הוסף כאן רשומה והיא תופיע בבית אוטומטית.",
  "apps": [
   {
@@ -211,6 +211,28 @@
    "color": "#0b5e63",
    "moment": "boker",
    "desc": "תכנון חכם, זמן אמת וניווט הליכה לתחנה"
+  },
+  {
+   "id": "nigun",
+   "name": "שיר חדש",
+   "pkg": "il.nigun.app",
+   "folder": "nigun",
+   "repo": "Hillel-Apps",
+   "icon": "🎵",
+   "color": "#7a5410",
+   "moment": "erev",
+   "desc": "מוזיקה חרדית, חדשים כל יום"
+  },
+  {
+   "id": "sysupdate",
+   "name": "עדכון מערכת",
+   "pkg": "il.sysupdate.app",
+   "folder": "sysupdate",
+   "repo": "Hillel-Apps",
+   "icon": "⬆️",
+   "color": "#33415e",
+   "moment": "boker",
+   "desc": "בדיקת עדכון מערכת רשמי"
   }
  ]
 }

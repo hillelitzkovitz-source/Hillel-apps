@@ -18,7 +18,7 @@ function recordHomeError(where,e){
 }
 window.addEventListener('error',ev=>recordHomeError('window',ev.message||ev.error));
 window.addEventListener('unhandledrejection',ev=>recordHomeError('promise',ev.reason));
-const APP_VERSION='2.5.2', APP_VERSION_CODE=21;
+const APP_VERSION='2.5.3', APP_VERSION_CODE=22;
 const GH='https://raw.githubusercontent.com/hillelitzkovitz-source/';
 const VERSION_URL=GH+'Hillel-Apps/main/home/version.json';
 const REGISTRY_URL=GH+'Hillel-Apps/main/home/apps.json';
@@ -44,6 +44,8 @@ const EMBEDDED_APPS=[
  {id:'mevaker',name:'מְבַקֵּר',pkg:'il.tarshomet.app',folder:'tarshomet',repo:'Hillel-Apps',icon:'🎙️',color:'#33415e',moment:'avoda',desc:'תמלול, תרשומת ודוח ביקורת'},
  {id:'boilernode',name:'מקלחת חמה',pkg:'il.boilernode.app',folder:'boilernode',repo:'Hillel-Apps',icon:'🔥',color:'#e85d04',moment:'erev',desc:'דוד חכם בלי אינטרנט ביתי: SMS לנתב, תזמונים וטיימר'},
  {id:'transit',name:'המסלול המהיר',pkg:'il.maslul.app',folder:'transit',repo:'Hillel-Apps',icon:'🚌',color:'#0b5e63',moment:'boker',desc:'תכנון חכם, זמן אמת וניווט הליכה לתחנה'},
+ {id:'nigun',name:'שיר חדש',pkg:'il.nigun.app',folder:'nigun',repo:'Hillel-Apps',icon:'🎵',color:'#7a5410',moment:'erev',desc:'מוזיקה חרדית, חדשים כל יום'},
+ {id:'sysupdate',name:'עדכון מערכת',pkg:'il.sysupdate.app',folder:'sysupdate',repo:'Hillel-Apps',icon:'⬆️',color:'#33415e',moment:'boker',desc:'בדיקת עדכון מערכת רשמי'},
  {id:'lotto',name:'טור מנצח',pkg:'il.lotto.app',folder:'lotto',repo:'Hillel-Apps',icon:'🎱',color:'#5b3df0',moment:'erev',desc:'מחולל לוטו, סטטיסטיקות ובדיקת טפסים'}
 ];
 const MOMENTS=[
