@@ -4,6 +4,8 @@ import android.media.AudioFormat;
 import android.media.MediaCodec;
 import android.media.MediaExtractor;
 import android.media.MediaFormat;
+import android.media.MediaCodecInfo;
+import android.media.MediaMuxer;
 import android.media.MediaMetadataRetriever;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -105,11 +107,45 @@ public class GeminiTranscriber {
                 if (msg.isEmpty()) msg = root.optString("message", "");
             } catch (Exception ignored) { /* not JSON: fall through to raw body */ }
             if (msg.isEmpty()) {
+                try { msg = findErrorMessage(new JSONObject(body), 0); } catch (Exception ignored) {}
+            }
+            if (msg.isEmpty() && !body.trim().startsWith("{") && !body.trim().startsWith("[")) {
                 String raw = body.replaceAll("<[^>]+>", " ").replaceAll("\\s+", " ").trim();
-                if (!raw.isEmpty() && raw.length() < 2000) msg = raw;
+                if (!raw.isEmpty() && raw.length() < 500) msg = raw;
             }
         }
         return new String[]{msg, status, reason};
+    }
+
+
+    /** Recursively find a human error message in nested Interaction JSON. */
+    private static String findErrorMessage(Object o, int depth) {
+        if (o == null || depth > 8) return "";
+        if (o instanceof JSONObject) {
+            JSONObject j = (JSONObject) o;
+            Object err = j.opt("error");
+            if (err instanceof JSONObject) {
+                String m = ((JSONObject) err).optString("message", "");
+                if (!m.isEmpty()) return m;
+            } else if (err instanceof String && !((String) err).isEmpty()) return (String) err;
+            String st = j.optString("status", j.optString("state", "")).toLowerCase(Locale.ROOT);
+            if (st.equals("failed") || st.equals("error")) {
+                String m = j.optString("message", j.optString("detail", ""));
+                if (!m.isEmpty()) return m;
+            }
+            java.util.Iterator<String> keys = j.keys();
+            while (keys.hasNext()) {
+                String m = findErrorMessage(j.opt(keys.next()), depth + 1);
+                if (!m.isEmpty()) return m;
+            }
+        } else if (o instanceof JSONArray) {
+            JSONArray a = (JSONArray) o;
+            for (int i = 0; i < a.length(); i++) {
+                String m = findErrorMessage(a.opt(i), depth + 1);
+                if (!m.isEmpty()) return m;
+            }
+        }
+        return "";
     }
 
     /**
@@ -407,13 +443,13 @@ public class GeminiTranscriber {
             String brand = new String(h, 8, 4, StandardCharsets.US_ASCII);
             String b = brand.trim().toLowerCase(Locale.ROOT);
             if (b.startsWith("m4a") || b.startsWith("m4b") || b.startsWith("m4p")) {
-                info.format = "M4A"; info.mime = "audio/mp4"; info.supported = true;
+                info.format = "M4A"; info.mime = "audio/m4a"; info.supported = true;
             } else if (b.startsWith("3gp") || b.startsWith("3g2")) {
                 info.format = "3GPP (3GP)"; info.mime = "video/3gpp"; info.supported = false;
             } else if (b.equals("qt")) {
                 info.format = "MOV"; info.mime = "video/quicktime"; info.supported = false;
             } else {
-                info.format = "MP4"; info.mime = "audio/mp4"; info.supported = true;
+                info.format = "MP4"; info.mime = "audio/m4a"; info.supported = true;
             }
             // Opus/Vorbis/FLAC inside an MP4 container is routinely rejected:
             // convert proactively instead of burning an upload on a 400.
@@ -465,8 +501,8 @@ public class GeminiTranscriber {
             else if (name.contains(".opus")) { info.format = "Opus"; info.mime = "audio/opus"; info.supported = true; }
             else if (name.contains(".ogg") || name.contains(".oga")) { info.format = "OGG"; info.mime = "audio/ogg"; info.supported = true; }
             else if (name.contains(".aac")) { info.format = "AAC"; info.mime = "audio/aac"; info.supported = true; }
-            else if (name.contains(".m4a")) { info.format = "M4A"; info.mime = "audio/mp4"; info.supported = true; }
-            else if (name.contains(".mp4")) { info.format = "MP4"; info.mime = "audio/mp4"; info.supported = true; }
+            else if (name.contains(".m4a")) { info.format = "M4A"; info.mime = "audio/m4a"; info.supported = true; }
+            else if (name.contains(".mp4")) { info.format = "MP4"; info.mime = "audio/m4a"; info.supported = true; }
             else if (name.contains(".webm")) { info.format = "WebM"; info.mime = "audio/webm"; info.supported = true; }
             else if (name.contains(".amr")) { info.format = "AMR"; info.mime = "audio/amr"; info.supported = false; }
             else if (name.contains(".3gp")) { info.format = "3GPP (3GP)"; info.mime = "video/3gpp"; info.supported = false; }
@@ -476,7 +512,7 @@ public class GeminiTranscriber {
             else if (hint.equals("audio/opus")) { info.format = "Opus"; info.mime = "audio/opus"; info.supported = true; }
             else if (hint.equals("audio/flac") || hint.equals("audio/x-flac")) { info.format = "FLAC"; info.mime = "audio/flac"; info.supported = true; }
             else if (hint.equals("audio/aac")) { info.format = "AAC"; info.mime = "audio/aac"; info.supported = true; }
-            else if (hint.equals("audio/mp4") || hint.equals("audio/m4a") || hint.equals("audio/x-m4a")) { info.format = "M4A"; info.mime = "audio/mp4"; info.supported = true; }
+            else if (hint.equals("audio/mp4") || hint.equals("audio/m4a") || hint.equals("audio/x-m4a")) { info.format = "M4A"; info.mime = "audio/m4a"; info.supported = true; }
             else if (hint.equals("audio/webm")) { info.format = "WebM"; info.mime = "audio/webm"; info.supported = true; }
             else if (hint.equals("audio/aiff") || hint.equals("audio/x-aiff")) { info.format = "AIFF"; info.mime = "audio/aiff"; info.supported = true; }
             else if (!hint.isEmpty()) { info.format = hint; info.mime = hint; info.supported = false; }
@@ -808,6 +844,120 @@ public class GeminiTranscriber {
             }
             try { extractor.release(); } catch (Exception ignored) {}
             if (!ok && wav.exists()) wav.delete(); // partial conversion only; original untouched
+        }
+    }
+
+
+    private static String convertedDisplayName(String display) {
+        String base = display == null || display.isEmpty() ? "recording" : display;
+        int dot = base.lastIndexOf('.');
+        if (dot > 0) base = base.substring(0, dot);
+        return base + ".m4a";
+    }
+
+    /**
+     * Decode locally, then encode AAC in an M4A container — a format and
+     * MIME type (audio/m4a) the transcription model documents as supported.
+     * The intermediate WAV is deleted; the original is never touched.
+     */
+    File convertToM4a(File original, AudioInfo info, File workDir) throws Exception {
+        File wav = convertToWav(original, info, workDir);
+        File m4a = new File(workDir, "conv-" + System.currentTimeMillis() + ".m4a");
+        MediaCodec encoder = null;
+        MediaMuxer muxer = null;
+        boolean ok = false;
+        try {
+            progress("מקודד ל־M4A…", 0);
+            MediaFormat fmt = MediaFormat.createAudioFormat("audio/mp4a-latm", 16000, 1);
+            fmt.setInteger(MediaFormat.KEY_BIT_RATE, 64000);
+            fmt.setInteger(MediaFormat.KEY_AAC_PROFILE,
+                    MediaCodecInfo.CodecProfileLevel.AACObjectLC);
+            fmt.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 16384);
+            encoder = MediaCodec.createEncoderByType("audio/mp4a-latm");
+            encoder.configure(fmt, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
+            encoder.start();
+            muxer = new MediaMuxer(m4a.getAbsolutePath(), MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
+            int track = -1;
+            boolean muxStarted = false, inputDone = false, outputDone = false;
+            long ptsUs = 0;
+            MediaCodec.BufferInfo bi = new MediaCodec.BufferInfo();
+            try (FileInputStream in = new FileInputStream(wav)) {
+                byte[] skip = new byte[44];
+                int skipped = 0;
+                while (skipped < 44) {
+                    int n = in.read(skip, skipped, 44 - skipped);
+                    if (n < 0) break;
+                    skipped += n;
+                }
+                byte[] pcm = new byte[8192];
+                int pcmLen = 0;
+                while (!outputDone) {
+                    checkCancelled();
+                    if (!inputDone) {
+                        int idx = encoder.dequeueInputBuffer(10000);
+                        if (idx >= 0) {
+                            ByteBuffer ib = encoder.getInputBuffer(idx);
+                            ib.clear();
+                            if (pcmLen == 0) pcmLen = in.read(pcm);
+                            if (pcmLen < 0) {
+                                encoder.queueInputBuffer(idx, 0, 0, ptsUs,
+                                        MediaCodec.BUFFER_FLAG_END_OF_STREAM);
+                                inputDone = true;
+                            } else {
+                                int n = Math.min(pcmLen, ib.remaining());
+                                ib.put(pcm, 0, n);
+                                encoder.queueInputBuffer(idx, 0, n, ptsUs, 0);
+                                ptsUs += n * 1000000L / 32000L; // mono 16kHz PCM16
+                                if (n < pcmLen) {
+                                    System.arraycopy(pcm, n, pcm, 0, pcmLen - n);
+                                    pcmLen -= n;
+                                } else pcmLen = 0;
+                            }
+                        }
+                    }
+                    int outIdx = encoder.dequeueOutputBuffer(bi, 10000);
+                    if (outIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                        track = muxer.addTrack(encoder.getOutputFormat());
+                        muxer.start();
+                        muxStarted = true;
+                    } else if (outIdx >= 0) {
+                        ByteBuffer ob = encoder.getOutputBuffer(outIdx);
+                        if (ob != null && bi.size > 0 && muxStarted
+                                && (bi.flags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0) {
+                            ob.position(bi.offset);
+                            ob.limit(bi.offset + bi.size);
+                            muxer.writeSampleData(track, ob, bi);
+                        }
+                        encoder.releaseOutputBuffer(outIdx, false);
+                        if ((bi.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0)
+                            outputDone = true;
+                    }
+                }
+            }
+            if (!muxStarted || m4a.length() < 1024)
+                throw new GeminiException("ההמרה המקומית ל־M4A לא הפיקה קובץ תקין. נסה קובץ MP3 / M4A / WAV / OGG.");
+            AudioInfo check = detect(m4a, "audio/m4a", m4a.getName());
+            if (!check.supported || !"audio/m4a".equals(check.mime))
+                throw new GeminiException("הקובץ שהומר אינו M4A תקין. נסה קובץ MP3 / M4A / WAV / OGG.");
+            progress("ההמרה ל־M4A הושלמה", 100);
+            ok = true;
+            return m4a;
+        } catch (GeminiException e) {
+            throw e;
+        } catch (Exception e) {
+            checkCancelled();
+            throw new GeminiException("ההמרה המקומית ל־M4A נכשלה. נסה קובץ MP3 / M4A / WAV / OGG.");
+        } finally {
+            if (encoder != null) {
+                try { encoder.stop(); } catch (Exception ignored) {}
+                try { encoder.release(); } catch (Exception ignored) {}
+            }
+            if (muxer != null) {
+                try { muxer.stop(); } catch (Exception ignored) {}
+                try { muxer.release(); } catch (Exception ignored) {}
+            }
+            if (wav.exists()) wav.delete();
+            if (!ok && m4a.exists()) m4a.delete();
         }
     }
 
@@ -1210,7 +1360,7 @@ public class GeminiTranscriber {
                 + (info.codec.isEmpty() ? "" : " (" + friendlyCodec(info.codec) + ")")
                 + (dur.isEmpty() ? "" : ", אורך " + dur)
                 + ". מתחבר ל־Gemini…", 0);
-        File[] stale = workDir.listFiles((dir, name) -> name.startsWith("conv-") && name.endsWith(".wav"));
+        File[] stale = workDir.listFiles((dir, name) -> name.startsWith("conv-") && (name.endsWith(".wav") || name.endsWith(".m4a")));
         if (stale != null) for (File f : stale) f.delete();
         startHeartbeat();
         File converted = null;
@@ -1221,19 +1371,20 @@ public class GeminiTranscriber {
             while (true) {
                 try {
                     if (!workInfo.supported && !didConvert) {
-                        converted = convertToWav(original, info, workDir);
+                        converted = convertToM4a(original, info, workDir);
                         didConvert = true;
                         workFile = converted;
                         workInfo = wavInfo(info);
                     }
-                    JSONObject fileInfo = upload(workFile, workInfo.mime, display, apiKey,
+                    String uploadName = didConvert ? convertedDisplayName(display) : display;
+                    JSONObject fileInfo = upload(workFile, workInfo.mime, uploadName, apiKey,
                             workInfo.format);
                     String fileUri = fileInfo.optString("uri");
                     try {
                         return transcribeInteractions(apiKey, fileUri, workInfo);
                     } catch (GeminiException primary) {
                         if (primary.cancelledError || primary.authError
-                                || primary.permissionError || primary.mimeError) throw primary;
+                                || primary.permissionError) throw primary;
                         checkCancelled();
                         try {
                             return transcribeGenerateContent(apiKey, fileUri, workInfo, prompt);
@@ -1250,8 +1401,8 @@ public class GeminiTranscriber {
                     checkCancelled();
                     if (e.mimeError && !didConvert) {
                         progress("Gemini דחה את פורמט " + info.format
-                                + ". ממיר מקומית ל־WAV ומנסה שוב…", 0);
-                        converted = convertToWav(original, info, workDir);
+                                + ". ממיר מקומית ל־M4A ומנסה שוב…", 0);
+                        converted = convertToM4a(original, info, workDir);
                         didConvert = true;
                         workFile = converted;
                         workInfo = wavInfo(info);
@@ -1259,7 +1410,7 @@ public class GeminiTranscriber {
                     }
                     if (e.mimeError && didConvert)
                         throw new GeminiException(e.getMessage()
-                                + " (גם אחרי המרה מקומית ל־WAV מונו 16kHz, העלאה מחדש וניסיון נוסף.)");
+                                + " (גם אחרי המרה מקומית ל־M4A, העלאה מחדש וניסיון נוסף. נסה קובץ MP3 / M4A אחר.)");
                     throw e;
                 }
             }
@@ -1271,9 +1422,9 @@ public class GeminiTranscriber {
 
     private static AudioInfo wavInfo(AudioInfo original) {
         AudioInfo w = new AudioInfo();
-        w.mime = "audio/wav";
-        w.format = "WAV (הומר מ־" + original.format + ")";
-        w.codec = "audio/raw";
+        w.mime = "audio/m4a";
+        w.format = "M4A (הומר מ־" + original.format + ")";
+        w.codec = "audio/mp4a-latm";
         w.durationMs = original.durationMs;
         w.supported = true;
         return w;
