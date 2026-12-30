@@ -127,6 +127,7 @@ nav button.on{color:var(--gold2)}
     <button id="repeatBtn" onclick="toggleRepeat()" title="חזרה">🔁</button>
   </div>
   <div class="actions">
+    <button class="primary" id="fullBtn" onclick="fullSongSheet(current)">▶ שיר מלא</button>
     <button class="sec" id="favBtn" onclick="toggleFav()">♡ מועדף</button>
     <button class="sec" onclick="addToPlaylist()">＋ פלייליסט</button>
     <button class="sec" id="dlBtn" onclick="downloadCurrent()">⬇ הורדה</button>
@@ -148,7 +149,7 @@ nav button.on{color:var(--gold2)}
 <script>
 const $=id=>document.getElementById(id);
 const B=window.AndroidBridge||null;
-const VC=6, VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/version.json';
+const VC=7, VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/version.json';
 const VERSION_URLS=[VERSION_URL,'https://cdn.jsdelivr.net/gh/hillelitzkovitz-source/Hillel-Apps@main/nigun/version.json'];
 const CAT=window.CATALOG||{artists:[],videos:[],radio:[]};
 const BIG=window.BIG||{artists:[],albums:[],tracks:[],free:[],pd:[],artistArt:{}};
@@ -298,7 +299,8 @@ function songRow(t,onclick){
   return `<div class="item" onclick="${onclick}">
   ${t.art?`<img loading="lazy" src="${t.art}" alt="" onerror="this.style.display='none'">`:'<div class="thumb">♫</div>'}
   <div class="grow"><div class="t">${esc(t.title)}</div>
-  <div class="a">${esc(t.artist||'')}${t.album?' · '+esc(t.album):''}${t.kind==='preview'?' · תצוגה מקדימה':''}${t.free?' · ⬇ חינם':''}</div></div>
+  <div class="a">${esc(t.artist||'')}${t.album?' · '+esc(t.album):''}${t.kind==='preview'?' · קטע קצר':''}${t.free?' · ⬇ חינם':''}</div></div>
+  ${t.kind==='preview'?`<button class="mini" data-t='${esc(JSON.stringify(t))}' onclick="event.stopPropagation();fullSongSheet(JSON.parse(this.dataset.t))" title="שיר מלא" style="width:auto;padding:0 10px;border-radius:14px;font-size:12px;font-weight:800">▶ מלא</button>`:''}
   <button class="mini" data-t='${esc(JSON.stringify(t))}' onclick="event.stopPropagation();addTrackSheet(JSON.parse(this.dataset.t))" title="הוסף לפלייליסט שלי">＋</button>
   <div class="playdot">▶</div></div>`;
 }
@@ -447,7 +449,7 @@ function freeRow(f,i){
 function renderDownloads(v){
   let all=(BIG.free||[]).concat(BIG.pd||[]);
   v.innerHTML=`<h3 style="margin-top:4px">⬇ הורדות חוקיות <span class="badge">${all.length}</span></h3>
-  <p class="muted">שירים מלאים להורדה לאופליין: חזנות עתיקה מנחלת הכלל (LOC), וניגונים מהאתרים הרשמיים של ברסלב, מודז׳יץ וחב״ד אינפו. שירים מוגנים לא מורדים.</p>
+  <p class="muted">כאן מורידים באמת למכשיר: חזנות מנחלת הכלל וניגונים חינמיים רשמיים. שיר מוגן מורידים לאופליין רק בתוך Spotify / Apple Music / YouTube Music עם מנוי — כפתור ״⬇ הורדה״ בנגן פותח את השיר שם.</p>
   ${downloadedList().length?`<h3>✓ במכשיר</h3><div class="list">${downloadedList().map((f,i)=>songRow(f,'playDownloaded('+i+')')).join('')}</div>`:''}
   <h3>מהאתרים הרשמיים <span class="badge">${(BIG.free||[]).length}</span></h3>
   <div class="list">${(BIG.free||[]).map((f,i)=>freeRow(f,i)).join('')}</div>
@@ -461,7 +463,9 @@ function renderHome(v){
   <section class="hero"><h2>שירו לה׳ שיר חדש</h2>
     <p>רק חרדי · ${bigArtistNames().length} אמנים · ${BIG.tracks.length.toLocaleString('he-IL')} שירים · ${BIG.albums.length.toLocaleString('he-IL')} אלבומים</p>
     <div class="row"><button class="primary" onclick="playList(allVideos().slice(0,30),0)">▶ נגן חדשים</button>
-    <button class="sec" onclick="go('radio')">◉ רדיו חי</button></div></section>
+    <button class="sec" onclick="go('clips')">▶ ${allVideos().length} שירים מלאים</button>
+    <button class="sec" onclick="go('radio')">◉ רדיו חי</button></div>
+    <p class="muted" style="margin-top:10px">שיר מלא: קליפ רשמי בתוך האפליקציה, או בחשבון שלך ב־Spotify / Apple Music / YouTube Music. קטע קצר מסומן ״קטע קצר״.</p></section>
   <h3>מכל הזמנים</h3>
   <div class="eraRow">${eraCards()}</div>
   <h3>☰ פלייליסטים מוכנים</h3>
@@ -709,7 +713,7 @@ function updatePlayerUi(){
   $('fpTitle').textContent=current.title;
   $('fpArtist').textContent=(current.artist||'')+(current.album?' · '+current.album:'');
   $('fpPlay').textContent=playing?'⏸':'▶';
-  $('fpKind').textContent=current.kind==='yt'?'קליפ רשמי · בתוך האפליקציה':current.kind==='radio'?'רדיו חי':current.kind==='preview'?'תצוגה מקדימה רשמית':current.kind==='free'?'שיר מלא · הורדה חינם רשמית':'מהמכשיר · אופליין';
+  $('fpKind').textContent=current.kind==='yt'?'שיר מלא · קליפ רשמי בפנים':current.kind==='radio'?'רדיו חי':current.kind==='preview'?'קטע קצר · לשיר מלא לחץ ▶ מלא':current.kind==='free'?'שיר מלא · הורדה חינם רשמית':'מהמכשיר · אופליין';
   $('dlBtn').textContent=(current.kind==='local'||current.kind==='file')?'✓ במכשיר':current.free?'⬇ הורד למכשיר':'⬇ הורדה';
   let isFav=favs.some(f=>f.kind===current.kind&&f.id===current.id&&f.title===current.title);
   $('favBtn').textContent=isFav?'♥ מועדף':'♡ מועדף';
@@ -730,6 +734,60 @@ function toggleFav(){
   if(i>=0){favs.splice(i,1);toast('הוסר מהמועדפים')}
   else{favs.unshift({...current});toast('נוסף למועדפים ♡')}
   store.set('favs',favs);updatePlayerUi();
+}
+
+
+/* ---------- full song, legally ---------- */
+function normTitle(x){return String(x||'').toLowerCase().replace(/\(.*?\)|\[.*?\]/g,'').replace(/[^a-z0-9\u0590-\u05FF ]/g,' ').replace(/\s+/g,' ').trim()}
+function matchedClip(t){
+  if(!t)return null;
+  let nt=normTitle(t.title);if(!nt)return null;
+  let vids=allVideos();
+  return vids.find(v=>v.artist===t.artist&&normTitle(v.title)===nt)
+      || vids.find(v=>v.artist===t.artist&&normTitle(v.title).includes(nt)&&nt.length>3)
+      || vids.find(v=>normTitle(v.title)===nt) || null;
+}
+function svcSearch(t,svc){
+  let q=encodeURIComponent(((t.artist||'')+' '+(t.title||'')).trim());
+  let u=svc==='spotify'?'https://open.spotify.com/search/'+q
+       :svc==='ytm'?'https://music.youtube.com/search?q='+q
+       :'https://music.apple.com/il/search?term='+q;
+  if(B&&B.openUrl)B.openUrl(u);else window.open(u,'_blank');
+}
+async function appleEmbed(t){
+  closeSheet();openFull();
+  let yt=$('ytWrap'),big=$('bigArt');
+  stopNative();audio.pause();playing=false;
+  yt.style.display='block';big.style.display='none';
+  yt.innerHTML='<div class="empty">טוען Apple Music…</div>';
+  try{
+    let q=encodeURIComponent(((t.artist||'')+' '+(t.title||'')).trim());
+    let txt=await fetchText('https://itunes.apple.com/search?term='+q+'&country=IL&media=music&entity=song&limit=5');
+    let j=JSON.parse(txt);let r=(j.results||[])[0];
+    if(!r)throw new Error('not found');
+    yt.innerHTML=`<iframe allow="autoplay *; encrypted-media *; fullscreen *" frameborder="0" height="175" style="width:100%;max-width:660px;overflow:hidden;border-radius:14px" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation" src="https://embed.music.apple.com/il/album/${r.collectionId}?i=${r.trackId}"></iframe>
+    <p class="muted">מנוי Apple Music מחובר = שיר מלא. בלי מנוי = קטע קצר.</p>`;
+    $('fpKind').textContent='Apple Music · מלא למנוי';
+  }catch(e){yt.innerHTML='<div class="empty">לא נמצא ב־Apple Music. נסה Spotify או YouTube Music.</div>'}
+  updatePlayerUi();
+}
+function fullSongSheet(t,forDownload){
+  if(!t)return;
+  if(t.kind==='yt'){toast('זה כבר שיר מלא — קליפ רשמי בתוך האפליקציה ▶');return}
+  if(t.kind==='local'||t.kind==='file'||t.free){toast('שיר מלא במכשיר ✓');return}
+  let clip=matchedClip(t);
+  window._fullTrack=t;
+  openSheet(`<h2>${forDownload?'⬇ הורדה לאופליין':'▶ שיר מלא'}</h2>
+  <p class="muted"><b>${esc(t.title)}</b>${t.artist?' · '+esc(t.artist):''}</p>
+  <p class="muted">שיר מוגן מנוגן מלא רק ברישיון: קליפ רשמי כאן בפנים, או בחשבון שלך בשירות סטרימינג. הורדה לאופליין — בתוך השירות עצמו עם מנוי, או מההורדות החינמיות כאן.</p>
+  <div style="display:grid;gap:10px;margin-top:14px">
+  ${clip?`<button class="primary" onclick="closeSheet();playVideoById('${clip.id}')">▶ נגן מלא כאן — קליפ רשמי</button>`:''}
+  <button class="sec" onclick="appleEmbed(window._fullTrack)"> Apple Music — מלא למנוי, כאן בפנים</button>
+  <button class="sec" onclick="svcSearch(window._fullTrack,'spotify')">Spotify — שיר מלא${forDownload?' + הורדה למנוי':''} ↗</button>
+  <button class="sec" onclick="svcSearch(window._fullTrack,'ytm')">YouTube Music — שיר מלא${forDownload?' + הורדה למנוי':''} ↗</button>
+  <button class="sec" onclick="svcSearch(window._fullTrack,'apple')">Apple Music — פתח באפליקציה ↗</button>
+  <button class="sec" onclick="closeSheet();go('downloads')">⬇ הורדות חינמיות למכשיר</button>
+  </div>`);
 }
 
 /* ---------- playlists: ready + personal ---------- */
@@ -976,9 +1034,8 @@ function downloadCurrent(){
     B.downloadSong(track.url,fname,id);
     return;
   }
-  toast(current.kind==='radio'
-    ?'רדיו חי אי אפשר להוריד — הוא שידור חי'
-    :'השיר הזה מוגן בזכויות — ההורדה לא מותרת ברישיון. בהורדות החינמיות אפשר להוריד באמת.');
+  if(current.kind==='radio'){toast('רדיו חי אי אפשר להוריד — הוא שידור חי');return}
+  fullSongSheet(current,true);
 }
 function shareCurrent(){
   if(!current)return;
