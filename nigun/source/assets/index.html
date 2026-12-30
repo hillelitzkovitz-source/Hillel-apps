@@ -12,6 +12,9 @@ header{position:sticky;top:0;z-index:20;background:rgba(7,7,20,.88);backdrop-fil
 .brand{display:flex;align-items:center;gap:12px}
 .logo{width:46px;height:46px;border-radius:13px;background:linear-gradient(145deg,#191933,#0a0a1c);border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;gap:3px}
 .logo i{display:block;width:4px;border-radius:3px;background:var(--gold2)}
+@keyframes eq{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1)}}
+.logo i{transform-origin:center;animation:eq 1.15s ease-in-out infinite}
+.logo i:nth-child(2){animation-delay:.14s}.logo i:nth-child(3){animation-delay:.28s}.logo i:nth-child(4){animation-delay:.42s}.logo i:nth-child(5){animation-delay:.56s}
 .logo i:nth-child(1){height:12px}.logo i:nth-child(2){height:24px}.logo i:nth-child(3){height:34px}.logo i:nth-child(4){height:24px}.logo i:nth-child(5){height:12px}
 h1{margin:0;font-size:27px;background:linear-gradient(90deg,#fff,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:var(--mut);font-size:13px;margin-top:1px}
@@ -20,7 +23,7 @@ h1{margin:0;font-size:27px;background:linear-gradient(90deg,#fff,var(--gold2));-
 .search input:focus{border-color:var(--gold)}
 .iconbtn{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:16px;padding:0 15px;font-size:18px}
 main{padding:16px;max-width:900px;margin:auto}
-.hero{border-radius:26px;padding:22px;background:linear-gradient(135deg,#2b1b5e,#7a5410 130%);border:1px solid #4a3a7a}
+.hero{border-radius:28px;padding:24px;position:relative;overflow:hidden;background:linear-gradient(135deg,#2b1b5e,#7a5410 130%);border:1px solid #4a3a7a}
 .hero h2{margin:0 0 6px;font-size:26px}.hero p{margin:0;color:#e8e2ff}
 .hero .row{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
 button{font-family:inherit;cursor:pointer}
@@ -76,6 +79,13 @@ nav button.on{color:var(--gold2)}
 .btns{display:flex;gap:10px;margin-top:16px}.btns button{flex:1}
 .toast{position:fixed;bottom:150px;left:50%;transform:translateX(-50%);background:#222244;border:1px solid var(--gold);color:var(--txt);padding:11px 18px;border-radius:999px;z-index:70;display:none;font-weight:700;max-width:92vw;text-align:center}
 .foot{color:var(--mut);font-size:12px;text-align:center;margin:34px 10px 0;line-height:1.7}
+.plcard{min-width:186px;min-height:158px;border-radius:22px;padding:18px;border:1px solid var(--line);color:var(--txt);text-align:right;position:relative;overflow:hidden}
+.plcard .ic{font-size:34px}.plcard .nm{font-size:19px;font-weight:900;margin-top:10px}
+.plcard .ds{color:rgba(255,255,255,.82);font-size:13px;margin-top:3px;line-height:1.45}
+.plcard .ct{margin-top:12px;font-size:12px;font-weight:800;color:var(--gold2)}
+.mini{background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:7px 10px;font-size:14px;flex:none}
+.sheetRow{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:16px;padding:14px;margin-top:10px;text-align:right;font-weight:800}
+.txtin{width:100%;background:#0d0d20;border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:13px 15px;font-size:16px;outline:none;margin-top:12px}
 .badge{display:inline-block;background:rgba(212,175,55,.16);color:var(--gold2);border:1px solid rgba(212,175,55,.5);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
 </style>
 </head>
@@ -83,7 +93,7 @@ nav button.on{color:var(--gold2)}
 <header>
   <div class="brand">
     <div class="logo"><i></i><i></i><i></i><i></i><i></i></div>
-    <div><h1>שיר חדש</h1><div class="sub">מוזיקה חרדית · חדשים כל יום</div></div>
+    <div><h1>שיר חדש</h1><div class="sub">רק חרדי · חדש כל יום</div></div>
   </div>
   <div class="search">
     <input id="q" placeholder="חיפוש שיר, אמן, אלבום…" autocomplete="off">
@@ -125,13 +135,14 @@ nav button.on{color:var(--gold2)}
   <div class="btns"><button class="primary" id="updDoBtn">עדכן עכשיו</button>
   <button class="sec" id="updLaterBtn">אחר כך</button></div>
 </div></div>
+<div class="modal" id="sheet"><div class="modalCard" id="sheetCard"></div></div>
 <div class="toast" id="toast"></div>
 <audio id="audio" preload="none"></audio>
 <script src="catalog.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const B=window.AndroidBridge||null;
-const VC=1, VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/version.json';
+const VC=2, VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/version.json';
 const CAT=window.CATALOG||{artists:[],videos:[],radio:[]};
 const store={get(k,d){try{let v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -139,13 +150,14 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;',
 function toast(t){let e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',3400)}
 function shareApp(){if(B&&B.shareApk)B.shareApk();else if(B&&B.shareText)B.shareText('שיר חדש\n'+VERSION_URL)}
 let tab='home',query='',artistFilter=null,localSongs=[],localLoaded=false;
+let readyFilter=null,myFilter=-1,parshaInfo=store.get('parshaCache',null);
 let fresh=store.get('freshCache',{at:0,items:[]});
 let favs=store.get('favs',[]),playlists=store.get('playlists',[]),offlineList=store.get('offlineList',[]);
 let queue=[],qIndex=-1,playing=false,shuffle=false,repeat=0,current=null;
 const audio=$('audio');
 const TABS=[['home','⌂','בית'],['new','✦','חדשים'],['clips','▶','קליפים'],['radio','◉','רדיו'],['library','♫','ספרייה']];
 function renderTabs(){$('tabs').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="go('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join('')}
-function go(t){tab=t;artistFilter=null;renderTabs();render();window.scrollTo(0,0)}
+function go(t){tab=t;artistFilter=null;readyFilter=null;myFilter=-1;renderTabs();render();window.scrollTo(0,0)}
 function hue(name){let h=0;for(let c of name)h=(h*31+c.charCodeAt(0))%360;return h}
 function initials(name){return name.split(' ').slice(0,2).map(w=>w[0]).join('')}
 function ytThumb(id){return 'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'}
@@ -165,6 +177,8 @@ function itemRow(icon,title,sub,onclick,img){return `<button class="item" onclic
 function render(){
   let v=$('view');
   if(query)return renderSearch(v);
+  if(readyFilter)return renderReady(v,readyFilter);
+  if(myFilter>=0)return renderMyPlaylist(v,myFilter);
   if(artistFilter)return renderArtist(v,artistFilter);
   if(tab==='home')return renderHome(v);
   if(tab==='new')return renderNew(v);
@@ -177,9 +191,11 @@ function renderHome(v){
   let vids=allVideos(),today=vids.filter(x=>isRecent(x.date,2)),week=vids.filter(x=>isRecent(x.date,8));
   v.innerHTML=`
   <section class="hero"><h2>שירו לה׳ שיר חדש</h2>
-    <p>סינגלים, אלבומים וקליפים מהאמנים החרדיים — מתעדכן לבד כל יום.</p>
+    <p>רק חרדי · חדש כל יום</p>
     <div class="row"><button class="primary" onclick="playList(allVideos().slice(0,30),0)">▶ נגן חדשים</button>
     <button class="sec" onclick="go('radio')">◉ רדיו חי</button></div></section>
+  <h3>☰ פלייליסטים מוכנים</h3>
+  <div class="hscroll">${readyCards()}</div>
   <h3>✦ חדשים היום ${today.length?'<span class="badge">'+today.length+'</span>':''}</h3>
   ${today.length?`<div class="grid">${today.slice(0,8).map(vcard).join('')}</div>`
     :`<div class="empty">בודק סינגלים חדשים מהערוצים הרשמיים…</div>`}
@@ -192,11 +208,11 @@ function renderHome(v){
   <div class="grid">${(week.length?week:vids).slice(0,12).map(vcard).join('')}</div>
   <h3>◉ רדיו חי</h3>
   <div class="list">${CAT.radio.slice(0,4).map((r,i)=>itemRow('◉',r.name,r.desc||'שידור חי',`playRadio(${i})`)).join('')}</div>
-  <p class="foot">קליפים וסינגלים מהערוצים הרשמיים ביוטיוב, מתעדכנים אוטומטית.<br>הורדה לאופליין לקבצים שלך מהמכשיר.<br><span id="verLine"></span>
+  <p class="foot"><span id="verLine"></span>
   <br><button class="sec" style="margin-top:8px" onclick="checkUpdate(true)">בדוק עדכון</button>
   <button class="sec" style="margin-top:8px" onclick="shareApp()">שתף את האפליקציה</button></p>`;
   let d={};try{d=B&&B.deviceInfo?JSON.parse(B.deviceInfo()):{}}catch(e){}
-  let vl=$('verLine');if(vl)vl.textContent='גרסה '+(d.appVersionName||'1.0.0');
+  let vl=$('verLine');if(vl)vl.textContent='גרסה '+(d.appVersionName||'1.1.0');
 }
 function albumGroups(){let g={};allVideos().forEach(v=>{if(v.album){(g[v.album]=g[v.album]||[]).push(v)}});return g}
 function albumCards(){let g=albumGroups();return Object.keys(g).map(al=>{let vs=g[al];
@@ -244,8 +260,11 @@ function renderSearch(v){
   ${!vids.length&&!arts.length&&!loc.length?'<div class="empty">לא נמצא. נסה שם אמן או שיר אחר.</div>':''}`;
 }
 function localRow(s){
-  return itemRow('♫',s.title||'ללא שם',((s.artist||'')+(s.album?' · '+s.album:'')),`playLocalById(${s.id})`,
-    s.albumId?('https://app.nigun.local/art/'+s.albumId):'');
+  return `<div class="item" onclick="playLocalById(${s.id})">
+  ${s.albumId?`<img loading="lazy" src="https://app.nigun.local/art/${s.albumId}" alt="" onerror="this.style.display='none'">`:'<div class="thumb">♫</div>'}
+  <div class="grow"><div class="t">${esc(s.title||'ללא שם')}</div><div class="a">${esc((s.artist||'')+(s.album?' · '+s.album:''))}</div></div>
+  <button class="mini" onclick="event.stopPropagation();addLocalToPlaylist(${s.id})" title="הוסף לפלייליסט">＋</button>
+  <div class="playdot">▶</div></div>`;
 }
 function renderLibrary(v){
   let byArtist={},byAlbum={};
@@ -268,8 +287,11 @@ function renderLibrary(v){
     <button class="primary" style="margin-top:12px" onclick="loadLocal(true)">נסה שוב</button></div>`}
   <h3>♡ מועדפים</h3>
   ${favs.length?`<div class="list">${favs.map((f,i)=>itemRow('♡',f.title,f.artist||'',`playFav(${i})`,f.art||'')).join('')}</div>`:'<div class="empty">עדיין אין מועדפים.</div>'}
-  <h3>פלייליסטים</h3>
-  ${playlists.length?`<div class="list">${playlists.map((p,i)=>itemRow('☰',p.name,p.items.length+' שירים',`playPlaylist(${i})`)).join('')}</div>`:'<div class="empty">צור פלייליסט מהנגן: ＋ פלייליסט.</div>'}
+  <h3>☰ פלייליסטים מוכנים</h3>
+  <div class="hscroll">${readyCards()}</div>
+  <h3>הפלייליסטים שלי</h3>
+  <div class="chips"><button class="chip on" onclick="createPlaylistSheet()">＋ פלייליסט חדש</button></div>
+  ${playlists.length?`<div class="list" style="margin-top:12px">${playlists.map((p,i)=>itemRow('☰',p.name,p.items.length+' שירים',`openMyPlaylist(${i})`)).join('')}</div>`:'<div class="empty" style="margin-top:12px">עדיין אין פלייליסט אישי. צור אחד והוסף שירים, קליפים וקבצים מהמכשיר.</div>'}
   <h3>⬇ לאופליין</h3>
   ${offlineList.length?`<div class="list">${offlineList.map((f,i)=>itemRow('⬇',f.title,f.artist||'',`playOffline(${i})`,f.art||'')).join('')}</div>
     <p class="foot">שירים מהמכשיר מנוגנים בלי אינטרנט. קליפים מהערוצים הרשמיים דורשים אינטרנט — הרישיון לא מתיר הורדה.</p>`
@@ -395,13 +417,205 @@ function toggleFav(){
   else{favs.unshift({...current});toast('נוסף למועדפים ♡')}
   store.set('favs',favs);updatePlayerUi();
 }
-function addToPlaylist(){
-  if(!current)return;
-  let name=playlists.length?playlists[0].name:'הפלייליסט שלי';
-  if(!playlists.length)playlists.push({name,items:[]});
-  playlists[0].items.push({...current});
-  store.set('playlists',playlists);toast('נוסף ל״'+name+'״');
+
+/* ---------- playlists: ready + personal ---------- */
+const PL_GRAD=['linear-gradient(145deg,#2b1b5e,#7a5410)','linear-gradient(145deg,#123a4d,#2b1b5e)',
+'linear-gradient(145deg,#5e1b3a,#7a5410)','linear-gradient(145deg,#1b5e3a,#123a4d)',
+'linear-gradient(145deg,#5e3a1b,#5e1b3a)','linear-gradient(145deg,#1b2b5e,#1b5e5e)'];
+function readyPlaylists(){return CAT.playlists||[]}
+function videoById(id){return allVideos().find(v=>v.id===id)}
+function readyTracks(pl){
+  if(pl.id==='parsha')return parshaTracks();
+  return (pl.ids||[]).map(videoById).filter(Boolean).map(toTrack);
 }
+function readyCards(){
+  return readyPlaylists().map((pl,i)=>{
+    let n=readyTracks(pl).length;
+    let nm=pl.id==='parsha'&&parshaInfo?('פרשת '+parshaInfo.name):pl.name;
+    return `<button class="plcard" style="background:${PL_GRAD[i%PL_GRAD.length]}" onclick="openReady('${pl.id}')">
+    <div class="ic">${pl.icon||'☰'}</div><div class="nm">${esc(nm)}</div>
+    <div class="ds">${esc(pl.desc||'')}</div><div class="ct">${n} שירים · ▶ נגן</div></button>`;
+  }).join('');
+}
+function openReady(id){readyFilter=id;myFilter=-1;artistFilter=null;render();window.scrollTo(0,0);
+  if(id==='parsha')refreshParsha();}
+function renderReady(v,id){
+  let pl=readyPlaylists().find(p=>p.id===id);if(!pl){readyFilter=null;return render()}
+  let tracks=readyTracks(pl);
+  let nm=id==='parsha'&&parshaInfo?('פרשת '+parshaInfo.name):pl.name;
+  let sub=id==='parsha'
+    ?(parshaInfo?('שבת '+parshaInfo.date+' · מהפרשה ומההפטרה'):'טוען את פרשת השבוע…')
+    :(pl.desc||'');
+  v.innerHTML=`<button class="sec" onclick="readyFilter=null;render()">→ חזרה</button>
+  <section class="hero" style="margin-top:14px"><h2>${pl.icon||'☰'} ${esc(nm)}</h2><p>${esc(sub)}</p>
+  <div class="row"><button class="primary" onclick="playReady('${id}',0)">▶ נגן</button>
+  <button class="sec" onclick="playReadyShuffle('${id}')">🔀 ערבוב</button>
+  <button class="sec" onclick="shareReady('${id}')">↗ שיתוף</button></div></section>
+  <h3>${tracks.length} שירים</h3>
+  ${tracks.length?`<div class="list">${tracks.map((t,i)=>trackRow(t,`playReady('${id}',${i})`)).join('')}</div>`
+    :'<div class="empty">אין עדיין שירים בפלייליסט הזה.</div>'}`;
+}
+function trackRow(t,onclick){
+  return `<div class="item" onclick="${onclick}">
+  ${t.art?`<img loading="lazy" src="${t.art}" alt="" onerror="this.style.display='none'">`:'<div class="thumb">♫</div>'}
+  <div class="grow"><div class="t">${esc(t.title)}</div><div class="a">${esc(t.artist||'')}${t.album?' · '+esc(t.album):''}</div></div>
+  <button class="mini" data-t='${esc(JSON.stringify(t))}' onclick="event.stopPropagation();addTrackSheet(JSON.parse(this.dataset.t))" title="הוסף לפלייליסט שלי">＋</button>
+  <div class="playdot">▶</div></div>`;
+}
+function playReady(id,start){
+  let pl=readyPlaylists().find(p=>p.id===id);let tr=readyTracks(pl);
+  if(!tr.length){toast('אין שירים בפלייליסט');return}
+  queue=tr;qIndex=start||0;playCurrent();openFull();
+}
+function playReadyShuffle(id){shuffle=true;$('shuffleBtn').className='on';
+  playReady(id,Math.floor(Math.random()*Math.max(1,readyTracks(readyPlaylists().find(p=>p.id===id)).length)))}
+function shareReady(id){
+  let pl=readyPlaylists().find(p=>p.id===id);let tr=readyTracks(pl);
+  shareTrackList((id==='parsha'&&parshaInfo?'פרשת '+parshaInfo.name:pl.name),tr);
+}
+function shareTrackList(name,tracks){
+  let lines=tracks.map((t,i)=>(i+1)+'. '+t.title+(t.artist?' · '+t.artist:'')+
+    (t.kind==='yt'?'\nhttps://youtu.be/'+t.id:''));
+  let txt='☰ '+name+' — שיר חדש\n'+lines.join('\n');
+  if(B&&B.shareText)B.shareText(txt);else toast('שיתוף זמין באפליקציה');
+}
+/* parsha of the week (Israel) via Hebcal, cached; songs matched by parsha/haftara keywords */
+const PARSHA_KEYS={
+'בראשית':['בראשית','אדם','גן עדן','נח'],'נח':['נח','תיבה','מבול','קשת'],
+'לך לך':['לך לך','אברהם','הבטחה'],'וירא':['וירא','עקידה','יצחק','אברהם'],
+'חיי שרה':['חיי שרה','רבקה','יצחק'],'תולדות':['תולדות','יעקב','עשו','ברכה'],
+'ויצא':['ויצא','יעקב','סולם','בית אל'],'וישלח':['וישלח','יעקב','ישראל','מלאך'],
+'וישב':['וישב','יוסף','חלום'],'מקץ':['מקץ','יוסף','חלום','פרעה'],
+'ויגש':['ויגש','יהודה','יוסף'],'ויחי':['ויחי','המלאך הגואל','ישימך','אפרים ומנשה','ברכת יעקב','חזק ותהיה'],
+'שמות':['שמות','משה','סנה','גאולה','הבאים מצרימה','אהיה אשר אהיה','דברי ירמיהו','שבעים נפש'],'וארא':['וארא','מכות','משה'],
+'בא':['בא','פסח','יציאת מצרים','קרבן פסח'],'בשלח':['בשלח','שירת הים','אז ישיר','מן','קריעת ים'],
+'יתרו':['יתרו','עשרת הדברות','מתן תורה','הר סיני'],'משפטים':['משפטים','תורה','דין'],
+'תרומה':['תרומה','משכן','ארון'],'תצוה':['תצוה','כהן','אפוד','זכור'],
+'כי תשא':['כי תשא','עגל','לוחות','שבת'],'ויקהל':['ויקהל','משכן','שבת'],
+'פקודי':['פקודי','משכן','ענן'],'ויקרא':['ויקרא','קרבן'],
+'צו':['צו','קרבן','אש תמיד'],'שמיני':['שמיני','אהרן','אש'],
+'תזריע':['תזריע','טהרה'],'מצורע':['מצורע','טהרה','צרעת'],
+'אחרי מות':['אחרי מות','יום כיפור','כהן גדול'],'קדושים':['קדושים','ואהבת לרעך'],
+'אמור':['אמור','מועדים','כהנים'],'בהר':['בהר','שמיטה','יובל'],
+'בחוקותי':['בחוקותי','ברכה','תורה'],'במדבר':['במדבר','מדבר','דגל'],
+'נשא':['נשא','ברכת כהנים','יברכך'],'בהעלותך':['בהעלותך','מנורה','נרות'],
+'שלח':['שלח','מרגלים','ארץ ישראל'],'קרח':['קרח','אהרן','מטה'],
+'חקת':['חקת','פרה אדומה','באר','מרים'],'בלק':['בלק','בלעם','מה טובו','עם לבדד'],
+'פינחס':['פינחס','אליהו','קנאה'],'מטות':['מטות','נדרים'],
+'מסעי':['מסעי','מסעות','ארץ ישראל'],'דברים':['דברים','משה','תוכחה'],
+'ואתחנן':['ואתחנן','שמע ישראל','ואהבת','עשרת הדברות'],'עקב':['עקב','ברכה','ארץ טובה','והיה אם שמוע'],
+'ראה':['ראה','ברכה','ירושלים','צדקה'],'שופטים':['שופטים','מלך','צדק'],
+'כי תצא':['כי תצא','מלחמה'],'כי תבוא':['כי תבוא','ביכורים','ברכה','ושמחת'],
+'נצבים':['נצבים','תשובה','אתם נצבים'],'וילך':['וילך','משה','חזק ואמץ'],
+'האזינו':['האזינו','שירה','שמים'],'וזאת הברכה':['וזאת הברכה','משה','תורה','שמחת תורה']};
+function parshaTracks(){
+  let name=parshaInfo?parshaInfo.name:'';
+  let keys=PARSHA_KEYS[name]||[name];
+  let matched=allVideos().filter(v=>keys.some(k=>k&&(v.title.includes(k)||(v.album||'').includes(k))));
+  let torah=readyPlaylists().find(p=>p.id==='torah');
+  let base=torah?(torah.ids||[]).map(videoById).filter(Boolean):[];
+  let seen={},out=[];
+  matched.concat(base).forEach(v=>{if(v&&!seen[v.id]){seen[v.id]=1;out.push(toTrack(v))}});
+  return out.slice(0,24);
+}
+async function refreshParsha(){
+  try{
+    let txt=await fetchText('https://www.hebcal.com/shabbat?cfg=json&geonameid=293397&M=on');
+    if(!txt)return;
+    let j=JSON.parse(txt);
+    let item=(j.items||[]).find(x=>x.category==='parashat');
+    if(item){
+      let name=(item.hebrew||item.title||'').replace(/^פרשת\s*/,'').trim();
+      let date=item.date?new Date(item.date).toLocaleDateString('he-IL'):'';
+      parshaInfo={name,date,at:Date.now()};
+      store.set('parshaCache',parshaInfo);
+      if(readyFilter==='parsha'||tab==='home')render();
+    }
+  }catch(e){}
+}
+/* personal playlists */
+function savePlaylists(){store.set('playlists',playlists)}
+function openSheet(html){$('sheetCard').innerHTML=html;$('sheet').style.display='flex'}
+function closeSheet(){$('sheet').style.display='none'}
+function addToPlaylist(){if(current)addTrackSheet({...current})}
+function addLocalToPlaylist(id){
+  let s=localSongs.find(x=>x.id===id);if(s)addTrackSheet(localTrack(s));
+}
+let pendingTrack=null;
+function addTrackSheet(track){
+  pendingTrack=track;
+  openSheet(`<h2>הוסף לפלייליסט</h2><p class="muted">${esc(track.title)}${track.artist?' · '+esc(track.artist):''}</p>
+  ${playlists.map((p,i)=>`<button class="sheetRow" onclick="addPendingTo(${i})">☰ ${esc(p.name)}<span class="muted" style="margin-right:auto">${p.items.length} שירים</span></button>`).join('')}
+  <button class="sheetRow" onclick="createPlaylistSheet(true)">＋ פלייליסט חדש</button>
+  <div class="btns"><button class="sec" onclick="closeSheet()">ביטול</button></div>`);
+}
+function addPendingTo(i){
+  if(!pendingTrack||!playlists[i])return;
+  playlists[i].items.push({...pendingTrack});savePlaylists();
+  toast('נוסף ל״'+playlists[i].name+'״');pendingTrack=null;closeSheet();
+  if(myFilter===i)render();
+}
+function createPlaylistSheet(fromAdd){
+  openSheet(`<h2>פלייליסט חדש</h2>
+  <input class="txtin" id="plName" placeholder="שם הפלייליסט" autocomplete="off">
+  <div class="btns"><button class="primary" onclick="doCreatePlaylist(${fromAdd?'true':'false'})">צור</button>
+  <button class="sec" onclick="closeSheet()">ביטול</button></div>`);
+  setTimeout(()=>{let e=$('plName');if(e)e.focus()},80);
+}
+function doCreatePlaylist(fromAdd){
+  let name=($('plName').value||'').trim()||'הפלייליסט שלי';
+  playlists.push({name,items:[]});savePlaylists();
+  let i=playlists.length-1;
+  if(fromAdd&&pendingTrack){addPendingTo(i);return}
+  closeSheet();openMyPlaylist(i);
+}
+function openMyPlaylist(i){myFilter=i;readyFilter=null;artistFilter=null;render();window.scrollTo(0,0)}
+function renderMyPlaylist(v,i){
+  let p=playlists[i];if(!p){myFilter=-1;return render()}
+  v.innerHTML=`<button class="sec" onclick="myFilter=-1;render()">→ חזרה</button>
+  <section class="hero" style="margin-top:14px"><h2>☰ ${esc(p.name)}</h2><p>${p.items.length} שירים</p>
+  <div class="row"><button class="primary" onclick="playPlaylist(${i})">▶ נגן</button>
+  <button class="sec" onclick="shuffle=true;$('shuffleBtn').className='on';playPlaylist(${i})">🔀 ערבוב</button>
+  <button class="sec" onclick="shareMyPlaylist(${i})">↗ שיתוף</button>
+  <button class="sec" onclick="renamePlaylistSheet(${i})">✎ שם</button>
+  <button class="sec" onclick="deletePlaylistSheet(${i})">מחק</button></div></section>
+  <h3>שירים</h3>
+  ${p.items.length?`<div class="list">${p.items.map((t,j)=>`<div class="item" onclick="playMyItem(${i},${j})">
+    ${t.art?`<img loading="lazy" src="${t.art}" alt="" onerror="this.style.display='none'">`:'<div class="thumb">♫</div>'}
+    <div class="grow"><div class="t">${esc(t.title)}</div><div class="a">${esc(t.artist||'')}</div></div>
+    <button class="mini" onclick="event.stopPropagation();moveItem(${i},${j},-1)" title="העלה">↑</button>
+    <button class="mini" onclick="event.stopPropagation();moveItem(${i},${j},1)" title="הורד">↓</button>
+    <button class="mini" onclick="event.stopPropagation();removeItem(${i},${j})" title="הסר">✕</button>
+    <div class="playdot">▶</div></div>`).join('')}</div>`
+  :'<div class="empty">ריק. הוסף שיר מהנגן, מקליפ או מקובץ במכשיר עם כפתור ＋.</div>'}
+  <p class="foot">הוסף שירים: כפתור ＋ ליד כל שיר וקליפ, או מהנגן.</p>`;
+}
+function playMyItem(i,j){queue=playlists[i].items.slice();qIndex=j;playCurrent();openFull()}
+function moveItem(i,j,d){
+  let items=playlists[i].items,k=j+d;
+  if(k<0||k>=items.length)return;
+  let t=items[j];items[j]=items[k];items[k]=t;savePlaylists();render();
+}
+function removeItem(i,j){playlists[i].items.splice(j,1);savePlaylists();render();toast('הוסר מהפלייליסט')}
+function shareMyPlaylist(i){shareTrackList(playlists[i].name,playlists[i].items)}
+function renamePlaylistSheet(i){
+  openSheet(`<h2>שם הפלייליסט</h2>
+  <input class="txtin" id="plName" value="${esc(playlists[i].name)}" autocomplete="off">
+  <div class="btns"><button class="primary" onclick="doRenamePlaylist(${i})">שמור</button>
+  <button class="sec" onclick="closeSheet()">ביטול</button></div>`);
+}
+function doRenamePlaylist(i){
+  let name=($('plName').value||'').trim();if(name)playlists[i].name=name;
+  savePlaylists();closeSheet();render();
+}
+function deletePlaylistSheet(i){
+  openSheet(`<h2>למחוק את ״${esc(playlists[i].name)}״?</h2>
+  <p class="muted">השירים עצמם לא נמחקים.</p>
+  <div class="btns"><button class="primary" onclick="doDeletePlaylist(${i})">מחק</button>
+  <button class="sec" onclick="closeSheet()">ביטול</button></div>`);
+}
+function doDeletePlaylist(i){playlists.splice(i,1);savePlaylists();closeSheet();myFilter=-1;render();toast('הפלייליסט נמחק')}
+
 function downloadCurrent(){
   if(!current)return;
   if(current.kind==='local'){toast('השיר כבר במכשיר — מנוגן בלי אינטרנט ✓');return}
@@ -550,7 +764,10 @@ async function doUpdate(){
   finally{updBusy=false}
 }
 window.__handleBack=function(){
+  if($('sheet').style.display==='flex'){closeSheet();return true}
   if($('modal').style.display==='flex'&&!updBusy){laterUpdate();return true}
+  if(readyFilter){readyFilter=null;render();return true}
+  if(myFilter>=0){myFilter=-1;render();return true}
   if($('fullPlayer').style.display==='block'){closeFull();return true}
   if(artistFilter){artistFilter=null;render();return true}
   if(query){query='';$('q').value='';render();return true}
@@ -559,6 +776,7 @@ window.__handleBack=function(){
 };
 window.__onAppResume=function(){
   if(Date.now()-(fresh.at||0)>6*3600000)refreshFresh(false);
+refreshParsha();
 };
 window.__widgetAction=function(action){
   if(action==='radio'){go('radio');if(CAT.radio.length)playRadio(0)}
@@ -574,6 +792,7 @@ if(B&&B.setCatalogForWidgets){
     JSON.stringify(CAT.radio));
 }
 refreshFresh(false);
+refreshParsha();
 if(!checkedOnce){checkedOnce=true;setTimeout(()=>checkUpdate(false),1500)}
 if(B&&B.requestNotifyPermission)setTimeout(()=>B.requestNotifyPermission(),3000);
 </script>
