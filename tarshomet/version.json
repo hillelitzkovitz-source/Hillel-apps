@@ -1,13 +1,13 @@
 {
- "versionCode": 27,
- "versionName": "3.3.1",
- "changelog": "תיקון תמלול קבצים: מנוע תמלול ייעודי, זיהוי פורמט אמיתי והמרה מקומית כשצריך, ושגיאות עם הסיבה האמיתית.",
+ "versionCode": 28,
+ "versionName": "3.3.2",
+ "changelog": "תיקון העלאת הקלטות גדולות ל־Gemini: חלקים בגודל 8MB כנדרש.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64",
  "apkBase64Parts": [
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64.part1",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64.part2"
  ],
- "sha256": "d786ed46e11ff48acba90c55c519f81eb16d64eb50da3c1a30c1fa5579ca76f8",
+ "sha256": "6dc4df39f81e3f0b0ec6aa367af5f6966cf278d07a8e86a15df816e4b0ee31cf",
  "mandatory": false,
  "apkSize": 169336,
  "apkBase64Size": 225784
