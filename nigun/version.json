@@ -1,9 +1,9 @@
 {
- "versionCode": 4,
- "versionName": "2.0.1",
- "changelog": "שיר חדש 2.0.1: תיקון בדיקת העדכון — נבדק גם בחזרה לאפליקציה פתוחה, ערוץ גיבוי, ותוצאת הבדיקה האחרונה מוצגת בתחתית הבית.",
- "sha256": "545049e7407124c14d376841712430ba1ac10230331d55ee28dd6dc7486c5e9a",
- "apkBase64Size": 860156,
+ "versionCode": 5,
+ "versionName": "2.1.0",
+ "changelog": "שיר חדש 2.1.0 — מכל הזמנים: חזנות עתיקה, דור המייסדים, שנות השבעים־תשעים, 2000־2015 והיום. 9,564 שירים, 109 אמנים, 21 הקלטות עתיקות מלאות להורדה.",
+ "sha256": "cd2c87f378d1500d12a8e2f2bda3a77d00fd66dcda52270cfb6975e3ec9121b7",
+ "apkBase64Size": 1062224,
  "apkBase64Parts": [
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/nigun-app.apk.b64.part1",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/nigun-app.apk.b64.part2",
@@ -12,7 +12,9 @@
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/nigun-app.apk.b64.part5",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/nigun-app.apk.b64.part6",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/nigun-app.apk.b64.part7",
-  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/nigun-app.apk.b64.part8"
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/nigun-app.apk.b64.part8",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/nigun-app.apk.b64.part9",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/nigun-app.apk.b64.part10"
  ],
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/nigun-app.apk.b64.part1"
 }
