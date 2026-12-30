@@ -1,7 +1,9 @@
 {
- "versionCode": 21,
- "versionName": "2.5.2",
- "changelog": "תיקון חיפוש בסריקה: מאגר בחלקים, אבחון גלוי במרכז הסריקה.",
+ "versionCode": 22,
+ "versionName": "2.5.3",
+ "changelog": "בית 2.5.3: שיר חדש ועדכון מערכת במרשם, זיהוי והפעלה מהבית.",
+ "sha256": "63e02b9dad3a644a7c4f9449084abf87615ffa6b95381e439d05c4bbc77454b9",
+ "apkBase64Size": 3400292,
  "apkBase64Parts": [
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/home/bayit-app.apk.b64.part1",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/home/bayit-app.apk.b64.part2",
@@ -18,10 +20,9 @@
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/home/bayit-app.apk.b64.part13",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/home/bayit-app.apk.b64.part14",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/home/bayit-app.apk.b64.part15",
-  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/home/bayit-app.apk.b64.part16"
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/home/bayit-app.apk.b64.part16",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/home/bayit-app.apk.b64.part17",
+  "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/home/bayit-app.apk.b64.part18"
  ],
- "sha256": "5f54ca6eb32d95da548f791b09fe253ef1e631dffa6caf6cde48c4c7b64c6a3b",
- "mandatory": false,
- "apkSize": 2546123,
- "apkBase64Size": 3394832
+ "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/home/bayit-app.apk.b64.part1"
 }
