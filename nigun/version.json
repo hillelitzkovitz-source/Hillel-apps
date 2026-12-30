@@ -1,8 +1,8 @@
 {
- "versionCode": 3,
- "versionName": "2.0.0",
- "changelog": "שיר חדש 2.0.0: 75 אמנים חרדיים, 7,147 שירים ו־2,120 אלבומים עם תמונות, חיפוש מלא, ניגון בתוך האפליקציה, והורדה אמיתית של שירים חינמיים רשמיים לאופליין.",
- "sha256": "625ff03270c5e242b53adc440cc1f2f4711f9f6e7bb6ed32e1379c7de30ab039",
+ "versionCode": 4,
+ "versionName": "2.0.1",
+ "changelog": "שיר חדש 2.0.1: תיקון בדיקת העדכון — נבדק גם בחזרה לאפליקציה פתוחה, ערוץ גיבוי, ותוצאת הבדיקה האחרונה מוצגת בתחתית הבית.",
+ "sha256": "545049e7407124c14d376841712430ba1ac10230331d55ee28dd6dc7486c5e9a",
  "apkBase64Size": 860156,
  "apkBase64Parts": [
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/nigun-app.apk.b64.part1",
