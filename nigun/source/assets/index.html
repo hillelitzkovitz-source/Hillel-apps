@@ -139,25 +139,27 @@ nav button.on{color:var(--gold2)}
 <div class="toast" id="toast"></div>
 <audio id="audio" preload="none"></audio>
 <script src="catalog.js"></script>
+<script src="bigcatalog.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const B=window.AndroidBridge||null;
-const VC=2, VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/version.json';
+const VC=3, VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/version.json';
 const CAT=window.CATALOG||{artists:[],videos:[],radio:[]};
+const BIG=window.BIG||{artists:[],albums:[],tracks:[],free:[],pd:[],artistArt:{}};
 const store={get(k,d){try{let v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t){let e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',3400)}
 function shareApp(){if(B&&B.shareApk)B.shareApk();else if(B&&B.shareText)B.shareText('שיר חדש\n'+VERSION_URL)}
-let tab='home',query='',artistFilter=null,localSongs=[],localLoaded=false;
+let tab='home',query='',artistFilter=null,albumFilter=-1,localSongs=[],localLoaded=false;
 let readyFilter=null,myFilter=-1,parshaInfo=store.get('parshaCache',null);
 let fresh=store.get('freshCache',{at:0,items:[]});
 let favs=store.get('favs',[]),playlists=store.get('playlists',[]),offlineList=store.get('offlineList',[]);
 let queue=[],qIndex=-1,playing=false,shuffle=false,repeat=0,current=null;
 const audio=$('audio');
-const TABS=[['home','⌂','בית'],['new','✦','חדשים'],['clips','▶','קליפים'],['radio','◉','רדיו'],['library','♫','ספרייה']];
+const TABS=[['home','⌂','בית'],['new','✦','חדשים'],['artists','♪','אמנים'],['clips','▶','קליפים'],['radio','◉','רדיו'],['library','♫','ספרייה']];
 function renderTabs(){$('tabs').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="go('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join('')}
-function go(t){tab=t;artistFilter=null;readyFilter=null;myFilter=-1;renderTabs();render();window.scrollTo(0,0)}
+function go(t){tab=t;artistFilter=null;albumFilter=-1;readyFilter=null;myFilter=-1;renderTabs();render();window.scrollTo(0,0)}
 function hue(name){let h=0;for(let c of name)h=(h*31+c.charCodeAt(0))%360;return h}
 function initials(name){return name.split(' ').slice(0,2).map(w=>w[0]).join('')}
 function ytThumb(id){return 'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'}
@@ -179,19 +181,98 @@ function render(){
   if(query)return renderSearch(v);
   if(readyFilter)return renderReady(v,readyFilter);
   if(myFilter>=0)return renderMyPlaylist(v,myFilter);
+  if(albumFilter>=0)return renderAlbum(v,albumFilter);
   if(artistFilter)return renderArtist(v,artistFilter);
   if(tab==='home')return renderHome(v);
   if(tab==='new')return renderNew(v);
+  if(tab==='artists')return renderArtists(v);
   if(tab==='clips')return renderClips(v);
   if(tab==='radio')return renderRadio(v);
   if(tab==='library')return renderLibrary(v);
 }
 function isRecent(date,days){if(!date)return false;let t=Date.parse(date);return !isNaN(t)&&(Date.now()-t)<days*86400000}
+/* ---------- big catalog: artists, albums, songs, free downloads ---------- */
+function bigArtistNames(){
+  let set={};
+  BIG.artists.forEach(n=>set[n]=1);
+  CAT.artists.forEach(a=>set[a.name]=1);
+  return Object.keys(set).sort((a,b)=>a.localeCompare(b,'he'));
+}
+function artistArt(name){
+  if(BIG.artistArt&&BIG.artistArt[name])return BIG.artistArt[name];
+  let t=BIG.tracks.find(x=>BIG.artists[x[1]]===name);
+  return t?BIG.albums[t[2]][2]:'';
+}
+function artistSongs(name){
+  let ai=BIG.artists.indexOf(name);if(ai<0)return [];
+  let out=[];
+  BIG.tracks.forEach((t,i)=>{if(t[1]===ai)out.push(i)});
+  return out;
+}
+function artistAlbums(name){
+  let ai=BIG.artists.indexOf(name);if(ai<0)return [];
+  let out=[];
+  BIG.albums.forEach((a,i)=>{if(a[0]===ai)out.push(i)});
+  return out;
+}
+function bigTrack(i){
+  let t=BIG.tracks[i],al=BIG.albums[t[2]];
+  return {kind:'preview',id:'p'+i,title:t[0],artist:BIG.artists[t[1]],
+    album:al?al[1]:'',art:al?al[2]:'',url:t[3],date:t[4]||''};
+}
+function freeTrack(f,kind){
+  return {kind:kind||'free',id:'f'+f.url,title:f.title,artist:f.artist||'',
+    album:f.album||'',art:'',url:f.url,free:true};
+}
+function songRow(t,onclick){
+  return `<div class="item" onclick="${onclick}">
+  ${t.art?`<img loading="lazy" src="${t.art}" alt="" onerror="this.style.display='none'">`:'<div class="thumb">♫</div>'}
+  <div class="grow"><div class="t">${esc(t.title)}</div>
+  <div class="a">${esc(t.artist||'')}${t.album?' · '+esc(t.album):''}${t.kind==='preview'?' · תצוגה מקדימה':''}${t.free?' · ⬇ חינם':''}</div></div>
+  <button class="mini" data-t='${esc(JSON.stringify(t))}' onclick="event.stopPropagation();addTrackSheet(JSON.parse(this.dataset.t))" title="הוסף לפלייליסט שלי">＋</button>
+  <div class="playdot">▶</div></div>`;
+}
+function playBigList(idxs,start){
+  if(!idxs.length){toast('אין שירים לנגן');return}
+  queue=idxs.map(bigTrack);qIndex=start||0;playCurrent();openFull();
+}
+function playFreeList(list,start){
+  queue=list.map(f=>freeTrack(f));qIndex=start||0;playCurrent();openFull();
+}
+function renderArtists(v){
+  let names=bigArtistNames();
+  v.innerHTML=`<h3 style="margin-top:4px">♪ אמנים <span class="badge">${names.length}</span></h3>
+  <div class="grid">${names.map(n=>{
+    let songs=artistSongs(n).length,art=artistArt(n);
+    return `<button class="vcard" onclick="openArtist('${esc(n)}')">
+    ${art?`<img loading="lazy" src="${art}" alt="" style="aspect-ratio:1">`:`<div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;background:linear-gradient(145deg,hsl(${hue(n)},65%,38%),hsl(${(hue(n)+50)%360},70%,22%))">${esc(initials(n))}</div>`}
+    <div class="t">${esc(n)}</div><div class="a">${songs?songs+' שירים':'קליפים'}</div></button>`}).join('')}</div>`;
+}
+function renderAlbum(v,ai){
+  let al=BIG.albums[ai];if(!al){albumFilter=-1;return render()}
+  let idxs=[];BIG.tracks.forEach((t,i)=>{if(t[2]===ai)idxs.push(i)});
+  v.innerHTML=`<button class="sec" onclick="albumFilter=-1;render()">→ חזרה</button>
+  <div style="text-align:center;margin:18px 0">
+  ${al[2]?`<img src="${al[2]}" alt="" style="width:min(64vw,280px);aspect-ratio:1;object-fit:cover;border-radius:26px;box-shadow:0 24px 60px rgba(0,0,0,.6)">`:''}
+  <h3>💿 ${esc(al[1])}</h3><p class="muted">${esc(BIG.artists[al[0]]||'')} · ${idxs.length} שירים</p>
+  <button class="primary" onclick="playBigList([${idxs.join(',')}],0)">▶ נגן אלבום</button></div>
+  <div class="list">${idxs.map((ti,i)=>songRow(bigTrack(ti),`playBigList([${idxs.join(',')}],${i})`)).join('')}</div>`;
+}
+function openAlbum(ai){albumFilter=ai;render();window.scrollTo(0,0)}
+function freeSection(){
+  let all=(BIG.free||[]).concat(BIG.pd||[]);
+  if(!all.length)return '';
+  return `<h3>⬇ הורדות חינמיות רשמיות <span class="badge">${all.length}</span></h3>
+  <div class="list">${all.slice(0,15).map((f,i)=>songRow(freeTrack(f),`playFreeAll(${i})`)).join('')}</div>
+  <p class="foot">שירים שהאמן או האתר הרשמי שחררו להורדה חינם, וחזנות עתיקה מנחלת הכלל. לחץ ⬇ בנגן — הקובץ יורד למכשיר ומנוגן בלי אינטרנט.</p>`;
+}
+function playFreeAll(i){playFreeList((BIG.free||[]).concat(BIG.pd||[]),i)}
+
 function renderHome(v){
   let vids=allVideos(),today=vids.filter(x=>isRecent(x.date,2)),week=vids.filter(x=>isRecent(x.date,8));
   v.innerHTML=`
   <section class="hero"><h2>שירו לה׳ שיר חדש</h2>
-    <p>רק חרדי · חדש כל יום</p>
+    <p>רק חרדי · ${bigArtistNames().length} אמנים · ${BIG.tracks.length.toLocaleString('he-IL')} שירים · ${BIG.albums.length.toLocaleString('he-IL')} אלבומים</p>
     <div class="row"><button class="primary" onclick="playList(allVideos().slice(0,30),0)">▶ נגן חדשים</button>
     <button class="sec" onclick="go('radio')">◉ רדיו חי</button></div></section>
   <h3>☰ פלייליסטים מוכנים</h3>
@@ -200,12 +281,14 @@ function renderHome(v){
   ${today.length?`<div class="grid">${today.slice(0,8).map(vcard).join('')}</div>`
     :`<div class="empty">בודק סינגלים חדשים מהערוצים הרשמיים…</div>`}
   <h3>אמנים</h3>
-  <div class="hscroll">${CAT.artists.map(a=>`<button class="artist" onclick="openArtist('${esc(a.name)}')">
-    <div class="avatar" style="background:linear-gradient(145deg,hsl(${hue(a.name)},65%,38%),hsl(${(hue(a.name)+50)%360},70%,22%))">${esc(initials(a.name))}</div>
-    <span>${esc(a.name)}</span></button>`).join('')}</div>
+  <div class="hscroll">${bigArtistNames().slice(0,28).map(n=>{let art=artistArt(n);return `<button class="artist" onclick="openArtist('${esc(n)}')">
+    ${art?`<img class="avatar" loading="lazy" src="${art}" alt="" style="object-fit:cover">`:`<div class="avatar" style="background:linear-gradient(145deg,hsl(${hue(n)},65%,38%),hsl(${(hue(n)+50)%360},70%,22%))">${esc(initials(n))}</div>`}
+    <span>${esc(n)}</span></button>`}).join('')}
+    <button class="artist" onclick="go('artists')"><div class="avatar" style="background:linear-gradient(145deg,#2b1b5e,#7a5410)">＋</div><span>כל האמנים</span></button></div>
   ${albumCards()?'<h3>💿 אלבומים</h3><div class="grid">'+albumCards()+'</div>':''}
   <h3>השבוע</h3>
   <div class="grid">${(week.length?week:vids).slice(0,12).map(vcard).join('')}</div>
+  ${freeSection()}
   <h3>◉ רדיו חי</h3>
   <div class="list">${CAT.radio.slice(0,4).map((r,i)=>itemRow('◉',r.name,r.desc||'שידור חי',`playRadio(${i})`)).join('')}</div>
   <p class="foot"><span id="verLine"></span>
@@ -240,24 +323,47 @@ function renderRadio(v){
 }
 function renderArtist(v,name){
   let vids=allVideos().filter(x=>(x.artist||'').includes(name)||name.includes(x.artist||'__'));
+  let songs=artistSongs(name),albums=artistAlbums(name),art=artistArt(name);
   v.innerHTML=`<button class="sec" onclick="artistFilter=null;render()">→ חזרה</button>
-  <div style="text-align:center;margin:18px 0"><div class="avatar" style="width:118px;height:118px;font-size:44px;background:linear-gradient(145deg,hsl(${hue(name)},65%,38%),hsl(${(hue(name)+50)%360},70%,22%))">${esc(initials(name))}</div>
+  <div style="text-align:center;margin:18px 0">
+  ${art?`<img src="${art}" alt="" style="width:138px;height:138px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);box-shadow:0 14px 36px rgba(0,0,0,.5)">`
+       :`<div class="avatar" style="width:118px;height:118px;font-size:44px;background:linear-gradient(145deg,hsl(${hue(name)},65%,38%),hsl(${(hue(name)+50)%360},70%,22%))">${esc(initials(name))}</div>`}
   <h3>${esc(name)}</h3>
-  <button class="primary" onclick="playArtistAll('${esc(name)}')">▶ נגן הכול</button></div>
-  ${vids.length?`<div class="grid">${vids.map(vcard).join('')}</div>`:'<div class="empty">אין עדיין קליפים במאגר.</div>'}`;
+  <p class="muted">${songs.length} שירים · ${albums.length} אלבומים · ${vids.length} קליפים</p>
+  <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+  ${songs.length?`<button class="primary" onclick="playBigList(artistSongs('${esc(name)}'),0)">▶ נגן שירים</button>`:''}
+  ${vids.length?`<button class="sec" onclick="playArtistAll('${esc(name)}')">▶ קליפים</button>`:''}
+  </div></div>
+  ${albums.length?`<h3>💿 אלבומים</h3><div class="grid">${albums.slice(0,24).map(ai=>{let al=BIG.albums[ai];
+    return `<button class="vcard" onclick="openAlbum(${ai})">
+    ${al[2]?`<img loading="lazy" src="${al[2]}" alt="" style="aspect-ratio:1">`:''}
+    <div class="t">${esc(al[1])}</div><div class="a">${esc(name)}</div></button>`}).join('')}</div>`:''}
+  ${songs.length?`<h3>♫ שירים</h3><div class="list">${songs.slice(0,60).map((ti,i)=>songRow(bigTrack(ti),`playBigList(artistSongs('${esc(name)}'),${i})`)).join('')}</div>
+    ${songs.length>60?`<p class="foot">מוצגים 60 מתוך ${songs.length} — חפש למעלה שם שיר.</p>`:''}`:''}
+  ${vids.length?`<h3>▶ קליפים</h3><div class="grid">${vids.map(vcard).join('')}</div>`:''}
+  ${!songs.length&&!vids.length?'<div class="empty">אין עדיין שירים במאגר.</div>':''}`;
 }
 function openArtist(name){artistFilter=name;render();window.scrollTo(0,0)}
 function playArtistAll(name){playList(allVideos().filter(x=>(x.artist||'').includes(name)),0)}
 function renderSearch(v){
-  let q=query.trim();
-  let vids=allVideos().filter(x=>(x.title+' '+(x.artist||'')+' '+(x.album||'')).includes(q));
-  let arts=CAT.artists.filter(a=>a.name.includes(q));
+  let q=query.trim(),ql=q.toLowerCase();
+  let vids=allVideos().filter(x=>(x.title+' '+(x.artist||'')+' '+(x.album||'')).toLowerCase().includes(ql));
+  let arts=bigArtistNames().filter(n=>n.includes(q));
+  let songs=[];
+  for(let i=0;i<BIG.tracks.length&&songs.length<60;i++){
+    let t=BIG.tracks[i],al=BIG.albums[t[2]];
+    if((t[0]+' '+BIG.artists[t[1]]+' '+(al?al[1]:'')).toLowerCase().includes(ql))songs.push(i);
+  }
   let loc=localSongs.filter(s=>((s.title||'')+' '+(s.artist||'')+' '+(s.album||'')).includes(q));
   v.innerHTML=`<h3 style="margin-top:4px">תוצאות ל״${esc(q)}״</h3>
-  ${arts.length?`<div class="hscroll">${arts.map(a=>`<button class="artist" onclick="openArtist('${esc(a.name)}')"><div class="avatar" style="background:linear-gradient(145deg,hsl(${hue(a.name)},65%,38%),hsl(${(hue(a.name)+50)%360},70%,22%))">${esc(initials(a.name))}</div><span>${esc(a.name)}</span></button>`).join('')}</div>`:''}
+  ${arts.length?`<div class="hscroll">${arts.slice(0,20).map(n=>{let art=artistArt(n);return `<button class="artist" onclick="openArtist('${esc(n)}')">
+    ${art?`<img class="avatar" loading="lazy" src="${art}" alt="" style="object-fit:cover">`:`<div class="avatar" style="background:linear-gradient(145deg,hsl(${hue(n)},65%,38%),hsl(${(hue(n)+50)%360},70%,22%))">${esc(initials(n))}</div>`}
+    <span>${esc(n)}</span></button>`}).join('')}</div>`:''}
   ${loc.length?`<h3>במכשיר</h3><div class="list">${loc.slice(0,20).map(s=>localRow(s)).join('')}</div>`:''}
-  ${vids.length?`<div class="grid">${vids.slice(0,36).map(vcard).join('')}</div>`:''}
-  ${!vids.length&&!arts.length&&!loc.length?'<div class="empty">לא נמצא. נסה שם אמן או שיר אחר.</div>':''}`;
+  ${songs.length?`<h3>♫ שירים <span class="badge">${songs.length}</span></h3>
+    <div class="list">${songs.map((ti,i)=>songRow(bigTrack(ti),`playBigList([${songs.join(',')}],${i})`)).join('')}</div>`:''}
+  ${vids.length?`<h3>▶ קליפים</h3><div class="grid">${vids.slice(0,36).map(vcard).join('')}</div>`:''}
+  ${!vids.length&&!arts.length&&!loc.length&&!songs.length?'<div class="empty">לא נמצא. נסה שם אמן או שיר אחר.</div>':''}`;
 }
 function localRow(s){
   return `<div class="item" onclick="playLocalById(${s.id})">
@@ -292,10 +398,11 @@ function renderLibrary(v){
   <h3>הפלייליסטים שלי</h3>
   <div class="chips"><button class="chip on" onclick="createPlaylistSheet()">＋ פלייליסט חדש</button></div>
   ${playlists.length?`<div class="list" style="margin-top:12px">${playlists.map((p,i)=>itemRow('☰',p.name,p.items.length+' שירים',`openMyPlaylist(${i})`)).join('')}</div>`:'<div class="empty" style="margin-top:12px">עדיין אין פלייליסט אישי. צור אחד והוסף שירים, קליפים וקבצים מהמכשיר.</div>'}
-  <h3>⬇ לאופליין</h3>
-  ${offlineList.length?`<div class="list">${offlineList.map((f,i)=>itemRow('⬇',f.title,f.artist||'',`playOffline(${i})`,f.art||'')).join('')}</div>
-    <p class="foot">שירים מהמכשיר מנוגנים בלי אינטרנט. קליפים מהערוצים הרשמיים דורשים אינטרנט — הרישיון לא מתיר הורדה.</p>`
-  :'<div class="empty">שירים שתסמן להורדה יופיעו כאן.</div>'}`;
+  <h3>⬇ הורדות במכשיר</h3>
+  ${downloadedList().length?`<div class="list">${downloadedList().map((f,i)=>songRow(f,`playDownloaded(${i})`)).join('')}</div>
+    <p class="foot">קבצים אמיתיים במכשיר — מנוגנים בלי אינטרנט.</p>`
+  :'<div class="empty">עדיין לא הורדת שירים. בהורדות החינמיות בבית לחץ ⬇ בנגן.</div>'}
+  ${freeSection()}`;
 }
 function loadLocal(ask){
   if(B&&B.audioPermission&&!B.audioPermission()){
@@ -330,7 +437,8 @@ function playAlbumByName(al){
   queue=songs.map(localTrack);qIndex=0;playCurrent();openFull();
 }
 function playFav(i){queue=favs.slice();qIndex=i;playCurrent();openFull()}
-function playOffline(i){queue=offlineList.slice();qIndex=i;playCurrent();openFull()}
+function downloadedList(){return store.get('downloaded',[])}
+function playDownloaded(i){queue=downloadedList().slice();qIndex=i;playCurrent();openFull()}
 function playPlaylist(i){queue=playlists[i].items.slice();qIndex=0;playCurrent();openFull()}
 function playCurrent(){
   current=queue[qIndex];if(!current)return;
@@ -344,7 +452,7 @@ function playCurrent(){
     yt.style.display='none';yt.innerHTML='';big.style.display='block';
     big.src=current.art||'';
     big.onerror=()=>{big.removeAttribute('src')};
-    let url=current.kind==='radio'?current.url:'https://app.nigun.local/song/'+current.id;
+    let url=(current.kind==='radio'||current.kind==='preview'||current.kind==='free'||current.kind==='file')?current.url:'https://app.nigun.local/song/'+current.id;
     if(B&&B.playNative){
       audio.pause();
       B.playNative(url,current.title,current.artist||'',current.art||'',current.kind);
@@ -395,8 +503,8 @@ function updatePlayerUi(){
   $('fpTitle').textContent=current.title;
   $('fpArtist').textContent=(current.artist||'')+(current.album?' · '+current.album:'');
   $('fpPlay').textContent=playing?'⏸':'▶';
-  $('fpKind').textContent=current.kind==='yt'?'קליפ רשמי':current.kind==='radio'?'רדיו חי':'מהמכשיר · אופליין';
-  $('dlBtn').textContent=current.kind==='local'?'✓ במכשיר':'⬇ הורדה';
+  $('fpKind').textContent=current.kind==='yt'?'קליפ רשמי · בתוך האפליקציה':current.kind==='radio'?'רדיו חי':current.kind==='preview'?'תצוגה מקדימה רשמית':current.kind==='free'?'שיר מלא · הורדה חינם רשמית':'מהמכשיר · אופליין';
+  $('dlBtn').textContent=(current.kind==='local'||current.kind==='file')?'✓ במכשיר':current.free?'⬇ הורד למכשיר':'⬇ הורדה';
   let isFav=favs.some(f=>f.kind===current.kind&&f.id===current.id&&f.title===current.title);
   $('favBtn').textContent=isFav?'♥ מועדף':'♡ מועדף';
   $('queueList').innerHTML=queue.slice(qIndex+1,qIndex+16).map((t,i)=>
@@ -616,15 +724,35 @@ function deletePlaylistSheet(i){
 }
 function doDeletePlaylist(i){playlists.splice(i,1);savePlaylists();closeSheet();myFilter=-1;render();toast('הפלייליסט נמחק')}
 
+let dlCbs={},dlSeq=0;
+window.__downloadResult=function(id,ok,path){
+  let cb=dlCbs[id];if(cb){delete dlCbs[id];cb(ok,path)}
+};
 function downloadCurrent(){
   if(!current)return;
-  if(current.kind==='local'){toast('השיר כבר במכשיר — מנוגן בלי אינטרנט ✓');return}
-  if(!offlineList.some(f=>f.kind===current.kind&&f.id===current.id&&f.title===current.title)){
-    offlineList.unshift({...current});store.set('offlineList',offlineList);
+  if(current.kind==='local'||current.kind==='file'){toast('השיר כבר במכשיר — מנוגן בלי אינטרנט ✓');return}
+  if(current.free&&current.url){
+    if(!B||!B.downloadSong){toast('הורדה זמינה באפליקציה');return}
+    toast('מוריד למכשיר…');
+    let id='d'+(++dlSeq);
+    let track={...current};
+    dlCbs[id]=(ok,path)=>{
+      if(ok){
+        let done=store.get('downloaded',[]);
+        if(!done.some(x=>x.url===track.url))
+          done.unshift({...track,kind:'file',path,url:path});
+        store.set('downloaded',done);
+        toast('הורד ✓ מנוגן עכשיו בלי אינטרנט');
+        if(tab==='library')render();
+      }else toast('ההורדה נכשלה: '+path);
+    };
+    let fname=(track.artist+'-'+track.title).replace(/[^A-Za-z0-9]+/g,'_').slice(0,60)+'.mp3';
+    B.downloadSong(track.url,fname,id);
+    return;
   }
   toast(current.kind==='radio'
     ?'רדיו חי אי אפשר להוריד — הוא שידור חי'
-    :'נשמר ברשימת האופליין. הורדת קובץ מהערוץ הרשמי לא מותרת ברישיון');
+    :'השיר הזה מוגן בזכויות — ההורדה לא מותרת ברישיון. בהורדות החינמיות אפשר להוריד באמת.');
 }
 function shareCurrent(){
   if(!current)return;
@@ -769,6 +897,7 @@ window.__handleBack=function(){
   if(readyFilter){readyFilter=null;render();return true}
   if(myFilter>=0){myFilter=-1;render();return true}
   if($('fullPlayer').style.display==='block'){closeFull();return true}
+  if(albumFilter>=0){albumFilter=-1;render();return true}
   if(artistFilter){artistFilter=null;render();return true}
   if(query){query='';$('q').value='';render();return true}
   if(tab!=='home'){go('home');return true}

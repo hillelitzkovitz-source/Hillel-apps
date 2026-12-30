@@ -311,6 +311,60 @@ public class MainActivity extends Activity {
                 .putString("radioJson", radioJson).apply();
             DailyUpdateJobService.schedule(MainActivity.this);
         }
+        // Real offline download, only for sources the app marks as free/public-domain.
+        // The file is fetched from the official source at the user's tap and kept
+        // in app-private storage; nothing is redistributed.
+        @JavascriptInterface public void downloadSong(String url, String fileName, String cbId) {
+            new Thread(() -> {
+                boolean ok=false; String out="";
+                try {
+                    Uri u=Uri.parse(url); String h=u.getHost()==null?"":u.getHost();
+                    if(!(h.endsWith("happy.org.il")||h.endsWith("breslev.org")||h.endsWith("archive.org")))
+                        throw new Exception("מקור לא מאושר להורדה");
+                    java.io.File dir=new java.io.File(getFilesDir(),"downloads");
+                    if(!dir.exists()) dir.mkdirs();
+                    String safe=fileName.replaceAll("[^A-Za-z0-9._-]","_");
+                    if(!safe.endsWith(".mp3")) safe+=".mp3";
+                    java.io.File dest=new java.io.File(dir,safe);
+                    java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(url).openConnection();
+                    c.setConnectTimeout(15000); c.setReadTimeout(60000);
+                    c.setInstanceFollowRedirects(true);
+                    c.setRequestProperty("User-Agent","Mozilla/5.0 (Android) NigunApp");
+                    int code=c.getResponseCode();
+                    if(code<200||code>=300) throw new Exception("HTTP "+code);
+                    try(InputStream in=c.getInputStream();
+                        java.io.FileOutputStream fos=new java.io.FileOutputStream(dest)){
+                        byte[] buf=new byte[16384]; int n; long total=0;
+                        while((n=in.read(buf))>0){fos.write(buf,0,n);total+=n;
+                            if(total>60L*1024*1024) throw new Exception("קובץ גדול מדי");}
+                    }
+                    if(dest.length()<10000) throw new Exception("הקובץ שהתקבל קטן מדי");
+                    ok=true; out=dest.getAbsolutePath();
+                } catch(Exception e){ out=String.valueOf(e.getMessage()); }
+                js("window.__downloadResult&&__downloadResult("+q(cbId)+","+ok+","+q(out)+")");
+            }).start();
+        }
+        @JavascriptInterface public String downloadedFiles() {
+            try {
+                JSONArray arr=new JSONArray();
+                java.io.File dir=new java.io.File(getFilesDir(),"downloads");
+                java.io.File[] fs=dir.listFiles();
+                if(fs!=null) for(java.io.File f:fs){
+                    JSONObject o=new JSONObject();
+                    o.put("name",f.getName()); o.put("path",f.getAbsolutePath());
+                    o.put("size",f.length()); arr.put(o);
+                }
+                return arr.toString();
+            } catch(Exception e){ return "[]"; }
+        }
+        @JavascriptInterface public boolean deleteDownload(String path) {
+            try {
+                java.io.File dir=new java.io.File(getFilesDir(),"downloads");
+                java.io.File f=new java.io.File(path);
+                if(!f.getCanonicalPath().startsWith(dir.getCanonicalPath())) return false;
+                return f.delete();
+            } catch(Exception e){ return false; }
+        }
         @JavascriptInterface public void shareApk() { ApkShare.share(MainActivity.this); }
         @JavascriptInterface public void shareText(String text) {
             try {
@@ -377,7 +431,7 @@ public class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
                 String url = req.getUrl().toString();
                 if (url.startsWith(ORIGIN)) return false;
-                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
+                // Stay inside the app: never bounce out to YouTube or a browser.
                 return true;
             }
         });
