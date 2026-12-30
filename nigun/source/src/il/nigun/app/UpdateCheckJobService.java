@@ -27,7 +27,10 @@ import java.nio.charset.StandardCharsets;
 public class UpdateCheckJobService extends JobService {
     static final int JOB_PERIODIC = 991001;
     static final int JOB_ONCE = 991002;
-    private static final String VERSION_URL = "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/version.json";
+    private static final String[] VERSION_URLS = {
+        "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/version.json",
+        "https://cdn.jsdelivr.net/gh/hillelitzkovitz-source/Hillel-Apps@main/nigun/version.json"
+    };
     private static final String PREFS = "update_notify";
     private Thread worker;
 
@@ -87,13 +90,23 @@ public class UpdateCheckJobService extends JobService {
         // Hard floor: never check more than once per 5 hours, whatever wakes us.
         if (now - p.getLong("last_check", 0) < 5L*60*60*1000) return;
         p.edit().putLong("last_check", now).apply();
-        HttpURLConnection c = (HttpURLConnection) new URL(VERSION_URL + "?t=" + now).openConnection();
-        c.setConnectTimeout(10000); c.setReadTimeout(10000);
-        c.setRequestProperty("Cache-Control", "no-cache");
-        StringBuilder sb = new StringBuilder();
-        try (BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8))) {
-            String line; while ((line = r.readLine()) != null) sb.append(line);
-        } finally { c.disconnect(); }
+        StringBuilder sb = null;
+        Exception lastErr = null;
+        for (String base : VERSION_URLS) {
+            HttpURLConnection c = null;
+            try {
+                c = (HttpURLConnection) new URL(base + "?t=" + now).openConnection();
+                c.setConnectTimeout(10000); c.setReadTimeout(10000);
+                c.setRequestProperty("Cache-Control", "no-cache");
+                StringBuilder cur = new StringBuilder();
+                try (BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8))) {
+                    String line; while ((line = r.readLine()) != null) cur.append(line);
+                }
+                sb = cur; break;
+            } catch (Exception e) { lastErr = e; }
+            finally { if (c != null) c.disconnect(); }
+        }
+        if (sb == null) throw lastErr != null ? lastErr : new Exception("version fetch failed");
         JSONObject v = new JSONObject(sb.toString());
         int remote = v.optInt("versionCode", 0);
         String remoteName = v.optString("versionName", "");

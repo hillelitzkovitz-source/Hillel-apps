@@ -143,7 +143,8 @@ nav button.on{color:var(--gold2)}
 <script>
 const $=id=>document.getElementById(id);
 const B=window.AndroidBridge||null;
-const VC=3, VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/version.json';
+const VC=4, VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/version.json';
+const VERSION_URLS=[VERSION_URL,'https://cdn.jsdelivr.net/gh/hillelitzkovitz-source/Hillel-Apps@main/nigun/version.json'];
 const CAT=window.CATALOG||{artists:[],videos:[],radio:[]};
 const BIG=window.BIG||{artists:[],albums:[],tracks:[],free:[],pd:[],artistArt:{}};
 const store={get(k,d){try{let v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
@@ -295,7 +296,7 @@ function renderHome(v){
   <br><button class="sec" style="margin-top:8px" onclick="checkUpdate(true)">בדוק עדכון</button>
   <button class="sec" style="margin-top:8px" onclick="shareApp()">שתף את האפליקציה</button></p>`;
   let d={};try{d=B&&B.deviceInfo?JSON.parse(B.deviceInfo()):{}}catch(e){}
-  let vl=$('verLine');if(vl)vl.textContent='גרסה '+(d.appVersionName||'1.1.0');
+  let vl=$('verLine');if(vl){let lc=store.get('updLastCheck',null);vl.textContent='גרסה '+(d.appVersionName||'2.0.1')+(lc?' · בדיקת עדכון אחרונה: '+new Date(lc.at).toLocaleString('he-IL')+' · '+lc.result:'')}
 }
 function albumGroups(){let g={};allVideos().forEach(v=>{if(v.album){(g[v.album]=g[v.album]||[]).push(v)}});return g}
 function albumCards(){let g=albumGroups();return Object.keys(g).map(al=>{let vs=g[al];
@@ -837,19 +838,44 @@ async function refreshFresh(manual){
   }finally{refreshing=false}
 }
 /* ---------- app self-update ---------- */
-let pending=null,updBusy=false,checkedOnce=false;
+let pending=null,updBusy=false,checkedOnce=false,lastAutoCheck=0;
+async function fetchVersion(){
+  let err=null;
+  for(let u of VERSION_URLS){
+    try{
+      let ctl=('AbortController' in window)?new AbortController():null;
+      let tm=ctl?setTimeout(()=>ctl.abort(),12000):null;
+      let r=await fetch(u+'?t='+Date.now(),{cache:'no-store',signal:ctl?ctl.signal:undefined});
+      if(tm)clearTimeout(tm);
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      return await r.json();
+    }catch(e){err=e}
+  }
+  throw err||new Error('fetch failed');
+}
 async function checkUpdate(manual){
+  if(!manual){
+    if(updBusy||$('modal').style.display==='flex')return;
+    if(Date.now()-lastAutoCheck<60000)return;
+    lastAutoCheck=Date.now();
+  }
   try{
-    let r=await fetch(VERSION_URL+'?t='+Date.now(),{cache:'no-store'});
-    let v=await r.json();
+    let v=await fetchVersion();
     if(v.versionCode>VC){
+      store.set('updLastCheck',{at:Date.now(),result:'יש עדכון '+v.versionName});
       let sil=store.get('updSilence',{});
       if(manual||!(sil.vc===v.versionCode&&Date.now()-sil.at<86400000)){
         pending=v;updResetUi();$('updText').textContent=v.changelog||('גרסה '+v.versionName);
         $('modal').style.display='flex';
       }
-    }else if(manual)toast('האפליקציה מעודכנת');
-  }catch(e){if(manual)toast('לא ניתן לבדוק עדכון כרגע')}
+    }else{
+      store.set('updLastCheck',{at:Date.now(),result:'מעודכנת'});
+      if(manual)toast('האפליקציה מעודכנת');
+    }
+  }catch(e){
+    store.set('updLastCheck',{at:Date.now(),result:'הבדיקה נכשלה'});
+    if(manual)toast('לא ניתן לבדוק עדכון כרגע');
+  }
 }
 function laterUpdate(){if(updBusy)return;
   if(pending)store.set('updSilence',{vc:pending.versionCode,at:Date.now()});
@@ -905,7 +931,8 @@ window.__handleBack=function(){
 };
 window.__onAppResume=function(){
   if(Date.now()-(fresh.at||0)>6*3600000)refreshFresh(false);
-refreshParsha();
+  refreshParsha();
+  setTimeout(()=>checkUpdate(false),800);
 };
 window.__widgetAction=function(action){
   if(action==='radio'){go('radio');if(CAT.radio.length)playRadio(0)}
