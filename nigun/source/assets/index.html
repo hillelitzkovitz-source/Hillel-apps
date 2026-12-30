@@ -86,6 +86,11 @@ nav button.on{color:var(--gold2)}
 .mini{background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:7px 10px;font-size:14px;flex:none}
 .sheetRow{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:16px;padding:14px;margin-top:10px;text-align:right;font-weight:800}
 .txtin{width:100%;background:#0d0d20;border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:13px 15px;font-size:16px;outline:none;margin-top:12px}
+.eraRow{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.eraRow::-webkit-scrollbar{display:none}
+.eraCard{min-width:132px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 14px;color:var(--txt);text-align:right}
+.eraCard .nm{font-size:16px;font-weight:900;line-height:1.3}
+.eraCard .ct{margin-top:8px;font-size:12px;font-weight:800;color:var(--gold2)}
 .badge{display:inline-block;background:rgba(212,175,55,.16);color:var(--gold2);border:1px solid rgba(212,175,55,.5);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
 </style>
 </head>
@@ -143,7 +148,7 @@ nav button.on{color:var(--gold2)}
 <script>
 const $=id=>document.getElementById(id);
 const B=window.AndroidBridge||null;
-const VC=4, VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/version.json';
+const VC=5, VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/version.json';
 const VERSION_URLS=[VERSION_URL,'https://cdn.jsdelivr.net/gh/hillelitzkovitz-source/Hillel-Apps@main/nigun/version.json'];
 const CAT=window.CATALOG||{artists:[],videos:[],radio:[]};
 const BIG=window.BIG||{artists:[],albums:[],tracks:[],free:[],pd:[],artistArt:{}};
@@ -153,14 +158,14 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;',
 function toast(t){let e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',3400)}
 function shareApp(){if(B&&B.shareApk)B.shareApk();else if(B&&B.shareText)B.shareText('שיר חדש\n'+VERSION_URL)}
 let tab='home',query='',artistFilter=null,albumFilter=-1,localSongs=[],localLoaded=false;
-let readyFilter=null,myFilter=-1,parshaInfo=store.get('parshaCache',null);
+let readyFilter=null,myFilter=-1,eraFilter=null,parshaInfo=store.get('parshaCache',null);
 let fresh=store.get('freshCache',{at:0,items:[]});
 let favs=store.get('favs',[]),playlists=store.get('playlists',[]),offlineList=store.get('offlineList',[]);
 let queue=[],qIndex=-1,playing=false,shuffle=false,repeat=0,current=null;
 const audio=$('audio');
 const TABS=[['home','⌂','בית'],['new','✦','חדשים'],['artists','♪','אמנים'],['clips','▶','קליפים'],['radio','◉','רדיו'],['library','♫','ספרייה']];
 function renderTabs(){$('tabs').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="go('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join('')}
-function go(t){tab=t;artistFilter=null;albumFilter=-1;readyFilter=null;myFilter=-1;renderTabs();render();window.scrollTo(0,0)}
+function go(t){tab=t;artistFilter=null;albumFilter=-1;readyFilter=null;myFilter=-1;eraFilter=null;renderTabs();render();window.scrollTo(0,0)}
 function hue(name){let h=0;for(let c of name)h=(h*31+c.charCodeAt(0))%360;return h}
 function initials(name){return name.split(' ').slice(0,2).map(w=>w[0]).join('')}
 function ytThumb(id){return 'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'}
@@ -180,6 +185,7 @@ function itemRow(icon,title,sub,onclick,img){return `<button class="item" onclic
 function render(){
   let v=$('view');
   if(query)return renderSearch(v);
+  if(eraFilter)return renderEra(v,eraFilter);
   if(readyFilter)return renderReady(v,readyFilter);
   if(myFilter>=0)return renderMyPlaylist(v,myFilter);
   if(albumFilter>=0)return renderAlbum(v,albumFilter);
@@ -225,6 +231,67 @@ function freeTrack(f,kind){
   return {kind:kind||'free',id:'f'+f.url,title:f.title,artist:f.artist||'',
     album:f.album||'',art:'',url:f.url,free:true};
 }
+const ERAS=[
+ {id:'ancient',name:'חזנות עתיקה'},
+ {id:'founders',name:'דור המייסדים'},
+ {id:'eighties',name:'שנות השבעים־תשעים'},
+ {id:'2000s',name:'2000־2015'},
+ {id:'today',name:'היום'}];
+function eraName(id){let e=ERAS.find(x=>x.id===id);return e?e.name:''}
+function eraOfTrack(t){
+  let name=BIG.artists[t[1]];
+  if(BIG.era&&BIG.era[name]&&(BIG.eraOverride||[]).includes(name))return BIG.era[name];
+  let y=parseInt((t[4]||'').slice(0,4),10);
+  if(BIG.era&&BIG.era[name]==='founders'&&y&&y<2000)return 'founders';
+  if(!y)return 'today';
+  if(y<1950)return 'ancient';
+  if(y<1970)return 'founders';
+  if(y<2000)return 'eighties';
+  if(y<=2015)return '2000s';
+  return 'today';
+}
+let _eraCache=null;
+function eraTrackIdxs(id){
+  if(!_eraCache){_eraCache={};ERAS.forEach(e=>_eraCache[e.id]=[]);
+    BIG.tracks.forEach((t,i)=>{let e=eraOfTrack(t);if(_eraCache[e])_eraCache[e].push(i)});}
+  return _eraCache[id]||[];
+}
+function eraTracks(id){
+  let idxs=eraTrackIdxs(id).slice();
+  if(id==='ancient'||id==='founders')
+    idxs.sort((a,b)=>(BIG.artists[BIG.tracks[a][1]]||'').localeCompare(BIG.artists[BIG.tracks[b][1]]||'','he')||(BIG.tracks[a][4]||'').localeCompare(BIG.tracks[b][4]||''));
+  else idxs.sort((a,b)=>(BIG.tracks[b][4]||'').localeCompare(BIG.tracks[a][4]||''));
+  let out=idxs.map(bigTrack);
+  if(id==='ancient')out=(BIG.pd||[]).map(f=>freeTrack(f)).concat(out);
+  return out;
+}
+function eraCards(){
+  return ERAS.map(e=>{
+    let n=eraTrackIdxs(e.id).length+(e.id==='ancient'?(BIG.pd||[]).length:0);
+    return `<button class="eraCard" onclick="openEra('${e.id}')">
+    <div class="nm">${e.name}</div><div class="ct">${n.toLocaleString('he-IL')} שירים · ▶</div></button>`;
+  }).join('');
+}
+function openEra(id){eraFilter=id;readyFilter=null;myFilter=-1;artistFilter=null;albumFilter=-1;render();window.scrollTo(0,0)}
+function renderEra(v,id){
+  let tracks=eraTracks(id);
+  v.innerHTML=`<button class="sec" onclick="eraFilter=null;render()">→ חזרה</button>
+  <section class="hero" style="margin-top:14px"><h2>${eraName(id)}</h2>
+  <p>${tracks.length.toLocaleString('he-IL')} שירים${id==='ancient'?' · כולל '+(BIG.pd||[]).length+' הקלטות מלאות להורדה מנחלת הכלל':''}</p>
+  <div class="row"><button class="primary" onclick="playEra('${id}',0)">▶ נגן</button>
+  <button class="sec" onclick="playEraShuffle('${id}')">🔀 ערבוב</button>
+  <button class="sec" onclick="shareEra('${id}')">↗ שיתוף</button></div></section>
+  <h3>שירים</h3>
+  <div class="list">${tracks.slice(0,80).map((t,i)=>songRow(t,`playEra('${id}',${i})`)).join('')}</div>
+  ${tracks.length>80?`<p class="foot">מוצגים 80 מתוך ${tracks.length.toLocaleString('he-IL')} — הניגון ממשיך לכל הפלייליסט. חפש למעלה שם שיר או אמן.</p>`:''}`;
+}
+function playEra(id,start){
+  let tr=eraTracks(id);if(!tr.length){toast('אין שירים בתקופה');return}
+  queue=tr;qIndex=start||0;playCurrent();openFull();
+}
+function playEraShuffle(id){shuffle=true;$('shuffleBtn').className='on';
+  playEra(id,Math.floor(Math.random()*Math.max(1,eraTracks(id).length)))}
+function shareEra(id){shareTrackList(eraName(id),eraTracks(id).slice(0,60))}
 function songRow(t,onclick){
   return `<div class="item" onclick="${onclick}">
   ${t.art?`<img loading="lazy" src="${t.art}" alt="" onerror="this.style.display='none'">`:'<div class="thumb">♫</div>'}
@@ -264,7 +331,7 @@ function freeSection(){
   let all=(BIG.free||[]).concat(BIG.pd||[]);
   if(!all.length)return '';
   return `<h3>⬇ הורדות חינמיות רשמיות <span class="badge">${all.length}</span></h3>
-  <div class="list">${all.slice(0,15).map((f,i)=>songRow(freeTrack(f),`playFreeAll(${i})`)).join('')}</div>
+  <div class="list">${all.slice(0,40).map((f,i)=>songRow(freeTrack(f),`playFreeAll(${i})`)).join('')}</div>
   <p class="foot">שירים שהאמן או האתר הרשמי שחררו להורדה חינם, וחזנות עתיקה מנחלת הכלל. לחץ ⬇ בנגן — הקובץ יורד למכשיר ומנוגן בלי אינטרנט.</p>`;
 }
 function playFreeAll(i){playFreeList((BIG.free||[]).concat(BIG.pd||[]),i)}
@@ -276,6 +343,8 @@ function renderHome(v){
     <p>רק חרדי · ${bigArtistNames().length} אמנים · ${BIG.tracks.length.toLocaleString('he-IL')} שירים · ${BIG.albums.length.toLocaleString('he-IL')} אלבומים</p>
     <div class="row"><button class="primary" onclick="playList(allVideos().slice(0,30),0)">▶ נגן חדשים</button>
     <button class="sec" onclick="go('radio')">◉ רדיו חי</button></div></section>
+  <h3>מכל הזמנים</h3>
+  <div class="eraRow">${eraCards()}</div>
   <h3>☰ פלייליסטים מוכנים</h3>
   <div class="hscroll">${readyCards()}</div>
   <h3>✦ חדשים היום ${today.length?'<span class="badge">'+today.length+'</span>':''}</h3>
@@ -296,7 +365,7 @@ function renderHome(v){
   <br><button class="sec" style="margin-top:8px" onclick="checkUpdate(true)">בדוק עדכון</button>
   <button class="sec" style="margin-top:8px" onclick="shareApp()">שתף את האפליקציה</button></p>`;
   let d={};try{d=B&&B.deviceInfo?JSON.parse(B.deviceInfo()):{}}catch(e){}
-  let vl=$('verLine');if(vl){let lc=store.get('updLastCheck',null);vl.textContent='גרסה '+(d.appVersionName||'2.0.1')+(lc?' · בדיקת עדכון אחרונה: '+new Date(lc.at).toLocaleString('he-IL')+' · '+lc.result:'')}
+  let vl=$('verLine');if(vl){let lc=store.get('updLastCheck',null);vl.textContent='גרסה '+(d.appVersionName||'2.1.0')+(lc?' · בדיקת עדכון אחרונה: '+new Date(lc.at).toLocaleString('he-IL')+' · '+lc.result:'')}
 }
 function albumGroups(){let g={};allVideos().forEach(v=>{if(v.album){(g[v.album]=g[v.album]||[]).push(v)}});return g}
 function albumCards(){let g=albumGroups();return Object.keys(g).map(al=>{let vs=g[al];
@@ -331,6 +400,7 @@ function renderArtist(v,name){
        :`<div class="avatar" style="width:118px;height:118px;font-size:44px;background:linear-gradient(145deg,hsl(${hue(name)},65%,38%),hsl(${(hue(name)+50)%360},70%,22%))">${esc(initials(name))}</div>`}
   <h3>${esc(name)}</h3>
   <p class="muted">${songs.length} שירים · ${albums.length} אלבומים · ${vids.length} קליפים</p>
+  ${BIG.era&&BIG.era[name]?`<p><span class="badge">${eraName(BIG.era[name])}</span>${BIG.alias&&BIG.alias[name]?` <span class="muted" dir="ltr">${esc(BIG.alias[name])}</span>`:''}</p>`:''}
   <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
   ${songs.length?`<button class="primary" onclick="playBigList(artistSongs('${esc(name)}'),0)">▶ נגן שירים</button>`:''}
   ${vids.length?`<button class="sec" onclick="playArtistAll('${esc(name)}')">▶ קליפים</button>`:''}
@@ -349,11 +419,11 @@ function playArtistAll(name){playList(allVideos().filter(x=>(x.artist||'').inclu
 function renderSearch(v){
   let q=query.trim(),ql=q.toLowerCase();
   let vids=allVideos().filter(x=>(x.title+' '+(x.artist||'')+' '+(x.album||'')).toLowerCase().includes(ql));
-  let arts=bigArtistNames().filter(n=>n.includes(q));
+  let arts=bigArtistNames().filter(n=>n.includes(q)||((BIG.alias&&BIG.alias[n])||'').toLowerCase().includes(ql));
   let songs=[];
   for(let i=0;i<BIG.tracks.length&&songs.length<60;i++){
     let t=BIG.tracks[i],al=BIG.albums[t[2]];
-    if((t[0]+' '+BIG.artists[t[1]]+' '+(al?al[1]:'')).toLowerCase().includes(ql))songs.push(i);
+    if((t[0]+' '+BIG.artists[t[1]]+' '+((BIG.alias&&BIG.alias[BIG.artists[t[1]]])||'')+' '+(al?al[1]:'')).toLowerCase().includes(ql))songs.push(i);
   }
   let loc=localSongs.filter(s=>((s.title||'')+' '+(s.artist||'')+' '+(s.album||'')).includes(q));
   v.innerHTML=`<h3 style="margin-top:4px">תוצאות ל״${esc(q)}״</h3>
@@ -920,6 +990,7 @@ async function doUpdate(){
 window.__handleBack=function(){
   if($('sheet').style.display==='flex'){closeSheet();return true}
   if($('modal').style.display==='flex'&&!updBusy){laterUpdate();return true}
+  if(eraFilter){eraFilter=null;render();return true}
   if(readyFilter){readyFilter=null;render();return true}
   if(myFilter>=0){myFilter=-1;render();return true}
   if($('fullPlayer').style.display==='block'){closeFull();return true}
