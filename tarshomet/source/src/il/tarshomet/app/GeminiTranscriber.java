@@ -62,6 +62,7 @@ public class GeminiTranscriber {
     private volatile String stage = "";
     private volatile int pct = 0;
     private volatile boolean heartbeatOn = false;
+    private long chunkGranularity = 8388608L; // Google default; updated from response header
 
     public GeminiTranscriber(Listener listener) { this.listener = listener; }
 
@@ -843,6 +844,12 @@ public class GeminiTranscriber {
                 throw fromHttp(sc, b, null, formatLabel);
             }
             uploadUrl = start.getHeaderField("x-goog-upload-url");
+            // Google requires every non-final chunk to be a multiple of this
+            // granularity (8388608 = 8MB); 4MB chunks are rejected with 400.
+            try {
+                String g = start.getHeaderField("x-goog-upload-chunk-granularity");
+                if (g != null) chunkGranularity = Math.max(1L, Long.parseLong(g.trim()));
+            } catch (Exception ignored) {}
         } catch (IOException e) {
             checkCancelled();
             throw new GeminiException("בעיית רשת בהתחברות ל־Gemini. בדוק אינטרנט ונסה שוב.");
@@ -850,7 +857,10 @@ public class GeminiTranscriber {
         if (uploadUrl == null || uploadUrl.isEmpty())
             throw new GeminiException("Gemini לא החזיר כתובת העלאה. נסה שוב.");
 
-        final int CH = 4 * 1048576;
+        // Chunk size must be a multiple of Google's granularity (8MB);
+        // the final chunk may be smaller. 4MB chunks got a 400.
+        final int CH = (int) Math.min(Integer.MAX_VALUE - 8,
+                Math.max(chunkGranularity, ((8L * 1048576 + chunkGranularity - 1) / chunkGranularity) * chunkGranularity));
         JSONObject fileInfo = null;
         try (RandomAccessFile raf = new RandomAccessFile(file, "r")) {
             long off = 0;

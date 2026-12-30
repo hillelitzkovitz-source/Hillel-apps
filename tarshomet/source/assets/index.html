@@ -96,7 +96,7 @@ nav button.on{color:#ffe9b0;background:#ffffff1e}
 <body>
 <header>
   <div class="logo" aria-label="לוגו ביקורת בונה"><svg width="46" height="46" viewBox="0 0 64 64"><rect x="10" y="6" width="34" height="46" rx="4" fill="#fff8e6" stroke="#e8c87a" stroke-width="3"/><path d="M36 6l8 8h-8z" fill="#e8c87a"/><path d="M17 22h20M17 31h15" stroke="#c69a3e" stroke-width="3.5" stroke-linecap="round"/><circle cx="42" cy="42" r="12" fill="#fffdf6" stroke="#e8c87a" stroke-width="4"/><path d="m51 51 8 8" stroke="#e8c87a" stroke-width="5" stroke-linecap="round"/><circle cx="42" cy="42" r="4.5" fill="#c0392b"/><path d="M42 39.5v5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
-  <div><h1>ביקורת בונה</h1><div class="sub">ממצא ברור · רואים כל ממצא</div></div></div><div class="verchip">v3.3.1</div>
+  <div><h1>ביקורת בונה</h1><div class="sub">ממצא ברור · רואים כל ממצא</div></div></div><div class="verchip">v3.3.2</div>
 </header>
 <main>
 <!-- HOME -->
@@ -421,7 +421,7 @@ nav button.on{color:#ffe9b0;background:#ffffff1e}
 <button data-nav="paste" onclick="go('paste')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg>תמלול מוכן</button>
 <button data-nav="audit" onclick="go('audit')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg>דוח ביקורת</button>
 <button data-nav="follow" onclick="go('follow')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v3l2 2"/></svg>מעקב</button>
-<button data-nav="settings" onclick="go('settings')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2"/></svg>הגדרות</button>
+<button data-nav="settings" onclick="go('settings')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3.3.22h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2"/></svg>הגדרות</button>
 </nav>
 
 <div class="modal" id="updateModal"><div class="box">
@@ -433,7 +433,7 @@ nav button.on{color:#ffe9b0;background:#ffffff1e}
 <div class="toast" id="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VC=27, APP_VN='3.3.1';
+const APP_VC=28, APP_VN='3.3.2';
 const INSTALLED_VC=(window.AndroidBridge&&AndroidBridge.versionCode&&AndroidBridge.versionCode())||APP_VC;
 const VERSION_URL='https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/version.json';
 let sessions=[]; try{sessions=JSON.parse(localStorage.getItem('tar_sessions')||'[]')}catch(e){sessions=[]}
