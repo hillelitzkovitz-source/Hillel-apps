@@ -1,9 +1,9 @@
 {
- "versionCode": 6,
- "versionName": "2.2.0",
- "changelog": "שיר חדש 2.2.0 — קטלוג ענק: 116 אמנים, 5,377 אלבומים וסינגלים, 18,080 שירים. פריד 119/427, האסק ונשמה בפנים. הופעות, 60 הורדות חוקיות לאופליין, חדשים בלי המתנה.",
- "sha256": "34997b16572a6014f62b4be0e31c764583f0bedd3a4a10ad2f1c3d83f471f9c7",
- "apkBase64Size": 1930576,
+ "versionCode": 7,
+ "versionName": "2.3.0",
+ "changelog": "שיר חדש 2.3.0 — שיר מלא חוקי: 322 קליפים רשמיים מלאים בפנים, כפתור שיר מלא ליד כל שיר, Apple Music בפנים למנוי, Spotify/YouTube Music בחשבון שלך להורדה אופליין. קטע קצר מסומן כקטע קצר.",
+ "sha256": "36f027b18d619151e13ed05d9bbea40e2c6dba56690b44a0f586a22f5d2e604b",
+ "apkBase64Size": 1946960,
  "apkBase64Parts": [
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/nigun-app.apk.b64.part1",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/nigun-app.apk.b64.part2",
@@ -24,5 +24,5 @@
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/nigun-app.apk.b64.part17",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/nigun-app.apk.b64.part18"
  ],
- "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/nigun-app.apk.b64.part1"
+ "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/nigun/nigun-app.apk.b64"
 }
