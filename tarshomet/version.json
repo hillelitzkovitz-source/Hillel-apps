@@ -1,14 +1,14 @@
 {
- "versionCode": 32,
- "versionName": "3.4.0",
- "changelog": "מנועי תמלול חדשים Deepgram ו־Groq, ותמלול ברקע עם התראה גם ביציאה מהאפליקציה.",
+ "versionCode": 33,
+ "versionName": "3.4.1",
+ "changelog": "תוקנה בחירת קובץ ההקלטה, ונוספה בדיקת מפתח לכל מנוע: Deepgram, Groq, Gemini ו־OpenAI.",
  "apkBase64Url": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64",
  "apkBase64Parts": [
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64.part1",
   "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-Apps/main/tarshomet/tarshomet-app.apk.b64.part2"
  ],
- "sha256": "8e4cdecaf4987577ee2b537a341448922f1f6531e4a570fc575acced0a1982d4",
+ "sha256": "2a021628fb8cc7de213ffd592849bff09f2a7af612f0783f49bac841fe63abd7",
  "mandatory": false,
- "apkSize": 177528,
- "apkBase64Size": 236704
+ "apkSize": 181624,
+ "apkBase64Size": 242168
 }
