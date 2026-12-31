@@ -1,0 +1,10 @@
+{
+  "versionCode": 4,
+  "versionName": "1.0.3",
+  "changelog": "עדכון אוטומטי אמיתי: האפליקציה בודקת לבד בכל פתיחה מול שרת העדכונים ב-GitHub (מאגר Hillel-apps), מציגה באנר עם כפתור \"עדכן עכשיו\" כשיש גרסה חדשה, מורידה, מאמתת SHA-256 ופותחת מתקין באישורך. כולל את תיקון זיהוי המיקום מגרסה 1.0.2.",
+  "apkUrl": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-apps/main/hatraot-mukdamot/hatraot-mukdamot.apk.b64",
+  "sha256": "b87868b73418f0b5df043d1c65abe00b5a926778a354c781968320a465cc7f36",
+  "sizeBytes": 320668,
+  "publishedAt": "2026-12-31",
+  "_note": "apkUrl מצביע לקובץ base64 (.b64) במאגר הציבורי Hillel-apps, תיקייה hatraot-mukdamot/. האפליקציה מפענחת ומאמתת SHA-256 של ה-APK המפוענח לפני פתיחת מתקין. בכל גרסה חדשה: עדכן versionCode/versionName/changelog/sha256/sizeBytes/publishedAt והחלף את קובץ ה-.b64."
+}
