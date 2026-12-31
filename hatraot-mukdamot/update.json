@@ -1,10 +1,10 @@
 {
-  "versionCode": 5,
-  "versionName": "1.0.4",
-  "changelog": "תיקון זיהוי מיקום: מאגר האזורים והפוליגונים נטען עכשיו דרך מנגנון האפליקציה במקום fetch שנחסם ב-WebView — המיקום שהתקבל נתקע על \"טוען את מאגר האזורים\". נוסף כפתור \"העתק אבחון\" (בלי קואורדינטות), הודעות שגיאה ברורות עם קוד, ותיקוני הרשאה/מיקום מקורב.",
+  "versionCode": 6,
+  "versionName": "1.0.5",
+  "changelog": "עדכון אוטומטי מיד בכניסה ובכל חזרה לאפליקציה. תיקון דיווחים: מקור שלא נגיש (DNS/חסימה) עובר לממסר Google News מהאתר של המקור, עם סימון, מטמון ידיעות אחרונות ושגיאות בעברית בלבד. פיצ׳רים: מקומות שמורים עם התראות, ציר זמן אישי, טיימר מרחב מוגן, מרחק וכיוון להתרעה הקרובה, והתראות אופציונליות על דיווחי שיגור לא מאומתים.",
   "apkUrl": "https://raw.githubusercontent.com/hillelitzkovitz-source/Hillel-apps/main/hatraot-mukdamot/hatraot-mukdamot.apk.b64",
-  "sha256": "3b6ebd5c7a56fbe1cf711c9d0ae8f45337c98ce71edf64deb844d37621d06d37",
-  "sizeBytes": 324764,
+  "sha256": "3679b4edb2cd026bc977d8b46272ee7d5ec7108ba82f643b6ad15760bd76baba",
+  "sizeBytes": 328860,
   "publishedAt": "2027-01-01",
   "_note": "apkUrl מצביע לקובץ base64 (.b64) במאגר הציבורי Hillel-apps, תיקייה hatraot-mukdamot/. האפליקציה מפענחת ומאמתת SHA-256 של ה-APK המפוענח לפני פתיחת מתקין. בכל גרסה חדשה: עדכן versionCode/versionName/changelog/sha256/sizeBytes/publishedAt והחלף את קובץ ה-.b64."
 }
